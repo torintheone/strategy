@@ -63,7 +63,7 @@ public partial class Main
 
         _settings = new SettingsDialog();
         root.AddChild(_settings);
-        _settings.Setup();
+        _settings.Setup(_data, _narrator);
         _settings.Changed += () => GameSettings.Apply(GetWindow());
         _settings.BroadcastWindowToggled += on =>
         {
@@ -131,7 +131,10 @@ public partial class Main
         _menuConfirm.Visible = false;
         _uiRoot.Visible = true;
         if (start)
+        {
             StartTutorial();
+            _narrator.SayLine(null, Politeconomy.Sim.Voice.VoiceLines.Welcome);
+        }
         else if (!_pausedBeforeMenu)
             _host?.SetPaused(false);
     }

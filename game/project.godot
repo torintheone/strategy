@@ -13,6 +13,10 @@ config/icon="res://icon.svg"
 boot_splash/bg_color=Color(0.054902, 0.0705882, 0.0901961, 1)
 boot_splash/show_image=false
 
+[audio]
+
+general/text_to_speech=true
+
 [display]
 
 window/size/viewport_width=1920

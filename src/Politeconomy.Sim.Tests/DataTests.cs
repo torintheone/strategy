@@ -94,7 +94,7 @@ public class DataTests
         Assert.Contains(problems, p => p.Contains("kingdom"));
     }
 
-    internal static GameData Copy(GameData d, CountriesFile countries, PoliticsFile politics, MenuFile? menu = null) => new()
+    internal static GameData Copy(GameData d, CountriesFile countries, PoliticsFile politics, MenuFile? menu = null, VoiceFile? voice = null) => new()
     {
         Directory = d.Directory,
         Countries = countries,
@@ -127,6 +127,7 @@ public class DataTests
         Events = d.Events,
         News = d.News,
         Menu = menu ?? d.Menu,
+        Voice = voice ?? d.Voice,
         Terrain = d.Terrain,
         Benchmarks = d.Benchmarks,
     };

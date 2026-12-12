@@ -1,0 +1,24 @@
+{
+  "_comment": "Озвучка (MODEL.md, «Озвучка»). lines — фразы, которые можно записать заранее: id (запись кладётся в game/audio/voice/<id>.ogg), text, speaker — кто говорит (narrator — голос за кадром, anchor — ведущий новостей), place — где в игре звучит. Пока записи нет, фразу читает голос системы. female_names и male_names — части названий голосов системы, по которым узнаётся женский или мужской голос (регистр не важен). hints — подсказка для настроек, если русского голоса нет: system — windows, linux или macos.",
+  "lines": [
+    { "id": "welcome", "text": "Добро пожаловать. Выберите страну, которой будете править.", "speaker": "narrator", "place": "Новая партия: меню закрылось, карта мира" },
+    { "id": "take_power", "text": "Вы у власти. Страна ждёт ваших решений.", "speaker": "narrator", "place": "Кнопка «Играть за эту страну»" },
+    { "id": "election_results", "text": "Избирательные участки закрыты. Голоса подсчитаны.", "speaker": "anchor", "place": "Окно итогов выборов в вашей стране" },
+    { "id": "power_lost", "text": "Вы больше не у власти.", "speaker": "narrator", "place": "Окно потери власти: выборы, вотум недоверия, импичмент, переворот или революция" },
+    { "id": "coalition_talks", "text": "Ни у кого нет большинства. Начинаются переговоры о коалиции.", "speaker": "anchor", "place": "Окно переговоров о коалиции" },
+    { "id": "campaign_start", "text": "Началась предвыборная кампания.", "speaker": "anchor", "place": "Сообщение о начале кампании" },
+    { "id": "debate_start", "text": "В эфире дебаты лидеров. Первый вопрос.", "speaker": "anchor", "place": "Окно дебатов за месяц до выборов" },
+    { "id": "protest", "text": "На улицы вышли люди.", "speaker": "anchor", "place": "Окно протеста в вашей стране" },
+    { "id": "peace_offer", "text": "Противник предлагает мир.", "speaker": "narrator", "place": "Сообщение о предложении мира" },
+    { "id": "reign_summary", "text": "Итоги вашего правления.", "speaker": "narrator", "place": "Окно итогов правления" },
+    { "id": "newspaper", "text": "Свежий номер.", "speaker": "narrator", "place": "Газета (кнопка «Газета» на ленте или клавиша K)" },
+    { "id": "voice_test", "text": "Так звучит голос, которым игра читает телевыпуск и доклады министров.", "speaker": "narrator", "place": "Кнопка «Прослушать» в настройках" }
+  ],
+  "female_names": ["irina", "svetlana", "elena", "anna", "milena", "katya", "ekaterina", "tatiana", "tatyana", "yuliya", "yulia", "natalia", "natalya", "alena", "alyona", "victoria", "viktoria", "daria", "dariya", "marina", "olga", "anastasia", "female", "woman"],
+  "male_names": ["pavel", "dmitry", "dmitri", "aleksandr", "alexander", "yuri", "yuriy", "maxim", "mikhail", "artemiy", "evgeniy", "timofey", "vladimir", "sergey", "ivan", "nikolai", "igor", "denis", "kirill", "andrei", "male", "man"],
+  "hints": [
+    { "system": "windows", "text": "В Windows нет русского голоса. Откройте «Параметры» → «Время и язык» → «Речь» → «Добавить голоса», выберите «Русский» и перезапустите игру. Голос работает без интернета." },
+    { "system": "linux", "text": "Русский голос не найден. Установите speech-dispatcher и русский голос RHVoice (пакеты speech-dispatcher и rhvoice-russian) и перезапустите игру." },
+    { "system": "macos", "text": "Русский голос не найден. Откройте «Системные настройки» → «Универсальный доступ» → «Устный контент» → «Системный голос» → «Управление голосами», добавьте русский голос (например, Milena) и перезапустите игру." }
+  ]
+}

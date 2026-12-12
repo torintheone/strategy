@@ -2,6 +2,7 @@ using Godot;
 using Politeconomy.Sim.Data;
 using Politeconomy.Sim.Engine;
 using Politeconomy.Sim.Text;
+using Politeconomy.Sim.Voice;
 
 namespace Politeconomy.Game.UI;
 
@@ -29,6 +30,14 @@ public partial class MinistryScreen : GlassPanel
     Button _replace = null!;
     Control _ministerCard = null!;
     VBoxContainer _report = null!;
+    Button _listen = null!;
+    (PostRecord Post, CharacterSnapshot? Minister, IReadOnlyList<string> Lines)? _spoken;
+
+    /// <summary>Голос игры: читает доклад по кнопке «Прослушать доклад».</summary>
+    public Narrator? Narrator { get; set; }
+
+    /// <summary>Строки доклада, который сейчас на экране (для дымового теста).</summary>
+    public IReadOnlyList<string> ReportLines => _spoken?.Lines ?? [];
     readonly List<(Control Card, Label Name, Label Value, Label Change, LineChart Chart, Label Note)> _charts = new();
     VBoxContainer _budget = null!;
     Button _openBudget = null!;
@@ -159,7 +168,21 @@ public partial class MinistryScreen : GlassPanel
         var reportColumn = new VBoxContainer();
         reportColumn.AddThemeConstantOverride("separation", 6);
         report.AddChild(reportColumn);
-        reportColumn.AddChild(UiTheme.Text("ДОКЛАД МИНИСТРА", 11, UiTheme.MapCountryFont, UiTheme.Accent));
+        var reportHead = new HBoxContainer();
+        reportColumn.AddChild(reportHead);
+        var reportTitle = UiTheme.Text("ДОКЛАД МИНИСТРА", 11, UiTheme.MapCountryFont, UiTheme.Accent);
+        reportTitle.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        reportTitle.VerticalAlignment = VerticalAlignment.Center;
+        reportHead.AddChild(reportTitle);
+        _listen = new Button { Text = "Прослушать доклад", Flat = true, FocusMode = FocusModeEnum.None, TooltipText = "Министр прочтёт доклад вслух голосом системы." };
+        _listen.AddThemeFontSizeOverride("font_size", 12);
+        _listen.AddThemeColorOverride("font_color", UiTheme.Accent);
+        _listen.Pressed += () =>
+        {
+            if (_spoken is { } report)
+                Narrator?.Say(this, Narration.Report(report.Post, report.Minister, report.Lines, _data.VoiceBalance), report.Minister?.Female, force: true);
+        };
+        reportHead.AddChild(_listen);
         _report = new VBoxContainer();
         _report.AddThemeConstantOverride("separation", 5);
         reportColumn.AddChild(_report);
@@ -370,7 +393,9 @@ public partial class MinistryScreen : GlassPanel
 
         foreach (var child in _report.GetChildren())
             child.QueueFree();
-        foreach (var line in MinistryReport.Lines(_data, post, country, snapshot, minister))
+        var lines = MinistryReport.Lines(_data, post, country, snapshot, minister);
+        _spoken = (post, minister, lines);
+        foreach (var line in lines)
         {
             var label = UiTheme.Text("• " + line, 14, null, UiTheme.TextSecondary);
             label.AutowrapMode = TextServer.AutowrapMode.WordSmart;

@@ -1,4 +1,5 @@
 using Godot;
+using Politeconomy.Sim.Data;
 
 namespace Politeconomy.Game;
 
@@ -69,11 +70,31 @@ public static class GameSettings
 
     public static void SetVolume(string bus, float value) => Set("sound", bus.ToLowerInvariant(), Math.Clamp(value, 0, 1));
 
-    /// <summary>Озвучка телевыпуска и докладов министров. Выключена по умолчанию; сам синтез речи — часть 8.2.</summary>
+    /// <summary>Озвучка: телевыпуск, события и фразы в окнах читаются сами. Выключена по умолчанию (D-231).</summary>
     public static bool Voice
     {
         get => File.GetValue("voice", "enabled", false).AsBool();
         set => Set("voice", "enabled", value);
+    }
+
+    /// <summary>Голос системы, выбранный игроком; пусто — «автоматически» (по полу говорящего).</summary>
+    public static string VoiceId
+    {
+        get => File.GetValue("voice", "voice", "").AsString();
+        set => Set("voice", "voice", value);
+    }
+
+    /// <summary>Скорость речи; пока игрок её не менял — из balance.json, в пределах rate_min…rate_max.</summary>
+    public static double VoiceRate(VoiceBalance balance) =>
+        Math.Clamp(File.GetValue("voice", "rate", balance.Rate).AsDouble(), balance.RateMin, balance.RateMax);
+
+    public static void SetVoiceRate(double value) => Set("voice", "rate", value);
+
+    /// <summary>Громкость голоса от 0 до 1 (поверх общей).</summary>
+    public static float VoiceVolume
+    {
+        get => Math.Clamp(File.GetValue("voice", "volume", 1f).AsSingle(), 0, 1);
+        set => Set("voice", "volume", Math.Clamp(value, 0, 1));
     }
 
     /// <summary>Обучение пройдено или пропущено — в новых партиях подсказки не показываются.</summary>

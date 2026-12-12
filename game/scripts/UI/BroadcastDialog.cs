@@ -2,13 +2,15 @@ using Godot;
 using Politeconomy.Sim.Data;
 using Politeconomy.Sim.News;
 using Politeconomy.Sim.Text;
+using Politeconomy.Sim.Voice;
 
 namespace Politeconomy.Game.UI;
 
 /// <summary>
 /// Телевыпуск «Неделя»: слева — студия с ведущим (портрет-заглушка), справа — текущая страница выпуска: приветствие
 /// со списком сюжетов, по сюжету на страницу, прощание. Кнопка «Дальше» (или Enter, пробел, стрелка вправо) листает
-/// выпуск. Текст на экране — тот же, что прочтёт голос на этапе 8.
+/// выпуск. Если озвучка включена, ведущий читает каждую страницу голосом (кнопка «Голос» в студии включает и
+/// выключает его); текст на экране — тот же, что читает голос.
 /// </summary>
 public partial class BroadcastDialog : ModalDialog
 {
@@ -21,6 +23,10 @@ public partial class BroadcastDialog : ModalDialog
     Label _anchorRole = null!;
     VBoxContainer _pageBox = null!;
     HBoxContainer _dots = null!;
+    Button _voice = null!;
+
+    /// <summary>Голос игры: читает страницы выпуска.</summary>
+    public Narrator? Narrator { get; set; }
 
     /// <summary>Щелчок «Показать на карте» у мирового сюжета: страна сюжета.</summary>
     public event Action<string>? CountryChosen;
@@ -66,6 +72,20 @@ public partial class BroadcastDialog : ModalDialog
         _anchorRole.HorizontalAlignment = HorizontalAlignment.Center;
         _anchorRole.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         desk.AddChild(_anchorRole);
+        _voice = new Button { Flat = true, FocusMode = FocusModeEnum.None, SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
+        _voice.AddThemeFontSizeOverride("font_size", 12);
+        _voice.AddThemeColorOverride("font_color", UiTheme.Accent);
+        _voice.TooltipText = "Читать выпуск вслух. То же — «Настройки» → «Озвучка».";
+        _voice.Pressed += () =>
+        {
+            GameSettings.Voice = !GameSettings.Voice;
+            if (GameSettings.Voice)
+                Speak(force: true);
+            else
+                Narrator?.Stop();
+            UpdateVoice();
+        };
+        desk.AddChild(_voice);
 
         var right = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 300) };
         right.AddThemeConstantOverride("separation", 10);
@@ -207,7 +227,18 @@ public partial class BroadcastDialog : ModalDialog
         if (_page > 0)
             AddButton("Назад", false, Previous);
         AddButton(last ? "Закрыть" : "Дальше", true, Next);
+        UpdateVoice();
+        Speak();
     }
+
+    /// <summary>Прочесть текущую страницу голосом ведущего (или ведущей).</summary>
+    void Speak(bool force = false)
+    {
+        if (_show != null)
+            Narrator?.Say(this, Narration.BroadcastPage(_show, _page), _show.Anchor.Female, force);
+    }
+
+    void UpdateVoice() => _voice.Text = GameSettings.Voice ? "Голос: включён" : "Голос: выключен";
 
     (string Tag, Color Color) Tag(BroadcastStory story, string country)
     {
