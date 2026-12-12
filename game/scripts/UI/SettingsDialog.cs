@@ -1,4 +1,7 @@
 using Godot;
+using Politeconomy.Sim.Data;
+using Politeconomy.Sim.Text;
+using Politeconomy.Sim.Voice;
 
 namespace Politeconomy.Game.UI;
 
@@ -17,7 +20,7 @@ public partial class SettingsDialog : ModalDialog
     /// <summary>«Пройти обучение заново».</summary>
     public event Action? TutorialRestarted;
 
-    public void Setup()
+    public void Setup(GameData data, Narrator narrator)
     {
         InitDialog(600);
         Title.Text = "Настройки";
@@ -80,10 +83,7 @@ public partial class SettingsDialog : ModalDialog
         Content.AddChild(Line("Музыка и звуки появятся в следующей версии игры; громкость уже можно настроить.", 13, UiTheme.TextMuted));
 
         Section("Озвучка");
-        var voice = Toggle(GameSettings.Voice, on => GameSettings.Voice = on);
-        voice.Disabled = true;
-        Row("Читать вслух телевыпуск и доклады министров", voice);
-        Content.AddChild(Line("Озвучка появится в следующей версии игры. Она будет работать без интернета — голосами, установленными в Windows.", 13, UiTheme.TextMuted));
+        BuildVoice(data, narrator);
 
         Section("Новости и подсказки");
         _broadcast = Toggle(GameSettings.BroadcastWindow, on => BroadcastWindowToggled?.Invoke(on));
@@ -99,9 +99,91 @@ public partial class SettingsDialog : ModalDialog
         AddButton("Готово", true, () => Visible = false);
     }
 
+    /// <summary>
+    /// Озвучка: переключатель «читать само», голос системы (только русские; «автоматически» — по полу говорящего),
+    /// скорость, громкость и «Прослушать». Если русского голоса нет — подсказка, как его установить.
+    /// </summary>
+    void BuildVoice(GameData data, Narrator narrator)
+    {
+        var russian = narrator.Russian;
+        var voice = Toggle(GameSettings.Voice, on => GameSettings.Voice = on);
+        Row("Читать вслух телевыпуск и доклады министров", voice,
+            "Телевыпуск и события в вашей стране читаются сами, когда открываются. Доклад на экране «Ведомства» — кнопкой «Прослушать доклад».");
+        VoiceEnabled = voice;
+
+        var choice = new OptionButton { FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(280, 32), FitToLongestItem = false };
+        choice.AddItem("Автоматически: по полу говорящего");
+        choice.SetItemMetadata(0, "");
+        foreach (var v in russian)
+        {
+            choice.AddItem(v.Name);
+            choice.SetItemMetadata(choice.ItemCount - 1, v.Id);
+            if (v.Id == GameSettings.VoiceId)
+                choice.Select(choice.ItemCount - 1);
+        }
+        choice.Disabled = russian.Count == 0;
+        choice.ItemSelected += index => GameSettings.VoiceId = choice.GetItemMetadata((int)index).AsString();
+        Row("Голос", choice, "Голоса, установленные в системе. Читаем только русскими: другие прочтут текст неверно.");
+
+        var b = data.VoiceBalance;
+        var rateValue = UiTheme.Text("", 14, UiTheme.Numbers, UiTheme.TextSecondary);
+        rateValue.CustomMinimumSize = new Vector2(52, 0);
+        rateValue.HorizontalAlignment = HorizontalAlignment.Right;
+        var rate = new HSlider
+        {
+            MinValue = b.RateMin, MaxValue = b.RateMax, Step = 0.05, Value = GameSettings.VoiceRate(b),
+            CustomMinimumSize = new Vector2(220, 24), FocusMode = FocusModeEnum.None, SizeFlagsVertical = SizeFlags.ShrinkCenter,
+        };
+        StyleSlider(rate);
+        rateValue.Text = "×" + Fmt.Number(rate.Value, 2);
+        rate.ValueChanged += v =>
+        {
+            rateValue.Text = "×" + Fmt.Number(v, 2);
+            GameSettings.SetVoiceRate(v);
+        };
+        var rateBox = new HBoxContainer();
+        rateBox.AddChild(rate);
+        rateBox.AddChild(rateValue);
+        Row("Скорость речи", rateBox);
+
+        var volumeValue = UiTheme.Text("", 14, UiTheme.Numbers, UiTheme.TextSecondary);
+        volumeValue.CustomMinimumSize = new Vector2(52, 0);
+        volumeValue.HorizontalAlignment = HorizontalAlignment.Right;
+        var volume = new HSlider
+        {
+            MinValue = 0, MaxValue = 100, Step = 5, Value = Mathf.Round(GameSettings.VoiceVolume * 100),
+            CustomMinimumSize = new Vector2(220, 24), FocusMode = FocusModeEnum.None, SizeFlagsVertical = SizeFlags.ShrinkCenter,
+        };
+        StyleSlider(volume);
+        volumeValue.Text = $"{volume.Value:0} %";
+        volume.ValueChanged += v =>
+        {
+            volumeValue.Text = $"{v:0} %";
+            GameSettings.VoiceVolume = (float)v / 100;
+        };
+        var volumeBox = new HBoxContainer();
+        volumeBox.AddChild(volume);
+        volumeBox.AddChild(volumeValue);
+        Row("Громкость голоса", volumeBox, "Поверх общей громкости.");
+
+        var listen = new Button { Text = "Прослушать", FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 32), Disabled = russian.Count == 0 };
+        listen.Pressed += () => narrator.SayLine(this, VoiceLines.Test, force: true);
+        Row("Проверить голос", listen);
+
+        VoiceHint = russian.Count == 0
+            ? Line(narrator.Hint, 13, UiTheme.AccentLight)
+            : Line($"Русских голосов в системе: {russian.Count}. Голос работает без интернета.", 13, UiTheme.TextMuted);
+        Content.AddChild(VoiceHint);
+    }
+
+    /// <summary>Переключатель озвучки и строка под ней (подсказка, если русского голоса нет) — для дымового теста.</summary>
+    public CheckButton VoiceEnabled { get; private set; } = null!;
+    public Label VoiceHint { get; private set; } = null!;
+
     public void Open()
     {
         _broadcast.SetPressedNoSignal(GameSettings.BroadcastWindow);
+        VoiceEnabled.SetPressedNoSignal(GameSettings.Voice);
         Visible = true;
     }
 

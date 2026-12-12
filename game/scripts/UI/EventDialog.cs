@@ -1,18 +1,22 @@
 using Godot;
 using Politeconomy.Sim.Engine;
 using Politeconomy.Sim.Text;
+using Politeconomy.Sim.Voice;
 
 namespace Politeconomy.Game.UI;
 
 /// <summary>
 /// Событие в вашей стране: министр-докладчик с портретом, что случилось и почему именно сейчас, варианты решения —
 /// у каждого написано, что будет. Закрытый вариант объясняет, чего для него не хватает. Если не решить в срок,
-/// сработает вариант по умолчанию.
+/// сработает вариант по умолчанию. Если озвучка включена, доклад читается вслух; «Прослушать» — в любом случае.
 /// </summary>
 public partial class EventDialog : ModalDialog
 {
     /// <summary>Номер события и выбранный вариант.</summary>
     public event Action<int, string>? Decided;
+
+    /// <summary>Голос игры: читает доклад о событии.</summary>
+    public Narrator? Narrator { get; set; }
 
     public void Setup() => InitDialog(760);
 
@@ -47,7 +51,9 @@ public partial class EventDialog : ModalDialog
             Content.AddChild(Card(e, option));
         ClearButtons();
         AddButton("Решить позже", false, () => Visible = false);
+        AddButton("Прослушать", false, () => Narrator?.Say(this, Narration.Event(e), e.Reporter?.Female, force: true));
         Visible = true;
+        Narrator?.Say(this, Narration.Event(e), e.Reporter?.Female);
     }
 
     Control Card(PendingEventSnapshot e, EventOptionSnapshot option)

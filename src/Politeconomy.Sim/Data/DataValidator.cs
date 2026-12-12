@@ -323,6 +323,7 @@ public static partial class DataValidator
         ValidateEvents(data, Add);
         ValidateNews(data, Add);
         ValidateMenu(data, Add);
+        ValidateVoice(data, Add);
         return problems;
     }
 

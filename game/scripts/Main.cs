@@ -10,6 +10,7 @@ using Politeconomy.Sim.Save;
 using Politeconomy.Sim.Text;
 using Politeconomy.Sim.Tutorial;
 using Politeconomy.Sim.Views;
+using Politeconomy.Sim.Voice;
 
 namespace Politeconomy.Game;
 
@@ -150,6 +151,7 @@ public partial class Main : Node
         // Новая партия (мир, экономика по данным и разогрев модели — меньше секунды) или загрузка сохранения.
         _host = new SimulationHost(StartSimulation(), _data.Balance.Time.DaysPerSecond);
 
+        BuildNarrator();
         BuildMap();
         BuildInterface(theme);
         SetMode(_data.MapModes.Modes[0]);
@@ -238,7 +240,11 @@ public partial class Main : Node
         _uiRoot.AddChild(_countryPanel);
         _countryPanel.Setup(_data);
         _countryPanel.Closed += () => SelectRegion(null);
-        _countryPanel.PlayAs += id => _host!.Post(w => Politeconomy.Sim.Politics.PoliticsActions.PlayAs(w, id));
+        _countryPanel.PlayAs += id =>
+        {
+            _host!.Post(w => Politeconomy.Sim.Politics.PoliticsActions.PlayAs(w, id));
+            _narrator.SayLine(null, VoiceLines.TakePower);
+        };
         _countryPanel.RegionChosen += id => SelectRegion(_map.Region(id), center: true);
 
         _countryPanel.GovernmentRequested += id => OpenGovernment(id);
@@ -289,6 +295,7 @@ public partial class Main : Node
         _ministries = new MinistryScreen { Visible = false };
         _uiRoot.AddChild(_ministries);
         _ministries.Setup(_data);
+        _ministries.Narrator = _narrator;
         _ministries.Closed += CloseScreens;
         _ministries.ReplaceRequested += (country, post) =>
         {
@@ -410,6 +417,7 @@ public partial class Main : Node
         _eventDialog = new EventDialog();
         _uiRoot.AddChild(_eventDialog);
         _eventDialog.Setup();
+        _eventDialog.Narrator = _narrator;
         _eventDialog.Decided += (id, option) => _host!.Post(w =>
         {
             if (w.PlayerCountry is { } me)
@@ -418,6 +426,7 @@ public partial class Main : Node
         _broadcastDialog = new BroadcastDialog();
         _uiRoot.AddChild(_broadcastDialog);
         _broadcastDialog.Setup(_data);
+        _broadcastDialog.Narrator = _narrator;
         _broadcastDialog.CountryChosen += id =>
         {
             if (_map.Country(id) is { } country)
@@ -906,6 +915,10 @@ public partial class Main : Node
             case 2 when _smokeTime > 3 && (_host!.Snapshot.Date >= _data.Scenario.StartDate.AddMonths(2) || _smokeTime > 20):
                 // Экономика должна прожить хотя бы два месяца: показатели пересчитаны моделью и с разбором «почему».
                 var snapshot = _host!.Snapshot;
+                // Журнал свежего снимка: в _Process он собирается уже после шага дымового теста, и запись дня, когда
+                // проверка началась (например, начало кампании 1 марта), иначе не попала бы в проверки.
+                foreach (var entry in snapshot.Journal)
+                    _smokeJournal.Add((entry.Country, entry.Kind));
                 OpenDiplomacy("UKR");
                 OpenDiplomacy(null, "wars");
                 CloseScreens();
@@ -948,6 +961,7 @@ public partial class Main : Node
                     ("телевыпуск", SmokeBroadcast(snapshot)),
                     ("газета", SmokeNewspaper(snapshot)),
                     ("меню и обучение", SmokeMenu(snapshot)),
+                    ("озвучка", SmokeVoice(snapshot)),
                     ("ИИ", snapshot.Countries.Values.Count(c => c.Ai is { Decisions.Count: > 0 }) > 50 && rus.Ai == null
                            && snapshot.Countries["DEU"].Ai is { Priorities.Count: 4 }),
                     ("мир", _smokeAnnexed != null && snapshot.Owners.GetValueOrDefault(_smokeAnnexed) == "RUS" && _smokeJournal.Contains(("RUS", "peace"))
@@ -1556,6 +1570,15 @@ public partial class Main : Node
                 CloseDialogs();
                 OpenMenu(inGame: true);
             }),
+            // Озвучка включена: в настройках — голос, скорость, громкость, «Прослушать» и подсказка, если русского голоса нет.
+            ("87_voice_settings", () =>
+            {
+                _coach.Reset();
+                _guide = null;
+                GameSettings.Voice = true;
+                OpenMenu(inGame: true);
+                _settings.Open();
+            }),
         };
         if (_shotStep > 0)
         {
@@ -1850,18 +1873,21 @@ public partial class Main : Node
         {
             _seenElections.Add(ElectionKey(player!, election));
             _resultsDialog.Show(CountryName(player!), country, election);
+            _narrator.SayLine(_resultsDialog, VoiceLines.ElectionResults);
             PauseForDialog();
         }
         else if (snapshot.Defeat is { } defeat && defeat != _seenDefeat)
         {
             _seenDefeat = defeat;
             _defeatDialog.Show(defeat, CountryName(defeat.Country));
+            _narrator.SayLine(_defeatDialog, VoiceLines.PowerLost);
             PauseForDialog();
         }
         else if (country?.Politics?.Talks is { } talks && $"{player}/{talks.Date}" != _seenTalks)
         {
             _seenTalks = $"{player}/{talks.Date}";
             _coalitionDialog.Show(player!, CountryName(player!), country);
+            _narrator.SayLine(_coalitionDialog, VoiceLines.CoalitionTalks);
             PauseForDialog();
         }
         else if (country?.Politics?.Campaign is { } campaign && $"{player}/{campaign.Election}" != _seenCampaign)
@@ -1877,18 +1903,21 @@ public partial class Main : Node
                     OpenPolitics(id);
                     _politicsScreen.FocusCampaign();
                 }, "Позже");
+            _narrator.SayLine(_confirmDialog, VoiceLines.CampaignStart);
             PauseForDialog();
         }
         else if (country?.Politics?.Campaign?.Debate is { Answer: null } debate && $"{player}/{debate.Date}" != _seenDebate)
         {
             _seenDebate = $"{player}/{debate.Date}";
             ShowDebate(player!);
+            _narrator.SayLine(_debateDialog, VoiceLines.DebateStart);
             PauseForDialog();
         }
         else if (country?.Politics?.Protests?.FirstOrDefault(x => x is { Stage: >= 1, Answered: false } && !_seenProtests.Contains($"{player}/{x.Id}/{x.Stage}")) is { } protest)
         {
             _seenProtests.Add($"{player}/{protest.Id}/{protest.Stage}");
             ShowProtest(player!, protest.Id);
+            _narrator.SayLine(_protestDialog, VoiceLines.Protest);
             PauseForDialog();
         }
         else if (snapshot.Events?.Pending.FirstOrDefault(p => !_seenEvents.Contains($"{player}/{p.Id}")) is { } pending)
@@ -1905,6 +1934,7 @@ public partial class Main : Node
                 $"{peace.Offer}. Если подписать, регионы из договора перейдут насовсем вместе с жителями и хозяйством, а войны между нами не будет " +
                 $"{_data.PeaceBalance.PeaceYears} лет. Предложение действует три месяца — решить можно и позже, в «Дипломатии» на вкладке «Войны».",
                 "Подписать", () => PostDiplomacy(partner, "peace_accept"), "Подумать");
+            _narrator.SayLine(_confirmDialog, VoiceLines.PeaceOffer);
             PauseForDialog();
         }
         else if (snapshot.News.LastBroadcast(player) is { } show && show.Id > _seenBroadcast)
@@ -1920,6 +1950,7 @@ public partial class Main : Node
         {
             _seenSummary = summary;
             _summaryDialog.Show(summary, CountryName(summary.Country));
+            _narrator.SayLine(_summaryDialog, VoiceLines.ReignSummary);
         }
     }
 
@@ -1959,6 +1990,7 @@ public partial class Main : Node
         _readPaper = Math.Max(_readPaper, papers[^1].Id);
         _newsTicker.SetPaper(true, false);
         _newspaper.Show(papers, _host.Snapshot.PlayerCountry!);
+        _narrator.SayLine(_newspaper, VoiceLines.Newspaper);
         PauseForDialog();
     }
 
