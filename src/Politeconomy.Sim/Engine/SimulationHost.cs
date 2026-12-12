@@ -42,6 +42,9 @@ public sealed class SimulationHost : IDisposable
     /// <summary>Ошибка, остановившая поток симуляции, если она случилась.</summary>
     public Exception? Error { get; private set; }
 
+    /// <summary>Вызывается в потоке симуляции после каждого игрового дня (например, автосохранение раз в месяц).</summary>
+    public Action<World>? AfterDay { get; set; }
+
     public void Start() => _thread.Start();
 
     /// <summary>Выполнить действие над миром в потоке симуляции перед следующим шагом.</summary>
@@ -91,6 +94,7 @@ public sealed class SimulationHost : IDisposable
                     var started = clock.Elapsed.TotalMilliseconds;
                     _simulation.StepDay();
                     LastStepMs = clock.Elapsed.TotalMilliseconds - started;
+                    AfterDay?.Invoke(_simulation.World);
                     debt -= 1;
                     stepped = true;
                     if (DrainCommands() && _paused)
