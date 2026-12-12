@@ -35,6 +35,8 @@ public sealed class GameData
     public required TerrainFile Terrain { get; init; }
     public required EventsFile Events { get; init; }
     public required NewsFile News { get; init; }
+    /// <summary>Обучение первым шагам и титры.</summary>
+    public required MenuFile Menu { get; init; }
     /// <summary>История показателей за 10 лет до старта (для графиков ведомств).</summary>
     public required HistoryFile History { get; init; }
     /// <summary>Культуры имён из папки data/names/, по одной на файл.</summary>
@@ -217,6 +219,7 @@ public sealed class GameData
             Terrain = Read(directory, "terrain.json", ctx.TerrainFile),
             Events = Read(directory, "events.json", ctx.EventsFile),
             News = Read(directory, "news.json", ctx.NewsFile),
+            Menu = Read(directory, "menu.json", ctx.MenuFile),
             History = Read(directory, "history.json", ctx.HistoryFile),
             Cultures = ReadCultures(directory),
             Benchmarks = File.Exists(Path.Combine(directory, "benchmarks", "population.json"))
