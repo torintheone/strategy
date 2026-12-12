@@ -322,6 +322,7 @@ public static partial class DataValidator
         ValidateMilitary(data, Add);
         ValidateEvents(data, Add);
         ValidateNews(data, Add);
+        ValidateMenu(data, Add);
         return problems;
     }
 
