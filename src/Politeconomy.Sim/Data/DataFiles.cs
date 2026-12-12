@@ -226,5 +226,6 @@ public sealed record CityRecord(
 [JsonSerializable(typeof(TerrainFile))]
 [JsonSerializable(typeof(EventsFile))]
 [JsonSerializable(typeof(NewsFile))]
+[JsonSerializable(typeof(MenuFile))]
 [JsonSerializable(typeof(CultureRecord))]
 internal sealed partial class DataJsonContext : JsonSerializerContext;

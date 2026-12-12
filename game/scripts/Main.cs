@@ -8,6 +8,7 @@ using Politeconomy.Sim.Geo;
 using Politeconomy.Sim.Model;
 using Politeconomy.Sim.Save;
 using Politeconomy.Sim.Text;
+using Politeconomy.Sim.Tutorial;
 using Politeconomy.Sim.Views;
 
 namespace Politeconomy.Game;
@@ -122,6 +123,8 @@ public partial class Main : Node
         var window = GetWindow();
         window.Title = "Politeconomy";
         window.MinSize = new Vector2I(1280, 720);
+        GameSettings.ReadOnly = _smoke || _shotsDir != null;
+        GameSettings.Apply(window);
 
         var theme = UiTheme.Build();
         ThemeDB.GetDefaultTheme().MergeWith(theme);
@@ -149,11 +152,13 @@ public partial class Main : Node
 
         BuildMap();
         BuildInterface(theme);
-        SetupSaves();
         SetMode(_data.MapModes.Modes[0]);
+        BuildMenu(theme);
+        SetupSaves();
         if (_smoke && _smokeLoadDate != null)
             _smokeStep = SmokeAfterLoadStep;
         _host.Start();
+        ShowStartMenu();
     }
 
     void BuildMap()
@@ -198,6 +203,7 @@ public partial class Main : Node
         _topBar.Setup(_data);
         _topBar.PauseToggled += () => _host!.TogglePause();
         _topBar.SpeedChosen += speed => _host!.SetSpeed(speed);
+        _topBar.MenuRequested += () => OpenMenu(inGame: true);
         _topBar.PlayerClicked += () =>
         {
             if (_host!.Snapshot.PlayerCountry is { } id)
@@ -360,6 +366,8 @@ public partial class Main : Node
         _budget.AmendmentDiscarded += country => _host!.Post(w => Politeconomy.Sim.Budget.BudgetActions.DiscardAmendment(w, country));
         _budget.RateChosen += (country, rate) => _host!.Post(w => Politeconomy.Sim.Budget.BudgetActions.SetRate(w, country, rate));
 
+        BuildCoach();
+
         _resultsDialog = new ElectionResultsDialog();
         _uiRoot.AddChild(_resultsDialog);
         _resultsDialog.Setup();
@@ -462,6 +470,7 @@ public partial class Main : Node
         }
         var snapshot = _host.Snapshot;
         LayoutNews();
+        UpdateTutorial(snapshot);
         // Окно закрыли — следующее (например, дебаты после начала кампании) показываем сразу: на паузе нового снимка не будет.
         if (_dialogWasOpen && !DialogOpen)
             CheckDialogs(snapshot);
@@ -507,6 +516,8 @@ public partial class Main : Node
 
     void SetMode(MapModeDef mode)
     {
+        if (mode != _data.MapModes.Modes[0])
+            _modeChanged = true;
         _mode = new MapModeView(_data, _map, mode);
         _modePanel.Show(_mode);
         if (_host != null)
@@ -550,6 +561,13 @@ public partial class Main : Node
     {
         if (_host == null)
             return;
+        // Пока открыто главное меню, карта и клавиши игры не работают; Esc закрывает окно меню или само меню.
+        if (MenuOpen)
+        {
+            if (e is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape })
+                MenuEscape();
+            return;
+        }
         switch (e)
         {
             case InputEventMouseButton { ButtonIndex: MouseButton.WheelUp, Pressed: true } wheel:
@@ -644,8 +662,10 @@ public partial class Main : Node
                     CloseScreens();
                 else if (_newsPanel.Visible)
                     ToggleNews();
-                else
+                else if (_countryPanel.Visible)
                     SelectRegion(null);
+                else
+                    OpenMenu(inGame: true);
                 return;
             case Key.Equal or Key.KpAdd:
                 _camera.ZoomAt(_camera.GetViewportRect().Size / 2, 1.3f);
@@ -927,6 +947,7 @@ public partial class Main : Node
                                 && snapshot.News.Items.All(n => _data.News.Topic(n.Topic) != null) && _newsTicker.Current != null),
                     ("телевыпуск", SmokeBroadcast(snapshot)),
                     ("газета", SmokeNewspaper(snapshot)),
+                    ("меню и обучение", SmokeMenu(snapshot)),
                     ("ИИ", snapshot.Countries.Values.Count(c => c.Ai is { Decisions.Count: > 0 }) > 50 && rus.Ai == null
                            && snapshot.Countries["DEU"].Ai is { Priorities.Count: 4 }),
                     ("мир", _smokeAnnexed != null && snapshot.Owners.GetValueOrDefault(_smokeAnnexed) == "RUS" && _smokeJournal.Contains(("RUS", "peace"))
@@ -1487,9 +1508,35 @@ public partial class Main : Node
                     Politeconomy.Sim.Events.EventModel.Fire(w, w["BRA"], w.Data.Events.Event("opposition_rally")! with { When = [] });
                 });
             }),
-            // Сохранения: окно «Сохранить» с именем по умолчанию и окно «Загрузить» со слотами разных видов.
-            ("80_save_dialog", () =>
+            // Главное меню при запуске, настройки, титры и подсказка обучения.
+            ("80_main_menu", () =>
             {
+                CloseDialogs();
+                CloseScreens();
+                SelectRegion(null);
+                _camera.FitWorld(instant: true);
+                OpenMenu(inGame: false);
+            }),
+            ("81_settings", () => _settings.Open()),
+            ("82_credits", () =>
+            {
+                _settings.Visible = false;
+                _credits.Visible = true;
+            }),
+            ("83_tutorial", () =>
+            {
+                _credits.Visible = false;
+                _menu.Visible = false;
+                _uiRoot.Visible = true;
+                _guide = new TutorialGuide(_data.Menu.Tutorial);
+                _coach.Reset();
+                _guide.Next();
+            }),
+            // Сохранения: окно «Сохранить» с именем по умолчанию и окно «Загрузить» со слотами разных видов.
+            ("84_save_dialog", () =>
+            {
+                _guide = null;
+                _coach.Visible = false;
                 CloseDialogs();
                 _host!.Post(w =>
                 {
@@ -1499,10 +1546,15 @@ public partial class Main : Node
                 });
                 OpenSaveDialog();
             }),
-            ("81_load_dialog", () =>
+            ("85_load_dialog", () =>
             {
                 CloseDialogs();
                 OpenLoadDialog();
+            }),
+            ("86_menu_saves", () =>
+            {
+                CloseDialogs();
+                OpenMenu(inGame: true);
             }),
         };
         if (_shotStep > 0)

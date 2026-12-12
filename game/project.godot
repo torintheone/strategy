@@ -6,6 +6,7 @@ config_version=5
 
 config/name="Politeconomy"
 config/description="Глобальный политико-экономический симулятор"
+config/version="0.9.1"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
 config/icon="res://icon.svg"

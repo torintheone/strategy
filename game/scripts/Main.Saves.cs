@@ -26,6 +26,9 @@ public partial class Main
     // Записи на диск идут в фоне; их итог (сообщение игроку) интерфейс забирает в своём потоке.
     readonly ConcurrentQueue<Action> _uiQueue = new();
     bool _saving;
+    // Пункты главного меню: «Продолжить» — только при запуске, «Сохранить» — только во время партии.
+    Button _continueEntry = null!;
+    Button _saveEntry = null!;
 
     // Дымовой тест: после основных проверок загружает автосохранение перезапуском сцены и проверяет партию.
     static string? _smokeReport;
@@ -63,7 +66,7 @@ public partial class Main
         return GameSetup.NewGame(_data).Simulation;
     }
 
-    /// <summary>После запуска симуляции: автосохранение, окно сохранений, сообщение о загрузке.</summary>
+    /// <summary>После интерфейса и меню: автосохранение, окно сохранений (на слое меню — открывается и поверх него), пункты меню.</summary>
     void SetupSaves()
     {
         var snapshot = _host!.Snapshot;
@@ -85,7 +88,7 @@ public partial class Main
         }
 
         _saveDialog = new SaveLoadDialog();
-        _uiRoot.AddChild(_saveDialog);
+        _menu.GetParent().AddChild(_saveDialog);
         _saveDialog.Setup(_slots, id => id == null ? "Без страны" : CountryName(id));
         _saveDialog.SaveRequested += (name, overwrite) =>
         {
@@ -94,11 +97,35 @@ public partial class Main
         };
         _saveDialog.LoadRequested += Load;
 
+        // Под «Вернуться в игру» (он первый): «Продолжить», «Сохранить», «Загрузить».
+        _continueEntry = _menu.AddEntry("Продолжить", () =>
+        {
+            if (_slots.Latest() is { } latest)
+                Load(latest);
+        }, 1, primary: true);
+        _saveEntry = _menu.AddEntry("Сохранить", () => _saveDialog.ShowSave(DefaultSaveName()), 2);
+        _menu.AddEntry("Загрузить", () => _saveDialog.ShowLoad(), 3);
+
         if (_afterLoadMessage != null)
         {
             _toasts.Push(_afterLoadMessage);
             _afterLoadMessage = null;
         }
+    }
+
+    /// <summary>Пункты сохранений при открытии меню: «Продолжить» — при запуске, если есть что загрузить; «Сохранить» — в партии.</summary>
+    void ShowSaveEntries(bool inGame)
+    {
+        var latest = inGame ? null : _slots.Latest();
+        _continueEntry.Visible = latest != null;
+        _continueEntry.TooltipText = latest == null ? "" : $"{latest.Name}: {(latest.PlayerCountry is { } id ? CountryName(id) : "без страны")}, {Fmt.Date(latest.Date)}";
+        _saveEntry.Visible = inGame;
+    }
+
+    string DefaultSaveName()
+    {
+        var s = _host!.Snapshot;
+        return $"{(s.PlayerCountry is { } id ? CountryName(id) : "Наблюдение")}, {Fmt.Date(s.Date)}";
     }
 
     /// <summary>Каждый кадр: сообщения о записях, закончившихся в фоне.</summary>
@@ -113,9 +140,7 @@ public partial class Main
         if (_host == null || DialogOpen)
             return;
         PauseForDialog();
-        var s = _host.Snapshot;
-        var who = s.PlayerCountry is { } id ? CountryName(id) : "Наблюдение";
-        _saveDialog.ShowSave($"{who}, {Fmt.Date(s.Date)}");
+        _saveDialog.ShowSave(DefaultSaveName());
     }
 
     public void OpenLoadDialog()
@@ -172,6 +197,7 @@ public partial class Main
     void Load(SaveSlot slot)
     {
         PendingLoad = slot.Path;
+        SkipMenu = true;
         _afterLoadMessage = $"Загружено: {slot.Name} ({Fmt.Date(slot.Date)})";
         _host?.Dispose();
         _host = null;
@@ -181,7 +207,7 @@ public partial class Main
     /// <summary>F5 — быстрое сохранение, F9 — быстрая загрузка, Ctrl+S — окно «Сохранить», Ctrl+O — «Загрузить».</summary>
     bool HandleSaveKey(InputEventKey key)
     {
-        if (_host == null || DialogOpen)
+        if (_host == null || DialogOpen || MenuOpen)
             return false;
         switch (key.PhysicalKeycode)
         {
@@ -215,7 +241,15 @@ public partial class Main
         OpenLoadDialog();
         var shown = _saveDialog.Visible;
         CloseDialogs();
-        if (!shown || snapshot.Date < autos[0].Date)
+        // В меню партии — «Сохранить» и «Загрузить», «Продолжить» скрыт; окно открывается поверх меню и закрывается по Esc.
+        OpenMenu(inGame: true);
+        var menu = _saveEntry.Visible && !_continueEntry.Visible;
+        _saveDialog.ShowSave(DefaultSaveName());
+        menu &= _saveDialog.Visible && MenuOpen;
+        MenuEscape();
+        menu &= !_saveDialog.Visible && MenuOpen;
+        MenuEscape();
+        if (!shown || !menu || MenuOpen || snapshot.Date < autos[0].Date)
             return false;
         _smokeReport = report;
         _smokeLoadDate = autos[0].Date;

@@ -22,6 +22,7 @@ public partial class TopBar : GlassPanel
     public event Action? PauseToggled;
     public event Action<int>? SpeedChosen;
     public event Action? PlayerClicked;
+    public event Action? MenuRequested;
 
     public void Setup(GameData data)
     {
@@ -83,6 +84,11 @@ public partial class TopBar : GlassPanel
 
         foreach (var id in KeyStats)
             AddChip(row, id, id switch { "budget_balance_pct_gdp" => "Бюджет", "approval_pct" => "Одобрение", _ => data.Indicator(id).Name });
+
+        row.AddChild(new VSeparator());
+        var menu = new Button { Text = "Меню", FocusMode = FocusModeEnum.None, TooltipText = "Главное меню: настройки, титры, новая игра (Esc)" };
+        menu.Pressed += () => MenuRequested?.Invoke();
+        row.AddChild(menu);
     }
 
     void AddChip(HBoxContainer row, string id, string caption)
