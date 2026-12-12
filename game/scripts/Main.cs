@@ -6,6 +6,7 @@ using Politeconomy.Sim.Data;
 using Politeconomy.Sim.Engine;
 using Politeconomy.Sim.Geo;
 using Politeconomy.Sim.Model;
+using Politeconomy.Sim.Save;
 using Politeconomy.Sim.Text;
 using Politeconomy.Sim.Views;
 
@@ -106,6 +107,7 @@ public partial class Main : Node
     int _smokeEvent;
     bool _smokeEventShown;
     bool _smokeBroadcast;
+    const int SmokeAfterLoadStep = 100;
     string? _smokeTreaty;
     // В снимке только последние записи журнала, поэтому смоук-тест копит всё, что успел увидеть.
     readonly HashSet<(string Country, string Kind)> _smokeJournal = [];
@@ -142,13 +144,15 @@ public partial class Main : Node
         _map = WorldMap.From(_data.Map);
         _regionInfo = _data.Regions.Regions.ToDictionary(r => r.Id, StringComparer.Ordinal);
         _countryNames = _data.Countries.Countries.ToDictionary(c => c.Id, c => c.Name, StringComparer.Ordinal);
-        // Новая партия: мир, экономика по данным и разогрев модели (меньше секунды).
-        var start = GameSetup.NewGame(_data);
-        _host = new SimulationHost(start.Simulation, _data.Balance.Time.DaysPerSecond);
+        // Новая партия (мир, экономика по данным и разогрев модели — меньше секунды) или загрузка сохранения.
+        _host = new SimulationHost(StartSimulation(), _data.Balance.Time.DaysPerSecond);
 
         BuildMap();
         BuildInterface(theme);
+        SetupSaves();
         SetMode(_data.MapModes.Modes[0]);
+        if (_smoke && _smokeLoadDate != null)
+            _smokeStep = SmokeAfterLoadStep;
         _host.Start();
     }
 
@@ -441,6 +445,7 @@ public partial class Main : Node
 
     public override void _Process(double delta)
     {
+        DrainSaveMessages();
         if (_smoke && _host != null)
             SmokeStep(delta);
         if (_shotsDir != null && _host != null)
@@ -583,7 +588,8 @@ public partial class Main : Node
                 SetHovered(region, country);
                 break;
             case InputEventKey { Pressed: true, Echo: false } key:
-                HandleKey(key.Keycode, key.PhysicalKeycode);
+                if (!HandleSaveKey(key))
+                    HandleKey(key.Keycode, key.PhysicalKeycode);
                 break;
         }
     }
@@ -936,11 +942,19 @@ public partial class Main : Node
                     && classes is { Count: 10 } && classes.All(c => double.IsFinite(c.Satisfaction)) && appointed;
                 if (_host.Error != null)
                     GD.PrintErr(_host.Error.ToString());
-                GD.Print($"SMOKE {(ok ? "OK" : "FAIL")}: дата {snapshot.Date:yyyy-MM-dd}, стран {snapshot.Countries.Count}, " +
-                         $"регионов {_map.Regions.Count}, занято {snapshot.Occupied.Count}, инфляция в России {inflation?.Value:F2}%, " +
-                         $"удовлетворённость {snapshot.Countries["RUS"].Stat("satisfaction")?.Value:F0}, проверки {(appointed ? "все прошли" : "не прошли: " + string.Join(", ", failed))}, " +
-                         $"шаг {_host.LastStepMs:F2} мс");
-                GetTree().Quit(ok ? 0 : 1);
+                var report = $"дата {snapshot.Date:yyyy-MM-dd}, стран {snapshot.Countries.Count}, " +
+                             $"регионов {_map.Regions.Count}, занято {snapshot.Occupied.Count}, инфляция в России {inflation?.Value:F2}%, " +
+                             $"удовлетворённость {snapshot.Countries["RUS"].Stat("satisfaction")?.Value:F0}, проверки {(appointed ? "все прошли" : "не прошли: " + string.Join(", ", failed))}, " +
+                             $"шаг {_host.LastStepMs:F2} мс";
+                _smokeStep++;
+                // Последняя проверка — сохранения: загрузка перезапускает сцену, итог печатает SmokeAfterLoad.
+                if (ok && SmokeSaves(snapshot, report))
+                    break;
+                GD.Print($"SMOKE FAIL: {report}{(ok ? ", сохранения: нет автосохранения или окно не открылось" : "")}");
+                GetTree().Quit(1);
+                break;
+            case SmokeAfterLoadStep when _smokeTime > 0.5:
+                SmokeAfterLoad();
                 _smokeStep++;
                 break;
         }
@@ -1473,6 +1487,23 @@ public partial class Main : Node
                     Politeconomy.Sim.Events.EventModel.Fire(w, w["BRA"], w.Data.Events.Event("opposition_rally")! with { When = [] });
                 });
             }),
+            // Сохранения: окно «Сохранить» с именем по умолчанию и окно «Загрузить» со слотами разных видов.
+            ("80_save_dialog", () =>
+            {
+                CloseDialogs();
+                _host!.Post(w =>
+                {
+                    _slots.Save(w, SlotKind.Auto);
+                    _slots.Save(w, SlotKind.Quick);
+                    _slots.Save(w, SlotKind.Manual, "Бразилия, перед выборами");
+                });
+                OpenSaveDialog();
+            }),
+            ("81_load_dialog", () =>
+            {
+                CloseDialogs();
+                OpenLoadDialog();
+            }),
         };
         if (_shotStep > 0)
         {
@@ -1684,7 +1715,8 @@ public partial class Main : Node
     }
 
     bool DialogOpen => _resultsDialog.Visible || _coalitionDialog.Visible || _defeatDialog.Visible || _summaryDialog.Visible || _confirmDialog.Visible
-                       || _debateDialog.Visible || _protestDialog.Visible || _projectDialog.Visible || _eventDialog.Visible || _broadcastDialog.Visible || _newspaper.Visible;
+                       || _debateDialog.Visible || _protestDialog.Visible || _projectDialog.Visible || _eventDialog.Visible || _broadcastDialog.Visible || _newspaper.Visible
+                       || _saveDialog.Visible;
 
     /// <summary>Дипломатическое действие игрока: выполняется в потоке модели.</summary>
     void PostDiplomacy(string partner, string action) => _host!.Post(w =>
@@ -1858,6 +1890,7 @@ public partial class Main : Node
         _projectDialog.Visible = false;
         _broadcastDialog.Visible = false;
         _newspaper.Visible = false;
+        _saveDialog.Visible = false;
     }
 
     /// <summary>Открыть газету страны игрока на последнем номере (кнопка «Газета», клавиша K). Сама газета не всплывает.</summary>

@@ -68,6 +68,21 @@ public static class SaveGame
         JsonSerializer.Serialize(gzip, Capture(world), SaveJsonContext.Default.SaveState);
     }
 
+    /// <summary>Состояние мира в несжатом JSON. Быстрая часть сохранения: её нужно делать в потоке симуляции.</summary>
+    public static byte[] Serialize(World world) =>
+        JsonSerializer.SerializeToUtf8Bytes(Capture(world), SaveJsonContext.Default.SaveState);
+
+    /// <summary>Сжать JSON из <see cref="Serialize"/> и записать в файл (через временный — файл не бывает записан наполовину). Можно в любом потоке.</summary>
+    public static void WriteSerialized(byte[] json, string path)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
+        var temp = path + ".tmp";
+        using (var file = File.Create(temp))
+        using (var gzip = new GZipStream(file, CompressionLevel.Optimal))
+            gzip.Write(json);
+        File.Move(temp, path, overwrite: true);
+    }
+
     public static void Write(World world, string path)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
