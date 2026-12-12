@@ -915,6 +915,10 @@ public partial class Main : Node
             case 2 when _smokeTime > 3 && (_host!.Snapshot.Date >= _data.Scenario.StartDate.AddMonths(2) || _smokeTime > 20):
                 // Экономика должна прожить хотя бы два месяца: показатели пересчитаны моделью и с разбором «почему».
                 var snapshot = _host!.Snapshot;
+                // Журнал свежего снимка: в _Process он собирается уже после шага дымового теста, и запись дня, когда
+                // проверка началась (например, начало кампании 1 марта), иначе не попала бы в проверки.
+                foreach (var entry in snapshot.Journal)
+                    _smokeJournal.Add((entry.Country, entry.Kind));
                 OpenDiplomacy("UKR");
                 OpenDiplomacy(null, "wars");
                 CloseScreens();
