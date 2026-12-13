@@ -15,15 +15,30 @@ public static partial class DiplomacyModel
         if (world.Diplomacy is not { } d || value == 0)
             return;
         Ensure(world);
-        IEnumerable<string> targets = with switch
+        var targets = new List<string>();
+        if (with == "partner")
         {
-            "partner" => partner != null && world.ById(partner) is not null ? [partner] : [],
-            "neighbors" => world.Countries.Select(c => c.Id).Where(id => d.Neighbors.Contains(WorldDiplomacy.Key(country, id))),
-            // Место по мощи — из показателя страны (он сохраняется): кэш мощи после загрузки пуст до начала месяца.
-            "powers" => world.Countries.Where(c => c.Stats.GetValueOrDefault("power_rank")?.Value <= 5).Select(c => c.Id),
-            _ => world.Countries.Select(c => c.Id),
-        };
-        foreach (var target in targets.Where(t => t != country).OrderBy(t => t, StringComparer.Ordinal).ToList())
+            if (partner != null && world.ById(partner) is not null)
+                targets.Add(partner);
+        }
+        else
+        {
+            var keys = d.PairKeys();
+            var ci = d.Index[country];
+            for (var i = 0; i < d.Ids.Length; i++)
+                if (with switch
+                    {
+                        "neighbors" => i != ci && d.Neighbors.Contains(keys[ci * d.Ids.Length + i]),
+                        // Место по мощи — из показателя страны (он сохраняется): кэш мощи после загрузки пуст до начала месяца.
+                        "powers" => world.Countries[i].Stats.GetValueOrDefault("power_rank")?.Value <= 5,
+                        _ => true,
+                    })
+                    targets.Add(d.Ids[i]);
+        }
+        targets.RemoveAll(t => t == country);
+        // Порядок записи в память — по алфавиту кодов (ключи стран разные, поэтому неустойчивая сортировка даёт тот же порядок).
+        targets.Sort(StringComparer.Ordinal);
+        foreach (var target in targets)
             Remember(world, country, target, value);
         // Отношения всегда должны совпадать с памятью о событиях: после загрузки они пересчитываются из неё заново.
         if (country == world.PlayerCountry)

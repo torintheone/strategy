@@ -48,7 +48,7 @@ public static class EducationModel
     public static double Spending(World world, Country country)
     {
         var items = world.Data.Budget.Spending;
-        var k = items.ToList().FindIndex(s => s.Id == "education");
+        var k = items.FindIndex(s => s.Id == "education");
         var e = world.Economy![country.Id];
         return k < 0 || k >= e.SpendingPlan.Length ? 0.045 : Math.Max(0, e.SpendingPlan[k] + LawModel.Effect(world, country.Id, "spending.education") / 100);
     }

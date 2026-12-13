@@ -74,6 +74,81 @@ public sealed class WorldDiplomacy
 
     public CountryDiplomacy this[string country] => Countries[country];
 
+    [JsonIgnore] string[] _pairKeys = [];
+    [JsonIgnore] string[] _pairKeysFor = [];
+
+    /// <summary>Ключи пар (<see cref="Key"/>) по индексам Ids: [i × n + j]. Строятся один раз — пересчёт отношений не склеивает строки.</summary>
+    public string[] PairKeys()
+    {
+        if (ReferenceEquals(_pairKeysFor, Ids))
+            return _pairKeys;
+        var n = Ids.Length;
+        var keys = new string[n * n];
+        for (var i = 0; i < n; i++)
+            for (var j = 0; j < n; j++)
+                keys[i * n + j] = i == j ? "" : Key(Ids[i], Ids[j]);
+        (_pairKeys, _pairKeysFor) = (keys, Ids);
+        return keys;
+    }
+
+    [JsonIgnore] bool[] _neighbors = [];
+    [JsonIgnore] HashSet<string>? _neighborsFor;
+
+    /// <summary>Соседство по индексам Ids: [i × n + j] — то же, что <see cref="Neighbors"/>, без поиска строк.</summary>
+    public bool[] NeighborMatrix()
+    {
+        if (ReferenceEquals(_neighborsFor, Neighbors) && _neighbors.Length == Ids.Length * Ids.Length)
+            return _neighbors;
+        var keys = PairKeys();
+        var matrix = new bool[keys.Length];
+        for (var k = 0; k < keys.Length; k++)
+            matrix[k] = keys[k].Length > 0 && Neighbors.Contains(keys[k]);
+        (_neighbors, _neighborsFor) = (matrix, Neighbors);
+        return matrix;
+    }
+
+    [JsonIgnore] int[][] _neighborLists = [];
+    [JsonIgnore] HashSet<string>? _neighborListsFor;
+
+    /// <summary>Соседи страны с индексом ci — индексы по возрастанию.</summary>
+    public int[] NeighborList(int ci)
+    {
+        if (!ReferenceEquals(_neighborListsFor, Neighbors) || _neighborLists.Length != Ids.Length)
+        {
+            var matrix = NeighborMatrix();
+            var n = Ids.Length;
+            _neighborLists = Enumerable.Range(0, n).Select(i => Enumerable.Range(0, n).Where(j => matrix[i * n + j]).ToArray()).ToArray();
+            _neighborListsFor = Neighbors;
+        }
+        return _neighborLists[ci];
+    }
+
+    [JsonIgnore] (double[] Row, int[] Order)[] _tradeOrder = [];
+
+    /// <summary>
+    /// Другие страны по убыванию доли в торговле страны ci (строка <see cref="Trade"/>), при равной доле — в порядке
+    /// Ids. Кэш по строке: торговлю пересчитывают новыми массивами, но чаще всего с теми же числами — тогда порядок прежний.
+    /// </summary>
+    public int[] TradeOrder(int ci)
+    {
+        var row = Trade[ci];
+        if (_tradeOrder.Length != Ids.Length)
+            _tradeOrder = new (double[], int[])[Ids.Length];
+        if (_tradeOrder[ci] is { Row: { } cached, Order: { } known } && (ReferenceEquals(cached, row) || cached.AsSpan().SequenceEqual(row)))
+        {
+            _tradeOrder[ci].Row = row;
+            return known;
+        }
+        var order = new int[Ids.Length - 1];
+        for (int oi = 0, k = 0; oi < Ids.Length; oi++)
+            if (oi != ci)
+                order[k++] = oi;
+        // Устойчивая сортировка (OrderBy): при равной доле первой идёт страна, что раньше в списке.
+        order = order.OrderByDescending(oi => row[oi]).ToArray();
+        _tradeOrder[ci] = (row, order);
+        return order;
+    }
+
     public static string Key(string a, string b) => string.CompareOrdinal(a, b) < 0 ? a + "|" + b : b + "|" + a;
 }
 

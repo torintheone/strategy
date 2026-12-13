@@ -135,7 +135,7 @@ public static class InfrastructureModel
         for (var i = 0; i < c.Cut.Length; i++)
             c.Cut[i] = Math.Min(b.CutMax, c.Cut[i]);
 
-        var water = types.ToList().FindIndex(x => x.Id == "water");
+        var water = types.FindIndex(x => x.Id == "water");
         c.Effects["disease_burden"] = water >= 0 ? b.WaterHealth * (1 - c.Coverage[water]) : 0;
         Publish(world, country, c);
     }
@@ -217,13 +217,13 @@ public static class InfrastructureModel
         p.Done = true;
         if (record.Plant != null && world.Energy?.Countries.GetValueOrDefault(country.Id) is { } energy)
         {
-            var t = world.Data.Energy.Plants.ToList().FindIndex(x => x.Id == record.Plant);
+            var t = world.Data.Energy.Plants.FindIndex(x => x.Id == record.Plant);
             if (t >= 0 && t < energy.Capacity.Length)
                 energy.Capacity[t] += p.Amount;
         }
         else if (record.Type != null)
         {
-            var t = world.Data.Infrastructure.Types.ToList().FindIndex(x => x.Id == record.Type);
+            var t = world.Data.Infrastructure.Types.FindIndex(x => x.Id == record.Type);
             if (record.Kind == "repair")
                 c.Condition[t] = Math.Min(1, c.Condition[t] + p.Amount);
             else
@@ -264,7 +264,7 @@ public static class InfrastructureModel
         string effect;
         if (record.Plant != null)
         {
-            var t = data.Energy.Plants.ToList().FindIndex(x => x.Id == record.Plant);
+            var t = data.Energy.Plants.FindIndex(x => x.Id == record.Plant);
             var plant = data.Energy.Plants[t];
             var energy = world.Energy![country.Id];
             var need = energy.Demand * (1 - energy.ImportShare);
@@ -281,7 +281,7 @@ public static class InfrastructureModel
         }
         else
         {
-            var t = data.Infrastructure.Types.ToList().FindIndex(x => x.Id == record.Type);
+            var t = data.Infrastructure.Types.FindIndex(x => x.Id == record.Type);
             var type = data.Infrastructure.Types[t];
             var c = world.Infrastructure![country.Id];
             var repair = record.Kind == "repair";
@@ -351,7 +351,7 @@ public static class InfrastructureModel
     /// <summary>Расходы бюджета на статью (доля ВВП): план плюс поправки законов, без денег программ и строек игрока.</summary>
     static double Spending(World world, Country country, string item, CountryInfrastructure c)
     {
-        var k = world.Data.Budget.Spending.ToList().FindIndex(s => s.Id == item);
+        var k = world.Data.Budget.Spending.FindIndex(s => s.Id == item);
         var e = world.Economy![country.Id];
         var programs = world.Programs?.Countries.GetValueOrDefault(country.Id)?.Effects.GetValueOrDefault("spending." + item) ?? 0;
         var projects = c.Effects.GetValueOrDefault("spending." + item);

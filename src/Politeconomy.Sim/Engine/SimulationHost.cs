@@ -39,6 +39,9 @@ public sealed class SimulationHost : IDisposable
     /// <summary>Сколько миллисекунд занял последний игровой день (для отладки производительности).</summary>
     public double LastStepMs { get; private set; }
 
+    /// <summary>Сколько миллисекунд занял последний месячный шаг (1-е число, ТЗ: не дольше 200 мс).</summary>
+    public double LastMonthMs { get; private set; }
+
     /// <summary>Ошибка, остановившая поток симуляции, если она случилась.</summary>
     public Exception? Error { get; private set; }
 
@@ -94,6 +97,8 @@ public sealed class SimulationHost : IDisposable
                     var started = clock.Elapsed.TotalMilliseconds;
                     _simulation.StepDay();
                     LastStepMs = clock.Elapsed.TotalMilliseconds - started;
+                    if (_simulation.World.Date.Day == 1)
+                        LastMonthMs = LastStepMs;
                     AfterDay?.Invoke(_simulation.World);
                     debt -= 1;
                     stepped = true;

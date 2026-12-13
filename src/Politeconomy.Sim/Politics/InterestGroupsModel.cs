@@ -39,6 +39,12 @@ public static class InterestGroupsModel
             CheckDemands(world, country, p);
         var influence = Influence(world, country, s);
         var player = world.PlayerCountry == country.Id;
+        // Законы, изменённые с начала игры: у остальных вклад ровно 0, и сумма по ним не меняется (так в 10 раз быстрее).
+        var changed = new List<(string Law, string Now, string Start)>();
+        if (laws != null)
+            foreach (var l in data.Laws.Laws)
+                if (laws.Current[l.Id] is var now && laws.Start[l.Id] is var start && now != start)
+                    changed.Add((l.Id, now, start));
         for (var i = 0; i < records.Count && i < p.Groups.Count; i++)
         {
             var r = records[i];
@@ -56,8 +62,10 @@ public static class InterestGroupsModel
             for (var k = 0; k < weights.Length; k++)
                 satisfaction += weights[k] * s.Satisfaction[k];
             g.FromClasses = b.ClassWeight * (satisfaction - 50);
-            g.FromLaws = laws == null ? 0
-                : Math.Clamp(b.LawWeight * data.Laws.Laws.Sum(l => r.LawAttitude(l.Id, laws.Current[l.Id]) - r.LawAttitude(l.Id, laws.Start[l.Id])), -b.LawCap, b.LawCap);
+            var fromLaws = 0.0;
+            foreach (var (law, now, start) in changed)
+                fromLaws += r.LawAttitude(law, now) - r.LawAttitude(law, start);
+            g.FromLaws = laws == null ? 0 : Math.Clamp(b.LawWeight * fromLaws, -b.LawCap, b.LawCap);
             g.FromBudget = Budget(world, country, p, r, b);
             g.FromGovernment = Align(world, p, g, b);
             g.FromRepression = r.Repression * p.Security.Repression;
@@ -162,12 +170,26 @@ public static class InterestGroupsModel
         return value;
     }
 
-    /// <summary>Насколько группе лучше (больше нуля) или хуже от смены варианта закона from → to.</summary>
-    public static double Stance(GameData data, InterestGroupRecord r, LawRecord law, string from, string to)
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<InterestGroupRecord, Dictionary<(string Law, string Variant), double>> Attitudes = new();
+
+    /// <summary>
+    /// Отношение группы к варианту закона с её долями классов (<see cref="ClassWeights"/>). Зависит только от данных,
+    /// поэтому считается один раз: им пользуются требования групп, лоббирование и ИИ каждый месяц.
+    /// </summary>
+    static double Attitude(GameData data, InterestGroupRecord r, LawRecord law, string variant)
     {
-        var w = ClassWeights(data, r);
-        return Attitude(data, r, w, law, to) - Attitude(data, r, w, law, from);
+        var cache = Attitudes.GetValue(r, _ => new Dictionary<(string, string), double>());
+        lock (cache)
+        {
+            if (!cache.TryGetValue((law.Id, variant), out var value))
+                cache[(law.Id, variant)] = value = Attitude(data, r, ClassWeights(data, r), law, variant);
+            return value;
+        }
     }
+
+    /// <summary>Насколько группе лучше (больше нуля) или хуже от смены варианта закона from → to.</summary>
+    public static double Stance(GameData data, InterestGroupRecord r, LawRecord law, string from, string to) =>
+        Attitude(data, r, law, to) - Attitude(data, r, law, from);
 
     /// <summary>
     /// Лоббирование законопроекта: сдвиг одобрения в парламенте = LobbyWeight × Σ влияние группы ×
@@ -311,7 +333,6 @@ public static class InterestGroupsModel
         {
             var r = records[i];
             var g = p.Groups[i];
-            var weights = ClassWeights(data, r);
             var missing = b.LawDemands - g.Demands.Count(d => d.Kind == "law");
             if (laws != null && missing > 0)
             {
@@ -319,9 +340,9 @@ public static class InterestGroupsModel
                     .Where(l => g.Demands.All(d => d.Target != l.Id) && laws.Bills.All(x => x.Law != l.Id))
                     .Select(l =>
                     {
-                        var now = Attitude(data, r, weights, l, laws.Current[l.Id]);
+                        var now = Attitude(data, r, l, laws.Current[l.Id]);
                         var best = l.Variants.Where(v => v.Id != laws.Current[l.Id])
-                            .Select(v => (Variant: v.Id, Gain: Attitude(data, r, weights, l, v.Id) - now))
+                            .Select(v => (Variant: v.Id, Gain: Attitude(data, r, l, v.Id) - now))
                             .OrderByDescending(x => x.Gain).ThenBy(x => x.Variant, StringComparer.Ordinal).FirstOrDefault();
                         return (Law: l.Id, best.Variant, best.Gain);
                     })

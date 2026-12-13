@@ -250,7 +250,7 @@ public sealed record PoliticsSnapshot(
             var demands = g.Demands.Select(d => new DemandSnapshot(d.Kind, d.Target, d.Variant, d.Level, d.Since, InterestGroupsModel.Describe(data, d),
                 d.Kind switch
                 {
-                    "spending" when e != null && data.Budget.Spending.ToList().FindIndex(s => s.Id == d.Target) is var k && k >= 0 && k < e.SpendingPlan.Length
+                    "spending" when e != null && data.Budget.Spending.FindIndex(s => s.Id == d.Target) is var k && k >= 0 && k < e.SpendingPlan.Length
                         => e.SpendingPlan[k],
                     "deficit" => double.IsFinite(balance) ? -balance : 0,
                     _ => 0,

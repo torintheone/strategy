@@ -63,7 +63,7 @@ public static class WarModel
     static double DefenseUsd(World world, string id)
     {
         var e = world.Economy![id];
-        var k = world.Data.Budget.Spending.ToList().FindIndex(s => s.Id == "defense");
+        var k = world.Data.Budget.Spending.FindIndex(s => s.Id == "defense");
         if (k < 0 || e.ExchangeRate <= 0)
             return 0;
         var nominal = k < e.Spending.Length && e.Spending[k] > 0 ? e.Spending[k] : e.SpendingPlan[k] * e.NominalGdp;

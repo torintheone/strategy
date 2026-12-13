@@ -176,7 +176,7 @@ public static class ScienceModel
     /// </summary>
     public static double Government(World world, Country country, CountryScience? c)
     {
-        var k = world.Data.Budget.Spending.ToList().FindIndex(s => s.Id == "science");
+        var k = world.Data.Budget.Spending.FindIndex(s => s.Id == "science");
         var e = world.Economy![country.Id];
         var programs = (world.Programs?.Countries.GetValueOrDefault(country.Id)?.Effects.GetValueOrDefault("spending.science") ?? 0)
                        + (world.Infrastructure?.Countries.GetValueOrDefault(country.Id)?.Effects.GetValueOrDefault("spending.science") ?? 0);
@@ -290,7 +290,7 @@ public static class ScienceModel
     {
         if (world.PlayerCountry != countryId || world.Science?.Countries.GetValueOrDefault(countryId) is not { } c)
             return false;
-        var k = world.Data.Science.Branches.ToList().FindIndex(x => x.Id == branch);
+        var k = world.Data.Science.Branches.FindIndex(x => x.Id == branch);
         if (k < 0)
             return false;
         var a = c.Allocation;

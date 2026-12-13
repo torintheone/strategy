@@ -136,12 +136,13 @@ public static partial class DiplomacyModel
         var b = world.Data.DiplomacyBalance;
         var n = d.Ids.Length;
         int Pair(int i, int j) => i < j ? i * n + j : j * n + i;
-        var cut = new Dictionary<int, double>();
+        // Плотные массивы по парам, а не словари: внутренний цикл ниже проходит все 39 тыс. пар (ТЗ: месячный шаг ≤ 200 мс).
+        var cut = new double[n * n];
         var directed = new Dictionary<int, double>();
         void Cut(int by, int target, double value)
         {
             var k = Pair(by, target);
-            cut[k] = Math.Max(cut.GetValueOrDefault(k), value);
+            cut[k] = Math.Max(cut[k], value);
             var dk = by * n + target;
             directed[dk] = Math.Max(directed.GetValueOrDefault(dk), value / b.SanctionFull);
         }
@@ -153,7 +154,7 @@ public static partial class DiplomacyModel
                 for (var i = 0; i < n; i++)
                     if (i != j && world[d.Ids[i]].Info.UnMember)
                         Cut(i, j, b.SanctionPartial);
-        var boost = new Dictionary<int, double>();
+        var boost = new double[n * n];
         foreach (var (bloc, members) in setting.Blocs)
         {
             if (bloc.Trade <= 0)
@@ -163,13 +164,13 @@ public static partial class DiplomacyModel
                 for (var y = x + 1; y < idx.Length; y++)
                 {
                     var k = Pair(idx[x], idx[y]);
-                    boost[k] = Math.Max(boost.GetValueOrDefault(k), bloc.Trade);
+                    boost[k] = Math.Max(boost[k], bloc.Trade);
                 }
         }
-        var free = new HashSet<int>();
+        var free = new bool[n * n];
         foreach (var (a, c) in setting.FreeTrade)
             if (d.Index.TryGetValue(a, out var i) && d.Index.TryGetValue(c, out var j))
-                free.Add(Pair(i, j));
+                free[Pair(i, j)] = true;
 
         var gdp = StartGdp(world, d);
         var world0 = gdp.Sum();
@@ -188,7 +189,7 @@ public static partial class DiplomacyModel
                 if (i == j)
                     continue;
                 var k = Pair(i, j);
-                var m = (1 - cut.GetValueOrDefault(k)) * (1 + boost.GetValueOrDefault(k)) * (free.Contains(k) ? 1 + b.FreeTrade : 1);
+                var m = (1 - cut[k]) * (1 + boost[k]) * (free[k] ? 1 + b.FreeTrade : 1);
                 row[j] = d.Gravity[i][j] * m;
                 sum += row[j];
                 raw += d.Gravity[i][j];
@@ -306,22 +307,33 @@ public static partial class DiplomacyModel
         var regimes = d.Ids.Select(id => d.Stances[id].Regime).ToArray();
         var positions = d.Ids.Select(id => d.Stances[id].Position).ToArray();
         d.Version++;
+        // Договоры по парам; при пересчёте нескольких стран — только их договоры (порядок слагаемых в паре тот же).
+        var involved = only?.Select(k => d.Ids[k]).ToHashSet(StringComparer.Ordinal);
+        var bonus = world.Data.Diplomacy.Treaties.GroupBy(r => r.Id).ToDictionary(g => g.Key, g => g.First().Relations, StringComparer.Ordinal);
         var treaties = new Dictionary<string, double>(StringComparer.Ordinal);
         foreach (var t in d.Treaties)
         {
+            if (involved != null && !involved.Contains(t.A) && !involved.Contains(t.B))
+                continue;
             var key = WorldDiplomacy.Key(t.A, t.B);
-            treaties[key] = treaties.GetValueOrDefault(key) + (world.Data.Diplomacy.Treaties.FirstOrDefault(r => r.Id == t.Type)?.Relations ?? 0);
+            treaties[key] = treaties.GetValueOrDefault(key) + bonus.GetValueOrDefault(t.Type);
         }
+        var keys = d.PairKeys();
+        // Полный пересчёт: словари по парам раскладываются в плотные массивы один раз, а не ищутся 19,5 тыс. раз
+        // (ТЗ: месячный шаг ≤ 200 мс). Слагаемые и их порядок те же — числа совпадают до бита.
+        var dense = only == null ? new PairTerms(d, treaties) : null;
         void Pair(int i, int j)
         {
-            var key = WorldDiplomacy.Key(d.Ids[i], d.Ids[j]);
-            var ties = d.Ties.GetValueOrDefault(key);
+            var key = keys[i * n + j];
+            var p = i * n + j;
+            var ties = dense != null ? (dense.Blocs[p], dense.Sanctions[p]) : d.Ties.GetValueOrDefault(key);
             var value = bal.TradeRelations * Math.Sqrt(Math.Max(d.Trade[i][j], d.Trade[j][i]))
                         + Regime(bal, regimes[i], regimes[j])
                         + (positions[i] is { } pa && positions[j] is { } pb ? Ideology(bal, pa, pb) : 0)
-                        + (d.Neighbors.Contains(key) ? bal.Neighbors : 0)
-                        + d.History.GetValueOrDefault(key) + treaties.GetValueOrDefault(key) + d.Memory.GetValueOrDefault(key)
-                        + ties.Blocs + ties.Sanctions;
+                        + ((dense?.Neighbors[p] ?? d.Neighbors.Contains(key)) ? bal.Neighbors : 0)
+                        + (dense?.History[p] ?? d.History.GetValueOrDefault(key)) + (dense?.Treaties[p] ?? treaties.GetValueOrDefault(key))
+                        + (dense?.Memory[p] ?? d.Memory.GetValueOrDefault(key))
+                        + ties.Item1 + ties.Item2;
             d.Relations[i][j] = d.Relations[j][i] = Math.Clamp(value, -100, 100);
         }
         if (only == null)
@@ -336,6 +348,43 @@ public static partial class DiplomacyModel
             for (var j = 0; j < n; j++)
                 if (j != k)
                     Pair(Math.Min(k, j), Math.Max(k, j));
+    }
+
+    /// <summary>Слагаемые отношений из словарей по парам — плотными массивами [i × n + j] (обе половины матрицы).</summary>
+    sealed class PairTerms
+    {
+        public readonly double[] History, Treaties, Memory, Blocs, Sanctions;
+        public readonly bool[] Neighbors;
+
+        public PairTerms(WorldDiplomacy d, Dictionary<string, double> treaties)
+        {
+            var n = d.Ids.Length;
+            (History, Treaties, Memory, Blocs, Sanctions, Neighbors) =
+                (new double[n * n], new double[n * n], new double[n * n], new double[n * n], new double[n * n], new bool[n * n]);
+            foreach (var (key, v) in d.History) Set(d, key, History, v);
+            foreach (var (key, v) in treaties) Set(d, key, Treaties, v);
+            foreach (var (key, v) in d.Memory) Set(d, key, Memory, v);
+            foreach (var (key, v) in d.Ties)
+            {
+                Set(d, key, Blocs, v.Blocs);
+                Set(d, key, Sanctions, v.Sanctions);
+            }
+            foreach (var key in d.Neighbors)
+                if (Indices(d, key) is var (i, j))
+                    Neighbors[i * n + j] = Neighbors[j * n + i] = true;
+        }
+
+        static void Set(WorldDiplomacy d, string key, double[] into, double value)
+        {
+            if (Indices(d, key) is var (i, j))
+                into[i * d.Ids.Length + j] = into[j * d.Ids.Length + i] = value;
+        }
+
+        static (int, int)? Indices(WorldDiplomacy d, string key)
+        {
+            var bar = key.IndexOf('|');
+            return bar > 0 && d.Index.TryGetValue(key[..bar], out var i) && d.Index.TryGetValue(key[(bar + 1)..], out var j) && i != j ? (i, j) : null;
+        }
     }
 
     static double Regime(DiplomacyBalance bal, Regime a, Regime b) =>
@@ -526,7 +575,7 @@ public static partial class DiplomacyModel
         world.Diplomacy?.Treaties.Where(t => t.Type == "science" && t.Involves(country)).Select(t => t.Other(country)) ?? [];
 
     public static bool HasTreaty(World world, string a, string b, string type) =>
-        world.Diplomacy?.Treaties.Any(t => t.Type == type && WorldDiplomacy.Key(t.A, t.B) == WorldDiplomacy.Key(a, b)) == true;
+        world.Diplomacy?.Treaties.Any(t => t.Type == type && ((t.A == a && t.B == b) || (t.A == b && t.B == a))) == true;
 
     /// <summary>
     /// Что мешает договору независимо от отношений: такого договора нет, он уже действует, у сторон нет нефти и газа
