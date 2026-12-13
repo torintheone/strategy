@@ -37,7 +37,7 @@ public partial class Main
 
     /// <summary>
     /// Музыка и звуки в дымовом тесте (звуковой карты в CI нет — проверяется выбор): у России в войне звучит тема войны,
-    /// в меню — тема меню; все звуки игры есть файлами и проигрываются; нажатие кнопки щёлкает.
+    /// и играет одна из её записей, в меню — тема меню; все звуки игры есть файлами и проигрываются; нажатие кнопки щёлкает.
     /// </summary>
     bool SmokeAudio(WorldSnapshot snapshot)
     {
@@ -53,6 +53,6 @@ public partial class Main
         var clicked = _sounds.Played == before + 1 && _sounds.Last == Sounds.Click;
         button.QueueFree();
         Godot.GD.Print($"Музыка: настроение {mood}, запись {_music.Track ?? "нет файла"}, смен {_music.MoodChanges}; звуков {_sounds.Played}");
-        return mood == MusicMoods.War && menu && _music.Mood == MusicMoods.War && sounds && clicked;
+        return mood == MusicMoods.War && menu && _music.Mood == MusicMoods.War && _music.Track != null && sounds && clicked;
     }
 }

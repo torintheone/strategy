@@ -80,6 +80,7 @@ public class AudioTests
             Assert.Contains(t.Title, credits);
             Assert.Contains($"game/audio/music/{t.Id}.ogg", licenses);
             Assert.Contains(t.Source, licenses);
+            Assert.True(File.Exists(Path.Combine(TestData.Game.Directory, "..", "game", "audio", "music", t.Id + ".ogg")), t.Id);
         }
         foreach (var id in Sounds.Used)
             Assert.True(File.Exists(Path.Combine(TestData.Game.Directory, "..", "game", "audio", "sfx", id + ".ogg")), id);
