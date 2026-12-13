@@ -125,4 +125,14 @@ public partial class Main
         _scenarioResult.Visible = false;
         return picked && fallback && started && result;
     }
+
+    /// <summary>Дымовая проверка части 9.4: «разумный игрок» за Грецию сразу отвечает на панику на рынке долга, в «удвоении» есть Кот-д'Ивуар.</summary>
+    bool SmokeScenarioBot()
+    {
+        var world = Politeconomy.Sim.GameSetup.NewGame(_data).Simulation.World;
+        var started = ScenarioModel.Start(world, "debt_crisis", "GRC") && world.Events!["GRC"].Pending.Count > 0;
+        ScenarioBot.Day(world);
+        return started && world.Events!["GRC"].Pending.Count == 0 && world.Goal is { Active: true }
+               && _data.Scenarios.Scenario("double_gdp")!.Countries.Contains("CIV");
+    }
 }
