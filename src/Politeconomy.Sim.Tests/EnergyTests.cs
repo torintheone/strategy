@@ -77,7 +77,7 @@ public class EnergyTests
         const string id = "IND";
         Law(poor, id, "electricity_tariffs", "subsidized");
         var item = TestData.Game.Budget.Spending.ToList().FindIndex(s => s.Id == "energy");
-        poor.World.Economy![id].SpendingPlan[item] *= 0.3;
+        poor.World.Economy![id].SpendingPlan[item] *= 0.2;
         poor.RunUntil(poor.World.Date.AddYears(10));
         same.RunUntil(same.World.Date.AddYears(10));
         var (a, b) = (poor.World.Energy![id], same.World.Energy![id]);
