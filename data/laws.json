@@ -2913,6 +2913,2208 @@
      "authoritarian": "dependent"
     }
    }
+  },
+  {
+   "id": "antitrust",
+   "group": "economy",
+   "name": "Антимонопольная политика",
+   "post": "economy",
+   "description": "Как строго государство не даёт крупным компаниям захватывать рынки.",
+   "drafting_months": 4,
+   "transition_months": 12,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "weak",
+     "name": "Слабая",
+     "description": "Крупные компании скупают конкурентов и диктуют цены.",
+     "effects": {
+      "capitalist_take": 0.03,
+      "small_business": -0.08,
+      "potential_growth": -0.05,
+      "index.corruption": 2
+     },
+     "attitudes": {
+      "capitalists": 2,
+      "small_business": -2,
+      "professionals": -1
+     }
+    },
+    {
+     "id": "standard",
+     "name": "Обычная",
+     "description": "Крупные слияния проверяют, явный сговор наказывают.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "strict",
+     "name": "Жёсткая",
+     "description": "Монополии дробят, сговор о ценах карают большими штрафами.",
+     "effects": {
+      "capitalist_take": -0.04,
+      "small_business": 0.1,
+      "potential_growth": 0.05,
+      "spending.administration": 0.05,
+      "index.corruption": -1
+     },
+     "attitudes": {
+      "capitalists": -3,
+      "small_business": 2,
+      "professionals": 1,
+      "clerks": 1
+     }
+    }
+   ],
+   "start": {
+    "default": "standard",
+    "income": {
+     "low": "weak"
+    }
+   }
+  },
+  {
+   "id": "land_ownership",
+   "group": "economy",
+   "name": "Собственность на землю",
+   "post": "agriculture",
+   "description": "Кто может владеть сельской землёй и продавать её.",
+   "drafting_months": 5,
+   "transition_months": 24,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "state",
+     "name": "Земля у государства",
+     "description": "Землю не продают, а дают в аренду. Крестьяне не могут заложить её в банке.",
+     "effects": {
+      "potential_growth": -0.08,
+      "revenue.other": 0.05,
+      "index.corruption": 3
+     },
+     "attitudes": {
+      "farmers": -1,
+      "officials": 2,
+      "capitalists": -1
+     }
+    },
+    {
+     "id": "citizens",
+     "name": "Только гражданам",
+     "description": "Землю можно купить и продать, но только гражданам страны.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "free",
+     "name": "Свободный рынок земли",
+     "description": "Землю покупают все, включая иностранцев. Агрохолдинги скупают поля.",
+     "effects": {
+      "potential_growth": 0.04,
+      "foreign_profit": 0.02,
+      "capitalist_take": 0.02
+     },
+     "attitudes": {
+      "farmers": -2,
+      "capitalists": 2,
+      "pensioners": -1
+     }
+    }
+   ],
+   "start": {
+    "default": "citizens",
+    "countries": {
+     "CHN": "state",
+     "VNM": "state",
+     "LAO": "state",
+     "CUB": "state",
+     "PRK": "state",
+     "ETH": "state",
+     "MMR": "state",
+     "TKM": "state",
+     "UZB": "state",
+     "BLR": "state",
+     "USA": "free",
+     "GBR": "free",
+     "NLD": "free",
+     "AUS": "free",
+     "NZL": "free"
+    }
+   }
+  },
+  {
+   "id": "temporary_contracts",
+   "group": "labor",
+   "name": "Срочные договоры",
+   "post": "labor",
+   "description": "Можно ли нанимать людей на время, без постоянного договора.",
+   "drafting_months": 3,
+   "transition_months": 6,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "banned",
+     "name": "Почти запрещены",
+     "description": "Только постоянные договоры. Работникам спокойнее, но нанимать боятся.",
+     "effects": {
+      "natural_unemployment": 0.3,
+      "unemployment_fear": -0.1,
+      "potential_growth": -0.03
+     },
+     "attitudes": {
+      "skilled": 1,
+      "clerks": 1,
+      "unskilled": 1,
+      "small_business": -2,
+      "capitalists": -1,
+      "unemployed": -1
+     }
+    },
+    {
+     "id": "limited",
+     "name": "Ограничены",
+     "description": "Срочный договор — не дольше пары лет, потом постоянный.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "free",
+     "name": "Свободны",
+     "description": "Нанимают на любой срок: работу найти легче, удержать — труднее.",
+     "effects": {
+      "natural_unemployment": -0.3,
+      "unemployment_fear": 0.15,
+      "small_business": 0.04
+     },
+     "attitudes": {
+      "small_business": 2,
+      "capitalists": 2,
+      "unemployed": 1,
+      "skilled": -1,
+      "unskilled": -2,
+      "clerks": -1
+     }
+    }
+   ],
+   "start": {
+    "default": "limited",
+    "income": {
+     "low": "free"
+    }
+   }
+  },
+  {
+   "id": "labor_safety",
+   "group": "labor",
+   "name": "Охрана труда",
+   "post": "labor",
+   "description": "Насколько строго проверяют безопасность на заводах, стройках и шахтах.",
+   "drafting_months": 3,
+   "transition_months": 12,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "lax",
+     "name": "Слабая",
+     "description": "Проверок мало: дешевле для хозяев, опаснее для рабочих.",
+     "effects": {
+      "potential_growth": 0.03,
+      "life_expectancy": -0.3,
+      "disease_burden": 0.03,
+      "index.corruption": 1
+     },
+     "attitudes": {
+      "capitalists": 1,
+      "small_business": 1,
+      "unskilled": -2,
+      "skilled": -2
+     }
+    },
+    {
+     "id": "standard",
+     "name": "Обычная",
+     "description": "Инспекция есть, грубые нарушения наказывают.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "strict",
+     "name": "Строгая",
+     "description": "Частые проверки и большие штрафы: травм меньше, издержек больше.",
+     "effects": {
+      "potential_growth": -0.05,
+      "life_expectancy": 0.2,
+      "disease_burden": -0.02,
+      "spending.administration": 0.04
+     },
+     "attitudes": {
+      "unskilled": 2,
+      "skilled": 2,
+      "small_business": -2,
+      "capitalists": -1
+     }
+    }
+   ],
+   "start": {
+    "default": "standard",
+    "income": {
+     "low": "lax",
+     "high": "strict"
+    }
+   }
+  },
+  {
+   "id": "offshore",
+   "group": "taxes",
+   "name": "Офшоры",
+   "post": "finance",
+   "description": "Борется ли государство с выводом прибыли в страны с низкими налогами.",
+   "drafting_months": 4,
+   "transition_months": 12,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "tolerated",
+     "name": "Не мешать",
+     "description": "Компании платят налог там, где им удобнее.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "fight",
+     "name": "Бороться",
+     "description": "Прибыль облагают там, где её заработали; офшорные схемы раскрывают.",
+     "effects": {
+      "revenue.cit": 0.1,
+      "foreign_profit": -0.02,
+      "capitalist_take": -0.01,
+      "potential_growth": -0.02,
+      "index.corruption": -2
+     },
+     "attitudes": {
+      "capitalists": -3,
+      "professionals": 1,
+      "clerks": 1,
+      "unskilled": 1
+     }
+    }
+   ],
+   "start": {
+    "default": "tolerated",
+    "income": {
+     "high": "fight"
+    }
+   }
+  },
+  {
+   "id": "property_tax",
+   "group": "taxes",
+   "name": "Налог на жильё",
+   "post": "finance",
+   "description": "Сколько платят владельцы квартир и домов.",
+   "drafting_months": 3,
+   "transition_months": 12,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "none",
+     "name": "Нет",
+     "description": "Жильё налогом не облагается. Его покупают как вложение, цены растут.",
+     "effects": {
+      "revenue.property": -0.4,
+      "housing_price": 0.05
+     },
+     "attitudes": {
+      "pensioners": 1,
+      "professionals": 1,
+      "small_business": 1,
+      "unskilled": -1
+     }
+    },
+    {
+     "id": "low",
+     "name": "Низкий",
+     "description": "Небольшой налог по кадастровой стоимости.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "high",
+     "name": "Высокий",
+     "description": "Налог заметный: вторые квартиры держать невыгодно, цены сдерживаются.",
+     "effects": {
+      "revenue.property": 0.5,
+      "housing_price": -0.06,
+      "housing_build": -0.03
+     },
+     "attitudes": {
+      "pensioners": -2,
+      "professionals": -1,
+      "small_business": -1,
+      "capitalists": -2,
+      "unskilled": 1,
+      "unemployed": 1
+     }
+    }
+   ],
+   "start": {
+    "default": "low",
+    "income": {
+     "high": "high"
+    }
+   }
+  },
+  {
+   "id": "tariffs",
+   "group": "taxes",
+   "name": "Таможенные пошлины",
+   "post": "foreign",
+   "description": "Насколько дорого ввозить чужие товары.",
+   "drafting_months": 3,
+   "transition_months": 6,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "low",
+     "name": "Низкие",
+     "description": "Импорт дешёвый: товаров больше, своим заводам и фермам тяжелее.",
+     "effects": {
+      "revenue.customs": -0.4,
+      "potential_growth": 0.05,
+      "food_inflation": -0.05
+     },
+     "attitudes": {
+      "professionals": 1,
+      "clerks": 1,
+      "pensioners": 1,
+      "farmers": -2,
+      "skilled": -1
+     }
+    },
+    {
+     "id": "moderate",
+     "name": "Умеренные",
+     "description": "Пошлины защищают важные отрасли, остальное ввозят свободно.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "high",
+     "name": "Высокие",
+     "description": "Свои производители защищены, но всё дорожает, а заводы ленятся.",
+     "effects": {
+      "revenue.customs": 0.5,
+      "potential_growth": -0.15,
+      "food_inflation": 0.1,
+      "natural_unemployment": -0.1
+     },
+     "attitudes": {
+      "farmers": 2,
+      "skilled": 1,
+      "capitalists": 1,
+      "professionals": -1,
+      "clerks": -1,
+      "pensioners": -1
+     }
+    }
+   ],
+   "start": {
+    "default": "moderate",
+    "income": {
+     "high": "low"
+    }
+   }
+  },
+  {
+   "id": "parental_leave",
+   "group": "social",
+   "name": "Отпуск по уходу за ребёнком",
+   "post": "labor",
+   "description": "Сколько родитель может сидеть с младенцем, сохраняя работу и деньги.",
+   "drafting_months": 3,
+   "transition_months": 6,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "short",
+     "name": "Короткий",
+     "description": "Несколько недель, почти без выплат.",
+     "effects": {
+      "fertility": -0.02
+     },
+     "attitudes": {
+      "clerks": -1,
+      "skilled": -1,
+      "small_business": 1
+     }
+    },
+    {
+     "id": "standard",
+     "name": "Обычный",
+     "description": "Несколько месяцев с выплатами и сохранением места.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "long",
+     "name": "Долгий",
+     "description": "До трёх лет, с хорошими выплатами. Рожают охотнее, но работников не хватает.",
+     "effects": {
+      "fertility": 0.04,
+      "spending.social": 0.3,
+      "natural_unemployment": 0.1
+     },
+     "attitudes": {
+      "clerks": 2,
+      "skilled": 1,
+      "professionals": 1,
+      "small_business": -2,
+      "capitalists": -1
+     }
+    }
+   ],
+   "start": {
+    "default": "standard",
+    "income": {
+     "low": "short",
+     "lower_middle": "short"
+    },
+    "countries": {
+     "SWE": "long",
+     "NOR": "long",
+     "DEU": "long",
+     "RUS": "long",
+     "BLR": "long",
+     "HUN": "long",
+     "CZE": "long",
+     "EST": "long",
+     "FIN": "long"
+    }
+   }
+  },
+  {
+   "id": "social_assistance",
+   "group": "social",
+   "name": "Помощь бедным",
+   "post": "labor",
+   "description": "Платит ли государство тем, кому не хватает на жизнь.",
+   "drafting_months": 4,
+   "transition_months": 6,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "none",
+     "name": "Нет",
+     "description": "Бедным помогают родные и благотворители.",
+     "effects": {
+      "spending.social": -0.3,
+      "crime": 0.05,
+      "radicalism": 1
+     },
+     "attitudes": {
+      "unemployed": -3,
+      "unskilled": -1,
+      "capitalists": 1,
+      "small_business": 1
+     }
+    },
+    {
+     "id": "targeted",
+     "name": "Адресная",
+     "description": "Пособие тем, кто докажет бедность.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "broad",
+     "name": "Широкая",
+     "description": "Пособия, талоны на еду и помощь с жильём для всех малоимущих.",
+     "effects": {
+      "spending.social": 0.8,
+      "crime": -0.05,
+      "radicalism": -1,
+      "natural_unemployment": 0.1
+     },
+     "attitudes": {
+      "unemployed": 3,
+      "unskilled": 2,
+      "pensioners": 1,
+      "capitalists": -1,
+      "small_business": -1,
+      "professionals": -1
+     }
+    }
+   ],
+   "start": {
+    "default": "targeted",
+    "income": {
+     "low": "none"
+    }
+   }
+  },
+  {
+   "id": "drug_prices",
+   "group": "health",
+   "name": "Цены на лекарства",
+   "post": "health",
+   "description": "Ограничивает ли государство цены на лекарства.",
+   "drafting_months": 3,
+   "transition_months": 6,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "free",
+     "name": "Свободные",
+     "description": "Цены ставят производители: новые лекарства есть, но дорогие.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "capped",
+     "name": "Предельные цены",
+     "description": "На важные лекарства — потолок цены.",
+     "effects": {
+      "health_access": 3,
+      "research": -0.02
+     },
+     "attitudes": {
+      "pensioners": 2,
+      "unskilled": 1,
+      "unemployed": 1,
+      "capitalists": -1
+     }
+    },
+    {
+     "id": "state",
+     "name": "Госзакупки и бесплатные лекарства",
+     "description": "Государство закупает лекарства и раздаёт по рецепту.",
+     "effects": {
+      "health_access": 5,
+      "spending.health": 0.3,
+      "index.corruption": 2
+     },
+     "attitudes": {
+      "pensioners": 3,
+      "unskilled": 2,
+      "unemployed": 2,
+      "capitalists": -2,
+      "officials": 1
+     }
+    }
+   ],
+   "start": {
+    "default": "free",
+    "income": {
+     "high": "capped",
+     "upper_middle": "capped"
+    }
+   }
+  },
+  {
+   "id": "vaccination",
+   "group": "health",
+   "name": "Прививки",
+   "post": "health",
+   "description": "Обязательны ли прививки детям.",
+   "drafting_months": 2,
+   "transition_months": 12,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "voluntary",
+     "name": "Добровольные",
+     "description": "Каждый решает сам. Старые болезни возвращаются.",
+     "effects": {
+      "disease_burden": 0.05,
+      "life_expectancy": -0.3
+     },
+     "attitudes": {
+      "professionals": -1,
+      "farmers": 1,
+      "small_business": 1
+     }
+    },
+    {
+     "id": "recommended",
+     "name": "Рекомендованные",
+     "description": "Прививки бесплатные, врачи уговаривают.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "mandatory",
+     "name": "Обязательные",
+     "description": "Без прививок не берут в школу и детский сад.",
+     "effects": {
+      "disease_burden": -0.04,
+      "life_expectancy": 0.2,
+      "spending.health": 0.05,
+      "index.civil_liberties": -2
+     },
+     "attitudes": {
+      "pensioners": 1,
+      "professionals": 1,
+      "farmers": -1,
+      "small_business": -1
+     }
+    }
+   ],
+   "start": {
+    "default": "recommended",
+    "countries": {
+     "FRA": "mandatory",
+     "ITA": "mandatory",
+     "RUS": "mandatory",
+     "BLR": "mandatory",
+     "CHN": "mandatory",
+     "CUB": "mandatory",
+     "USA": "mandatory",
+     "AUS": "mandatory"
+    }
+   }
+  },
+  {
+   "id": "primary_care",
+   "group": "health",
+   "name": "Семейные врачи",
+   "post": "health",
+   "description": "Есть ли у каждого свой врач рядом с домом.",
+   "drafting_months": 4,
+   "transition_months": 36,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "none",
+     "name": "Нет",
+     "description": "К врачу идут, когда уже плохо, — в больницу.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "network",
+     "name": "Сеть семейных врачей",
+     "description": "Врач у каждого района и села: болезни замечают раньше.",
+     "effects": {
+      "health_access": 5,
+      "health_capacity": 0.05,
+      "disease_burden": -0.02,
+      "spending.health": 0.3
+     },
+     "attitudes": {
+      "farmers": 2,
+      "unskilled": 1,
+      "pensioners": 2,
+      "clerks": 1
+     }
+    }
+   ],
+   "start": {
+    "default": "none",
+    "income": {
+     "high": "network",
+     "upper_middle": "network"
+    }
+   }
+  },
+  {
+   "id": "drug_policy",
+   "group": "health",
+   "name": "Наркотики",
+   "post": "interior",
+   "description": "Как государство обходится с потребителями наркотиков.",
+   "drafting_months": 3,
+   "transition_months": 6,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "harsh",
+     "name": "Жёсткий запрет",
+     "description": "Долгие сроки даже за хранение.",
+     "effects": {
+      "crime": -0.02,
+      "spending.police": 0.1,
+      "index.civil_liberties": -4,
+      "life_expectancy": -0.1
+     },
+     "attitudes": {
+      "pensioners": 1,
+      "officials": 1,
+      "professionals": -1
+     }
+    },
+    {
+     "id": "prohibition",
+     "name": "Запрет",
+     "description": "Продажа — преступление, хранение — штраф или срок.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "decriminalized",
+     "name": "Лечить, а не сажать",
+     "description": "За хранение не сажают, а направляют к врачу.",
+     "effects": {
+      "spending.police": -0.05,
+      "spending.health": 0.05,
+      "life_expectancy": 0.1,
+      "disease_burden": -0.01
+     },
+     "attitudes": {
+      "professionals": 1,
+      "pensioners": -1,
+      "officials": -1
+     }
+    },
+    {
+     "id": "legal",
+     "name": "Лёгкие разрешены",
+     "description": "Лёгкие наркотики продают по лицензии и облагают акцизом.",
+     "effects": {
+      "revenue.excise": 0.05,
+      "crime": -0.03,
+      "spending.police": -0.05,
+      "life_expectancy": -0.1
+     },
+     "attitudes": {
+      "professionals": 1,
+      "pensioners": -2,
+      "farmers": -1,
+      "officials": -1
+     }
+    }
+   ],
+   "start": {
+    "default": "prohibition",
+    "regime": {
+     "authoritarian": "harsh"
+    },
+    "countries": {
+     "PRT": "decriminalized",
+     "CAN": "legal",
+     "URY": "legal",
+     "SGP": "harsh",
+     "PHL": "harsh",
+     "IDN": "harsh",
+     "MYS": "harsh"
+    }
+   }
+  },
+  {
+   "id": "sick_leave",
+   "group": "health",
+   "name": "Больничные",
+   "post": "labor",
+   "description": "Платят ли зарплату тому, кто заболел.",
+   "drafting_months": 3,
+   "transition_months": 6,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "unpaid",
+     "name": "Без оплаты",
+     "description": "Заболел — не получаешь денег. Многие работают больными.",
+     "effects": {
+      "disease_burden": 0.03,
+      "life_expectancy": -0.1
+     },
+     "attitudes": {
+      "unskilled": -2,
+      "skilled": -1,
+      "clerks": -1,
+      "small_business": 1,
+      "capitalists": 1
+     }
+    },
+    {
+     "id": "paid",
+     "name": "Оплачиваемые",
+     "description": "Больничный оплачивают работодатель и фонд страхования.",
+     "effects": {},
+     "attitudes": {}
+    }
+   ],
+   "start": {
+    "default": "paid",
+    "income": {
+     "low": "unpaid"
+    }
+   }
+  },
+  {
+   "id": "private_schools",
+   "group": "education",
+   "name": "Частные школы",
+   "post": "education",
+   "description": "Могут ли родители выбрать платную школу и получить на это деньги государства.",
+   "drafting_months": 4,
+   "transition_months": 24,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "banned",
+     "name": "Запрещены",
+     "description": "Все дети учатся в государственных школах.",
+     "effects": {
+      "tertiary": -0.03,
+      "spending.education": 0.1,
+      "index.civil_liberties": -2
+     },
+     "attitudes": {
+      "professionals": -2,
+      "capitalists": -2,
+      "clerks": 1,
+      "officials": 1
+     }
+    },
+    {
+     "id": "allowed",
+     "name": "Разрешены",
+     "description": "Частные школы есть, за них платят родители.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "vouchers",
+     "name": "Ваучеры",
+     "description": "Деньги государства идут за учеником в любую школу, хоть частную.",
+     "effects": {
+      "tertiary": 0.03,
+      "spending.education": 0.2
+     },
+     "attitudes": {
+      "professionals": 2,
+      "capitalists": 1,
+      "small_business": 1,
+      "clerks": -1,
+      "unskilled": -1
+     }
+    }
+   ],
+   "start": {
+    "default": "allowed",
+    "countries": {
+     "PRK": "banned",
+     "CUB": "banned",
+     "SWE": "vouchers",
+     "CHL": "vouchers",
+     "NLD": "vouchers"
+    }
+   }
+  },
+  {
+   "id": "school_meals",
+   "group": "education",
+   "name": "Питание в школах",
+   "post": "education",
+   "description": "Кормят ли детей в школе бесплатно.",
+   "drafting_months": 2,
+   "transition_months": 12,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "none",
+     "name": "За деньги",
+     "description": "Обед в школе — за деньги родителей.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "poor",
+     "name": "Бедным бесплатно",
+     "description": "Бесплатный обед детям из бедных семей.",
+     "effects": {
+      "life_expectancy": 0.1,
+      "spending.education": 0.05
+     },
+     "attitudes": {
+      "unskilled": 1,
+      "unemployed": 1,
+      "farmers": 1
+     }
+    },
+    {
+     "id": "all",
+     "name": "Всем бесплатно",
+     "description": "Каждый школьник обедает бесплатно.",
+     "effects": {
+      "life_expectancy": 0.2,
+      "spending.education": 0.2
+     },
+     "attitudes": {
+      "unskilled": 2,
+      "unemployed": 1,
+      "farmers": 1,
+      "clerks": 1,
+      "skilled": 1,
+      "capitalists": -1
+     }
+    }
+   ],
+   "start": {
+    "default": "none",
+    "income": {
+     "high": "poor",
+     "upper_middle": "poor"
+    },
+    "countries": {
+     "FIN": "all",
+     "SWE": "all",
+     "EST": "all",
+     "IND": "all",
+     "BRA": "all",
+     "KOR": "all",
+     "JPN": "all"
+    }
+   }
+  },
+  {
+   "id": "university_autonomy",
+   "group": "education",
+   "name": "Автономия университетов",
+   "post": "education",
+   "description": "Кто решает, чему и как учат в университетах.",
+   "drafting_months": 3,
+   "transition_months": 12,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "state",
+     "name": "Под контролем власти",
+     "description": "Ректоров назначают, программы утверждают в министерстве.",
+     "effects": {
+      "research": -0.1,
+      "index.civil_liberties": -3
+     },
+     "attitudes": {
+      "professionals": -2,
+      "officials": 1
+     }
+    },
+    {
+     "id": "autonomy",
+     "name": "Автономия",
+     "description": "Университеты сами выбирают ректоров и программы.",
+     "effects": {},
+     "attitudes": {}
+    }
+   ],
+   "start": {
+    "default": "autonomy",
+    "regime": {
+     "authoritarian": "state",
+     "hybrid": "state"
+    }
+   }
+  },
+  {
+   "id": "adult_education",
+   "group": "education",
+   "name": "Переобучение взрослых",
+   "post": "labor",
+   "description": "Учит ли государство новой профессии тех, кто потерял работу.",
+   "drafting_months": 3,
+   "transition_months": 24,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "none",
+     "name": "Нет",
+     "description": "Переучиваются сами, за свои деньги.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "programs",
+     "name": "Бесплатные курсы",
+     "description": "Безработным и тем, чья профессия уходит, — бесплатные курсы.",
+     "effects": {
+      "natural_unemployment": -0.2,
+      "vocational": 0.04,
+      "spending.education": 0.2
+     },
+     "attitudes": {
+      "unemployed": 2,
+      "unskilled": 1,
+      "skilled": 1
+     }
+    }
+   ],
+   "start": {
+    "default": "none",
+    "income": {
+     "high": "programs"
+    }
+   }
+  },
+  {
+   "id": "gun_control",
+   "group": "security",
+   "name": "Оружие у граждан",
+   "post": "interior",
+   "description": "Может ли человек купить и носить оружие.",
+   "drafting_months": 3,
+   "transition_months": 12,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "free",
+     "name": "Свободно",
+     "description": "Оружие продают почти всем. Стрельбы больше.",
+     "effects": {
+      "crime": 0.08
+     },
+     "attitudes": {
+      "farmers": 2,
+      "small_business": 1,
+      "professionals": -1,
+      "pensioners": -1
+     }
+    },
+    {
+     "id": "licensed",
+     "name": "По лицензии",
+     "description": "Охотничье и спортивное оружие — по разрешению.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "banned",
+     "name": "Запрещено",
+     "description": "Оружия у граждан нет; охотники держат его на складе.",
+     "effects": {
+      "crime": -0.03,
+      "spending.police": 0.05,
+      "index.civil_liberties": -1
+     },
+     "attitudes": {
+      "farmers": -2,
+      "small_business": -1,
+      "professionals": 1,
+      "pensioners": 1
+     }
+    }
+   ],
+   "start": {
+    "default": "licensed",
+    "countries": {
+     "USA": "free",
+     "YEM": "free",
+     "JPN": "banned",
+     "CHN": "banned",
+     "SGP": "banned",
+     "GBR": "banned",
+     "KOR": "banned"
+    }
+   }
+  },
+  {
+   "id": "death_penalty",
+   "group": "security",
+   "name": "Смертная казнь",
+   "post": "justice",
+   "description": "Есть ли в стране смертная казнь.",
+   "drafting_months": 3,
+   "transition_months": 1,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "abolished",
+     "name": "Отменена",
+     "description": "Самое тяжкое наказание — пожизненный срок.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "moratorium",
+     "name": "Мораторий",
+     "description": "В законе есть, но не применяется.",
+     "effects": {
+      "index.civil_liberties": -1
+     },
+     "attitudes": {
+      "pensioners": 1,
+      "professionals": -1
+     }
+    },
+    {
+     "id": "applied",
+     "name": "Применяется",
+     "description": "Приговаривают и казнят. Судебная ошибка становится непоправимой.",
+     "effects": {
+      "crime": -0.02,
+      "index.rule_of_law": -4,
+      "index.civil_liberties": -4
+     },
+     "attitudes": {
+      "pensioners": 1,
+      "officials": 1,
+      "farmers": 1,
+      "professionals": -2
+     }
+    }
+   ],
+   "start": {
+    "default": "abolished",
+    "regime": {
+     "authoritarian": "applied",
+     "hybrid": "moratorium"
+    },
+    "countries": {
+     "USA": "applied",
+     "JPN": "applied",
+     "IND": "applied",
+     "SGP": "applied",
+     "TWN": "applied",
+     "RUS": "moratorium",
+     "KOR": "moratorium",
+     "KAZ": "abolished",
+     "BLR": "applied"
+    }
+   }
+  },
+  {
+   "id": "prisons",
+   "group": "security",
+   "name": "Тюрьмы",
+   "post": "justice",
+   "description": "Что главное в наказании: изолировать или исправить.",
+   "drafting_months": 4,
+   "transition_months": 24,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "punitive",
+     "name": "Строгие сроки",
+     "description": "Сажают надолго и часто. Тюрьмы переполнены, выходят озлобленными.",
+     "effects": {
+      "crime": -0.02,
+      "spending.police": 0.1,
+      "radicalism": 0.5,
+      "index.civil_liberties": -3
+     },
+     "attitudes": {
+      "pensioners": 1,
+      "officials": 1,
+      "professionals": -1
+     }
+    },
+    {
+     "id": "standard",
+     "name": "Обычные",
+     "description": "Сроки по закону, тюрьмы как тюрьмы.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "rehabilitation",
+     "name": "Исправление",
+     "description": "Меньше сроков за мелкое, больше учёбы и работы для заключённых.",
+     "effects": {
+      "crime": -0.04,
+      "spending.courts": 0.1,
+      "spending.police": -0.03
+     },
+     "attitudes": {
+      "professionals": 1,
+      "pensioners": -1,
+      "officials": -1
+     }
+    }
+   ],
+   "start": {
+    "default": "standard",
+    "regime": {
+     "authoritarian": "punitive"
+    },
+    "countries": {
+     "USA": "punitive",
+     "NOR": "rehabilitation",
+     "SWE": "rehabilitation",
+     "FIN": "rehabilitation",
+     "DNK": "rehabilitation",
+     "NLD": "rehabilitation"
+    }
+   }
+  },
+  {
+   "id": "military_reserve",
+   "group": "security",
+   "name": "Армейский резерв",
+   "post": "defense",
+   "description": "Готовит ли страна запасных солдат на случай войны.",
+   "drafting_months": 4,
+   "transition_months": 24,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "none",
+     "name": "Нет",
+     "description": "Воюет кадровая армия.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "reserve",
+     "name": "Резервисты",
+     "description": "Отслужившие раз в год проходят сборы.",
+     "effects": {
+      "military_power": 0.08,
+      "spending.defense": 0.15
+     },
+     "attitudes": {
+      "officials": 1,
+      "skilled": -1,
+      "clerks": -1
+     }
+    },
+    {
+     "id": "total",
+     "name": "Вся страна в резерве",
+     "description": "Каждый мужчина до пятидесяти — резервист, сборы каждый год.",
+     "effects": {
+      "military_power": 0.15,
+      "spending.defense": 0.3,
+      "potential_growth": -0.05
+     },
+     "attitudes": {
+      "officials": 2,
+      "skilled": -2,
+      "unskilled": -1,
+      "clerks": -2,
+      "professionals": -1
+     }
+    }
+   ],
+   "start": {
+    "default": "none",
+    "countries": {
+     "ISR": "total",
+     "KOR": "total",
+     "FIN": "reserve",
+     "CHE": "reserve",
+     "SGP": "reserve",
+     "EST": "reserve",
+     "UKR": "reserve",
+     "TWN": "reserve",
+     "RUS": "reserve"
+    }
+   }
+  },
+  {
+   "id": "citizenship",
+   "group": "migration",
+   "name": "Гражданство",
+   "post": "interior",
+   "description": "Кто становится гражданином страны.",
+   "drafting_months": 4,
+   "transition_months": 12,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "blood",
+     "name": "По крови",
+     "description": "Гражданин — только ребёнок граждан. Приезжие остаются чужими.",
+     "effects": {
+      "migration": -0.1,
+      "radicalism": 0.5
+     },
+     "attitudes": {
+      "pensioners": 1,
+      "officials": 1,
+      "professionals": -1
+     }
+    },
+    {
+     "id": "residence",
+     "name": "По сроку жизни",
+     "description": "Прожил десять лет, сдал экзамен — получи паспорт.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "birthplace",
+     "name": "По месту рождения",
+     "description": "Каждый, кто родился в стране, — гражданин.",
+     "effects": {
+      "migration": 0.1,
+      "radicalism": -0.3
+     },
+     "attitudes": {
+      "professionals": 1,
+      "capitalists": 1,
+      "pensioners": -1,
+      "unskilled": -1
+     }
+    }
+   ],
+   "start": {
+    "default": "residence",
+    "countries": {
+     "USA": "birthplace",
+     "CAN": "birthplace",
+     "MEX": "birthplace",
+     "BRA": "birthplace",
+     "ARG": "birthplace",
+     "CHL": "birthplace",
+     "JPN": "blood",
+     "KWT": "blood",
+     "QAT": "blood",
+     "ARE": "blood",
+     "SAU": "blood",
+     "CHN": "blood"
+    }
+   }
+  },
+  {
+   "id": "refugees",
+   "group": "migration",
+   "name": "Беженцы",
+   "post": "interior",
+   "description": "Принимает ли страна тех, кто бежит от войны и преследований.",
+   "drafting_months": 3,
+   "transition_months": 6,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "closed",
+     "name": "Не принимать",
+     "description": "Границу закрыть, просьбы об убежище отклонять.",
+     "effects": {
+      "migration": -0.1,
+      "index.civil_liberties": -2
+     },
+     "attitudes": {
+      "pensioners": 1,
+      "unskilled": 1,
+      "professionals": -1
+     }
+    },
+    {
+     "id": "limited",
+     "name": "Ограниченно",
+     "description": "Убежище дают после проверки, по квоте.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "open",
+     "name": "Принимать",
+     "description": "Каждый, кто бежит от войны, получает убежище и пособие.",
+     "effects": {
+      "migration": 0.2,
+      "spending.social": 0.15
+     },
+     "attitudes": {
+      "professionals": 1,
+      "unskilled": -2,
+      "pensioners": -1,
+      "skilled": -1
+     }
+    }
+   ],
+   "start": {
+    "default": "limited",
+    "regime": {
+     "authoritarian": "closed"
+    },
+    "countries": {
+     "DEU": "open",
+     "SWE": "open",
+     "TUR": "open",
+     "UGA": "open"
+    }
+   }
+  },
+  {
+   "id": "integration",
+   "group": "migration",
+   "name": "Интеграция приезжих",
+   "post": "education",
+   "description": "Учит ли государство приезжих языку и законам страны.",
+   "drafting_months": 3,
+   "transition_months": 24,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "none",
+     "name": "Нет",
+     "description": "Приезжие живут своими общинами.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "courses",
+     "name": "Курсы языка и законов",
+     "description": "Бесплатные курсы и помощь с поиском работы.",
+     "effects": {
+      "spending.education": 0.1,
+      "crime": -0.03,
+      "natural_unemployment": -0.05,
+      "radicalism": -0.5
+     },
+     "attitudes": {
+      "professionals": 1,
+      "pensioners": 1,
+      "clerks": 1
+     }
+    }
+   ],
+   "start": {
+    "default": "none",
+    "income": {
+     "high": "courses"
+    }
+   }
+  },
+  {
+   "id": "skilled_visas",
+   "group": "migration",
+   "name": "Визы специалистам",
+   "post": "foreign",
+   "description": "Легко ли приехать на работу инженеру, врачу или учёному.",
+   "drafting_months": 2,
+   "transition_months": 6,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "none",
+     "name": "Как всем",
+     "description": "Специалисты проходят ту же очередь, что и все.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "fast",
+     "name": "Быстрые визы",
+     "description": "Визу дают за неделю тем, кого ждут работодатели.",
+     "effects": {
+      "migration": 0.08,
+      "research": 0.04,
+      "potential_growth": 0.03
+     },
+     "attitudes": {
+      "capitalists": 2,
+      "professionals": -1,
+      "officials": -1
+     }
+    }
+   ],
+   "start": {
+    "default": "none",
+    "income": {
+     "high": "fast"
+    }
+   }
+  },
+  {
+   "id": "building_efficiency",
+   "group": "ecology",
+   "name": "Тёплые дома",
+   "post": "energy",
+   "description": "Строят ли дома так, чтобы тратить меньше энергии.",
+   "drafting_months": 3,
+   "transition_months": 36,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "none",
+     "name": "Без требований",
+     "description": "Строят как дешевле.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "strict",
+     "name": "Строгие нормы",
+     "description": "Утепление, счётчики и экономные лампы обязательны.",
+     "effects": {
+      "power_demand": -0.05,
+      "pollution": -0.03,
+      "housing_build": -0.04,
+      "housing_price": 0.03
+     },
+     "attitudes": {
+      "professionals": 1,
+      "small_business": -1,
+      "unskilled": -1
+     }
+    }
+   ],
+   "start": {
+    "default": "none",
+    "income": {
+     "high": "strict"
+    }
+   }
+  },
+  {
+   "id": "protected_areas",
+   "group": "ecology",
+   "name": "Заповедники",
+   "post": "agriculture",
+   "description": "Сколько земли закрыто для вырубки, распашки и добычи.",
+   "drafting_months": 4,
+   "transition_months": 24,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "few",
+     "name": "Мало",
+     "description": "Почти всё отдано под поля, лес и шахты.",
+     "effects": {
+      "pollution": 0.05,
+      "revenue.resource": 0.04,
+      "potential_growth": 0.02
+     },
+     "attitudes": {
+      "farmers": 1,
+      "capitalists": 1,
+      "professionals": -2
+     }
+    },
+    {
+     "id": "standard",
+     "name": "Обычно",
+     "description": "Охраняют самые ценные места.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "many",
+     "name": "Много",
+     "description": "Треть страны — заповедники и парки.",
+     "effects": {
+      "pollution": -0.05,
+      "revenue.resource": -0.05,
+      "potential_growth": -0.04
+     },
+     "attitudes": {
+      "professionals": 2,
+      "clerks": 1,
+      "farmers": -2,
+      "capitalists": -1
+     }
+    }
+   ],
+   "start": {
+    "default": "standard"
+   }
+  },
+  {
+   "id": "car_emissions",
+   "group": "ecology",
+   "name": "Выхлоп машин",
+   "post": "transport",
+   "description": "Какие машины можно продавать.",
+   "drafting_months": 3,
+   "transition_months": 36,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "lax",
+     "name": "Любые",
+     "description": "Ездят на старых дымящих машинах.",
+     "effects": {
+      "pollution": 0.06
+     },
+     "attitudes": {
+      "unskilled": 1,
+      "farmers": 1,
+      "professionals": -1
+     }
+    },
+    {
+     "id": "standard",
+     "name": "С нормами выхлопа",
+     "description": "Новые машины должны быть почище.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "zero",
+     "name": "Только электромобили",
+     "description": "Бензиновые машины больше не продают.",
+     "effects": {
+      "pollution": -0.1,
+      "power_demand": 0.06,
+      "potential_growth": -0.05
+     },
+     "attitudes": {
+      "professionals": 1,
+      "skilled": -2,
+      "unskilled": -1,
+      "farmers": -2,
+      "small_business": -1
+     }
+    }
+   ],
+   "start": {
+    "default": "standard",
+    "income": {
+     "low": "lax"
+    },
+    "countries": {
+     "NOR": "zero"
+    }
+   }
+  },
+  {
+   "id": "mining_rules",
+   "group": "ecology",
+   "name": "Правила добычи",
+   "post": "energy",
+   "description": "Насколько строго следят за шахтами, скважинами и карьерами.",
+   "drafting_months": 4,
+   "transition_months": 12,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "free",
+     "name": "Свободно",
+     "description": "Копают где хотят. Отходы — в реку.",
+     "effects": {
+      "revenue.resource": 0.05,
+      "pollution": 0.08,
+      "life_expectancy": -0.1
+     },
+     "attitudes": {
+      "capitalists": 2,
+      "skilled": 1,
+      "farmers": -2,
+      "professionals": -1
+     }
+    },
+    {
+     "id": "licensed",
+     "name": "По лицензии",
+     "description": "Лицензия на участок и обязательство рекультивировать землю.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "strict",
+     "name": "Строго",
+     "description": "Дорогие экологические проверки, часть месторождений закрыта.",
+     "effects": {
+      "revenue.resource": -0.08,
+      "pollution": -0.06,
+      "potential_growth": -0.03
+     },
+     "attitudes": {
+      "professionals": 1,
+      "farmers": 1,
+      "capitalists": -2,
+      "skilled": -1
+     }
+    }
+   ],
+   "start": {
+    "default": "licensed",
+    "income": {
+     "low": "free"
+    }
+   }
+  },
+  {
+   "id": "state_religion",
+   "group": "civil",
+   "name": "Религия и государство",
+   "post": "chief_of_staff",
+   "description": "Есть ли в стране государственная религия.",
+   "drafting_months": 4,
+   "transition_months": 12,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "state",
+     "name": "Государственная религия",
+     "description": "Одна вера — официальная: её праздники, школы и суды.",
+     "effects": {
+      "index.civil_liberties": -5,
+      "radicalism": -0.5,
+      "legitimacy": 1
+     },
+     "attitudes": {
+      "pensioners": 1,
+      "farmers": 1,
+      "professionals": -2
+     }
+    },
+    {
+     "id": "secular",
+     "name": "Светское государство",
+     "description": "Церковь отделена от государства, вера — личное дело.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "strict",
+     "name": "Строгая светскость",
+     "description": "Религиозные символы запрещены в школах и на госслужбе.",
+     "effects": {
+      "index.civil_liberties": -2,
+      "radicalism": 0.5
+     },
+     "attitudes": {
+      "professionals": 1,
+      "pensioners": -1,
+      "farmers": -1
+     }
+    }
+   ],
+   "start": {
+    "default": "secular",
+    "countries": {
+     "IRN": "state",
+     "SAU": "state",
+     "AFG": "state",
+     "PAK": "state",
+     "MDV": "state",
+     "YEM": "state",
+     "QAT": "state",
+     "KWT": "state",
+     "BHR": "state",
+     "OMN": "state",
+     "ARE": "state",
+     "MAR": "state",
+     "DZA": "state",
+     "MYS": "state",
+     "BRN": "state",
+     "MRT": "state",
+     "LBY": "state",
+     "EGY": "state",
+     "TUN": "state",
+     "JOR": "state",
+     "SOM": "state",
+     "THA": "state",
+     "KHM": "state",
+     "LKA": "state",
+     "BTN": "state",
+     "MLT": "state",
+     "MCO": "state",
+     "LIE": "state",
+     "GRC": "state",
+     "ISL": "state",
+     "DNK": "state",
+     "NOR": "state",
+     "GBR": "state",
+     "ARG": "state",
+     "CRI": "state",
+     "FRA": "strict",
+     "TUR": "strict",
+     "TJK": "strict",
+     "UZB": "strict"
+    }
+   }
+  },
+  {
+   "id": "foreign_agents",
+   "group": "civil",
+   "name": "Иностранные агенты",
+   "post": "justice",
+   "description": "Как государство обходится с общественными организациями и СМИ, получающими деньги из-за рубежа.",
+   "drafting_months": 3,
+   "transition_months": 3,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "free",
+     "name": "Свободно",
+     "description": "Организации получают деньги откуда хотят и отчитываются как все.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "label",
+     "name": "Ярлык «агента»",
+     "description": "Такие организации помечают ярлыком, проверяют и штрафуют.",
+     "effects": {
+      "index.press_freedom": -8,
+      "index.civil_liberties": -8,
+      "index.democracy": -4,
+      "radicalism": -0.5
+     },
+     "attitudes": {
+      "professionals": -2,
+      "officials": 2,
+      "pensioners": 1
+     }
+    },
+    {
+     "id": "ban",
+     "name": "Запрет",
+     "description": "Иностранные деньги запрещены, нарушителей закрывают.",
+     "effects": {
+      "index.press_freedom": -15,
+      "index.civil_liberties": -15,
+      "index.democracy": -8,
+      "radicalism": -1,
+      "research": -0.02
+     },
+     "attitudes": {
+      "professionals": -3,
+      "clerks": -1,
+      "officials": 2
+     }
+    }
+   ],
+   "start": {
+    "default": "free",
+    "regime": {
+     "hybrid": "label",
+     "authoritarian": "ban"
+    }
+   }
+  },
+  {
+   "id": "transparency",
+   "group": "civil",
+   "name": "Открытость власти",
+   "post": "prosecutor",
+   "description": "Может ли любой узнать, как власть тратит деньги и что решает.",
+   "drafting_months": 3,
+   "transition_months": 12,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "closed",
+     "name": "Закрыто",
+     "description": "Контракты и решения — служебная тайна.",
+     "effects": {
+      "index.corruption": 3,
+      "index.rule_of_law": -2
+     },
+     "attitudes": {
+      "officials": 2,
+      "professionals": -1
+     }
+    },
+    {
+     "id": "partial",
+     "name": "Частично",
+     "description": "Бюджет публикуют, остальное — по запросу, если дадут.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "open",
+     "name": "Открыто",
+     "description": "Все контракты, расходы и декларации чиновников — в открытом доступе.",
+     "effects": {
+      "index.corruption": -4,
+      "index.rule_of_law": 3,
+      "index.press_freedom": 3,
+      "spending.administration": 0.03
+     },
+     "attitudes": {
+      "officials": -2,
+      "professionals": 2,
+      "clerks": 1,
+      "small_business": 1
+     }
+    }
+   ],
+   "start": {
+    "default": "partial",
+    "regime": {
+     "authoritarian": "closed"
+    },
+    "income": {
+     "high": "open"
+    }
+   }
+  },
+  {
+   "id": "state_language",
+   "group": "civil",
+   "name": "Языки",
+   "post": "education",
+   "description": "На каких языках можно учиться, судиться и обращаться к власти.",
+   "drafting_months": 4,
+   "transition_months": 24,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "single",
+     "name": "Только государственный",
+     "description": "Один язык в школе, суде и на вывесках.",
+     "effects": {
+      "radicalism": 1,
+      "index.civil_liberties": -3
+     },
+     "attitudes": {
+      "officials": 1,
+      "pensioners": 1,
+      "professionals": -1
+     }
+    },
+    {
+     "id": "regional",
+     "name": "Региональные языки",
+     "description": "Где живут меньшинства, их язык — второй официальный.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "multiple",
+     "name": "Несколько равных",
+     "description": "Несколько государственных языков по всей стране.",
+     "effects": {
+      "radicalism": -1,
+      "spending.administration": 0.05
+     },
+     "attitudes": {
+      "professionals": 1,
+      "officials": -1,
+      "pensioners": -1
+     }
+    }
+   ],
+   "start": {
+    "default": "regional",
+    "regime": {
+     "authoritarian": "single"
+    },
+    "countries": {
+     "CHE": "multiple",
+     "BEL": "multiple",
+     "CAN": "multiple",
+     "FIN": "multiple",
+     "IND": "multiple",
+     "ZAF": "multiple",
+     "SGP": "multiple",
+     "LUX": "multiple",
+     "BOL": "multiple",
+     "IRL": "multiple",
+     "NZL": "multiple"
+    }
+   }
+  },
+  {
+   "id": "referendum",
+   "group": "constitution",
+   "name": "Референдумы",
+   "post": "chief_of_staff",
+   "description": "Могут ли граждане сами решить важный вопрос голосованием.",
+   "drafting_months": 4,
+   "transition_months": 12,
+   "constitutional": true,
+   "variants": [
+    {
+     "id": "none",
+     "name": "Нет",
+     "description": "Все решения принимает власть.",
+     "effects": {
+      "index.democracy": -3,
+      "radicalism": 0.5
+     },
+     "attitudes": {
+      "professionals": -1,
+      "officials": 1
+     }
+    },
+    {
+     "id": "advisory",
+     "name": "Совещательные",
+     "description": "Власть может спросить народ, но решает сама.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "binding",
+     "name": "Обязательные",
+     "description": "Подписи граждан — и вопрос выносится на голосование, итог обязателен.",
+     "effects": {
+      "index.democracy": 3,
+      "radicalism": -0.5,
+      "spending.administration": 0.02
+     },
+     "attitudes": {
+      "professionals": 1,
+      "small_business": 1,
+      "officials": -1
+     }
+    }
+   ],
+   "start": {
+    "default": "advisory",
+    "regime": {
+     "authoritarian": "none"
+    },
+    "countries": {
+     "CHE": "binding",
+     "LIE": "binding",
+     "URY": "binding",
+     "ITA": "binding"
+    }
+   }
+  },
+  {
+   "id": "party_funding",
+   "group": "constitution",
+   "name": "Деньги партий",
+   "post": "chief_of_staff",
+   "description": "Откуда партии берут деньги на выборы.",
+   "drafting_months": 3,
+   "transition_months": 12,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "private",
+     "name": "От спонсоров",
+     "description": "Кто больше даст, тот и заказывает политику.",
+     "effects": {
+      "index.corruption": 3
+     },
+     "attitudes": {
+      "capitalists": 2,
+      "professionals": -1,
+      "unskilled": -1
+     }
+    },
+    {
+     "id": "limits",
+     "name": "Взносы с потолком",
+     "description": "Пожертвования ограничены и публикуются.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "public",
+     "name": "Из бюджета",
+     "description": "Партии получают деньги из бюджета по числу голосов; частные взносы малы.",
+     "effects": {
+      "index.corruption": -3,
+      "index.democracy": 1,
+      "spending.administration": 0.03
+     },
+     "attitudes": {
+      "capitalists": -2,
+      "professionals": 1,
+      "clerks": 1
+     }
+    }
+   ],
+   "start": {
+    "default": "limits",
+    "countries": {
+     "USA": "private",
+     "DEU": "public",
+     "SWE": "public",
+     "NOR": "public",
+     "AUT": "public"
+    }
+   }
+  },
+  {
+   "id": "local_government",
+   "group": "constitution",
+   "name": "Местная власть",
+   "post": "chief_of_staff",
+   "description": "Кто руководит городами и регионами.",
+   "drafting_months": 5,
+   "transition_months": 24,
+   "constitutional": true,
+   "variants": [
+    {
+     "id": "appointed",
+     "name": "Назначают из столицы",
+     "description": "Губернаторов и мэров назначает центр.",
+     "effects": {
+      "index.democracy": -5,
+      "index.corruption": 2,
+      "radicalism": 0.5
+     },
+     "attitudes": {
+      "officials": 2,
+      "professionals": -1,
+      "farmers": -1
+     }
+    },
+    {
+     "id": "elected",
+     "name": "Выборные",
+     "description": "Мэров и губернаторов выбирают жители.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "federal",
+     "name": "Широкая автономия",
+     "description": "Регионы сами решают многое и собирают часть налогов.",
+     "effects": {
+      "index.democracy": 2,
+      "radicalism": -0.5,
+      "infra_efficiency": -0.03,
+      "spending.administration": 0.1
+     },
+     "attitudes": {
+      "farmers": 1,
+      "small_business": 1,
+      "officials": -1
+     }
+    }
+   ],
+   "start": {
+    "default": "elected",
+    "regime": {
+     "authoritarian": "appointed"
+    },
+    "countries": {
+     "USA": "federal",
+     "DEU": "federal",
+     "CHE": "federal",
+     "CAN": "federal",
+     "AUS": "federal",
+     "BEL": "federal",
+     "BRA": "federal",
+     "IND": "federal",
+     "AUT": "federal",
+     "ESP": "federal",
+     "MEX": "federal"
+    }
+   }
+  },
+  {
+   "id": "candidate_registration",
+   "group": "constitution",
+   "name": "Регистрация кандидатов",
+   "post": "chief_of_staff",
+   "description": "Легко ли партии и кандидату попасть в бюллетень.",
+   "drafting_months": 3,
+   "transition_months": 6,
+   "constitutional": false,
+   "variants": [
+    {
+     "id": "open",
+     "name": "Свободная",
+     "description": "Собрал небольшое число подписей — участвуешь.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "filter",
+     "name": "Фильтр",
+     "description": "Подписи придирчиво проверяют, неудобных снимают с выборов.",
+     "effects": {
+      "index.democracy": -8,
+      "legitimacy": -2,
+      "radicalism": 1
+     },
+     "attitudes": {
+      "officials": 2,
+      "professionals": -2,
+      "clerks": -1
+     }
+    }
+   ],
+   "start": {
+    "default": "open",
+    "regime": {
+     "hybrid": "filter",
+     "authoritarian": "filter"
+    }
+   }
   }
  ]
 }

@@ -931,6 +931,8 @@ public partial class Main : Node
                 {
                     ("назначение", _smokeJournal.Contains(("RUS", "appointment")) && rus.Government is { Ministers.Count: 18 }),
                     ("законопроект", rus.Laws is { } rusLaws && (rusLaws.BillFor("vat_reduced") != null || rusLaws.Current["vat_reduced"] == "no")),
+                    ("80 законов", _data.Laws.Laws.Count >= 80 && rus.Laws is { } all80 && _data.Laws.Laws.All(l => all80.Current.ContainsKey(l.Id))
+                                   && all80.Current["foreign_agents"] == "ban" && snapshot.Countries["USA"].Laws?.Current["gun_control"] == "free"),
                     ("бюджет", _smokeJournal.Contains(("RUS", "budget"))),
                     ("история", rus.History?.Series("gdp_growth_pct").Count >= 5),
                     ("партии", snapshot.Countries["DEU"].Politics is { Parties.Count: >= 3, Polls.Count: >= 2 }
@@ -1613,6 +1615,17 @@ public partial class Main : Node
             {
                 SetMode(_data.MapModes.Modes[0]);
                 ShowAt("GUY", 8f);
+            }),
+            ("95_laws_new", () =>
+            {
+                _host!.Post(w => Politeconomy.Sim.Politics.PoliticsActions.PlayAs(w, "BRA"));
+                OpenLaws("BRA");
+                _laws.SelectLaw("tariffs", "high");
+            }),
+            ("96_laws_security", () =>
+            {
+                OpenLaws("BRA");
+                _laws.SelectLaw("death_penalty", "applied");
             }),
         };
         if (_shotStep > 0)

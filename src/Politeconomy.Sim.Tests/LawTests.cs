@@ -178,4 +178,60 @@ public class LawTests
         loaded.RunUntil(loaded.World.Date.AddMonths(12));
         Assert.Equal(SaveGame.Hash(sim.World), SaveGame.Hash(loaded.World));
     }
+
+    [Fact]
+    public void EightyLawsCoverAllElevenGroups()
+    {
+        var laws = TestData.Game.Laws;
+        Assert.Equal(80, laws.Laws.Count);
+        Assert.Equal(11, laws.Groups.Count);
+        foreach (var g in laws.Groups)
+            Assert.True(laws.Laws.Count(l => l.Group == g.Id) >= 5, $"в группе «{g.Name}» меньше пяти законов");
+    }
+
+    [Fact]
+    public void NewLawsStartByCountryRules()
+    {
+        var world = NewGame().World;
+        string V(string country, string law) => world.Laws![country].Current[law];
+        Assert.Equal("free", V("USA", "gun_control"));
+        Assert.Equal("banned", V("JPN", "gun_control"));
+        Assert.Equal("rehabilitation", V("NOR", "prisons"));
+        Assert.Equal("binding", V("CHE", "referendum"));
+        Assert.Equal("federal", V("DEU", "local_government"));
+        Assert.Equal("ban", V("RUS", "foreign_agents"));
+        Assert.Equal("free", V("FRA", "foreign_agents"));
+        Assert.Equal("low", V("DEU", "tariffs"));
+    }
+
+    [Fact]
+    public void NewLawEffectsCountFromStart()
+    {
+        var world = NewGame().World;
+        Force(world, "DEU", "tariffs", "high");
+        // На старте у Германии низкие пошлины: поправка — разница высоких и низких.
+        Assert.Equal(0.9, world.Laws!["DEU"].Effect("revenue.customs"), 6);
+        Assert.Equal(-0.2, world.Laws!["DEU"].Effect("potential_growth"), 6);
+    }
+
+    [Fact]
+    public void SaveWithoutNewLawsStillLoads()
+    {
+        var sim = NewGame(5);
+        using var stream = new MemoryStream();
+        SaveGame.Write(sim.World, stream);
+        stream.Position = 0;
+        var old = SaveGame.Read(TestData.Game, stream);
+        // Так выглядит сохранение, сделанное до того, как закон появился в данных.
+        foreach (var c in old.Laws!.Countries.Values)
+        {
+            c.Current.Remove("tariffs");
+            c.Start.Remove("tariffs");
+        }
+        var loaded = GameSetup.Resume(old);
+        Assert.Equal("low", loaded.World.Laws!["DEU"].Current["tariffs"]);
+        Assert.Equal("moderate", loaded.World.Laws!["IND"].Start["tariffs"]);
+        loaded.RunUntil(loaded.World.Date.AddMonths(2));
+        Assert.Equal(0, loaded.World.Laws!["DEU"].Effect("revenue.customs"));
+    }
 }
