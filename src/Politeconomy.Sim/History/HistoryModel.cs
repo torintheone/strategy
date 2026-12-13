@@ -11,10 +11,11 @@ public static class HistoryModel
 
     public static IReadOnlyList<ISimSystem> Systems() => [new HistorySystem()];
 
-    /// <summary>Какие показатели записываются: из данных и все, что показывают ведомства.</summary>
+    /// <summary>Какие показатели записываются: из данных, все, что показывают ведомства, и все показатели экрана «Статистика».</summary>
     public static IReadOnlyList<string> Tracked(Data.GameData data) =>
         data.History.Countries.Values.SelectMany(c => c.Keys)
             .Concat(data.Government.Posts.SelectMany(p => p.Stats ?? []))
+            .Concat(data.Statistics.Groups.SelectMany(g => g.Stats))
             .Distinct(StringComparer.Ordinal)
             .OrderBy(k => k, StringComparer.Ordinal)
             .ToList();
@@ -39,6 +40,29 @@ public static class HistoryModel
             history.Values[country.Id] = rows;
         }
         world.History = history;
+    }
+
+    /// <summary>
+    /// Сохранение старой версии: добавить строки показателей, которых тогда не записывали (пустые — нет данных),
+    /// и строки стран, которых в истории нет.
+    /// </summary>
+    public static void Ensure(World world)
+    {
+        if (world.History is not { } history)
+        {
+            Setup(world);
+            return;
+        }
+        var length = history.LastYear - history.FirstYear + 1;
+        var tracked = Tracked(world.Data);
+        foreach (var country in world.Countries)
+        {
+            if (!history.Values.TryGetValue(country.Id, out var rows))
+                history.Values[country.Id] = rows = new Dictionary<string, List<double?>>(StringComparer.Ordinal);
+            foreach (var key in tracked)
+                if (!rows.ContainsKey(key))
+                    rows[key] = Enumerable.Repeat<double?>(null, length).ToList();
+        }
     }
 
     /// <summary>Записать значения показателей за прошедший год (вызывается 1 января).</summary>

@@ -60,6 +60,8 @@ public partial class Main : Node
     int _seenBroadcast;
     DiplomacyScreen _diplomacy = null!;
     ScienceScreen _science = null!;
+    StatisticsScreen _statistics = null!;
+    CharactersScreen _characters = null!;
     ProjectDialog _projectDialog = null!;
     readonly HashSet<string> _seenProtests = new();
     string? _seenCampaign;
@@ -259,7 +261,8 @@ public partial class Main : Node
         _rail.Setup([("government", "government", "Правительство и парламент (G)"), ("ministries", "ministries", "Ведомства и доклады министров (M)"),
             ("politics", "politics", "Партии и опросы (P)"), ("society", "society", "Общество и группы интересов (O)"), ("laws", "laws", "Законы (L)"),
             ("budget", "budget", "Бюджет и налоги (B)"), ("science", "science", "Наука и технологии (N)"),
-            ("diplomacy", "diplomacy", "Дипломатия (I)")]);
+            ("diplomacy", "diplomacy", "Дипломатия (I)"), ("statistics", "statistics", "Статистика: рейтинги и сравнение стран (T)"),
+            ("characters", "characters", "Персонажи: правительство, оппозиция, лидеры мира (C)")]);
         _rail.ScreenChosen += ToggleScreen;
 
         _government = new GovernmentScreen { Visible = false };
@@ -295,6 +298,17 @@ public partial class Main : Node
         _science.AllocationChanged += (country, branch, delta) =>
             _host!.Post(w => Politeconomy.Sim.Science.ScienceModel.Allocate(w, country, branch, delta));
         _science.PriorityChosen += (country, tech) => _host!.Post(w => Politeconomy.Sim.Science.ScienceModel.Prioritize(w, country, tech));
+
+        _statistics = new StatisticsScreen { Visible = false };
+        _uiRoot.AddChild(_statistics);
+        _statistics.Setup(_data);
+        _statistics.Closed += CloseScreens;
+
+        _characters = new CharactersScreen { Visible = false };
+        _uiRoot.AddChild(_characters);
+        _characters.Setup(_data);
+        _characters.Closed += CloseScreens;
+        _characters.GovernmentRequested += OpenGovernment;
 
         _ministries = new MinistryScreen { Visible = false };
         _uiRoot.AddChild(_ministries);
@@ -513,6 +527,10 @@ public partial class Main : Node
             _budget.Refresh(snapshot);
         if (_science.Visible)
             _science.Refresh(snapshot);
+        if (_statistics.Visible)
+            _statistics.Refresh(snapshot);
+        if (_characters.Visible)
+            _characters.Refresh(snapshot);
         if (_diplomacy.Visible)
             _diplomacy.Refresh(snapshot);
         _eventsTray.Show(snapshot.Events?.Pending);
@@ -651,11 +669,12 @@ public partial class Main : Node
             ShowNewspaper();
             return;
         }
-        if (physical is Key.G or Key.M or Key.P or Key.O or Key.L or Key.B or Key.N or Key.I)
+        if (physical is Key.G or Key.M or Key.P or Key.O or Key.L or Key.B or Key.N or Key.I or Key.T or Key.C)
         {
             ToggleScreen(physical switch
             {
-                Key.G => "government", Key.M => "ministries", Key.P => "politics", Key.O => "society", Key.L => "laws", Key.N => "science", Key.I => "diplomacy", _ => "budget",
+                Key.G => "government", Key.M => "ministries", Key.P => "politics", Key.O => "society", Key.L => "laws", Key.N => "science", Key.I => "diplomacy",
+                Key.T => "statistics", Key.C => "characters", _ => "budget",
             });
             return;
         }
@@ -914,6 +933,8 @@ public partial class Main : Node
                     new Dictionary<string, double> { ["gdp_per_capita_usd"] = 10000 }, new Dictionary<string, double> { ["gdp_per_capita_usd"] = 12000 }, 1, 0, 3),
                     "Россия");
                 CloseDialogs();
+                // Экраны «Статистика» и «Персонажи» строят сотни строк — проверяем их здесь, до замера двух месяцев.
+                _smokeStatistics = SmokeStatistics(_host!.Snapshot);
                 OpenLaws("RUS");
                 OpenBudget();
                 _smokeStep++;
@@ -973,6 +994,7 @@ public partial class Main : Node
                     ("озвучка", SmokeVoice(snapshot)),
                     ("анимации карты", SmokeMapEffects(snapshot)),
                     ("музыка и звуки", SmokeAudio(snapshot)),
+                    ("статистика и персонажи", _smokeStatistics),
                     ("ИИ", snapshot.Countries.Values.Count(c => c.Ai is { Decisions.Count: > 0 }) > 50 && rus.Ai == null
                            && snapshot.Countries["DEU"].Ai is { Priorities.Count: 4 }),
                     ("мир", _smokeAnnexed != null && snapshot.Owners.GetValueOrDefault(_smokeAnnexed) == "RUS" && _smokeJournal.Contains(("RUS", "peace"))
@@ -1661,6 +1683,14 @@ public partial class Main : Node
                 });
                 ShowAt("IDN", 2.5f);
             }),
+            // Статистика: рейтинг и сравнение Индонезии с соседями; место в мире; лидеры мира.
+            ("100_statistics", () =>
+            {
+                CloseDialogs();
+                OpenStatistics("IDN", "gdp_ppp_per_capita", "stats");
+            }),
+            ("101_statistics_places", () => OpenStatistics("IDN", null, "places")),
+            ("102_characters", () => OpenCharacters("IDN", "world")),
         };
         if (_shotStep > 0)
         {
@@ -1682,7 +1712,7 @@ public partial class Main : Node
 
     /// <summary>Открыть или закрыть экран: страны игрока, а если игрок ещё не выбрал страну — выбранной на карте.</summary>
     bool ScreenOpen => _government.Visible || _ministries.Visible || _politicsScreen.Visible || _society.Visible || _laws.Visible || _budget.Visible
-                       || _science.Visible || _diplomacy.Visible;
+                       || _science.Visible || _diplomacy.Visible || _statistics.Visible || _characters.Visible;
 
     void ToggleScreen(string screen)
     {
@@ -1694,6 +1724,8 @@ public partial class Main : Node
             "society" => _society.Visible,
             "laws" => _laws.Visible,
             "science" => _science.Visible,
+            "statistics" => _statistics.Visible,
+            "characters" => _characters.Visible,
             "diplomacy" => _diplomacy.Visible,
             _ => _budget.Visible,
         };
@@ -1719,7 +1751,7 @@ public partial class Main : Node
                          (screen switch
                          {
                              "government" => "правительство.", "ministries" => "ведомства.", "politics" => "партии.", "society" => "общество.",
-                             "science" => "наука.", _ => "законодательство.",
+                             "science" => "наука.", "statistics" => "статистика.", "characters" => "персонажи.", _ => "законодательство.",
                          }));
             _rail.SetActive(null);
             return;
@@ -1734,6 +1766,10 @@ public partial class Main : Node
             OpenSociety(id);
         else if (screen == "science")
             OpenScience(id);
+        else if (screen == "statistics")
+            OpenStatistics(id);
+        else if (screen == "characters")
+            OpenCharacters(id);
         else
             OpenLaws(id);
     }
@@ -1784,6 +1820,8 @@ public partial class Main : Node
         _budget.Visible = false;
         _science.Visible = false;
         _diplomacy.Visible = false;
+        _statistics.Visible = false;
+        _characters.Visible = false;
     }
 
     void OpenBudget()
@@ -1858,6 +1896,26 @@ public partial class Main : Node
         HideUnderScreens();
         _science.ShowCountry(countryId, _host.Snapshot);
         _rail.SetActive("science");
+        SetHovered(null, null);
+    }
+
+    void OpenStatistics(string countryId, string? stat = null, string? tab = null)
+    {
+        if (_host == null)
+            return;
+        HideUnderScreens();
+        _statistics.ShowCountry(countryId, _host.Snapshot, stat, tab);
+        _rail.SetActive("statistics");
+        SetHovered(null, null);
+    }
+
+    void OpenCharacters(string countryId, string? tab = null)
+    {
+        if (_host == null)
+            return;
+        HideUnderScreens();
+        _characters.ShowCountry(countryId, _host.Snapshot, tab);
+        _rail.SetActive("characters");
         SetHovered(null, null);
     }
 
@@ -2148,6 +2206,8 @@ public partial class Main : Node
         _budget.Visible = false;
         _science.Visible = false;
         _diplomacy.Visible = false;
+        _statistics.Visible = false;
+        _characters.Visible = false;
         _rail.SetActive(null);
     }
 

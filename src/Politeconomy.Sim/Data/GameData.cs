@@ -41,6 +41,8 @@ public sealed class GameData
     public required VoiceFile Voice { get; init; }
     /// <summary>Музыка по настроениям и звуки игры.</summary>
     public required MusicFile Music { get; init; }
+    /// <summary>Экран «Статистика»: группы показателей, что лучше, рейтинги.</summary>
+    public required StatisticsFile Statistics { get; init; }
     /// <summary>История показателей за 10 лет до старта (для графиков ведомств).</summary>
     public required HistoryFile History { get; init; }
     /// <summary>Культуры имён из папки data/names/, по одной на файл.</summary>
@@ -242,6 +244,7 @@ public sealed class GameData
             Scenarios = Read(directory, "scenarios.json", ctx.ScenariosFile),
             Voice = Read(directory, "voice.json", ctx.VoiceFile),
             Music = Read(directory, "music.json", ctx.MusicFile),
+            Statistics = Read(directory, "statistics.json", ctx.StatisticsFile),
             History = Read(directory, "history.json", ctx.HistoryFile),
             Cultures = ReadCultures(directory),
             Benchmarks = File.Exists(Path.Combine(directory, "benchmarks", "population.json"))

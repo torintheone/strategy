@@ -77,6 +77,21 @@ public partial class RailButton : Button
                 DrawArc(c + new Vector2(-2, 7), 1.4f, 0, Mathf.Tau, 12, color, w, true);
                 DrawArc(c + new Vector2(3, 6.5f), 1.1f, 0, Mathf.Tau, 12, color, w, true);
                 break;
+            case "statistics":
+                // Столбчатая диаграмма: ось и три столбца разной высоты.
+                DrawPolyline([c + new Vector2(-11, -11), c + new Vector2(-11, 11), c + new Vector2(11, 11)], color, w, true);
+                foreach (var (x, h) in new[] { (-6f, 8f), (0f, 15f), (6f, 11f) })
+                    DrawRect(new Rect2(c + new Vector2(x - 1.8f, 8 - h), new Vector2(3.6f, h)), color);
+                break;
+            case "characters":
+                // Карточка персонажа: рамка, голова с плечами слева, две строки справа.
+                DrawPolyline([c + new Vector2(-12, -9), c + new Vector2(12, -9), c + new Vector2(12, 9), c + new Vector2(-12, 9),
+                    c + new Vector2(-12, -9)], color, w, true);
+                DrawArc(c + new Vector2(-5, -2), 3, 0, Mathf.Tau, 20, color, w, true);
+                DrawArc(c + new Vector2(-5, 8), 6, Mathf.Pi, Mathf.Tau, 20, color, w, true);
+                DrawLine(c + new Vector2(3, -3), c + new Vector2(9, -3), color, w, true);
+                DrawLine(c + new Vector2(3, 2), c + new Vector2(9, 2), color, w, true);
+                break;
             case "society":
                 // Три фигуры: люди.
                 foreach (var (dx, r) in new[] { (-8f, 3.2f), (8f, 3.2f), (0f, 4f) })
