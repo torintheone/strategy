@@ -95,6 +95,27 @@
       ]
     },
     {
+      "title": "Музыка",
+      "lines": [
+        { "name": "Александр Бородин — «В Средней Азии», симфоническая картина", "author": "Musopen Symphony Orchestra", "license": "CC0" },
+        { "name": "Антонин Дворжак — Симфония № 9 «Из Нового Света», II. Largo", "author": "запись Musopen", "license": "общественное достояние" },
+        { "name": "Иоганнес Брамс — Симфония № 3, III. Poco allegretto", "author": "Musopen Symphony Orchestra", "license": "CC0" },
+        { "name": "Иоганн Себастьян Бах — Гольдберг-вариации, Ария", "author": "запись Musopen", "license": "CC0" },
+        { "name": "Фредерик Шопен — Ноктюрн фа-диез мажор, op. 15 № 2", "author": "запись Musopen", "license": "CC0" },
+        { "name": "Иоганнес Брамс — Трагическая увертюра, op. 81", "author": "запись Musopen", "license": "CC0" },
+        { "name": "Иоганнес Брамс — Симфония № 4, I. Allegro non troppo", "author": "Musopen Symphony Orchestra", "license": "CC0" },
+        { "name": "Антонин Дворжак — Симфония № 9 «Из Нового Света», IV. Allegro con fuoco", "author": "запись Musopen", "license": "общественное достояние" },
+        { "name": "Иоганнес Брамс — Симфония № 4, IV. Allegro energico e passionato", "author": "Musopen Symphony Orchestra", "license": "CC0" },
+        { "name": "Антонин Дворжак — Увертюра «Карнавал», op. 92 (переложение для духового оркестра)", "author": "запись Musopen", "license": "общественное достояние" }
+      ]
+    },
+    {
+      "title": "Звуки",
+      "lines": [
+        { "name": "Щелчки, шорох, толпа, аплодисменты, печатная машинка", "author": "синтезированы для игры", "license": "CC0" }
+      ]
+    },
+    {
       "title": "Движок",
       "lines": [
         { "name": "Godot Engine 4.7", "author": "Хуан Линьетски, Ариэль Манцур и участники проекта Godot", "license": "MIT" }

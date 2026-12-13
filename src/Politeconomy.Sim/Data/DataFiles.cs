@@ -101,7 +101,8 @@ public sealed record BalanceFile(TimeBalance Time, EconomyBalance? Economy = nul
     InfrastructureBalance? Infrastructure = null, ScienceBalance? Science = null, DiplomacyBalance? Diplomacy = null,
     AiBalance? Ai = null, WarBalance? War = null, PeaceBalance? Peace = null, EventsBalance? Events = null, NewsBalance? News = null,
     BroadcastBalance? Broadcast = null, NewspaperBalance? Newspaper = null, ReportsBalance? Reports = null,
-    VoiceBalance? Voice = null, MapEffectsBalance? MapEffects = null);
+    VoiceBalance? Voice = null, MapEffectsBalance? MapEffects = null,
+    MusicBalance? Music = null);
 
 public sealed record TimeBalance(IReadOnlyList<double> DaysPerSecond);
 
@@ -229,5 +230,6 @@ public sealed record CityRecord(
 [JsonSerializable(typeof(NewsFile))]
 [JsonSerializable(typeof(MenuFile))]
 [JsonSerializable(typeof(VoiceFile))]
+[JsonSerializable(typeof(MusicFile))]
 [JsonSerializable(typeof(CultureRecord))]
 internal sealed partial class DataJsonContext : JsonSerializerContext;
