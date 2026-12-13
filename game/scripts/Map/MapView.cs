@@ -17,9 +17,24 @@ public partial class MapView : Node2D
     readonly Dictionary<string, (Color From, Color To, float T)> _fades = new(StringComparer.Ordinal);
     readonly List<MapLines> _lines = [];
     MapHighlight _highlight = null!;
+    WorldMap _map = null!;
+    MapTopology? _topology;
+    MapLines _regionBorders = null!;
+    MapLines _countryBorders = null!;
+    string _ownersKey = "";
+    float _borderFlash;
+    Node2D _front = null!;
+    readonly Dictionary<string, MeshInstance2D> _frontFills = new(StringComparer.Ordinal);
+    float _frontTime;
+
+    /// <summary>Сколько регионов сейчас мерцает как зона боёв — для дымового теста.</summary>
+    public int FrontRegions => _frontFills.Count;
+    /// <summary>Сколько раз границы перерисовывались по новым владельцам — для дымового теста.</summary>
+    public int BorderRebuilds { get; private set; }
 
     public void Build(WorldMap map)
     {
+        _map = map;
         var outline = EqualEarth.Outline(map.Scale);
         var ocean = new MeshInstance2D { Name = "Ocean", Mesh = FanMesh(outline) };
         var oceanMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/map_ocean.gdshader") };
@@ -45,9 +60,15 @@ public partial class MapView : Node2D
         }
 
         // Границы регионов проявляются при приближении; поверх — побережье и границы стран.
-        AddLines(MapLines.Create("RegionBorders", map.InternalLines, 0.8f, 0.9f, UiTheme.MapRegionBorder, fadeFrom: 0.3f, fadeTo: 0.75f));
+        // Зона боёв — красное мерцание поверх заливки, под границами.
+        _front = new Node2D { Name = "Front" };
+        AddChild(_front);
+
+        _regionBorders = MapLines.Create("RegionBorders", map.InternalLines, 0.8f, 0.9f, UiTheme.MapRegionBorder, fadeFrom: 0.3f, fadeTo: 0.75f);
+        AddLines(_regionBorders);
         AddLines(MapLines.Create("Coast", map.CoastLines, 1.1f, 0.9f, UiTheme.MapCoast));
-        AddLines(MapLines.Create("CountryBorders", map.BorderLines, 1.5f, 1f, UiTheme.MapBorder));
+        _countryBorders = MapLines.Create("CountryBorders", map.BorderLines, 1.5f, 1f, UiTheme.MapBorder);
+        AddLines(_countryBorders);
 
         _highlight = new MapHighlight { Name = "Highlight" };
         AddChild(_highlight);
@@ -75,6 +96,48 @@ public partial class MapView : Node2D
         _fades[regionId] = (fill.Modulate, color, 0);
     }
 
+    /// <summary>
+    /// Границы по текущим владельцам: если регион перешёл к другой стране по договору, граница стран и линии регионов
+    /// собираются заново из общих рёбер регионов (D-169, D-243), новая граница на миг подсвечивается.
+    /// </summary>
+    public void SetOwners(Func<MapRegion, string?> ownerOf, bool animate = true)
+    {
+        var key = string.Join(";", _map.Regions.Where(r => r.Country != null && ownerOf(r) != r.Country).Select(r => r.Id + ">" + ownerOf(r)));
+        if (key == _ownersKey)
+            return;
+        _ownersKey = key;
+        _topology ??= MapTopology.Build(_map);
+        var (borders, inner) = _topology.Lines(ownerOf);
+        _countryBorders.Mesh = LineMesh.Build(borders);
+        _regionBorders.Mesh = LineMesh.Build(inner);
+        _borderFlash = animate ? 1 : 0;
+        if (!animate)
+        {
+            _countryBorders.SetColor(UiTheme.MapBorder);
+            _countryBorders.SetWidth(1.5f);
+        }
+        BorderRebuilds++;
+    }
+
+    /// <summary>Регионы, где идут бои: мерцают красным.</summary>
+    public void SetFront(IReadOnlySet<string> regions)
+    {
+        foreach (var id in _frontFills.Keys.Where(id => !regions.Contains(id)).ToList())
+        {
+            _frontFills[id].QueueFree();
+            _frontFills.Remove(id);
+        }
+        foreach (var id in regions)
+            if (!_frontFills.ContainsKey(id) && _fills.TryGetValue(id, out var fill))
+            {
+                var flicker = new MeshInstance2D { Mesh = fill.Mesh, Name = id, Modulate = new Color(FrontColor, 0) };
+                _front.AddChild(flicker);
+                _frontFills[id] = flicker;
+            }
+    }
+
+    static readonly Color FrontColor = Color.FromHtml("#ff4a3a");
+
     public void SetZoom(float zoom)
     {
         foreach (var layer in _lines)
@@ -87,6 +150,24 @@ public partial class MapView : Node2D
 
     public override void _Process(double delta)
     {
+        if (_frontFills.Count > 0)
+        {
+            // Неровное мерцание: два синуса разной частоты, у каждого региона свой сдвиг.
+            _frontTime += (float)delta;
+            var i = 0;
+            foreach (var flicker in _frontFills.Values)
+            {
+                var phase = i++ * 1.7f;
+                var wave = 0.5f + 0.35f * Mathf.Sin(_frontTime * 3.1f + phase) + 0.15f * Mathf.Sin(_frontTime * 7.3f + phase * 2);
+                flicker.Modulate = new Color(FrontColor, 0.12f + 0.26f * wave);
+            }
+        }
+        if (_borderFlash > 0)
+        {
+            _borderFlash = Mathf.Max(0, _borderFlash - (float)delta / 1.5f);
+            _countryBorders.SetColor(UiTheme.MapBorder.Lerp(UiTheme.AccentLight, _borderFlash * _borderFlash));
+            _countryBorders.SetWidth(1.5f + 1.5f * _borderFlash);
+        }
         if (_fades.Count == 0)
             return;
         foreach (var id in _fades.Keys.ToList())

@@ -950,5 +950,13 @@
   "female_pitch": 1.3,
   "male_pitch": 0.75,
   "report_lines": 8
+ },
+ "map_effects": {
+  "_comment": "Анимации карты (MODEL.md, «Анимации карты»). Импульс расходится кругом на месте новости: из каждой порции новых новостей — не больше pulse_max самых важных, с важностью от pulse_min_weight (свои новости — всегда). Линии торговли идут от столицы игрока к trade_partners главным партнёрам с долей в торговле от trade_min_share %; толщина линии растёт с долей до trade_full_share %.",
+  "pulse_max": 6,
+  "pulse_min_weight": 60,
+  "trade_partners": 6,
+  "trade_min_share": 2,
+  "trade_full_share": 20
  }
 }
