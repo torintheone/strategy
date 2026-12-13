@@ -203,7 +203,8 @@ public class NewsTests
         var home = seen.Values.Count(i => i.Home);
         var abroad = seen.Values.Count(i => !i.Home);
         Assert.InRange(home, 5, 120);
-        Assert.InRange(abroad, 30, 400);
+        // С 80 законами (часть 9.2) ИИ стран принимает их чаще — чужих новостей о законах стало больше.
+        Assert.InRange(abroad, 30, 450);
         Assert.All(seen.Values, i =>
         {
             Assert.NotNull(TestData.Game.News.Topic(i.Topic));
