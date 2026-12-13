@@ -30,7 +30,7 @@ public class CharactersTests
         Assert.NotEmpty(rows);
         Assert.All(rows, r => Assert.False(r.Party!.Ruling));
         Assert.All(rows.Zip(rows.Skip(1)), p => Assert.True(p.First.Poll >= p.Second.Poll));
-        Assert.All(rows, r => Assert.StartsWith("Лидер партии «", r.Role));
+        Assert.All(rows, r => Assert.Equal("Лидер: " + r.Party!.Name, r.Role));
     }
 
     [Fact]

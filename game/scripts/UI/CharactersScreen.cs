@@ -272,7 +272,7 @@ public partial class CharactersScreen : GlassPanel
         var post = _tab == "opposition" ? "во главе партии" : "на посту";
         head.AddChild(Wrapped($"{Fmt.Age(p.Age)} · {post} {CharactersModel.Tenure(p.Since, snapshot.Date)}, с {Fmt.Date(p.Since)}", 13, UiTheme.TextSecondary));
         var partyLine = row.Party is { } party
-            ? "Партия: " + Fmt.Quote(party.Name)
+            ? "Партия: " + party.Name
             : snapshot.Countries[row.Country].Politics is { Parties.Count: > 0 } ? (p.Female ? "Беспартийная" : "Беспартийный") : "Партий в стране нет";
         head.AddChild(Wrapped(partyLine, 13, UiTheme.TextSecondary));
         if (_tab == "opposition" && row.Poll is { } poll)

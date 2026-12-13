@@ -5,7 +5,7 @@ using Politeconomy.Sim.Text;
 namespace Politeconomy.Sim.Statistics;
 
 /// <summary>
-/// Человек на экране «Персонажи»: кто он (Role — должность или «лидер партии»), в какой стране, партия (снимок, если
+/// Человек на экране «Персонажи»: кто он (Role — должность или «Лидер: название партии»), в какой стране, партия (снимок, если
 /// партия есть), доля партии в опросах и места в парламенте (только у оппозиции).
 /// </summary>
 public sealed record PersonRow(CharacterSnapshot Person, string Country, string Role, PartySnapshot? Party, double? Poll = null, int? Seats = null);
@@ -41,7 +41,7 @@ public static class CharactersModel
             .Where(x => !x.Ruling && x.Leader != null)
             .OrderByDescending(x => x.Poll)
             .ThenBy(x => x.Id, StringComparer.Ordinal)
-            .Select(x => new PersonRow(x.Leader!, country, "Лидер партии " + Fmt.Quote(x.Name), x, x.Poll, x.Seats))
+            .Select(x => new PersonRow(x.Leader!, country, "Лидер: " + x.Name, x, x.Poll, x.Seats))
             .ToList();
     }
 
