@@ -323,6 +323,7 @@ public static partial class DataValidator
         ValidateEvents(data, Add);
         ValidateNews(data, Add);
         ValidateMenu(data, Add);
+        ValidateScenarios(data, Add);
         ValidateVoice(data, Add);
         ValidateMapEffects(data, Add);
         ValidateMusic(data, Add);

@@ -37,6 +37,7 @@ public sealed class GameData
     public required NewsFile News { get; init; }
     /// <summary>Обучение первым шагам и титры.</summary>
     public required MenuFile Menu { get; init; }
+    public required ScenariosFile Scenarios { get; init; }
     public required VoiceFile Voice { get; init; }
     /// <summary>Музыка по настроениям и звуки игры.</summary>
     public required MusicFile Music { get; init; }
@@ -238,6 +239,7 @@ public sealed class GameData
             Events = Read(directory, "events.json", ctx.EventsFile),
             News = Read(directory, "news.json", ctx.NewsFile),
             Menu = Read(directory, "menu.json", ctx.MenuFile),
+            Scenarios = Read(directory, "scenarios.json", ctx.ScenariosFile),
             Voice = Read(directory, "voice.json", ctx.VoiceFile),
             Music = Read(directory, "music.json", ctx.MusicFile),
             History = Read(directory, "history.json", ctx.HistoryFile),

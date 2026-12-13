@@ -159,6 +159,7 @@ public partial class Main : Node
         SetMode(_data.MapModes.Modes[0]);
         BuildMenu(theme);
         SetupSaves();
+        BuildScenarios();
         if (_smoke && _smokeLoadDate != null)
             _smokeStep = SmokeAfterLoadStep;
         _host.Start();
@@ -497,6 +498,7 @@ public partial class Main : Node
                 _smokeJournal.Add((entry.Country, entry.Kind));
         _shownVersion = snapshot.Version;
         _topBar.Show(snapshot);
+        UpdateScenario(snapshot);
         if (_government.Visible)
             _government.Refresh(snapshot);
         if (_ministries.Visible)
@@ -967,6 +969,7 @@ public partial class Main : Node
                     ("телевыпуск", SmokeBroadcast(snapshot)),
                     ("газета", SmokeNewspaper(snapshot)),
                     ("меню и обучение", SmokeMenu(snapshot)),
+                    ("сценарии", SmokeScenarios(snapshot)),
                     ("озвучка", SmokeVoice(snapshot)),
                     ("анимации карты", SmokeMapEffects(snapshot)),
                     ("музыка и звуки", SmokeAudio(snapshot)),
@@ -1631,6 +1634,33 @@ public partial class Main : Node
                 OpenLaws("BRA");
                 _laws.SelectLaw("death_penalty", "applied");
             }),
+            // Сценарии: выбор в меню, цель под верхней панелью со стартовым событием долгового кризиса, итог.
+            ("97_scenarios", () =>
+            {
+                CloseScreens();
+                CloseDialogs();
+                OpenMenu(inGame: true);
+                _scenarioDialog.Open(_host!.Snapshot);
+                _scenarioDialog.Select("double_gdp", "IDN");
+            }),
+            ("98_scenario_goal", () =>
+            {
+                CloseMenu();
+                _host!.Post(w => Politeconomy.Sim.Scenarios.ScenarioModel.Start(w, "debt_crisis", "GRC"));
+                SelectCountry(null);
+                ShowAt("GRC", 5f);
+            }),
+            ("99_scenario_result", () =>
+            {
+                CloseDialogs();
+                _host!.Post(w =>
+                {
+                    Politeconomy.Sim.Scenarios.ScenarioModel.Start(w, "double_gdp", "IDN");
+                    w.Economy!["IDN"].RealGdp *= 2.05;
+                    Politeconomy.Sim.Scenarios.ScenarioModel.Day(w);
+                });
+                ShowAt("IDN", 2.5f);
+            }),
         };
         if (_shotStep > 0)
         {
@@ -1841,7 +1871,7 @@ public partial class Main : Node
         SetHovered(null, null);
     }
 
-    bool DialogOpen => _resultsDialog.Visible || _coalitionDialog.Visible || _defeatDialog.Visible || _summaryDialog.Visible || _confirmDialog.Visible
+    bool DialogOpen => _scenarioResult.Visible || _resultsDialog.Visible || _coalitionDialog.Visible || _defeatDialog.Visible || _summaryDialog.Visible || _confirmDialog.Visible
                        || _debateDialog.Visible || _protestDialog.Visible || _projectDialog.Visible || _eventDialog.Visible || _broadcastDialog.Visible || _newspaper.Visible
                        || _saveDialog.Visible;
 
@@ -1897,7 +1927,12 @@ public partial class Main : Node
             foreach (var e in elections)
                 _seenElections.Add(ElectionKey(_seenFor, e));
         if (!_dialogsPrimed)
+        {
             _seenSummary = snapshot.LastReign;
+            // Итог цели в загруженной партии уже был показан.
+            if (snapshot.Goal is { Active: false } ended)
+                _seenGoal = GoalKey(ended);
+        }
         _seenBroadcast = Math.Max(_seenBroadcast, snapshot.News.LastBroadcast(_seenFor)?.Id ?? 0);
         _dialogsPrimed = true;
     }
@@ -1936,6 +1971,8 @@ public partial class Main : Node
             _narrator.SayLine(_defeatDialog, VoiceLines.PowerLost);
             PauseForDialog();
         }
+        else if (ShowGoalResult(snapshot))
+            PauseForDialog();
         else if (country?.Politics?.Talks is { } talks && $"{player}/{talks.Date}" != _seenTalks)
         {
             _seenTalks = $"{player}/{talks.Date}";
@@ -2021,6 +2058,7 @@ public partial class Main : Node
         _coalitionDialog.Visible = false;
         _defeatDialog.Visible = false;
         _summaryDialog.Visible = false;
+        _scenarioResult.Visible = false;
         _confirmDialog.Visible = false;
         _debateDialog.Visible = false;
         _protestDialog.Visible = false;

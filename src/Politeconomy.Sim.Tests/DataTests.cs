@@ -127,6 +127,7 @@ public class DataTests
         Events = d.Events,
         News = d.News,
         Menu = menu ?? d.Menu,
+        Scenarios = d.Scenarios,
         Voice = voice ?? d.Voice,
         Music = d.Music,
         Terrain = d.Terrain,

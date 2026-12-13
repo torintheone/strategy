@@ -1880,6 +1880,22 @@
     {"id": "deny", "name": "Отвергнуть обвинения", "text": "Заявить, что выборы прошли честно. Спокойствие вернётся не у всех.", "months": 24, "effects": {"protest_rate": 0.15, "legitimacy": -1.5}, "moods": {"professionals": -3}, "groups": {"intelligentsia": -5, "security": 1}, "ai": [0.1, -0.2, 0.1, 0.2], "default": true},
     {"id": "crack", "name": "Разогнать протесты и арестовать организаторов", "text": "Сильные меры. Улица замолчит, но мир это запомнит.", "months": 36, "effects": {"index.democracy": -5, "index.civil_liberties": -5, "radicalism": 1.5, "legitimacy": -3}, "moods": {"professionals": -4, "clerks": -2}, "groups": {"intelligentsia": -8, "security": 4}, "loyalty": {"police": -1}, "popularity": -3, "relations": {"with": "powers", "value": -3}, "ai": [0.0, -0.5, 0.2, -0.2]}
    ]
+  },
+  {
+   "id": "scenario_debt_crisis",
+   "category": "economy",
+   "title": "Паника на рынке долга",
+   "text": "Инвесторы распродают облигации: долг слишком велик, а доверия к бюджету нет. Ставка по новым займам взлетела, банки придерживают кредит, газеты пишут о дефолте. {reporter} просит решить, как успокоить кредиторов, — от этого зависят ближайшие годы.",
+   "reporter": "finance",
+   "weight": 0,
+   "cooldown_months": 0,
+   "scenario": true,
+   "when": [],
+   "options": [
+    {"id": "fund", "name": "Просить помощи у Валютного совета", "text": "Кредит с условиями: дефицит в рамки, никаких национализаций. Рынок успокоится быстрее, но совет решает голосованием — деньги дадут не всем.", "months": 36, "effects": {"spread": 1.5, "potential_growth": -0.2, "legitimacy": -1}, "groups": {"financiers": 5, "unions": -4}, "popularity": -3, "ai": [0.2, 0.8, 0, 0.2], "fund": true},
+    {"id": "austerity", "name": "Жёсткая экономия", "text": "Урезать пособия и госаппарат и платить по счетам. Кредиторы поверят, но люди почувствуют это на себе.", "months": 36, "effects": {"spread": 1.0, "spending.social": -0.5, "spending.administration": -0.2, "potential_growth": -0.4}, "moods": {"pensioners": -5, "officials": -4, "unskilled": -2}, "groups": {"unions": -8, "financiers": 4}, "popularity": -4, "ai": [-0.2, 0.6, 0, -0.5]},
+    {"id": "calm", "name": "Успокоить рынки обещаниями", "text": "Пообещать дисциплину и ничего не менять. Дёшево сегодня, но рынок будет требовать высокую плату за долг, пока не увидит дела.", "months": 36, "effects": {"spread": 3.0, "potential_growth": -0.3}, "groups": {"financiers": -4}, "ai": [0.3, -0.5, 0, 0.5], "default": true}
+   ]
   }
  ]
 }
