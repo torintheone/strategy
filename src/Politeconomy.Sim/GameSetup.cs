@@ -62,6 +62,7 @@ public static class GameSetup
     public static Simulation Resume(World world)
     {
         world.Budgets ??= new Budget.WorldBudgets();
+        LawModel.Ensure(world);
         Diplomacy.DiplomacyModel.Ensure(world);
         Military.WarModel.Ensure(world);
         Ai.AiModel.Ensure(world);

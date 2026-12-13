@@ -20,6 +20,7 @@ public partial class LawsScreen : GlassPanel
     Label _title = null!;
     Label _subtitle = null!;
     readonly Dictionary<string, (Button Button, Label Status)> _rows = new();
+    ScrollContainer? _catalog;
     Label _lawTitle = null!;
     Label _lawMeta = null!;
     Label _lawDescription = null!;
@@ -83,7 +84,7 @@ public partial class LawsScreen : GlassPanel
 
     Control BuildCatalog()
     {
-        var scroll = new ScrollContainer
+        var scroll = _catalog = new ScrollContainer
         {
             CustomMinimumSize = new Vector2(380, 0),
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
@@ -207,6 +208,9 @@ public partial class LawsScreen : GlassPanel
         _variantId = variant;
         foreach (var (id, (button, _)) in _rows)
             button.SetPressedNoSignal(id == lawId);
+        // Законов 80 — выбранный извне (из ведомства, общества, обучения) может быть далеко внизу каталога.
+        if (_catalog != null && _rows.TryGetValue(lawId, out var selected))
+            Callable.From(() => _catalog.EnsureControlVisible(selected.Button)).CallDeferred();
         if (_shown != null)
             Render(_shown, _shownPlayer);
     }

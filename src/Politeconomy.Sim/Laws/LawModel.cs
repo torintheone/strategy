@@ -31,6 +31,32 @@ public static class LawModel
         InstitutionsSystem.Publish(world);
     }
 
+    /// <summary>
+    /// Сохранение без части законов (сделано до того, как их добавили в laws.json): недостающие законы
+    /// получают вариант на старте страны и для неё ничего не меняют. Законы, которых больше нет в данных, убираются.
+    /// </summary>
+    public static void Ensure(World world)
+    {
+        if (world.Laws is not { } laws)
+            return;
+        var known = world.Data.Laws.Laws.Select(l => l.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var country in world.Countries)
+        {
+            if (laws.Countries.GetValueOrDefault(country.Id) is not { } c)
+                continue;
+            foreach (var law in world.Data.Laws.Laws)
+                if (!c.Current.ContainsKey(law.Id) || !c.Start.ContainsKey(law.Id))
+                    c.Current[law.Id] = c.Start[law.Id] = StartVariant(law, country);
+            foreach (var id in c.Current.Keys.Where(k => !known.Contains(k)).ToList())
+            {
+                c.Current.Remove(id);
+                c.Start.Remove(id);
+            }
+            c.Bills.RemoveAll(b => !known.Contains(b.Law));
+            c.Transitions.RemoveAll(t => !known.Contains(t.Law));
+        }
+    }
+
     /// <summary>Вариант закона на старте: страна, затем режим, тип системы, группа дохода, по умолчанию.</summary>
     public static string StartVariant(LawRecord law, Country country)
     {
