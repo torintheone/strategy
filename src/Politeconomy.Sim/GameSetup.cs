@@ -69,6 +69,7 @@ public static class GameSetup
         Ai.AiModel.Ensure(world);
         Events.EventModel.Ensure(world);
         News.NewsModel.Ensure(world);
+        History.HistoryModel.Ensure(world);
         return new(world, Systems());
     }
 

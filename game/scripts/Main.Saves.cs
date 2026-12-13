@@ -236,7 +236,10 @@ public partial class Main
     {
         var autos = _slots.List().Where(s => s.Kind == SlotKind.Auto).ToList();
         if (autos.Count == 0 || autos.Any(s => !s.Compatible || s.PlayerCountry != "RUS" || s.Date.Day != 1))
+        {
+            GD.Print($"SMOKE сохранения: автосохранений {autos.Count}: " + string.Join(", ", autos.Select(s => $"{s.Date:yyyy-MM-dd} {s.PlayerCountry} {s.Compatible}")));
             return false;
+        }
         CloseDialogs();
         OpenLoadDialog();
         var shown = _saveDialog.Visible;
@@ -249,8 +252,13 @@ public partial class Main
         MenuEscape();
         menu &= !_saveDialog.Visible && MenuOpen;
         MenuEscape();
-        if (!shown || !menu || MenuOpen || snapshot.Date < autos[0].Date)
+        // Мир идёт дальше, пока идут проверки: снимок, с которого они начались, может быть старше нового автосохранения.
+        var now = _host!.Snapshot.Date;
+        if (!shown || !menu || MenuOpen || now < autos[0].Date)
+        {
+            GD.Print($"SMOKE сохранения: окно {shown}, меню {menu}, меню открыто {MenuOpen}, дата {now:yyyy-MM-dd}, автосохранение {autos[0].Date:yyyy-MM-dd}");
             return false;
+        }
         _smokeReport = report;
         _smokeLoadDate = autos[0].Date;
         Load(autos[0]);
