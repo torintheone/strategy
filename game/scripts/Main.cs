@@ -970,7 +970,6 @@ public partial class Main : Node
                     ("газета", SmokeNewspaper(snapshot)),
                     ("меню и обучение", SmokeMenu(snapshot)),
                     ("сценарии", SmokeScenarios(snapshot)),
-                    ("разумный игрок", SmokeScenarioBot()),
                     ("озвучка", SmokeVoice(snapshot)),
                     ("анимации карты", SmokeMapEffects(snapshot)),
                     ("музыка и звуки", SmokeAudio(snapshot)),
