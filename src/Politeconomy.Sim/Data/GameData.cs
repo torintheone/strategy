@@ -38,6 +38,8 @@ public sealed class GameData
     /// <summary>Обучение первым шагам и титры.</summary>
     public required MenuFile Menu { get; init; }
     public required VoiceFile Voice { get; init; }
+    /// <summary>Музыка по настроениям и звуки игры.</summary>
+    public required MusicFile Music { get; init; }
     /// <summary>История показателей за 10 лет до старта (для графиков ведомств).</summary>
     public required HistoryFile History { get; init; }
     /// <summary>Культуры имён из папки data/names/, по одной на файл.</summary>
@@ -175,6 +177,11 @@ public sealed class GameData
 
     static readonly MapEffectsBalance DefaultMapEffects = new();
 
+    /// <summary>Музыка; если раздела нет в balance.json — значения по умолчанию.</summary>
+    public MusicBalance MusicBalance => Balance.Music ?? DefaultMusic;
+
+    static readonly MusicBalance DefaultMusic = new();
+
     /// <summary>Коэффициенты ИИ стран; если раздела нет в balance.json — значения по умолчанию.</summary>
     public AiBalance AiBalance => Balance.Ai ?? DefaultAi;
 
@@ -232,6 +239,7 @@ public sealed class GameData
             News = Read(directory, "news.json", ctx.NewsFile),
             Menu = Read(directory, "menu.json", ctx.MenuFile),
             Voice = Read(directory, "voice.json", ctx.VoiceFile),
+            Music = Read(directory, "music.json", ctx.MusicFile),
             History = Read(directory, "history.json", ctx.HistoryFile),
             Cultures = ReadCultures(directory),
             Benchmarks = File.Exists(Path.Combine(directory, "benchmarks", "population.json"))

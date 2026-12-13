@@ -2,6 +2,7 @@ using Godot;
 using Politeconomy.Game.Map;
 using Politeconomy.Game.UI;
 using Politeconomy.Sim;
+using Politeconomy.Sim.Audio;
 using Politeconomy.Sim.Data;
 using Politeconomy.Sim.Engine;
 using Politeconomy.Sim.Geo;
@@ -152,6 +153,7 @@ public partial class Main : Node
         _host = new SimulationHost(StartSimulation(), _data.Balance.Time.DaysPerSecond);
 
         BuildNarrator();
+        BuildAudio();
         BuildMap();
         BuildInterface(theme);
         SetMode(_data.MapModes.Modes[0]);
@@ -486,6 +488,7 @@ public partial class Main : Node
             CheckDialogs(snapshot);
         _dialogWasOpen = DialogOpen;
         UpdateMapEffects(snapshot);
+        UpdateAudio(snapshot);
         if (snapshot.Version == _shownVersion)
             return;
         _toasts.Feed(snapshot.Journal, snapshot.PlayerCountry, silent: _shownVersion < 0);
@@ -966,6 +969,7 @@ public partial class Main : Node
                     ("меню и обучение", SmokeMenu(snapshot)),
                     ("озвучка", SmokeVoice(snapshot)),
                     ("анимации карты", SmokeMapEffects(snapshot)),
+                    ("музыка и звуки", SmokeAudio(snapshot)),
                     ("ИИ", snapshot.Countries.Values.Count(c => c.Ai is { Decisions.Count: > 0 }) > 50 && rus.Ai == null
                            && snapshot.Countries["DEU"].Ai is { Priorities.Count: 4 }),
                     ("мир", _smokeAnnexed != null && snapshot.Owners.GetValueOrDefault(_smokeAnnexed) == "RUS" && _smokeJournal.Contains(("RUS", "peace"))
@@ -1922,6 +1926,7 @@ public partial class Main : Node
             _seenElections.Add(ElectionKey(player!, election));
             _resultsDialog.Show(CountryName(player!), country, election);
             _narrator.SayLine(_resultsDialog, VoiceLines.ElectionResults);
+            _sounds.Play(Sounds.Applause);
             PauseForDialog();
         }
         else if (snapshot.Defeat is { } defeat && defeat != _seenDefeat)
@@ -1966,6 +1971,7 @@ public partial class Main : Node
             _seenProtests.Add($"{player}/{protest.Id}/{protest.Stage}");
             ShowProtest(player!, protest.Id);
             _narrator.SayLine(_protestDialog, VoiceLines.Protest);
+            _sounds.Play(Sounds.Crowd);
             PauseForDialog();
         }
         else if (snapshot.Events?.Pending.FirstOrDefault(p => !_seenEvents.Contains($"{player}/{p.Id}")) is { } pending)
@@ -1999,6 +2005,7 @@ public partial class Main : Node
             _seenSummary = summary;
             _summaryDialog.Show(summary, CountryName(summary.Country));
             _narrator.SayLine(_summaryDialog, VoiceLines.ReignSummary);
+            _sounds.Play(Sounds.Applause);
         }
     }
 
@@ -2039,6 +2046,7 @@ public partial class Main : Node
         _newsTicker.SetPaper(true, false);
         _newspaper.Show(papers, _host.Snapshot.PlayerCountry!);
         _narrator.SayLine(_newspaper, VoiceLines.Newspaper);
+        _sounds.Play(Sounds.Typewriter);
         PauseForDialog();
     }
 
@@ -2049,6 +2057,7 @@ public partial class Main : Node
             return;
         _seenBroadcast = Math.Max(_seenBroadcast, id);
         _broadcastDialog.Show(show);
+        _sounds.Play(Sounds.Typewriter, -6);
         PauseForDialog();
     }
 

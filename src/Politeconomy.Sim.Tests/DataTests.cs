@@ -128,6 +128,7 @@ public class DataTests
         News = d.News,
         Menu = menu ?? d.Menu,
         Voice = voice ?? d.Voice,
+        Music = d.Music,
         Terrain = d.Terrain,
         Benchmarks = d.Benchmarks,
     };
