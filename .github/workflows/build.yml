@@ -44,6 +44,10 @@ jobs:
           dotnet-version: "8.0.x"
       - name: Сборка инструментов
         run: dotnet build src/Politeconomy.Tools --configuration Release
+      - name: Замер скорости шага (типичный месяц ≤ 200 мс, средний день ≤ 10 мс)
+        run: |
+          set -o pipefail
+          dotnet run --project src/Politeconomy.Tools --configuration Release --no-build -- perf --years 3 2>&1 | tee perf.txt
       - name: Прогон 50 лет со случайными законами, сценарии без игрока и с разумным игроком
         run: |
           set -o pipefail
@@ -62,6 +66,7 @@ jobs:
         with:
           name: balance-report
           path: |
+            perf.txt
             random-laws.txt
             scenarios-alone.txt
             scenarios-player.txt

@@ -49,7 +49,7 @@ public static class HealthModel
     /// <summary>Расходы бюджета на статью (доля ВВП): план плюс поправки законов (без поправок самой медицины).</summary>
     static double Spending(World world, Country country, string item)
     {
-        var k = world.Data.Budget.Spending.ToList().FindIndex(s => s.Id == item);
+        var k = world.Data.Budget.Spending.FindIndex(s => s.Id == item);
         var e = world.Economy![country.Id];
         return k < 0 || k >= e.SpendingPlan.Length ? 0.05 : Math.Max(0, e.SpendingPlan[k] + LawModel.Effect(world, country.Id, "spending." + item) / 100);
     }
@@ -108,7 +108,7 @@ public static class HealthModel
 
     static double SpendingPlan(World world, Country country, string item)
     {
-        var k = world.Data.Budget.Spending.ToList().FindIndex(s => s.Id == item);
+        var k = world.Data.Budget.Spending.FindIndex(s => s.Id == item);
         var e = world.Economy![country.Id];
         return k < 0 || k >= e.SpendingPlan.Length ? 0 : e.SpendingPlan[k];
     }

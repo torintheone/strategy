@@ -331,7 +331,7 @@ public static class ProtestModel
             _ => "social",
         };
         var items = data.Budget.Spending;
-        var index = Math.Max(0, items.ToList().FindIndex(x => x.Id == id));
+        var index = Math.Max(0, items.FindIndex(x => x.Id == id));
         var e = world.Economy![country.Id];
         if (index < e.SpendingPlan.Length)
             e.SpendingPlan[index] += b.ConcessionSpending * Size(data, world.Society![country.Id], k);

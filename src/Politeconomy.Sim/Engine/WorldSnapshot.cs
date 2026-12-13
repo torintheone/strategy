@@ -170,7 +170,7 @@ public sealed record ScienceSnapshot(double Points, double Government, double Pr
                 var cost = Science.ScienceModel.Cost(world, country, t);
                 var done = c.Progress.GetValueOrDefault(t.Id);
                 progress[t.Id] = cost > 0 ? Math.Clamp(done / cost, 0, 1) : 0;
-                var k = branches.ToList().FindIndex(br => br.Id == t.Branch);
+                var k = branches.FindIndex(br => br.Id == t.Branch);
                 var rate = (t.Id == priority?.Id ? perYear * b.PriorityShare : 0)
                            + (targets[k]?.Id == t.Id && weight > 0 ? perYear * share * c.Allocation[k] / weight : 0);
                 if (rate > 0)

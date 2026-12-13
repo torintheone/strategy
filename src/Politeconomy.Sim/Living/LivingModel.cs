@@ -62,7 +62,7 @@ public static class LivingModel
 
     static double Output(World world, Economy.CountryEconomy e, string industry)
     {
-        var i = world.Data.Industries.Industries.ToList().FindIndex(x => x.Id == industry);
+        var i = world.Data.Industries.Industries.FindIndex(x => x.Id == industry);
         return i >= 0 && i < e.Output.Length ? e.Output[i] : 0;
     }
 
@@ -80,7 +80,7 @@ public static class LivingModel
     /// <summary>Расходы бюджета на статью, доля ВВП: план плюс поправки законов, без денег программ (они идут на сами программы).</summary>
     static double Spending(World world, Country country, string item)
     {
-        var k = world.Data.Budget.Spending.ToList().FindIndex(s => s.Id == item);
+        var k = world.Data.Budget.Spending.FindIndex(s => s.Id == item);
         var e = world.Economy![country.Id];
         var programs = world.Programs?.Countries.GetValueOrDefault(country.Id)?.Effects.GetValueOrDefault("spending." + item) ?? 0;
         return k < 0 || k >= e.SpendingPlan.Length ? 0

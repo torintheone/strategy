@@ -21,6 +21,8 @@ public static class EventConditions
         /// <summary>Собирать ли объяснения (при еженедельном переборе событий они не нужны — только для случившегося).</summary>
         public bool Explain;
         public List<string> Why = [];
+        /// <summary>Места стран по мощи на этот день (см. <see cref="Rank"/>).</summary>
+        internal double?[]? Ranks;
     }
 
     /// <summary>
@@ -210,9 +212,8 @@ public static class EventConditions
 
     /// <summary>
     /// Страна-партнёр по условиям: из подходящих — с самой большой долей в нашей торговле. Это самое дорогое условие
-    /// (перебор всех стран для каждой страны в каждый день событий), поэтому сначала идут дешёвые проверки по массивам
-    /// торговли и отношений, а дорогие (соседство по ключу-строке, события партнёра, препятствия договору) — только для
-    /// тех, кто их прошёл.
+    /// (перебор стран для каждой страны в каждый день событий), поэтому страны идут по убыванию доли в торговле и
+    /// перебор кончается на первой подошедшей; сначала дешёвые проверки по массивам, потом дорогие.
     /// </summary>
     static bool Partner(World world, Country c, EventPartner x, Match m)
     {
@@ -220,22 +221,32 @@ public static class EventConditions
             return false;
         DiplomacyModel.Ensure(world);
         var best = (Id: (string?)null, Trade: -1.0);
-        var trades = d.Trade[ci];
         var relationsRow = d.Relations[ci];
-        foreach (var other in world.Countries)
+        // Кандидаты — по убыванию доли в торговле: первый подошедший и есть лучший, дальше искать не нужно.
+        var neighbors = d.NeighborMatrix();
+        // Сосед нужен — перебираем только соседей (по порядку стран, лучший — с наибольшей долей в торговле); иначе всех
+        // по убыванию доли в торговле, и тогда первый подошедший и есть лучший.
+        var sorted = x.Neighbor != true;
+        var trades = d.Trade[ci];
+        foreach (var oi in sorted ? d.TradeOrder(ci) : d.NeighborList(ci))
         {
-            if (other.Id == c.Id || !d.Index.TryGetValue(other.Id, out var oi))
-                continue;
             var trade = trades[oi];
-            if (trade <= best.Trade || (x.TradeMin is { } tradeMin && trade * 100 < tradeMin))
+            if (trade <= best.Trade)
                 continue;
+            if (x.TradeMin is { } tradeMin && trade * 100 < tradeMin)
+            {
+                if (sorted)
+                    break;
+                continue;
+            }
+            var other = world.Countries[oi];
             var relations = relationsRow[oi];
             if ((x.RelationsMin is { } min && relations < min) || (x.RelationsMax is { } max && relations > max))
                 continue;
             // Место по мощи — из показателя страны (он сохраняется), а не из кэша дипломатии: после загрузки кэш пуст до начала месяца.
-            if (x.RankMax is { } rank && !(other.Stats.GetValueOrDefault("power_rank")?.Value <= rank))
+            if (x.RankMax is { } rank && !(Rank(world, m, oi) <= rank))
                 continue;
-            if (x.Neighbor is { } neighbor && d.Neighbors.Contains(WorldDiplomacy.Key(c.Id, other.Id)) != neighbor)
+            if (x.Neighbor is { } neighbor && neighbors[ci * d.Ids.Length + oi] != neighbor)
                 continue;
             if (x.War is { } war && Military.WarModel.AtWar(world, other.Id) != war)
                 continue;
@@ -246,12 +257,22 @@ public static class EventConditions
             if (x.CanSign is { } treaty && (DiplomacyModel.Obstacle(world, c.Id, other.Id, treaty) != null || (other.Id == world.PlayerCountry && c.Id != world.PlayerCountry)))
                 continue;
             best = (other.Id, trade);
+            if (sorted)
+                break;
         }
         if (best.Id == null)
             return false;
         m.Partner = best.Id;
         if (m.Explain) m.Why.Add($"{world[best.Id].Name}: отношения {Fmt.Signed(DiplomacyModel.Relations(world, c.Id, best.Id), 0)}, доля в нашей торговле {Fmt.Number(best.Trade * 100, 1)}%");
         return true;
+    }
+
+    /// <summary>Место страны по мощи (показатель power_rank); за день событий оно не меняется — читается один раз.</summary>
+    static double? Rank(World world, Match m, int index)
+    {
+        if (m.Ranks?.Length != world.Countries.Count)
+            m.Ranks = world.Countries.Select(c => c.Stats.GetValueOrDefault("power_rank")?.Value).ToArray();
+        return m.Ranks[index];
     }
 
     /// <summary>Было ли в стране за последние два месяца событие этой категории.</summary>

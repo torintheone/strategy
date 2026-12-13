@@ -995,6 +995,8 @@ public partial class Main : Node
                     ("анимации карты", SmokeMapEffects(snapshot)),
                     ("музыка и звуки", SmokeAudio(snapshot)),
                     ("статистика и персонажи", _smokeStatistics),
+                    // Полировка (9.6): месячный шаг посчитан и не завис (в CI без видеокарты и с параллельной отрисовкой предел мягкий).
+                    ("скорость", _host.LastMonthMs is > 0 and < 2000),
                     ("ИИ", snapshot.Countries.Values.Count(c => c.Ai is { Decisions.Count: > 0 }) > 50 && rus.Ai == null
                            && snapshot.Countries["DEU"].Ai is { Priorities.Count: 4 }),
                     ("мир", _smokeAnnexed != null && snapshot.Owners.GetValueOrDefault(_smokeAnnexed) == "RUS" && _smokeJournal.Contains(("RUS", "peace"))
@@ -1013,7 +1015,7 @@ public partial class Main : Node
                 var report = $"дата {snapshot.Date:yyyy-MM-dd}, стран {snapshot.Countries.Count}, " +
                              $"регионов {_map.Regions.Count}, занято {snapshot.Occupied.Count}, инфляция в России {inflation?.Value:F2}%, " +
                              $"удовлетворённость {snapshot.Countries["RUS"].Stat("satisfaction")?.Value:F0}, проверки {(appointed ? "все прошли" : "не прошли: " + string.Join(", ", failed))}, " +
-                             $"шаг {_host.LastStepMs:F2} мс";
+                             $"шаг {_host.LastStepMs:F2} мс, месяц {_host.LastMonthMs:F0} мс";
                 _smokeStep++;
                 // Последняя проверка — сохранения: загрузка перезапускает сцену, итог печатает SmokeAfterLoad.
                 if (ok && SmokeSaves(snapshot, report))

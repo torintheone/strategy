@@ -41,7 +41,7 @@ public static class EnergyModel
             var sum = shares.Sum();
             if (sum <= 0)
             {
-                shares[Math.Max(0, plants.ToList().FindIndex(p => p.Id == "oil"))] = 1;
+                shares[Math.Max(0, plants.FindIndex(p => p.Id == "oil"))] = 1;
                 sum = 1;
             }
             for (var t = 0; t < shares.Length; t++)
@@ -234,7 +234,7 @@ public static class EnergyModel
         var sum = weights.Sum();
         if (sum <= 0)
         {
-            weights[Math.Max(0, plants.ToList().FindIndex(p => p.Id == "gas"))] = 1;
+            weights[Math.Max(0, plants.FindIndex(p => p.Id == "gas"))] = 1;
             sum = 1;
         }
         for (var t = 0; t < weights.Length; t++)
@@ -336,7 +336,7 @@ public static class EnergyModel
     /// <summary>Расходы бюджета на статью (доля ВВП): план плюс поправки законов, без денег программ и строек.</summary>
     static double Spending(World world, Country country, string item)
     {
-        var k = world.Data.Budget.Spending.ToList().FindIndex(s => s.Id == item);
+        var k = world.Data.Budget.Spending.FindIndex(s => s.Id == item);
         var e = world.Economy![country.Id];
         // Деньги программ и строек игрока идут на сами программы и стройки, а не энергетикам.
         var programs = (world.Programs?.Countries.GetValueOrDefault(country.Id)?.Effects.GetValueOrDefault("spending." + item) ?? 0)

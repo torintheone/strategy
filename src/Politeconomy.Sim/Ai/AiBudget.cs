@@ -1,3 +1,4 @@
+using Politeconomy.Sim.Model;
 using Politeconomy.Sim.Text;
 
 namespace Politeconomy.Sim.Ai;
@@ -62,7 +63,7 @@ public static class AiBudget
             notes.Add("меньше — " + string.Join(", ", less));
 
         var s = AiModel.Assess(world, turn.Country);
-        var social = items.ToList().FindIndex(x => x.Id == "social");
+        var social = items.FindIndex(x => x.Id == "social");
         if (s.ElectionSoon && social >= 0)
         {
             var extra = b.Generosity / 100 * Math.Min(1, turn.Ai.Reelection / 0.4);
