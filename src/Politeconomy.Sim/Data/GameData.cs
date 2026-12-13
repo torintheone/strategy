@@ -170,6 +170,11 @@ public sealed class GameData
 
     static readonly VoiceBalance DefaultVoice = new();
 
+    /// <summary>Анимации карты; если раздела нет в balance.json — значения по умолчанию.</summary>
+    public MapEffectsBalance MapEffectsBalance => Balance.MapEffects ?? DefaultMapEffects;
+
+    static readonly MapEffectsBalance DefaultMapEffects = new();
+
     /// <summary>Коэффициенты ИИ стран; если раздела нет в balance.json — значения по умолчанию.</summary>
     public AiBalance AiBalance => Balance.Ai ?? DefaultAi;
 

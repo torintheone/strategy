@@ -185,6 +185,7 @@ public partial class Main : Node
 
         var overlayLayer = new CanvasLayer { Layer = 1, Name = "MapLabels" };
         AddChild(overlayLayer);
+        BuildMapEffects(overlayLayer);
         _overlay = new MapOverlay();
         overlayLayer.AddChild(_overlay);
         _overlay.Setup(_map, _data);
@@ -484,7 +485,7 @@ public partial class Main : Node
         if (_dialogWasOpen && !DialogOpen)
             CheckDialogs(snapshot);
         _dialogWasOpen = DialogOpen;
-        _dialogWasOpen = DialogOpen;
+        UpdateMapEffects(snapshot);
         if (snapshot.Version == _shownVersion)
             return;
         _toasts.Feed(snapshot.Journal, snapshot.PlayerCountry, silent: _shownVersion < 0);
@@ -962,6 +963,7 @@ public partial class Main : Node
                     ("газета", SmokeNewspaper(snapshot)),
                     ("меню и обучение", SmokeMenu(snapshot)),
                     ("озвучка", SmokeVoice(snapshot)),
+                    ("анимации карты", SmokeMapEffects(snapshot)),
                     ("ИИ", snapshot.Countries.Values.Count(c => c.Ai is { Decisions.Count: > 0 }) > 50 && rus.Ai == null
                            && snapshot.Countries["DEU"].Ai is { Priorities.Count: 4 }),
                     ("мир", _smokeAnnexed != null && snapshot.Owners.GetValueOrDefault(_smokeAnnexed) == "RUS" && _smokeJournal.Contains(("RUS", "peace"))
@@ -1578,6 +1580,39 @@ public partial class Main : Node
                 GameSettings.Voice = true;
                 OpenMenu(inGame: true);
                 _settings.Open();
+            }),
+            // Анимации карты: линии торговли страны игрока к главным партнёрам.
+            ("88_map_trade", () =>
+            {
+                CloseDialogs();
+                CloseMenu();
+                SetMode(_data.MapModes.Modes[0]);
+                if (_host!.Snapshot.PlayerCountry is { } me)
+                    SelectCountry(_map.Country(me));
+                _camera.FitWorld(instant: true);
+            }),
+            // Зона боёв мерцает красным (война Индии и Пакистана), от мест последних новостей расходятся круги.
+            ("89_map_front", () =>
+            {
+                SelectCountry(null);
+                // К этому кадру войны из кадра 61 могли закончиться: новая война Индии и Пакистана, восемь месяцев боёв сразу.
+                _host!.Post(w =>
+                {
+                    Politeconomy.Sim.Military.WarModel.Declare(w, "IND", "PAK");
+                    var system = new Politeconomy.Sim.Military.Systems.WarSystem();
+                    for (var i = 0; i < 8; i++)
+                        system.Run(w);
+                });
+                SetMode(_data.MapModes.Modes.First(m => m.Kind == "war"));
+                ShowAt("PAK", 3f);
+                var items = _host!.Snapshot.News.Items;
+                _effectsLayer.AddPulses(_effects.Pulses(items, items.Count > 12 ? items.OrderByDescending(i => i.Id).ElementAt(12).Id : 0));
+            }),
+            // Границы перерисованы после мира: регионы Гайаны внутри новой границы Венесуэлы.
+            ("90_map_borders", () =>
+            {
+                SetMode(_data.MapModes.Modes[0]);
+                ShowAt("GUY", 8f);
             }),
         };
         if (_shotStep > 0)
