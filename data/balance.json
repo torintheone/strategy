@@ -958,5 +958,15 @@
   "trade_partners": 6,
   "trade_min_share": 2,
   "trade_full_share": 20
+ },
+ "music": {
+  "_comment": "Музыка (MODEL.md, «Музыка и звуки»). Тема кризиса — если в стране игрока рост ВВП ниже crisis_growth %, беспорядки выше crisis_unrest или одобрение власти ниже crisis_approval %. Тема ночи выборов — за election_days_before дней до выборов в стране игрока и election_days_after дней после. Война важнее выборов, выборы важнее кризиса. crossfade — за сколько секунд одна тема сменяет другую; pause — тишина между записями, секунд (от, до).",
+  "crisis_growth": -2,
+  "crisis_unrest": 35,
+  "crisis_approval": 25,
+  "election_days_before": 10,
+  "election_days_after": 3,
+  "crossfade": 4,
+  "pause": [6, 20]
  }
 }

@@ -23,10 +23,31 @@
 | IBM Plex Sans | IBM, через [Google Fonts](https://github.com/google/fonts/tree/main/ofl/ibmplexsans) | SIL Open Font License 1.1 | `game/assets/fonts/IBMPlexSans-Variable.ttf`, текст лицензии — `OFL-IBMPlexSans.txt` |
 | PT Serif | ParaType, через [Google Fonts](https://github.com/google/fonts/tree/main/ofl/ptserif) | SIL Open Font License 1.1 | `game/assets/fonts/PTSerif-*.ttf`, текст лицензии — `OFL-PTSerif.txt` |
 
+## Музыка
+
+Записи классики с Викисклада (большинство — проект [Musopen](https://musopen.org/), который выпускает записи без авторских ограничений). Для игры записи обрезаны до 6 минут с плавным затуханием и сжаты (`tools/prepare_music.py`). Что когда звучит — `data/music.json`.
+
+| Что | Исполнитель и источник | Лицензия | Файл |
+| --- | --- | --- | --- |
+| Александр Бородин — «В Средней Азии», симфоническая картина | Musopen Symphony Orchestra, [страница записи](https://commons.wikimedia.org/wiki/File:Alexander_Borodin_-_In_The_Steppes_Of_Central_Asia.ogg) | CC0 | `game/audio/music/menu_steppes.ogg` |
+| Антонин Дворжак — Симфония № 9 «Из Нового Света», II. Largo | запись Musopen, [страница записи](https://commons.wikimedia.org/wiki/File:Antonin_Dvorak_-_symphony_no._9_in_e_minor_%27from_the_new_world%27,_op._95_-_ii._largo.ogg) | Общественное достояние | `game/audio/music/calm_largo.ogg` |
+| Иоганнес Брамс — Симфония № 3, III. Poco allegretto | Musopen Symphony Orchestra, [страница записи](https://commons.wikimedia.org/wiki/File:Brahms,_Symphony_No._3_in_F_Major,_Op._90_-_III._Poco_allegretto.ogg) | CC0 | `game/audio/music/calm_brahms3.ogg` |
+| Иоганн Себастьян Бах — Гольдберг-вариации, Ария | запись Musopen, [страница записи](https://commons.wikimedia.org/wiki/File:Bach,_Goldberg_Variations,_Aria_(Musopen_version).ogg) | CC0 | `game/audio/music/calm_goldberg.ogg` |
+| Фредерик Шопен — Ноктюрн фа-диез мажор, op. 15 № 2 | запись Musopen, [страница записи](https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_Op._15_no._2_in_F_sharp_major.ogg) | CC0 | `game/audio/music/calm_nocturne.ogg` |
+| Иоганнес Брамс — Трагическая увертюра, op. 81 | запись Musopen, [страница записи](https://commons.wikimedia.org/wiki/File:Brahms,_Tragic_Overture.ogg) | CC0 | `game/audio/music/crisis_tragic.ogg` |
+| Иоганнес Брамс — Симфония № 4, I. Allegro non troppo | Musopen Symphony Orchestra, [страница записи](https://commons.wikimedia.org/wiki/File:Brahms,_Symphony_No._4_in_E_Minor,_Op._98_-_I._Allegro_Non_Troppo.ogg) | CC0 | `game/audio/music/crisis_brahms4.ogg` |
+| Антонин Дворжак — Симфония № 9 «Из Нового Света», IV. Allegro con fuoco | запись Musopen, [страница записи](https://commons.wikimedia.org/wiki/File:Antonin_Dvorak_-_symphony_no._9_in_e_minor_%27from_the_new_world%27,_op._95_-_iv._allegro_con_fuoco.ogg) | Общественное достояние | `game/audio/music/war_new_world.ogg` |
+| Иоганнес Брамс — Симфония № 4, IV. Allegro energico e passionato | Musopen Symphony Orchestra, [страница записи](https://commons.wikimedia.org/wiki/File:Brahms,_Symphony_No._4_in_E_Minor,_Op._98_-_IV._Allegro_Energico_e_Passionato.ogg) | CC0 | `game/audio/music/war_brahms4.ogg` |
+| Антонин Дворжак — Увертюра «Карнавал», op. 92 (переложение для духового оркестра) | запись Musopen, [страница записи](https://commons.wikimedia.org/wiki/File:Antonin_Dvorak_-_carnival_overture,_op._92.ogg) | Общественное достояние | `game/audio/music/election_carnival.ogg` |
+
+## Звуки
+
+Щелчок кнопки, шорох открытия экрана, гул толпы, аплодисменты и печатная машинка синтезированы для игры с нуля скриптом `tools/make_sounds.py` (чужих записей в них нет) — лицензия CC0. Файлы — `game/audio/sfx/`.
+
 ## Движок
 
 [Godot Engine](https://godotengine.org/) 4.7 — лицензия MIT.
 
 ## Пока не используется
 
-Портреты и иллюстрации (будут созданы с помощью Grok по списку [PORTRAITS.md](PORTRAITS.md); в титрах — «Портреты и иллюстрации созданы с помощью Grok»), музыка и звуки появятся на этапе 8 и будут добавлены в этот список. Озвучка читает текст голосами, установленными в системе игрока (синтез речи Windows, macOS или speech-dispatcher в Linux): в игру они не входят; заранее записанных фраз пока нет.
+Портреты и иллюстрации (будут созданы с помощью Grok по списку [PORTRAITS.md](PORTRAITS.md); в титрах — «Портреты и иллюстрации созданы с помощью Grok») появятся на этапе 8 и будут добавлены в этот список. Озвучка читает текст голосами, установленными в системе игрока (синтез речи Windows, macOS или speech-dispatcher в Linux): в игру они не входят; заранее записанных фраз пока нет.

@@ -1,0 +1,127 @@
+{
+  "_comment": "Музыка и звуки (MODEL.md, «Музыка и звуки»). tracks — записи фоновой музыки: id (файл game/audio/music/<id>.ogg), mood — когда звучит (menu — главное меню, calm — мирное время, crisis — кризис, war — война, election — ночь выборов), composer, title, performer, license, source — страница записи. Пока файла нет, запись пропускается. Записи обрезаны до 6 минут с затуханием (tools/prepare_music.py). sounds — звуки: id (файл game/audio/sfx/<id>.ogg), place — где звучит, source — как сделан, license. Все записи и звуки перечислены в LICENSES-ASSETS.md и титрах (menu.json → credits).",
+  "tracks": [
+    {
+      "id": "menu_steppes",
+      "mood": "menu",
+      "composer": "Александр Бородин",
+      "title": "«В Средней Азии», симфоническая картина",
+      "performer": "Musopen Symphony Orchestra",
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Alexander_Borodin_-_In_The_Steppes_Of_Central_Asia.ogg"
+    },
+    {
+      "id": "calm_largo",
+      "mood": "calm",
+      "composer": "Антонин Дворжак",
+      "title": "Симфония № 9 «Из Нового Света», II. Largo",
+      "performer": "запись Musopen",
+      "license": "общественное достояние",
+      "source": "https://commons.wikimedia.org/wiki/File:Antonin_Dvorak_-_symphony_no._9_in_e_minor_%27from_the_new_world%27,_op._95_-_ii._largo.ogg"
+    },
+    {
+      "id": "calm_brahms3",
+      "mood": "calm",
+      "composer": "Иоганнес Брамс",
+      "title": "Симфония № 3, III. Poco allegretto",
+      "performer": "Musopen Symphony Orchestra",
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Brahms,_Symphony_No._3_in_F_Major,_Op._90_-_III._Poco_allegretto.ogg"
+    },
+    {
+      "id": "calm_goldberg",
+      "mood": "calm",
+      "composer": "Иоганн Себастьян Бах",
+      "title": "Гольдберг-вариации, Ария",
+      "performer": "запись Musopen",
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Bach,_Goldberg_Variations,_Aria_(Musopen_version).ogg"
+    },
+    {
+      "id": "calm_nocturne",
+      "mood": "calm",
+      "composer": "Фредерик Шопен",
+      "title": "Ноктюрн фа-диез мажор, op. 15 № 2",
+      "performer": "запись Musopen",
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_Op._15_no._2_in_F_sharp_major.ogg"
+    },
+    {
+      "id": "crisis_tragic",
+      "mood": "crisis",
+      "composer": "Иоганнес Брамс",
+      "title": "Трагическая увертюра, op. 81",
+      "performer": "запись Musopen",
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Brahms,_Tragic_Overture.ogg"
+    },
+    {
+      "id": "crisis_brahms4",
+      "mood": "crisis",
+      "composer": "Иоганнес Брамс",
+      "title": "Симфония № 4, I. Allegro non troppo",
+      "performer": "Musopen Symphony Orchestra",
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Brahms,_Symphony_No._4_in_E_Minor,_Op._98_-_I._Allegro_Non_Troppo.ogg"
+    },
+    {
+      "id": "war_new_world",
+      "mood": "war",
+      "composer": "Антонин Дворжак",
+      "title": "Симфония № 9 «Из Нового Света», IV. Allegro con fuoco",
+      "performer": "запись Musopen",
+      "license": "общественное достояние",
+      "source": "https://commons.wikimedia.org/wiki/File:Antonin_Dvorak_-_symphony_no._9_in_e_minor_%27from_the_new_world%27,_op._95_-_iv._allegro_con_fuoco.ogg"
+    },
+    {
+      "id": "war_brahms4",
+      "mood": "war",
+      "composer": "Иоганнес Брамс",
+      "title": "Симфония № 4, IV. Allegro energico e passionato",
+      "performer": "Musopen Symphony Orchestra",
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Brahms,_Symphony_No._4_in_E_Minor,_Op._98_-_IV._Allegro_Energico_e_Passionato.ogg"
+    },
+    {
+      "id": "election_carnival",
+      "mood": "election",
+      "composer": "Антонин Дворжак",
+      "title": "Увертюра «Карнавал», op. 92 (переложение для духового оркестра)",
+      "performer": "запись Musopen",
+      "license": "общественное достояние",
+      "source": "https://commons.wikimedia.org/wiki/File:Antonin_Dvorak_-_carnival_overture,_op._92.ogg"
+    }
+  ],
+  "sounds": [
+    {
+      "id": "click",
+      "place": "Нажатие любой кнопки интерфейса",
+      "source": "Синтезирован для игры скриптом tools/make_sounds.py",
+      "license": "CC0"
+    },
+    {
+      "id": "open",
+      "place": "Открытие экрана (правительство, бюджет, законы…) и окна события",
+      "source": "Синтезирован для игры скриптом tools/make_sounds.py",
+      "license": "CC0"
+    },
+    {
+      "id": "crowd",
+      "place": "Окно протеста в вашей стране: гул толпы",
+      "source": "Синтезирован для игры скриптом tools/make_sounds.py",
+      "license": "CC0"
+    },
+    {
+      "id": "applause",
+      "place": "Окно итогов выборов в вашей стране и итоги правления",
+      "source": "Синтезирован для игры скриптом tools/make_sounds.py",
+      "license": "CC0"
+    },
+    {
+      "id": "typewriter",
+      "place": "Газета (кнопка «Газета» или клавиша K) и окно телевыпуска",
+      "source": "Синтезирован для игры скриптом tools/make_sounds.py",
+      "license": "CC0"
+    }
+  ]
+}
