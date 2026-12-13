@@ -108,10 +108,12 @@ public static class LivingModel
         // Жильё: строит отрасль «Строительство» — больше, когда жильё дорогое (программы и законы добавляют); фонд ветшает,
         // население его делит; желаемая площадь растёт с доходом.
         var income = Ratio(SocietyModel.IncomeGrowth(e), c.Income0);
-        c.Desired = c.Housing0 * Math.Pow(Math.Max(0.1, income), b.DesiredGrowth);
+        c.Desired = Math.Min(Math.Max(b.HousingCap, c.Housing0), c.Housing0 * Math.Pow(Math.Max(0.1, income), b.DesiredGrowth));
         var build = c.Build0 * Ratio(Output(world, e, "construction"), c.Construction0)
                     * Math.Pow(c.Desired / c.Housing, b.BuildResponse) * Math.Max(0, 1 + Fx("housing_build"));
-        c.Stock += (build - c.Stock * b.Depreciation) / 12;
+        // Пустующее сверх желаемого (население уехало или сократилось) сносят и перестраивают под другое быстрее.
+        var vacant = c.Housing > c.Desired ? 1 - c.Desired / c.Housing : 0;
+        c.Stock += (build - c.Stock * (b.Depreciation + b.VacancyDecay * vacant)) / 12;
         c.Housing = d.Total > 0 ? c.Stock / d.Total : c.Housing;
         var shortage = Math.Max(0, 1 - c.Housing / c.Desired);
 

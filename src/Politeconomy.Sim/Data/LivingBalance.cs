@@ -9,6 +9,10 @@ public sealed class LivingBalance
     public IReadOnlyList<double> Housing { get; init; } = [10, 16, 25, 40];
     public double Depreciation { get; init; } = 0.015;
     public double DesiredGrowth { get; init; } = 0.5;
+    /// <summary>Желаемая площадь не больше HousingCap м² на человека: дальше доход идёт не в метры (часть 9.4).</summary>
+    public double HousingCap { get; init; } = 80;
+    /// <summary>Пустующее жильё (доля сверх желаемой площади) выбывает быстрее: + VacancyDecay × доля в год.</summary>
+    public double VacancyDecay { get; init; } = 0.1;
     /// <summary>Стройка отвечает на цены: ввод × (желаемая / имеющаяся)^BuildResponse.</summary>
     public double BuildResponse { get; init; } = 3;
     /// <summary>Цены на жильё к доходам: индекс 100 на старте × (желаемая / имеющаяся)^PriceElasticity × (1 + поправки).</summary>

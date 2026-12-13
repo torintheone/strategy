@@ -114,14 +114,14 @@ public class ScenarioTests
     [Fact]
     public void ElectionWonKeepsPower()
     {
-        var world = Start("win_election", "SWE").World;
-        var p = world.Politics!.Countries["SWE"];
+        var world = Start("win_election", "ITA").World;
+        var p = world.Politics!.Countries["ITA"];
         p.Elections.Add(new ElectionResult { Date = world.Date, PowerChanged = false });
         ScenarioModel.Day(world);
         Assert.Equal(ScenarioStatus.Won, world.Goal!.Status);
 
-        world = Start("win_election", "SWE").World;
-        world.Politics!.Countries["SWE"].Elections.Add(new ElectionResult { Date = world.Date, PowerChanged = true });
+        world = Start("win_election", "ITA").World;
+        world.Politics!.Countries["ITA"].Elections.Add(new ElectionResult { Date = world.Date, PowerChanged = true });
         ScenarioModel.Day(world);
         Assert.Equal(ScenarioStatus.Lost, world.Goal!.Status);
     }
@@ -168,5 +168,47 @@ public class ScenarioTests
         Assert.Equal(SaveGame.Hash(a.World), SaveGame.Hash(loaded.World));
         Assert.True(a.World.Goal.Value > 0.9);
         Assert.NotNull(ScenarioSnapshot.Capture(a.World));
+    }
+
+    // Часть 9.4: «разумный игрок» отвечает на события сразу и тратит очки штаба, а в Италии выигрывает выборы,
+    // которые без игрока правящие проигрывают (как Politeconomy.Tools scenarios --player: мир с зерном по умолчанию).
+    static (Simulation Sim, ScenarioGoal Goal) Italy()
+    {
+        var sim = GameSetup.NewGame(TestData.Game).Simulation;
+        Assert.True(ScenarioModel.Start(sim.World, "win_election", "ITA"));
+        return (sim, sim.World.Goal!);
+    }
+
+    [Fact]
+    public void ReasonablePlayerWinsTheItalianElection()
+    {
+        var (sim, goal) = Italy();
+        var world = sim.World;
+        var spent = false;
+        while (goal.Active && world.Date < goal.Deadline)
+        {
+            sim.RunUntil(world.Date.AddDays(1));
+            ScenarioBot.Day(world);
+            Assert.Empty(world.Events!.Countries["ITA"].Pending);
+            var p = world.Politics!.Countries["ITA"];
+            spent |= p.Campaign is { } c && c.Points < CampaignModel.PointsPerMonth(world.Data.PoliticsBalance, p.Party(c.Party)!);
+        }
+        Assert.True(spent);
+        Assert.Equal(ScenarioStatus.Won, goal.Status);
+    }
+
+    [Fact]
+    public void WithoutThePlayerTheItalianElectionIsLost()
+    {
+        var (sim, goal) = Italy();
+        var world = sim.World;
+        while (goal.Active && world.Date < goal.Deadline)
+        {
+            sim.RunUntil(world.Date.AddDays(1));
+            foreach (var pending in world.Events!.Countries["ITA"].Pending.ToList())
+                Events.EventModel.Decide(world, "ITA", pending.Id,
+                    Events.EventModel.DefaultOption(world, world["ITA"], world.Data.Events.Event(pending.Event)!).Id);
+        }
+        Assert.Equal(ScenarioStatus.Lost, goal.Status);
     }
 }

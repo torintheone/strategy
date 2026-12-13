@@ -34,6 +34,38 @@ jobs:
           name: check-report
           path: check-report.txt
 
+  balance:
+    name: Баланс и сценарии
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Сборка инструментов
+        run: dotnet build src/Politeconomy.Tools --configuration Release
+      - name: Прогон 50 лет со случайными законами, сценарии без игрока и с разумным игроком
+        run: |
+          set -o pipefail
+          tools="dotnet run --project src/Politeconomy.Tools --configuration Release --no-build --"
+          $tools check --years 50 --random-laws > random-laws.txt 2>&1 & a=$!
+          $tools scenarios > scenarios-alone.txt 2>&1 & b=$!
+          $tools scenarios --player > scenarios-player.txt 2>&1 & c=$!
+          status=0
+          wait $a || status=1
+          wait $b || status=1
+          wait $c || status=1
+          tail -n 25 random-laws.txt scenarios-alone.txt scenarios-player.txt
+          exit $status
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: balance-report
+          path: |
+            random-laws.txt
+            scenarios-alone.txt
+            scenarios-player.txt
+
   windows:
     name: Сборка для Windows
     needs: test
