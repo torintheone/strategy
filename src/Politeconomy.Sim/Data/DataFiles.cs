@@ -229,6 +229,7 @@ public sealed record CityRecord(
 [JsonSerializable(typeof(EventsFile))]
 [JsonSerializable(typeof(NewsFile))]
 [JsonSerializable(typeof(MenuFile))]
+[JsonSerializable(typeof(ScenariosFile))]
 [JsonSerializable(typeof(VoiceFile))]
 [JsonSerializable(typeof(MusicFile))]
 [JsonSerializable(typeof(CultureRecord))]

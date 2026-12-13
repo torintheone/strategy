@@ -160,6 +160,9 @@ public sealed class World
     /// <summary>Итоги последнего закончившегося правления игрока.</summary>
     public Politics.ReignSummary? LastReign { get; set; }
 
+    /// <summary>Цель сценария, который играет игрок (и её итог); null — свободная игра. Создаёт <see cref="Scenarios.ScenarioModel.Start"/>.</summary>
+    public Scenarios.ScenarioGoal? Goal { get; set; }
+
     /// <summary>История показателей по годам (для графиков); создаётся <see cref="History.HistoryModel.Setup"/>.</summary>
     public History.WorldHistory? History { get; set; }
 

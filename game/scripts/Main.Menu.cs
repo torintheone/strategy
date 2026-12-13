@@ -131,6 +131,7 @@ public partial class Main
         _credits.Visible = false;
         _menuConfirm.Visible = false;
         _saveDialog.Visible = false;
+        _scenarioDialog.Visible = false;
         _uiRoot.Visible = true;
         if (start)
         {
@@ -144,8 +145,9 @@ public partial class Main
     /// <summary>Esc при открытом меню: закрыть его окно, а если окон нет — вернуться в игру (при запуске меню не закрывается).</summary>
     void MenuEscape()
     {
-        if (_settings.Visible || _credits.Visible || _menuConfirm.Visible || _saveDialog.Visible)
+        if (_settings.Visible || _credits.Visible || _menuConfirm.Visible || _saveDialog.Visible || _scenarioDialog.Visible)
         {
+            _scenarioDialog.Visible = false;
             _settings.Visible = false;
             _credits.Visible = false;
             _menuConfirm.Visible = false;

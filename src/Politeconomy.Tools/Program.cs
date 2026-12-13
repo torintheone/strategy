@@ -18,6 +18,8 @@ using Politeconomy.Sim.Text;
 //   government [--country ISO] [--years N] — правительство и парламент страны, журнал отставок
 //   ministry [--country ISO] [--years N] — доклады всех министров страны (как на экране «Ведомства»)
 //   politics [--country ISO] [--years N] — партии, опросы, места в парламенте и взгляды классов
+//   scenarios [--scenario ID] [--country ISO] [--years N] [--candidates] — сценарии с целями: прогон без действий игрока
+//                         (на события — ответ по умолчанию) до итога или срока; --candidates — страны на старте
 // Общий ключ: --data <папка> — где лежит data/ (по умолчанию ищется рядом и выше).
 
 var command = args.FirstOrDefault() ?? "help";
@@ -26,7 +28,7 @@ var years = int.TryParse(Option("--years"), out var y) ? y : 50;
 
 if (command is "help" or "--help" or "-h")
 {
-    Console.WriteLine("Politeconomy.Tools validate | run [--years N] | check [--years N] | report [--years N] [--country ISO] | classes [--years N] [--country ISO] | government [--country ISO] | ministry [--country ISO] [--years N] | politics [--country ISO] [--years N] | campaign [--country ISO] [--count N] | groups | protests | education | living [--years N] [--country ISO] | energy [--years N] [--country ISO] | infrastructure [--years N] [--country ISO] | science [--years N] [--country ISO] | diplomacy [--country ISO] | ai [--years N] | war [--attacker ISO --defender ISO] | events [--years N] [--country ISO] | news [--years N] [--country ISO|none] [--broadcasts N] [--papers N] [--data <папка>]");
+    Console.WriteLine("Politeconomy.Tools validate | run [--years N] | check [--years N] | report [--years N] [--country ISO] | classes [--years N] [--country ISO] | government [--country ISO] | ministry [--country ISO] [--years N] | politics [--country ISO] [--years N] | campaign [--country ISO] [--count N] | groups | protests | education | living [--years N] [--country ISO] | energy [--years N] [--country ISO] | infrastructure [--years N] [--country ISO] | science [--years N] [--country ISO] | diplomacy [--country ISO] | ai [--years N] | war [--attacker ISO --defender ISO] | events [--years N] [--country ISO] | news [--years N] [--country ISO|none] [--broadcasts N] [--papers N] | scenarios [--scenario ID] [--country ISO] [--years N] [--candidates] [--data <папка>]");
     return 0;
 }
 if (dataDir is null)
@@ -98,6 +100,8 @@ switch (command)
         return EventsReport();
     case "news":
         return NewsReport();
+    case "scenarios":
+        return args.Contains("--candidates") ? ScenarioCandidates() : ScenariosReport();
     default:
         Console.Error.WriteLine($"Неизвестная команда «{command}». Запустите с help.");
         return 2;
@@ -1337,6 +1341,55 @@ int Trace()
             system.Run(world);
         if (month <= 3 || month % 3 == 0)
             Line(month);
+    }
+    return 0;
+}
+
+// Сценарии с целями: каждый сценарий за каждую страну (или выбранные) без действий игрока — чем кончится.
+int ScenariosReport()
+{
+    var only = Option("--scenario");
+    var country = Option("--country");
+    var limit = int.TryParse(Option("--years"), out var ly) ? ly : int.MaxValue;
+    var passed = 0;
+    foreach (var record in data.Scenarios.Scenarios.Where(s => only == null || s.Id == only))
+        foreach (var id in record.Countries.Where(c => country == null || c == country))
+        {
+            var timer = Stopwatch.StartNew();
+            var sim = GameSetup.NewGame(data).Simulation;
+            var world = sim.World;
+            Politeconomy.Sim.Scenarios.ScenarioModel.Start(world, record.Id, id);
+            var goal = world.Goal!;
+            var end = goal.Deadline.AddDays(1) < world.Date.AddYears(Math.Min(limit, 100)) ? goal.Deadline.AddDays(1) : world.Date.AddYears(limit);
+            while (world.Date < end && goal.Active)
+            {
+                sim.RunUntil(world.Date.AddDays(1));
+                if (world.Events?.Countries.GetValueOrDefault(id) is { } ce)
+                    foreach (var pending in ce.Pending.ToList())
+                        Politeconomy.Sim.Events.EventModel.Decide(world, id, pending.Id,
+                            Politeconomy.Sim.Events.EventModel.DefaultOption(world, world[id], data.Events.Event(pending.Event)!).Id);
+                if (world.Defeat != null)
+                    Politeconomy.Sim.Politics.PoliticsActions.ContinueAfterDefeat(world);
+            }
+            if (goal.Status == Politeconomy.Sim.Scenarios.ScenarioStatus.Won)
+                passed++;
+            Console.WriteLine($"{record.Id,-14} {id}  {goal.Status,-6} {Fmt.Date(world.Date),-18} {ScenarioText.Progress(record, goal.Value, goal.StartValue),-40} {goal.Reason}  ({timer.Elapsed.TotalSeconds:F0} с)");
+        }
+    Console.WriteLine($"Сами прошлись: {passed}");
+    return 0;
+}
+
+// Кандидаты в страны сценариев: демократии с выборами, госдолг, рейтинг, ожидаемый рост.
+int ScenarioCandidates()
+{
+    var world = GameSetup.NewGame(data).Simulation.World;
+    Console.WriteLine("Страна  режим          рейтинг правящих  выборы        долг   рейтинг  рост тренд  ВВП на душу");
+    foreach (var c in world.Countries.OrderByDescending(c => c.Stats.GetValueOrDefault("gdp_usd")?.Value ?? 0).Take(90))
+    {
+        double S(string k) => c.Stats.GetValueOrDefault(k)?.Value ?? double.NaN;
+        var p = world.Politics?.Countries.GetValueOrDefault(c.Id);
+        var next = new[] { p?.NextElection, p?.NextPresident }.Where(d => d != null).Min();
+        Console.WriteLine($"{c.Id}     {c.Regime,-14} {S("ruling_poll_pct"),6:F1}           {(next is { } n ? n.ToString("yyyy-MM") : "—"),-12} {S("gov_debt_pct_gdp"),5:F0}  {Fmt.Rating(S("credit_rating")),-7}  {S("gdp_growth_trend_pct"),5:F1}       {S("gdp_per_capita_usd"),8:F0}");
     }
     return 0;
 }

@@ -121,9 +121,11 @@ public static partial class DataValidator
                 add(file, $"{where}: нет поста докладчика «{e.Reporter}»");
             if (string.IsNullOrWhiteSpace(e.Title) || string.IsNullOrWhiteSpace(e.Text))
                 add(file, $"{where}: нужны заголовок и текст");
-            if (!e.Chain && e.Weight <= 0)
-                add(file, $"{where}: вес должен быть больше нуля (или chain: true)");
-            if (!e.Chain && e.CooldownMonths < 12)
+            if (!e.Chain && !e.Scenario && e.Weight <= 0)
+                add(file, $"{where}: вес должен быть больше нуля (или chain: true, или scenario: true)");
+            if (e.Scenario && (e.Weight > 0 || e.When.Count > 0))
+                add(file, $"{where}: событие сценария (scenario: true) не случается само — вес 0 и без условий");
+            if (!e.Chain && !e.Scenario && e.CooldownMonths < 12)
                 add(file, $"{where}: перезарядка меньше года — событие будет повторяться в тот же год");
             if (e.Scale is { } scale && (!indicators.Contains(scale.Stat) || scale.Factor <= 0 || scale.From == scale.To))
                 add(file, $"{where}: scale — нужен показатель из indicators.json, разные from и to, factor больше нуля");

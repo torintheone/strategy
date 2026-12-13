@@ -22,7 +22,8 @@ public sealed record EventCategoryRecord(string Id, string Name, string Color);
 /// <summary>
 /// Событие. When — условия (все должны выполняться); Weight — сколько раз в год событие случалось бы, пока условия
 /// выполняются (до перезарядки); Scale — как вес растёт с показателем; CooldownMonths — перезарядка в стране; Reporter —
-/// пост министра-докладчика; Chain — событие приходит только как продолжение другого (само не случается).
+/// пост министра-докладчика; Chain — событие приходит только как продолжение другого (само не случается);
+/// Scenario — событие начинает сценарий с целью (scenarios.json → start_event) и само не случается.
 /// В Title и Text можно писать {country}, {leader}, {reporter}, {subject}, {subject_post}, {partner}, {region}.
 /// </summary>
 public sealed record EventRecord(
@@ -37,7 +38,8 @@ public sealed record EventRecord(
     IReadOnlyList<EventOptionRecord> Options,
     EventScale? Scale = null,
     bool Chain = false,
-    string? Image = null)
+    string? Image = null,
+    bool Scenario = false)
 {
     public EventOptionRecord? Option(string id) => Options.FirstOrDefault(o => o.Id == id);
 }
