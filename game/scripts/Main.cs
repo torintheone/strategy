@@ -1591,12 +1591,20 @@ public partial class Main : Node
                     SelectCountry(_map.Country(me));
                 _camera.FitWorld(instant: true);
             }),
-            // Зона боёв мерцает красным, от мест последних новостей расходятся круги.
+            // Зона боёв мерцает красным (война Индии и Пакистана), от мест последних новостей расходятся круги.
             ("89_map_front", () =>
             {
                 SelectCountry(null);
+                // К этому кадру войны из кадра 61 могли закончиться: новая война Индии и Пакистана, восемь месяцев боёв сразу.
+                _host!.Post(w =>
+                {
+                    Politeconomy.Sim.Military.WarModel.Declare(w, "IND", "PAK");
+                    var system = new Politeconomy.Sim.Military.Systems.WarSystem();
+                    for (var i = 0; i < 8; i++)
+                        system.Run(w);
+                });
                 SetMode(_data.MapModes.Modes.First(m => m.Kind == "war"));
-                ShowAt("UKR", 3f);
+                ShowAt("PAK", 3f);
                 var items = _host!.Snapshot.News.Items;
                 _effectsLayer.AddPulses(_effects.Pulses(items, items.Count > 12 ? items.OrderByDescending(i => i.Id).ElementAt(12).Id : 0));
             }),

@@ -61,6 +61,8 @@ public partial class Main
     /// </summary>
     bool SmokeMapEffects(WorldSnapshot snapshot)
     {
+        // Снимок для проверки может быть новее показанного: карта догоняет его так же, как в _Process.
+        UpdateMapEffects(snapshot);
         var front = MapEffects.Front(snapshot);
         SelectCountry(_map.Country("RUS"));
         _effectsLayer.SetRoutes(CurrentRoutes(snapshot), TradeRoutesShown(snapshot));
