@@ -1067,10 +1067,15 @@ public partial class Main : Node
         }
         CloseDialogs();
         ShowNewspaper();
+        // Окно берёт номера из свежего снимка: поток симуляции мог уже выпустить следующий номер, поэтому сверяем
+        // с тем списком, который окно показало, а не с переданным в проверку снимком.
+        papers = _newspaper.Papers;
         var last = _newspaper.ShownId;
         _newspaper.Turn(-1);
         var turned = _newspaper.ShownId;
         CloseDialogs();
+        if (papers.Count < 2)
+            return false;
         var post = _data.Government.Posts.First(p => p.Id == "finance");
         var report = MinistryReport.Lines(_data, post, snapshot.Countries["RUS"], snapshot, snapshot.Countries["RUS"].Government?.Minister("finance"));
         var ok = last == papers[^1].Id && turned == papers[^2].Id && !_newspaper.Visible && report.Any(l => l.StartsWith("Совет министра: "));

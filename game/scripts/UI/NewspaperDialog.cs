@@ -29,6 +29,9 @@ public partial class NewspaperDialog : Control
     Label _counter = null!;
 
     /// <summary>Открытый номер (0 — газета закрыта).</summary>
+    /// <summary>Номера, с которыми окно открыто (снимок мира на момент открытия).</summary>
+    public IReadOnlyList<Newspaper> Papers => _papers;
+
     public int ShownId => Visible && _index < _papers.Count ? _papers[_index].Id : 0;
 
     public void Setup(GameData data)
