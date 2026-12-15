@@ -130,6 +130,7 @@ public class DataTests
         Scenarios = d.Scenarios,
         Voice = voice ?? d.Voice,
         Music = d.Music,
+        Portraits = d.Portraits,
         Statistics = d.Statistics,
         Terrain = d.Terrain,
         Benchmarks = d.Benchmarks,

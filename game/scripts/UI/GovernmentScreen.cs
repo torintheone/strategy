@@ -18,6 +18,7 @@ public partial class GovernmentScreen : GlassPanel
     Label _title = null!;
     Label _subtitle = null!;
     Portrait _leaderPortrait = null!;
+    PoliticalSystem _system;
     Label _leaderRole = null!;
     Label _leaderName = null!;
     Label _leaderInfo = null!;
@@ -215,6 +216,7 @@ public partial class GovernmentScreen : GlassPanel
             return;
         _shown = g;
         _politics = country.Politics;
+        _system = country.System;
         _shownPlayer = player;
         var record = _data.Countries.Countries.First(c => c.Id == _countryId);
         _title.Text = "Правительство: " + record.Name;
@@ -223,7 +225,7 @@ public partial class GovernmentScreen : GlassPanel
                          (player ? "" : " · вы можете только смотреть: это не ваша страна");
 
         var leader = g.Leader;
-        _leaderPortrait.Show(leader.Female, leader.Age, leader.Id);
+        _leaderPortrait.Show(country.Id, country.System, null, leader);
         _leaderRole.Text = g.LeaderTitle.ToUpperInvariant() + (player ? " · ЭТО ВЫ" : "");
         _leaderName.Text = leader.Name;
         _leaderInfo.Text = $"{Fmt.Age(leader.Age)}{PartyText(leader)}{TraitsText(leader)}";
@@ -250,7 +252,7 @@ public partial class GovernmentScreen : GlassPanel
 
         foreach (var m in g.Ministers)
             if (_cards.TryGetValue(m.Post, out var card))
-                card.Show(m.Person, Fmt.Age(m.Person.Age) + PartyText(m.Person) + TraitsText(m.Person), PersonTooltip(_posts[m.Post].Name, m.Person), player);
+                card.Show(country.Id, country.System, m.Post, m.Person, Fmt.Age(m.Person.Age) + PartyText(m.Person) + TraitsText(m.Person), PersonTooltip(_posts[m.Post].Name, m.Person), player);
     }
 
     /// <summary>Открыть выбор замены на пост: игра подберёт кандидатов.</summary>
@@ -283,7 +285,7 @@ public partial class GovernmentScreen : GlassPanel
             column.AddThemeConstantOverride("separation", 5);
             card.AddChild(column);
             var portrait = new Portrait { CustomMinimumSize = new Vector2(84, 108), SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
-            portrait.Show(c.Female, c.Age, c.Id);
+            portrait.Show(_countryId!, _system, post, c);
             column.AddChild(portrait);
             column.AddChild(UiTheme.Text(c.Name, 16, UiTheme.SemiBold));
             var info = UiTheme.Text(Fmt.Age(c.Age) + PartyText(c) + TraitsText(c), 12, null, UiTheme.TextSecondary);

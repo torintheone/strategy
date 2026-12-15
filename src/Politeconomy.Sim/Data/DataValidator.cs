@@ -327,6 +327,7 @@ public static partial class DataValidator
         ValidateVoice(data, Add);
         ValidateMapEffects(data, Add);
         ValidateMusic(data, Add);
+        ValidatePortraits(data, Add);
         ValidateStatistics(data, Add);
         return problems;
     }

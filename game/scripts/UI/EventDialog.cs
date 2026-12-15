@@ -6,7 +6,7 @@ using Politeconomy.Sim.Voice;
 namespace Politeconomy.Game.UI;
 
 /// <summary>
-/// Событие в вашей стране: министр-докладчик с портретом, что случилось и почему именно сейчас, варианты решения —
+/// Событие в вашей стране: иллюстрация (у крупных событий), министр-докладчик с портретом, что случилось и почему именно сейчас, варианты решения —
 /// у каждого написано, что будет. Закрытый вариант объясняет, чего для него не хватает. Если не решить в срок,
 /// сработает вариант по умолчанию. Если озвучка включена, доклад читается вслух; «Прослушать» — в любом случае.
 /// </summary>
@@ -14,6 +14,11 @@ public partial class EventDialog : ModalDialog
 {
     /// <summary>Номер события и выбранный вариант.</summary>
     public event Action<int, string>? Decided;
+
+    const string ImageFolder = "res://assets/events/";
+
+    /// <summary>Показана ли иллюстрация у последнего события (для дымового теста).</summary>
+    public bool ImageShown { get; private set; }
 
     /// <summary>Голос игры: читает доклад о событии.</summary>
     public Narrator? Narrator { get; set; }
@@ -27,7 +32,17 @@ public partial class EventDialog : ModalDialog
         Subtitle.Visible = true;
         ClearContent();
 
-        // Цветная полоса категории — место будущей иллюстрации (этап 8).
+        // Иллюстрация события (если есть) и под ней — цветная полоса категории.
+        var picture = e.Image != null && ResourceLoader.Exists(ImageFolder + e.Image + ".webp")
+            ? ResourceLoader.Load<Texture2D>(ImageFolder + e.Image + ".webp") : null;
+        ImageShown = picture != null;
+        if (picture != null)
+            Content.AddChild(new TextureRect
+            {
+                Texture = picture, CustomMinimumSize = new Vector2(0, 210), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, MouseFilter = MouseFilterEnum.Ignore,
+                TextureFilter = TextureFilterEnum.LinearWithMipmaps,
+            });
         var stripe = new ColorRect { Color = UiTheme.Hex(e.Color), CustomMinimumSize = new Vector2(0, 3), MouseFilter = MouseFilterEnum.Ignore };
         Content.AddChild(stripe);
 
@@ -36,7 +51,7 @@ public partial class EventDialog : ModalDialog
         Content.AddChild(report);
         var portrait = new Portrait { CustomMinimumSize = new Vector2(72, 94), SizeFlagsVertical = SizeFlags.ShrinkBegin };
         if (e.Reporter is { } who)
-            portrait.Show(who.Female, who.Age, who.Id);
+            portrait.Show(e.Country, e.ReporterRole, who.Female, who.Age, who.Id);
         report.AddChild(portrait);
         var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         column.AddThemeConstantOverride("separation", 4);

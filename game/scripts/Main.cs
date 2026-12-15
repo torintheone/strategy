@@ -141,6 +141,7 @@ public partial class Main : Node
         try
         {
             _data = GameData.Load(dir);
+            Portrait.Data = _data.Portraits;
         }
         catch (DataException e)
         {
@@ -995,6 +996,7 @@ public partial class Main : Node
                     ("анимации карты", SmokeMapEffects(snapshot)),
                     ("музыка и звуки", SmokeAudio(snapshot)),
                     ("статистика и персонажи", _smokeStatistics),
+                    ("портреты", SmokePortraits(snapshot)),
                     // Полировка (9.6): месячный шаг посчитан и не завис (в CI без видеокарты и с параллельной отрисовкой предел мягкий).
                     ("скорость", _host.LastMonthMs is > 0 and < 2000),
                     ("ИИ", snapshot.Countries.Values.Count(c => c.Ai is { Decisions.Count: > 0 }) > 50 && rus.Ai == null
@@ -1693,6 +1695,23 @@ public partial class Main : Node
             }),
             ("101_statistics_places", () => OpenStatistics("IDN", null, "places")),
             ("102_characters", () => OpenCharacters("IDN", "world")),
+            // Портреты (8.1): правительство Японии с лицами; землетрясение с иллюстрацией; досье в «Персонажах».
+            ("103_government_portraits", () =>
+            {
+                CloseScreens();
+                OpenGovernment("JPN");
+            }),
+            ("104_event_image", () =>
+            {
+                CloseScreens();
+                var player = _host!.Snapshot.PlayerCountry ?? "IDN";
+                _host.Post(w => Politeconomy.Sim.Events.EventModel.Fire(w, w[player], w.Data.Events.Event("earthquake")!));
+            }),
+            ("105_characters_dossier", () =>
+            {
+                CloseDialogs();
+                OpenCharacters("NGA", "government");
+            }),
         };
         if (_shotStep > 0)
         {
