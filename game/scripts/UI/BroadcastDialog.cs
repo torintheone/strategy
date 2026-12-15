@@ -1,6 +1,7 @@
 using Godot;
 using Politeconomy.Sim.Data;
 using Politeconomy.Sim.News;
+using Politeconomy.Sim.Portraits;
 using Politeconomy.Sim.Text;
 using Politeconomy.Sim.Voice;
 
@@ -106,7 +107,7 @@ public partial class BroadcastDialog : ModalDialog
         Subtitle.Text = $"Телевыпуск {Fmt.Date(show.Date)} · {Fmt.Plural(show.Stories.Count, "сюжет", "сюжета", "сюжетов")}";
         Subtitle.Visible = true;
         var anchor = show.Anchor;
-        _portrait.Show(anchor.Female, anchor.Age(show.Date), anchor.Number * 7 + show.Country.Sum(c => c));
+        _portrait.Show(show.Country, PortraitRoles.Anchor, anchor.Female, anchor.Age(show.Date), anchor.Number * 7 + show.Country.Sum(c => c));
         _anchorName.Text = anchor.Name;
         _anchorRole.Text = (anchor.Female ? "ведущая" : "ведущий") + (show.Debut ? " · первый выпуск" : $" · в эфире с {anchor.Since.Year} года");
         Render();

@@ -1,6 +1,7 @@
 using Godot;
 using Politeconomy.Sim.Data;
 using Politeconomy.Sim.Engine;
+using Politeconomy.Sim.Model;
 
 namespace Politeconomy.Game.UI;
 
@@ -54,9 +55,9 @@ public partial class MinisterCard : PanelContainer
     }
 
     /// <summary>Info — возраст и черты одной строкой.</summary>
-    public void Show(CharacterSnapshot person, string info, string tooltip, bool canReplace)
+    public void Show(string country, PoliticalSystem system, string post, CharacterSnapshot person, string info, string tooltip, bool canReplace)
     {
-        _portrait.Show(person.Female, person.Age, person.Id);
+        _portrait.Show(country, system, post, person);
         _name.Text = person.Name;
         _info.Text = info;
         var qualities = GovernmentScreen.Qualities(person);

@@ -34,7 +34,8 @@ public sealed record EventsSnapshot(IReadOnlyList<PendingEventSnapshot> Pending,
             }).ToList();
             pending.Add(new PendingEventSnapshot(instance.Id, record.Id, category?.Name ?? record.Category, category?.Color ?? "#888888",
                 EventText.Fill(world, country, record, instance, record.Title), EventText.Fill(world, country, record, instance, record.Text),
-                instance.Date, instance.Deadline, post?.Name ?? "", reporter, instance.Why.ToList(), options, instance.Region));
+                instance.Date, instance.Deadline, post?.Name ?? "", reporter, instance.Why.ToList(), options, instance.Region,
+                id, Portraits.PortraitModel.Role(country.System, record.Reporter), record.Image));
         }
         var active = ce.Active.Select(a =>
         {
@@ -53,11 +54,12 @@ public sealed record EventsSnapshot(IReadOnlyList<PendingEventSnapshot> Pending,
 
 /// <summary>
 /// Событие, которое ждёт решения: номер, категория (название и цвет), заголовок и текст (с подставленными именами),
-/// когда случилось и до какого дня надо решить, докладчик (пост и человек), почему случилось, варианты, регион.
+/// когда случилось и до какого дня надо решить, докладчик (пост и человек), почему случилось, варианты, регион;
+/// страна игрока и роль портрета докладчика, иллюстрация (game/assets/events/&lt;Image&gt;.webp; null — нет).
 /// </summary>
 public sealed record PendingEventSnapshot(int Id, string Event, string Category, string Color, string Title, string Text, DateOnly Date,
     DateOnly Deadline, string ReporterPost, CharacterSnapshot? Reporter, IReadOnlyList<string> Why, IReadOnlyList<EventOptionSnapshot> Options,
-    string? Region);
+    string? Region, string Country = "", string ReporterRole = Portraits.PortraitRoles.Politician, string? Image = null);
 
 /// <summary>Вариант решения: название, описание, что будет (строки из данных), доступен ли и почему нет, сработает ли сам по истечении срока.</summary>
 public sealed record EventOptionSnapshot(string Id, string Name, string Text, IReadOnlyList<string> Consequences, bool Enabled, string? Reason, bool Default);

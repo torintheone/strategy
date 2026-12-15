@@ -1,32 +1,92 @@
 using Godot;
+using Politeconomy.Sim.Data;
+using Politeconomy.Sim.Engine;
+using Politeconomy.Sim.Model;
+using Politeconomy.Sim.Portraits;
 
 namespace Politeconomy.Game.UI;
 
 /// <summary>
-/// Заглушка портрета, пока нет иллюстраций (этап 8): силуэт по пояс на мягком фоне. Женский силуэт — с длинными
-/// волосами, у людей старше 60 — седина. Цвет фона слегка разный у разных людей, чтобы карточки не сливались.
+/// Портрет персонажа (MODEL.md, «Портреты»): картинка из game/assets/portraits, подобранная по стране, роли, полу и возрасту
+/// (<see cref="PortraitModel.Pick"/>). Если картинки нет — силуэт по пояс на мягком фоне: женский с длинными волосами,
+/// у людей старше 60 — седина, цвет фона слегка разный у разных людей.
 /// </summary>
 public partial class Portrait : Control
 {
+    const string Folder = "res://assets/portraits/";
+
+    /// <summary>Список портретов; задаёт Main после загрузки данных. Без него — только силуэты.</summary>
+    public static PortraitsFile? Data { get; set; }
+
+    static readonly Dictionary<string, Texture2D?> Cache = new(StringComparer.Ordinal);
+
     bool _female;
     int _age = 50;
     int _seed;
+    Texture2D? _texture;
+
+    /// <summary>Id показанной картинки; null — силуэт (для дымового теста).</summary>
+    public string? PictureId { get; private set; }
 
     public Portrait()
     {
         MouseFilter = MouseFilterEnum.Ignore;
         ClipContents = true;
+        TextureFilter = TextureFilterEnum.LinearWithMipmaps;
     }
 
-    public void Show(bool female, int age, int seed)
+    /// <summary>Силуэт без картинки.</summary>
+    public void Show(bool female, int age, int seed) => Show(null, PortraitRoles.Politician, female, age, seed);
+
+    /// <summary>Портрет человека из страны <paramref name="country"/>; роль — <see cref="PortraitRoles"/>.</summary>
+    public void Show(string? country, string role, bool female, int age, int seed)
     {
         (_female, _age, _seed) = (female, age, seed);
+        PictureId = country != null && Data != null ? PortraitModel.Pick(Data, country, role, female, age, seed) : null;
+        _texture = PictureId != null ? Load(PictureId) : null;
+        if (_texture == null)
+            PictureId = null;
         QueueRedraw();
+    }
+
+    /// <summary>Член правительства (или кандидат): роль — по строю страны и посту (null — глава страны).</summary>
+    public void Show(string country, PoliticalSystem system, string? post, CharacterSnapshot person) =>
+        Show(country, PortraitModel.Role(system, post), person.Female, person.Age, person.Id);
+
+    /// <summary>Человек из страны <paramref name="country"/>: пост (и роль портрета) ищется в правительстве по снимку.</summary>
+    public void Show(WorldSnapshot snapshot, string country, CharacterSnapshot person)
+    {
+        var c = snapshot.Countries.GetValueOrDefault(country);
+        var post = "";
+        if (c?.Government is { } g)
+            post = g.Leader.Id == person.Id ? null : g.Ministers.FirstOrDefault(m => m.Person.Id == person.Id)?.Post ?? "";
+        Show(country, c?.System ?? PoliticalSystem.ParliamentaryRepublic, post, person);
+    }
+
+    static Texture2D? Load(string id)
+    {
+        if (Cache.TryGetValue(id, out var cached))
+            return cached;
+        var path = Folder + id + ".webp";
+        var texture = ResourceLoader.Exists(path) ? ResourceLoader.Load<Texture2D>(path) : null;
+        Cache[id] = texture;
+        return texture;
     }
 
     public override void _Draw()
     {
         var s = Size;
+        if (_texture != null)
+        {
+            // Заполнить рамку, сохранив пропорции: лишнее срезается по краям и снизу (лицо — в верхней части).
+            var t = _texture.GetSize();
+            var scale = Mathf.Max(s.X / t.X, s.Y / t.Y);
+            var src = new Vector2(s.X / scale, s.Y / scale);
+            var region = new Rect2((t.X - src.X) / 2, Mathf.Min((t.Y - src.Y) * 0.3f, t.Y - src.Y), src);
+            DrawTextureRectRegion(_texture, new Rect2(Vector2.Zero, s), region);
+            DrawRect(new Rect2(Vector2.Zero, s), new Color(1, 1, 1, 0.10f), false, 1);
+            return;
+        }
         var hue = 0.55f + (_seed * 0.6180339f % 1) * 0.12f;
         var top = Color.FromHsv(hue, 0.28f, 0.30f);
         var bottom = Color.FromHsv(hue, 0.32f, 0.17f);

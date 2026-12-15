@@ -41,6 +41,7 @@ public sealed class GameData
     public required VoiceFile Voice { get; init; }
     /// <summary>Музыка по настроениям и звуки игры.</summary>
     public required MusicFile Music { get; init; }
+    public required PortraitsFile Portraits { get; init; }
     /// <summary>Экран «Статистика»: группы показателей, что лучше, рейтинги.</summary>
     public required StatisticsFile Statistics { get; init; }
     /// <summary>История показателей за 10 лет до старта (для графиков ведомств).</summary>
@@ -244,6 +245,7 @@ public sealed class GameData
             Scenarios = Read(directory, "scenarios.json", ctx.ScenariosFile),
             Voice = Read(directory, "voice.json", ctx.VoiceFile),
             Music = Read(directory, "music.json", ctx.MusicFile),
+            Portraits = Read(directory, "portraits.json", ctx.PortraitsFile),
             Statistics = Read(directory, "statistics.json", ctx.StatisticsFile),
             History = Read(directory, "history.json", ctx.HistoryFile),
             Cultures = ReadCultures(directory),

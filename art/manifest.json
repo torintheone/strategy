@@ -1,0 +1,8246 @@
+{
+ "_comment": "Пишет tools/process_art.py: обработанные портреты с тегами (регион, пол, возраст, роль) и иллюстрации событий; missing — каких портретов не хватает (регион/роль/пол/возраст → сколько), unknown — файлы с именами не из списка.",
+ "portraits": [
+  {
+   "id": "p_africa_east_mil_f_mid_1",
+   "region": "africa_east",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_africa_east_mil_f_mid_1.webp",
+   "source": "p_africa_east_mil_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2512929439544678,
+     "chroma": 0.08204136788845062
+    },
+    "after": {
+     "luma": 0.3560215304144045,
+     "chroma": 0.11995792376933266
+    },
+    "source": [
+     288,
+     384
+    ]
+   }
+  },
+  {
+   "id": "p_africa_east_mil_m_mid_1",
+   "region": "africa_east",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_africa_east_mil_m_mid_1.webp",
+   "source": "p_africa_east_mil_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24519386887550354,
+     "chroma": 0.0723191425204277
+    },
+    "after": {
+     "luma": 0.3468274830709101,
+     "chroma": 0.11822620815191458
+    },
+    "source": [
+     288,
+     384
+    ]
+   }
+  },
+  {
+   "id": "p_africa_east_mil_m_old_1",
+   "region": "africa_east",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "mil",
+   "file": "res://assets/portraits/p_africa_east_mil_m_old_1.webp",
+   "source": "p_africa_east_mil_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.26503410935401917,
+     "chroma": 0.07225485891103745
+    },
+    "after": {
+     "luma": 0.3512810914784586,
+     "chroma": 0.11637070372972703
+    },
+    "source": [
+     288,
+     384
+    ]
+   }
+  },
+  {
+   "id": "p_africa_east_pol_f_mid_1",
+   "region": "africa_east",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_east_pol_f_mid_1.webp",
+   "source": "p_africa_east_pol_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.22264601290225983,
+     "chroma": 0.09633654356002808
+    },
+    "after": {
+     "luma": 0.3466777034860782,
+     "chroma": 0.12629497392856712
+    },
+    "source": [
+     252,
+     336
+    ]
+   }
+  },
+  {
+   "id": "p_africa_east_pol_f_mid_2",
+   "region": "africa_east",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_east_pol_f_mid_2.webp",
+   "source": "p_africa_east_pol_f_mid_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.3185294568538666,
+     "chroma": 0.12943170964717865
+    },
+    "after": {
+     "luma": 0.3819125909525292,
+     "chroma": 0.12343964992984903
+    },
+    "source": [
+     252,
+     336
+    ]
+   }
+  },
+  {
+   "id": "p_africa_east_pol_f_old_1",
+   "region": "africa_east",
+   "gender": "f",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_east_pol_f_old_1.webp",
+   "source": "p_africa_east_pol_f_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2704964578151703,
+     "chroma": 0.08034627139568329
+    },
+    "after": {
+     "luma": 0.3657446956444995,
+     "chroma": 0.11976774313223924
+    },
+    "source": [
+     288,
+     384
+    ]
+   }
+  },
+  {
+   "id": "p_africa_east_pol_f_old_2",
+   "region": "africa_east",
+   "gender": "f",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_east_pol_f_old_2.webp",
+   "source": "p_africa_east_pol_f_old_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2580300569534302,
+     "chroma": 0.10002884268760681
+    },
+    "after": {
+     "luma": 0.3653639565857193,
+     "chroma": 0.13062379306938673
+    },
+    "source": [
+     288,
+     384
+    ]
+   }
+  },
+  {
+   "id": "p_africa_east_pol_f_young_1",
+   "region": "africa_east",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_east_pol_f_young_1.webp",
+   "source": "p_africa_east_pol_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.3061780035495758,
+     "chroma": 0.13280260562896729
+    },
+    "after": {
+     "luma": 0.3707248463760422,
+     "chroma": 0.1213099048800692
+    },
+    "source": [
+     252,
+     336
+    ]
+   }
+  },
+  {
+   "id": "p_africa_east_pol_f_young_2",
+   "region": "africa_east",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_east_pol_f_young_2.webp",
+   "source": "p_africa_east_pol_f_young_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2304413765668869,
+     "chroma": 0.08736342936754227
+    },
+    "after": {
+     "luma": 0.3383527415393121,
+     "chroma": 0.12522688282885372
+    },
+    "source": [
+     252,
+     336
+    ]
+   }
+  },
+  {
+   "id": "p_africa_east_pol_m_mid_1",
+   "region": "africa_east",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_east_pol_m_mid_1.webp",
+   "source": "p_africa_east_pol_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.22685842216014862,
+     "chroma": 0.07718634605407715
+    },
+    "after": {
+     "luma": 0.3397811816479764,
+     "chroma": 0.12339994680026141
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_africa_east_pol_m_mid_2",
+   "region": "africa_east",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_east_pol_m_mid_2.webp",
+   "source": "p_africa_east_pol_m_mid_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24634172022342682,
+     "chroma": 0.06963365525007248
+    },
+    "after": {
+     "luma": 0.3063774121819201,
+     "chroma": 0.1141919581021504
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_africa_east_pol_m_mid_3",
+   "region": "africa_east",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_east_pol_m_mid_3.webp",
+   "source": "p_africa_east_pol_m_mid_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.23322197794914246,
+     "chroma": 0.08848737925291061
+    },
+    "after": {
+     "luma": 0.3066556703228207,
+     "chroma": 0.12308188768321006
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_africa_east_pol_m_old_1",
+   "region": "africa_east",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_east_pol_m_old_1.webp",
+   "source": "p_africa_east_pol_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24308981001377106,
+     "chroma": 0.07917815446853638
+    },
+    "after": {
+     "luma": 0.34148020053280764,
+     "chroma": 0.12282178862831017
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_africa_east_pol_m_old_2",
+   "region": "africa_east",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_east_pol_m_old_2.webp",
+   "source": "p_africa_east_pol_m_old_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24870167672634125,
+     "chroma": 0.06848741322755814
+    },
+    "after": {
+     "luma": 0.34144146321392643,
+     "chroma": 0.11816397788798495
+    },
+    "source": [
+     252,
+     336
+    ]
+   }
+  },
+  {
+   "id": "p_africa_east_pol_m_old_3",
+   "region": "africa_east",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_east_pol_m_old_3.webp",
+   "source": "p_africa_east_pol_m_old_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2620379328727722,
+     "chroma": 0.09642955660820007
+    },
+    "after": {
+     "luma": 0.3335266326873989,
+     "chroma": 0.12607409671881703
+    },
+    "source": [
+     252,
+     336
+    ]
+   }
+  },
+  {
+   "id": "p_africa_east_pol_m_young_1",
+   "region": "africa_east",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_east_pol_m_young_1.webp",
+   "source": "p_africa_east_pol_m_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.23818115890026093,
+     "chroma": 0.07739771157503128
+    },
+    "after": {
+     "luma": 0.3438351339323465,
+     "chroma": 0.12216984787110684
+    },
+    "source": [
+     252,
+     336
+    ]
+   }
+  },
+  {
+   "id": "p_africa_east_pol_m_young_2",
+   "region": "africa_east",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_east_pol_m_young_2.webp",
+   "source": "p_africa_east_pol_m_young_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24521678686141968,
+     "chroma": 0.06964904814958572
+    },
+    "after": {
+     "luma": 0.31319856438554966,
+     "chroma": 0.11646190405832547
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_africa_east_pol_m_young_3",
+   "region": "africa_east",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_east_pol_m_young_3.webp",
+   "source": "p_africa_east_pol_m_young_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.23006470501422882,
+     "chroma": 0.08289889991283417
+    },
+    "after": {
+     "luma": 0.3182409776533501,
+     "chroma": 0.12167646861138359
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_africa_east_sci_m_mid_1",
+   "region": "africa_east",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "sci",
+   "file": "res://assets/portraits/p_africa_east_sci_m_mid_1.webp",
+   "source": "p_africa_east_sci_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.38378772139549255,
+     "chroma": 0.08992842584848404
+    },
+    "after": {
+     "luma": 0.3830097810387682,
+     "chroma": 0.11697347009420479
+    },
+    "source": [
+     270,
+     360
+    ]
+   }
+  },
+  {
+   "id": "p_africa_east_tv_f_mid_1",
+   "region": "africa_east",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_africa_east_tv_f_mid_1.webp",
+   "source": "p_africa_east_tv_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24136613309383392,
+     "chroma": 0.08238845318555832
+    },
+    "after": {
+     "luma": 0.3509602108961633,
+     "chroma": 0.11568843204343635
+    },
+    "source": [
+     270,
+     360
+    ]
+   }
+  },
+  {
+   "id": "p_africa_east_tv_f_young_1",
+   "region": "africa_east",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "tv",
+   "file": "res://assets/portraits/p_africa_east_tv_f_young_1.webp",
+   "source": "p_africa_east_tv_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2330765277147293,
+     "chroma": 0.09882809966802597
+    },
+    "after": {
+     "luma": 0.3574646359430176,
+     "chroma": 0.12533534449013786
+    },
+    "source": [
+     288,
+     384
+    ]
+   }
+  },
+  {
+   "id": "p_africa_east_tv_m_mid_1",
+   "region": "africa_east",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_africa_east_tv_m_mid_1.webp",
+   "source": "p_africa_east_tv_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.28096437454223633,
+     "chroma": 0.08398716151714325
+    },
+    "after": {
+     "luma": 0.3433867600514633,
+     "chroma": 0.12341429806083998
+    },
+    "source": [
+     270,
+     360
+    ]
+   }
+  },
+  {
+   "id": "p_africa_west_mil_f_mid_1",
+   "region": "africa_west",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_africa_west_mil_f_mid_1.webp",
+   "source": "p_africa_west_mil_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.23558707535266876,
+     "chroma": 0.06485576927661896
+    },
+    "after": {
+     "luma": 0.34104120059849324,
+     "chroma": 0.11281381771447947
+    },
+    "source": [
+     252,
+     336
+    ]
+   }
+  },
+  {
+   "id": "p_africa_west_mil_m_mid_1",
+   "region": "africa_west",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_africa_west_mil_m_mid_1.webp",
+   "source": "p_africa_west_mil_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.22586767375469208,
+     "chroma": 0.06230717524886131
+    },
+    "after": {
+     "luma": 0.3390046249145179,
+     "chroma": 0.1029503884987458
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_africa_west_mil_m_old_1",
+   "region": "africa_west",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "mil",
+   "file": "res://assets/portraits/p_africa_west_mil_m_old_1.webp",
+   "source": "p_africa_west_mil_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2400847226381302,
+     "chroma": 0.06419900059700012
+    },
+    "after": {
+     "luma": 0.34563705505741704,
+     "chroma": 0.10568735747522107
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_africa_west_pol_f_mid_1",
+   "region": "africa_west",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_west_pol_f_mid_1.webp",
+   "source": "p_africa_west_pol_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.21753422915935516,
+     "chroma": 0.07027564197778702
+    },
+    "after": {
+     "luma": 0.3155000490254716,
+     "chroma": 0.11910568831503912
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_africa_west_pol_f_mid_2",
+   "region": "africa_west",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_west_pol_f_mid_2.webp",
+   "source": "p_africa_west_pol_f_mid_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.20449696481227875,
+     "chroma": 0.07570196688175201
+    },
+    "after": {
+     "luma": 0.33662087753755154,
+     "chroma": 0.12262835221505086
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_africa_west_pol_f_old_1",
+   "region": "africa_west",
+   "gender": "f",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_west_pol_f_old_1.webp",
+   "source": "p_africa_west_pol_f_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.31497886776924133,
+     "chroma": 0.15926435589790344
+    },
+    "after": {
+     "luma": 0.37113978822735316,
+     "chroma": 0.12862980776487365
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_africa_west_pol_f_old_2",
+   "region": "africa_west",
+   "gender": "f",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_west_pol_f_old_2.webp",
+   "source": "p_africa_west_pol_f_old_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.23928165435791016,
+     "chroma": 0.07090580463409424
+    },
+    "after": {
+     "luma": 0.34360921741670525,
+     "chroma": 0.11837920006921923
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_africa_west_pol_f_young_1",
+   "region": "africa_west",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_west_pol_f_young_1.webp",
+   "source": "p_africa_west_pol_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.23050853610038757,
+     "chroma": 0.08663386851549149
+    },
+    "after": {
+     "luma": 0.3220875423134039,
+     "chroma": 0.1233077430058447
+    },
+    "source": [
+     252,
+     336
+    ]
+   }
+  },
+  {
+   "id": "p_africa_west_pol_f_young_2",
+   "region": "africa_west",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_west_pol_f_young_2.webp",
+   "source": "p_africa_west_pol_f_young_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.3093883693218231,
+     "chroma": 0.1607121229171753
+    },
+    "after": {
+     "luma": 0.38229352961229035,
+     "chroma": 0.13237132713686556
+    },
+    "source": [
+     252,
+     336
+    ]
+   }
+  },
+  {
+   "id": "p_africa_west_pol_m_mid_1",
+   "region": "africa_west",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_west_pol_m_mid_1.webp",
+   "source": "p_africa_west_pol_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.22462598979473114,
+     "chroma": 0.06988029927015305
+    },
+    "after": {
+     "luma": 0.3074442404799972,
+     "chroma": 0.1153235209804176
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_africa_west_pol_m_mid_2",
+   "region": "africa_west",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_west_pol_m_mid_2.webp",
+   "source": "p_africa_west_pol_m_mid_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24308089911937714,
+     "chroma": 0.09129676222801208
+    },
+    "after": {
+     "luma": 0.35492853716960704,
+     "chroma": 0.12540654919365166
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_africa_west_pol_m_mid_3",
+   "region": "africa_west",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_west_pol_m_mid_3.webp",
+   "source": "p_africa_west_pol_m_mid_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.22508105635643005,
+     "chroma": 0.061018794775009155
+    },
+    "after": {
+     "luma": 0.3102375887415668,
+     "chroma": 0.10823018120703566
+    },
+    "source": [
+     252,
+     336
+    ]
+   }
+  },
+  {
+   "id": "p_africa_west_pol_m_old_1",
+   "region": "africa_west",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_west_pol_m_old_1.webp",
+   "source": "p_africa_west_pol_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24222202599048615,
+     "chroma": 0.07516811043024063
+    },
+    "after": {
+     "luma": 0.3223312158259825,
+     "chroma": 0.1205159596949106
+    },
+    "source": [
+     252,
+     336
+    ]
+   }
+  },
+  {
+   "id": "p_africa_west_pol_m_old_2",
+   "region": "africa_west",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_west_pol_m_old_2.webp",
+   "source": "p_africa_west_pol_m_old_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.27568918466567993,
+     "chroma": 0.10966664552688599
+    },
+    "after": {
+     "luma": 0.36191681239036366,
+     "chroma": 0.12333189302714724
+    },
+    "source": [
+     252,
+     336
+    ]
+   }
+  },
+  {
+   "id": "p_africa_west_pol_m_old_3",
+   "region": "africa_west",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_west_pol_m_old_3.webp",
+   "source": "p_africa_west_pol_m_old_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25268471240997314,
+     "chroma": 0.06386158615350723
+    },
+    "after": {
+     "luma": 0.3234241396834965,
+     "chroma": 0.11357278079935608
+    },
+    "source": [
+     252,
+     336
+    ]
+   }
+  },
+  {
+   "id": "p_africa_west_pol_m_young_1",
+   "region": "africa_west",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_west_pol_m_young_1.webp",
+   "source": "p_africa_west_pol_m_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.22187286615371704,
+     "chroma": 0.07399865239858627
+    },
+    "after": {
+     "luma": 0.30956165706513267,
+     "chroma": 0.11813348497253566
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_africa_west_pol_m_young_2",
+   "region": "africa_west",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_west_pol_m_young_2.webp",
+   "source": "p_africa_west_pol_m_young_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2518102526664734,
+     "chroma": 0.09449564665555954
+    },
+    "after": {
+     "luma": 0.35338395924254096,
+     "chroma": 0.11946519007976916
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_africa_west_pol_m_young_3",
+   "region": "africa_west",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_africa_west_pol_m_young_3.webp",
+   "source": "p_africa_west_pol_m_young_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2453051507472992,
+     "chroma": 0.06287122517824173
+    },
+    "after": {
+     "luma": 0.3280970532228164,
+     "chroma": 0.10297120259412113
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_africa_west_sci_f_mid_1",
+   "region": "africa_west",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "sci",
+   "file": "res://assets/portraits/p_africa_west_sci_f_mid_1.webp",
+   "source": "p_africa_west_sci_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.27416306734085083,
+     "chroma": 0.09731703251600266
+    },
+    "after": {
+     "luma": 0.3563715365481701,
+     "chroma": 0.11732113574496339
+    },
+    "source": [
+     252,
+     336
+    ]
+   }
+  },
+  {
+   "id": "p_africa_west_tv_f_mid_1",
+   "region": "africa_west",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_africa_west_tv_f_mid_1.webp",
+   "source": "p_africa_west_tv_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.22799572348594666,
+     "chroma": 0.0870225727558136
+    },
+    "after": {
+     "luma": 0.32782701409255716,
+     "chroma": 0.12330374443272966
+    },
+    "source": [
+     252,
+     336
+    ]
+   }
+  },
+  {
+   "id": "p_africa_west_tv_f_young_1",
+   "region": "africa_west",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "tv",
+   "file": "res://assets/portraits/p_africa_west_tv_f_young_1.webp",
+   "source": "p_africa_west_tv_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24430103600025177,
+     "chroma": 0.09470231831073761
+    },
+    "after": {
+     "luma": 0.3292435127977372,
+     "chroma": 0.11873890427673509
+    },
+    "source": [
+     252,
+     336
+    ]
+   }
+  },
+  {
+   "id": "p_africa_west_tv_m_mid_1",
+   "region": "africa_west",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_africa_west_tv_m_mid_1.webp",
+   "source": "p_africa_west_tv_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24212491512298584,
+     "chroma": 0.07458508759737015
+    },
+    "after": {
+     "luma": 0.32127211101265274,
+     "chroma": 0.11854971176521371
+    },
+    "source": [
+     252,
+     336
+    ]
+   }
+  },
+  {
+   "id": "p_caucasus_turkey_mil_f_mid_1",
+   "region": "caucasus_turkey",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_caucasus_turkey_mil_f_mid_1.webp",
+   "source": "p_caucasus_turkey_mil_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24492458999156952,
+     "chroma": 0.06336501240730286
+    },
+    "after": {
+     "luma": 0.3526227051448125,
+     "chroma": 0.1138815560406323
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_caucasus_turkey_mil_m_mid_1",
+   "region": "caucasus_turkey",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_caucasus_turkey_mil_m_mid_1.webp",
+   "source": "p_caucasus_turkey_mil_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.22945810854434967,
+     "chroma": 0.06347792595624924
+    },
+    "after": {
+     "luma": 0.3477766830607576,
+     "chroma": 0.11784100345388611
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_caucasus_turkey_mil_m_old_1",
+   "region": "caucasus_turkey",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "mil",
+   "file": "res://assets/portraits/p_caucasus_turkey_mil_m_old_1.webp",
+   "source": "p_caucasus_turkey_mil_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24327273666858673,
+     "chroma": 0.07087410241365433
+    },
+    "after": {
+     "luma": 0.3459888303407213,
+     "chroma": 0.1162843078605444
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_caucasus_turkey_pol_f_mid_1",
+   "region": "caucasus_turkey",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_caucasus_turkey_pol_f_mid_1.webp",
+   "source": "p_caucasus_turkey_pol_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.22825568914413452,
+     "chroma": 0.06341885775327682
+    },
+    "after": {
+     "luma": 0.347041337730064,
+     "chroma": 0.11745127553022915
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_caucasus_turkey_pol_f_mid_2",
+   "region": "caucasus_turkey",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_caucasus_turkey_pol_f_mid_2.webp",
+   "source": "p_caucasus_turkey_pol_f_mid_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24004313349723816,
+     "chroma": 0.08416058123111725
+    },
+    "after": {
+     "luma": 0.34986798392179,
+     "chroma": 0.12452516661148082
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_caucasus_turkey_pol_f_old_1",
+   "region": "caucasus_turkey",
+   "gender": "f",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_caucasus_turkey_pol_f_old_1.webp",
+   "source": "p_caucasus_turkey_pol_f_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2594977915287018,
+     "chroma": 0.07477002590894699
+    },
+    "after": {
+     "luma": 0.3583887762567831,
+     "chroma": 0.12399697526680975
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_caucasus_turkey_pol_f_old_2",
+   "region": "caucasus_turkey",
+   "gender": "f",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_caucasus_turkey_pol_f_old_2.webp",
+   "source": "p_caucasus_turkey_pol_f_old_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.28178519010543823,
+     "chroma": 0.07417770475149155
+    },
+    "after": {
+     "luma": 0.3623336201502275,
+     "chroma": 0.1213833765854286
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_caucasus_turkey_pol_f_young_1",
+   "region": "caucasus_turkey",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_caucasus_turkey_pol_f_young_1.webp",
+   "source": "p_caucasus_turkey_pol_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.22994402050971985,
+     "chroma": 0.08300848305225372
+    },
+    "after": {
+     "luma": 0.3384972008186347,
+     "chroma": 0.1229005902974095
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_caucasus_turkey_pol_f_young_2",
+   "region": "caucasus_turkey",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_caucasus_turkey_pol_f_young_2.webp",
+   "source": "p_caucasus_turkey_pol_f_young_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24257321655750275,
+     "chroma": 0.07216061651706696
+    },
+    "after": {
+     "luma": 0.34691712294365945,
+     "chroma": 0.12220672603352493
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_caucasus_turkey_pol_m_mid_1",
+   "region": "caucasus_turkey",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_caucasus_turkey_pol_m_mid_1.webp",
+   "source": "p_caucasus_turkey_pol_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25131693482398987,
+     "chroma": 0.07568204402923584
+    },
+    "after": {
+     "luma": 0.32876913638441213,
+     "chroma": 0.11998134042818664
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_caucasus_turkey_pol_m_mid_2",
+   "region": "caucasus_turkey",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_caucasus_turkey_pol_m_mid_2.webp",
+   "source": "p_caucasus_turkey_pol_m_mid_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.250347763299942,
+     "chroma": 0.059126585721969604
+    },
+    "after": {
+     "luma": 0.3292609725843801,
+     "chroma": 0.10354962536863706
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_caucasus_turkey_pol_m_mid_3",
+   "region": "caucasus_turkey",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_caucasus_turkey_pol_m_mid_3.webp",
+   "source": "p_caucasus_turkey_pol_m_mid_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.26007509231567383,
+     "chroma": 0.06443929672241211
+    },
+    "after": {
+     "luma": 0.3398604937845275,
+     "chroma": 0.10304631327207722
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_caucasus_turkey_pol_m_old_1",
+   "region": "caucasus_turkey",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_caucasus_turkey_pol_m_old_1.webp",
+   "source": "p_caucasus_turkey_pol_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24305228888988495,
+     "chroma": 0.08477307856082916
+    },
+    "after": {
+     "luma": 0.33940507405017845,
+     "chroma": 0.12430213419646327
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_caucasus_turkey_pol_m_old_2",
+   "region": "caucasus_turkey",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_caucasus_turkey_pol_m_old_2.webp",
+   "source": "p_caucasus_turkey_pol_m_old_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2575925290584564,
+     "chroma": 0.07060541957616806
+    },
+    "after": {
+     "luma": 0.32569226841867766,
+     "chroma": 0.11987945209172167
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_caucasus_turkey_pol_m_old_3",
+   "region": "caucasus_turkey",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_caucasus_turkey_pol_m_old_3.webp",
+   "source": "p_caucasus_turkey_pol_m_old_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2580643892288208,
+     "chroma": 0.07371729612350464
+    },
+    "after": {
+     "luma": 0.3425692526859552,
+     "chroma": 0.11944436145179926
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_caucasus_turkey_pol_m_young_1",
+   "region": "caucasus_turkey",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_caucasus_turkey_pol_m_young_1.webp",
+   "source": "p_caucasus_turkey_pol_m_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2649453580379486,
+     "chroma": 0.08463321626186371
+    },
+    "after": {
+     "luma": 0.3543010530966081,
+     "chroma": 0.12093519472240101
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_caucasus_turkey_pol_m_young_2",
+   "region": "caucasus_turkey",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_caucasus_turkey_pol_m_young_2.webp",
+   "source": "p_caucasus_turkey_pol_m_young_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25385338068008423,
+     "chroma": 0.0653049573302269
+    },
+    "after": {
+     "luma": 0.3284721559182817,
+     "chroma": 0.10656830307828725
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_caucasus_turkey_pol_m_young_3",
+   "region": "caucasus_turkey",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_caucasus_turkey_pol_m_young_3.webp",
+   "source": "p_caucasus_turkey_pol_m_young_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25620877742767334,
+     "chroma": 0.07011522352695465
+    },
+    "after": {
+     "luma": 0.33791837265254415,
+     "chroma": 0.11527682346648122
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_caucasus_turkey_sci_f_mid_1",
+   "region": "caucasus_turkey",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "sci",
+   "file": "res://assets/portraits/p_caucasus_turkey_sci_f_mid_1.webp",
+   "source": "p_caucasus_turkey_sci_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.276703804731369,
+     "chroma": 0.09746695309877396
+    },
+    "after": {
+     "luma": 0.35962995925104346,
+     "chroma": 0.11723273816631767
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_caucasus_turkey_tv_f_mid_1",
+   "region": "caucasus_turkey",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_caucasus_turkey_tv_f_mid_1.webp",
+   "source": "p_caucasus_turkey_tv_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.23266451060771942,
+     "chroma": 0.07909649610519409
+    },
+    "after": {
+     "luma": 0.3473514507836865,
+     "chroma": 0.12275296692229223
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_caucasus_turkey_tv_f_young_1",
+   "region": "caucasus_turkey",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "tv",
+   "file": "res://assets/portraits/p_caucasus_turkey_tv_f_young_1.webp",
+   "source": "p_caucasus_turkey_tv_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2403077632188797,
+     "chroma": 0.0988653227686882
+    },
+    "after": {
+     "luma": 0.34690776495049724,
+     "chroma": 0.1203334055003505
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_caucasus_turkey_tv_m_mid_1",
+   "region": "caucasus_turkey",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_caucasus_turkey_tv_m_mid_1.webp",
+   "source": "p_caucasus_turkey_tv_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25779151916503906,
+     "chroma": 0.07721802592277527
+    },
+    "after": {
+     "luma": 0.3447914361168108,
+     "chroma": 0.1201471452919517
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_central_asia_mil_f_mid_1",
+   "region": "central_asia",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_central_asia_mil_f_mid_1.webp",
+   "source": "p_central_asia_mil_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.22573500871658325,
+     "chroma": 0.06398413330316544
+    },
+    "after": {
+     "luma": 0.34888419376629487,
+     "chroma": 0.11138331278531063
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_central_asia_mil_m_mid_1",
+   "region": "central_asia",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_central_asia_mil_m_mid_1.webp",
+   "source": "p_central_asia_mil_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2465001791715622,
+     "chroma": 0.06885237991809845
+    },
+    "after": {
+     "luma": 0.3527933665072656,
+     "chroma": 0.11865251520399599
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_central_asia_mil_m_old_1",
+   "region": "central_asia",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "mil",
+   "file": "res://assets/portraits/p_central_asia_mil_m_old_1.webp",
+   "source": "p_central_asia_mil_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2512044608592987,
+     "chroma": 0.07515277713537216
+    },
+    "after": {
+     "luma": 0.35678956435526676,
+     "chroma": 0.12063794249748616
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_central_asia_pol_f_mid_1",
+   "region": "central_asia",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_central_asia_pol_f_mid_1.webp",
+   "source": "p_central_asia_pol_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2584553360939026,
+     "chroma": 0.07987824082374573
+    },
+    "after": {
+     "luma": 0.35778546132047817,
+     "chroma": 0.12190361256617191
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_central_asia_pol_f_mid_2",
+   "region": "central_asia",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_central_asia_pol_f_mid_2.webp",
+   "source": "p_central_asia_pol_f_mid_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2580338418483734,
+     "chroma": 0.0913972407579422
+    },
+    "after": {
+     "luma": 0.35303287221637053,
+     "chroma": 0.12563031428380303
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_central_asia_pol_f_old_1",
+   "region": "central_asia",
+   "gender": "f",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_central_asia_pol_f_old_1.webp",
+   "source": "p_central_asia_pol_f_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.26192447543144226,
+     "chroma": 0.09709688276052475
+    },
+    "after": {
+     "luma": 0.34071897754066915,
+     "chroma": 0.12702700834410494
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_central_asia_pol_f_old_2",
+   "region": "central_asia",
+   "gender": "f",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_central_asia_pol_f_old_2.webp",
+   "source": "p_central_asia_pol_f_old_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2821471393108368,
+     "chroma": 0.0774259865283966
+    },
+    "after": {
+     "luma": 0.36300972508343954,
+     "chroma": 0.12177489614935522
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_central_asia_pol_f_young_1",
+   "region": "central_asia",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_central_asia_pol_f_young_1.webp",
+   "source": "p_central_asia_pol_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.23765376210212708,
+     "chroma": 0.083074651658535
+    },
+    "after": {
+     "luma": 0.34156591849568485,
+     "chroma": 0.12304073936749814
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_central_asia_pol_f_young_2",
+   "region": "central_asia",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_central_asia_pol_f_young_2.webp",
+   "source": "p_central_asia_pol_f_young_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2405242770910263,
+     "chroma": 0.09803537279367447
+    },
+    "after": {
+     "luma": 0.34415686316519806,
+     "chroma": 0.12752425863493524
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_central_asia_pol_m_mid_1",
+   "region": "central_asia",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_central_asia_pol_m_mid_1.webp",
+   "source": "p_central_asia_pol_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25778713822364807,
+     "chroma": 0.06934702396392822
+    },
+    "after": {
+     "luma": 0.34384576574162856,
+     "chroma": 0.11794913907033379
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_central_asia_pol_m_mid_2",
+   "region": "central_asia",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_central_asia_pol_m_mid_2.webp",
+   "source": "p_central_asia_pol_m_mid_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2433905154466629,
+     "chroma": 0.08391247689723969
+    },
+    "after": {
+     "luma": 0.3263540748080443,
+     "chroma": 0.1221642705899767
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_central_asia_pol_m_mid_3",
+   "region": "central_asia",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_central_asia_pol_m_mid_3.webp",
+   "source": "p_central_asia_pol_m_mid_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.26183170080184937,
+     "chroma": 0.07668998092412949
+    },
+    "after": {
+     "luma": 0.3410886038166429,
+     "chroma": 0.12062248688341014
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_central_asia_pol_m_old_1",
+   "region": "central_asia",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_central_asia_pol_m_old_1.webp",
+   "source": "p_central_asia_pol_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.26718202233314514,
+     "chroma": 0.0753108337521553
+    },
+    "after": {
+     "luma": 0.3459269881988618,
+     "chroma": 0.12070256327995775
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_central_asia_pol_m_old_2",
+   "region": "central_asia",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_central_asia_pol_m_old_2.webp",
+   "source": "p_central_asia_pol_m_old_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2562171220779419,
+     "chroma": 0.07384133338928223
+    },
+    "after": {
+     "luma": 0.34167418758688384,
+     "chroma": 0.12065618002059723
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_central_asia_pol_m_old_3",
+   "region": "central_asia",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_central_asia_pol_m_old_3.webp",
+   "source": "p_central_asia_pol_m_old_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24929669499397278,
+     "chroma": 0.08046296238899231
+    },
+    "after": {
+     "luma": 0.33677541929202187,
+     "chroma": 0.12338526563170364
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_central_asia_pol_m_young_1",
+   "region": "central_asia",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_central_asia_pol_m_young_1.webp",
+   "source": "p_central_asia_pol_m_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2580471634864807,
+     "chroma": 0.0715588703751564
+    },
+    "after": {
+     "luma": 0.336704033379962,
+     "chroma": 0.1164076598717684
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_central_asia_pol_m_young_2",
+   "region": "central_asia",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_central_asia_pol_m_young_2.webp",
+   "source": "p_central_asia_pol_m_young_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24666504561901093,
+     "chroma": 0.08056743443012238
+    },
+    "after": {
+     "luma": 0.33292351937207565,
+     "chroma": 0.12195628058507163
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_central_asia_pol_m_young_3",
+   "region": "central_asia",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_central_asia_pol_m_young_3.webp",
+   "source": "p_central_asia_pol_m_young_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2670799195766449,
+     "chroma": 0.07835482060909271
+    },
+    "after": {
+     "luma": 0.34554455187731686,
+     "chroma": 0.12111757541918097
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_central_asia_sci_f_mid_1",
+   "region": "central_asia",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "sci",
+   "file": "res://assets/portraits/p_central_asia_sci_f_mid_1.webp",
+   "source": "p_central_asia_sci_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2773003578186035,
+     "chroma": 0.09125266224145889
+    },
+    "after": {
+     "luma": 0.36458891259288884,
+     "chroma": 0.11750720550509546
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_central_asia_tv_f_mid_1",
+   "region": "central_asia",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_central_asia_tv_f_mid_1.webp",
+   "source": "p_central_asia_tv_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.26146867871284485,
+     "chroma": 0.1063055470585823
+    },
+    "after": {
+     "luma": 0.3504779640427105,
+     "chroma": 0.12038348930398343
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_central_asia_tv_f_young_1",
+   "region": "central_asia",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "tv",
+   "file": "res://assets/portraits/p_central_asia_tv_f_young_1.webp",
+   "source": "p_central_asia_tv_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24345903098583221,
+     "chroma": 0.08368223905563354
+    },
+    "after": {
+     "luma": 0.347400506619467,
+     "chroma": 0.12302853413204756
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_central_asia_tv_m_mid_1",
+   "region": "central_asia",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_central_asia_tv_m_mid_1.webp",
+   "source": "p_central_asia_tv_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25319454073905945,
+     "chroma": 0.07456736266613007
+    },
+    "after": {
+     "luma": 0.3352017684818997,
+     "chroma": 0.11958335376247796
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_east_asia_mil_f_mid_1",
+   "region": "east_asia",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_east_asia_mil_f_mid_1.webp",
+   "source": "p_east_asia_mil_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2442805916070938,
+     "chroma": 0.06721501797437668
+    },
+    "after": {
+     "luma": 0.34901395932710494,
+     "chroma": 0.11869959274572565
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_east_asia_mil_m_mid_1",
+   "region": "east_asia",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_east_asia_mil_m_mid_1.webp",
+   "source": "p_east_asia_mil_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2404063194990158,
+     "chroma": 0.06466701626777649
+    },
+    "after": {
+     "luma": 0.34972816968708575,
+     "chroma": 0.1181286110070667
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_east_asia_mil_m_old_1",
+   "region": "east_asia",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "mil",
+   "file": "res://assets/portraits/p_east_asia_mil_m_old_1.webp",
+   "source": "p_east_asia_mil_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.26648443937301636,
+     "chroma": 0.07453173398971558
+    },
+    "after": {
+     "luma": 0.35090079324990936,
+     "chroma": 0.11929776903005773
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_east_asia_pol_f_mid_1",
+   "region": "east_asia",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_asia_pol_f_mid_1.webp",
+   "source": "p_east_asia_pol_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24266093969345093,
+     "chroma": 0.07645638287067413
+    },
+    "after": {
+     "luma": 0.33907996159545606,
+     "chroma": 0.12227038655507594
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_east_asia_pol_f_mid_2",
+   "region": "east_asia",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_asia_pol_f_mid_2.webp",
+   "source": "p_east_asia_pol_f_mid_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.22828073799610138,
+     "chroma": 0.061847787350416183
+    },
+    "after": {
+     "luma": 0.3429850886732997,
+     "chroma": 0.10145027922439673
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_east_asia_pol_f_old_1",
+   "region": "east_asia",
+   "gender": "f",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_asia_pol_f_old_1.webp",
+   "source": "p_east_asia_pol_f_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25566256046295166,
+     "chroma": 0.07601486146450043
+    },
+    "after": {
+     "luma": 0.3483415449460607,
+     "chroma": 0.12113201286338565
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_east_asia_pol_f_old_2",
+   "region": "east_asia",
+   "gender": "f",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_asia_pol_f_old_2.webp",
+   "source": "p_east_asia_pol_f_old_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2658538818359375,
+     "chroma": 0.08023513853549957
+    },
+    "after": {
+     "luma": 0.3524360972052742,
+     "chroma": 0.12201947514233401
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_east_asia_pol_f_young_1",
+   "region": "east_asia",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_asia_pol_f_young_1.webp",
+   "source": "p_east_asia_pol_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24816498160362244,
+     "chroma": 0.0633598268032074
+    },
+    "after": {
+     "luma": 0.35419466562473606,
+     "chroma": 0.11323873126234074
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_east_asia_pol_f_young_2",
+   "region": "east_asia",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_asia_pol_f_young_2.webp",
+   "source": "p_east_asia_pol_f_young_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.26398563385009766,
+     "chroma": 0.06869319826364517
+    },
+    "after": {
+     "luma": 0.350611507116372,
+     "chroma": 0.11755984382392186
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_east_asia_pol_m_mid_1",
+   "region": "east_asia",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_asia_pol_m_mid_1.webp",
+   "source": "p_east_asia_pol_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2780452072620392,
+     "chroma": 0.07499289512634277
+    },
+    "after": {
+     "luma": 0.3461271599095737,
+     "chroma": 0.12006227084315264
+    },
+    "source": [
+     414,
+     552
+    ]
+   }
+  },
+  {
+   "id": "p_east_asia_pol_m_mid_2",
+   "region": "east_asia",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_asia_pol_m_mid_2.webp",
+   "source": "p_east_asia_pol_m_mid_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.275635689496994,
+     "chroma": 0.07477683573961258
+    },
+    "after": {
+     "luma": 0.33980794121525015,
+     "chroma": 0.1198679873910039
+    },
+    "source": [
+     414,
+     552
+    ]
+   }
+  },
+  {
+   "id": "p_east_asia_pol_m_mid_3",
+   "region": "east_asia",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_asia_pol_m_mid_3.webp",
+   "source": "p_east_asia_pol_m_mid_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25229910016059875,
+     "chroma": 0.07410959899425507
+    },
+    "after": {
+     "luma": 0.33792753913850454,
+     "chroma": 0.11938369716666623
+    },
+    "source": [
+     414,
+     552
+    ]
+   }
+  },
+  {
+   "id": "p_east_asia_pol_m_old_1",
+   "region": "east_asia",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_asia_pol_m_old_1.webp",
+   "source": "p_east_asia_pol_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.29783838987350464,
+     "chroma": 0.0734434723854065
+    },
+    "after": {
+     "luma": 0.3494764229578327,
+     "chroma": 0.11961541960635655
+    },
+    "source": [
+     414,
+     552
+    ]
+   }
+  },
+  {
+   "id": "p_east_asia_pol_m_old_2",
+   "region": "east_asia",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_asia_pol_m_old_2.webp",
+   "source": "p_east_asia_pol_m_old_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2592712938785553,
+     "chroma": 0.07159409672021866
+    },
+    "after": {
+     "luma": 0.3418135291041666,
+     "chroma": 0.11818066905649428
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_east_asia_pol_m_old_3",
+   "region": "east_asia",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_asia_pol_m_old_3.webp",
+   "source": "p_east_asia_pol_m_old_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25224608182907104,
+     "chroma": 0.0755559429526329
+    },
+    "after": {
+     "luma": 0.333281999477371,
+     "chroma": 0.12062591720427975
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_east_asia_pol_m_young_1",
+   "region": "east_asia",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_asia_pol_m_young_1.webp",
+   "source": "p_east_asia_pol_m_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.27409982681274414,
+     "chroma": 0.06810426712036133
+    },
+    "after": {
+     "luma": 0.35062558458047965,
+     "chroma": 0.10922844261865093
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_east_asia_pol_m_young_2",
+   "region": "east_asia",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_asia_pol_m_young_2.webp",
+   "source": "p_east_asia_pol_m_young_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2695779502391815,
+     "chroma": 0.07148680835962296
+    },
+    "after": {
+     "luma": 0.3458319258282206,
+     "chroma": 0.11406079033158102
+    },
+    "source": [
+     414,
+     552
+    ]
+   }
+  },
+  {
+   "id": "p_east_asia_pol_m_young_3",
+   "region": "east_asia",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_asia_pol_m_young_3.webp",
+   "source": "p_east_asia_pol_m_young_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25333431363105774,
+     "chroma": 0.08470429480075836
+    },
+    "after": {
+     "luma": 0.3417716101244806,
+     "chroma": 0.12212181680253974
+    },
+    "source": [
+     414,
+     552
+    ]
+   }
+  },
+  {
+   "id": "p_east_asia_sci_f_mid_1",
+   "region": "east_asia",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "sci",
+   "file": "res://assets/portraits/p_east_asia_sci_f_mid_1.webp",
+   "source": "p_east_asia_sci_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.28750380873680115,
+     "chroma": 0.09926590323448181
+    },
+    "after": {
+     "luma": 0.3623258713772489,
+     "chroma": 0.12034621855337456
+    },
+    "source": [
+     432,
+     576
+    ]
+   }
+  },
+  {
+   "id": "p_east_asia_tv_f_mid_1",
+   "region": "east_asia",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_east_asia_tv_f_mid_1.webp",
+   "source": "p_east_asia_tv_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25090330839157104,
+     "chroma": 0.0971846804022789
+    },
+    "after": {
+     "luma": 0.3494613386121515,
+     "chroma": 0.11992647505853583
+    },
+    "source": [
+     432,
+     576
+    ]
+   }
+  },
+  {
+   "id": "p_east_asia_tv_f_young_1",
+   "region": "east_asia",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "tv",
+   "file": "res://assets/portraits/p_east_asia_tv_f_young_1.webp",
+   "source": "p_east_asia_tv_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25824421644210815,
+     "chroma": 0.09265032410621643
+    },
+    "after": {
+     "luma": 0.34781159314545546,
+     "chroma": 0.11866060849184748
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_east_asia_tv_m_mid_1",
+   "region": "east_asia",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_east_asia_tv_m_mid_1.webp",
+   "source": "p_east_asia_tv_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24767518043518066,
+     "chroma": 0.08483709394931793
+    },
+    "after": {
+     "luma": 0.33782934094829103,
+     "chroma": 0.12219313991134784
+    },
+    "source": [
+     432,
+     576
+    ]
+   }
+  },
+  {
+   "id": "p_east_europe_mil_f_mid_1",
+   "region": "east_europe",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_east_europe_mil_f_mid_1.webp",
+   "source": "p_east_europe_mil_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.217524453997612,
+     "chroma": 0.07589610666036606
+    },
+    "after": {
+     "luma": 0.3358835200128093,
+     "chroma": 0.12211961131422878
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_east_europe_mil_m_mid_1",
+   "region": "east_europe",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_east_europe_mil_m_mid_1.webp",
+   "source": "p_east_europe_mil_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.23039257526397705,
+     "chroma": 0.06564982980489731
+    },
+    "after": {
+     "luma": 0.34780777680032343,
+     "chroma": 0.11909462938698354
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_east_europe_mil_m_old_1",
+   "region": "east_europe",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "mil",
+   "file": "res://assets/portraits/p_east_europe_mil_m_old_1.webp",
+   "source": "p_east_europe_mil_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.23482351005077362,
+     "chroma": 0.07459203153848648
+    },
+    "after": {
+     "luma": 0.3474914685476071,
+     "chroma": 0.12295129248229819
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_east_europe_pol_f_mid_1",
+   "region": "east_europe",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_europe_pol_f_mid_1.webp",
+   "source": "p_east_europe_pol_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.23896674811840057,
+     "chroma": 0.06917911767959595
+    },
+    "after": {
+     "luma": 0.344903928657978,
+     "chroma": 0.11691617964211225
+    },
+    "source": [
+     534,
+     712
+    ]
+   }
+  },
+  {
+   "id": "p_east_europe_pol_f_mid_2",
+   "region": "east_europe",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_europe_pol_f_mid_2.webp",
+   "source": "p_east_europe_pol_f_mid_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.21239066123962402,
+     "chroma": 0.06192035600543022
+    },
+    "after": {
+     "luma": 0.32611162178279546,
+     "chroma": 0.11180353539606426
+    },
+    "source": [
+     534,
+     712
+    ]
+   }
+  },
+  {
+   "id": "p_east_europe_pol_f_old_1",
+   "region": "east_europe",
+   "gender": "f",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_europe_pol_f_old_1.webp",
+   "source": "p_east_europe_pol_f_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.26150214672088623,
+     "chroma": 0.08238935470581055
+    },
+    "after": {
+     "luma": 0.35562345176703775,
+     "chroma": 0.12381346473602424
+    },
+    "source": [
+     534,
+     712
+    ]
+   }
+  },
+  {
+   "id": "p_east_europe_pol_f_old_2",
+   "region": "east_europe",
+   "gender": "f",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_europe_pol_f_old_2.webp",
+   "source": "p_east_europe_pol_f_old_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25488847494125366,
+     "chroma": 0.07192333787679672
+    },
+    "after": {
+     "luma": 0.3576825084767544,
+     "chroma": 0.12146351581456223
+    },
+    "source": [
+     534,
+     712
+    ]
+   }
+  },
+  {
+   "id": "p_east_europe_pol_f_young_1",
+   "region": "east_europe",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_europe_pol_f_young_1.webp",
+   "source": "p_east_europe_pol_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.231329545378685,
+     "chroma": 0.08060445636510849
+    },
+    "after": {
+     "luma": 0.347744108992089,
+     "chroma": 0.12110768994571884
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_east_europe_pol_f_young_2",
+   "region": "east_europe",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_europe_pol_f_young_2.webp",
+   "source": "p_east_europe_pol_f_young_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.22586247324943542,
+     "chroma": 0.09556170552968979
+    },
+    "after": {
+     "luma": 0.3440740019827714,
+     "chroma": 0.12606588360587878
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_east_europe_pol_m_mid_1",
+   "region": "east_europe",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_europe_pol_m_mid_1.webp",
+   "source": "p_east_europe_pol_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2551463544368744,
+     "chroma": 0.06024743989109993
+    },
+    "after": {
+     "luma": 0.34401669214515673,
+     "chroma": 0.10606604726373763
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_east_europe_pol_m_mid_2",
+   "region": "east_europe",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_europe_pol_m_mid_2.webp",
+   "source": "p_east_europe_pol_m_mid_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25548964738845825,
+     "chroma": 0.07572872936725616
+    },
+    "after": {
+     "luma": 0.333069385058094,
+     "chroma": 0.12073660376436948
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_east_europe_pol_m_mid_3",
+   "region": "east_europe",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_europe_pol_m_mid_3.webp",
+   "source": "p_east_europe_pol_m_mid_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2637155055999756,
+     "chroma": 0.08043066412210464
+    },
+    "after": {
+     "luma": 0.34078577167379565,
+     "chroma": 0.11980338862569617
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_east_europe_pol_m_old_1",
+   "region": "east_europe",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_europe_pol_m_old_1.webp",
+   "source": "p_east_europe_pol_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.28544068336486816,
+     "chroma": 0.08241014182567596
+    },
+    "after": {
+     "luma": 0.34762146147048373,
+     "chroma": 0.1197609617848977
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_east_europe_pol_m_old_2",
+   "region": "east_europe",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_europe_pol_m_old_2.webp",
+   "source": "p_east_europe_pol_m_old_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25682130455970764,
+     "chroma": 0.09847266227006912
+    },
+    "after": {
+     "luma": 0.3371153593886677,
+     "chroma": 0.12720515115427292
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_east_europe_pol_m_old_3",
+   "region": "east_europe",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_europe_pol_m_old_3.webp",
+   "source": "p_east_europe_pol_m_old_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2641223967075348,
+     "chroma": 0.07732053101062775
+    },
+    "after": {
+     "luma": 0.34871185449409986,
+     "chroma": 0.12194443719895309
+    },
+    "source": [
+     378,
+     504
+    ]
+   }
+  },
+  {
+   "id": "p_east_europe_pol_m_young_1",
+   "region": "east_europe",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_europe_pol_m_young_1.webp",
+   "source": "p_east_europe_pol_m_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.23866793513298035,
+     "chroma": 0.05233920365571976
+    },
+    "after": {
+     "luma": 0.3224053955422586,
+     "chroma": 0.0927155625788828
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_east_europe_pol_m_young_2",
+   "region": "east_europe",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_europe_pol_m_young_2.webp",
+   "source": "p_east_europe_pol_m_young_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2694479823112488,
+     "chroma": 0.0784095898270607
+    },
+    "after": {
+     "luma": 0.35608135140028624,
+     "chroma": 0.12156029589019426
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_east_europe_pol_m_young_3",
+   "region": "east_europe",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_east_europe_pol_m_young_3.webp",
+   "source": "p_east_europe_pol_m_young_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25395718216896057,
+     "chroma": 0.05809176340699196
+    },
+    "after": {
+     "luma": 0.33598739932121024,
+     "chroma": 0.09846284088300804
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_east_europe_sci_m_mid_1",
+   "region": "east_europe",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "sci",
+   "file": "res://assets/portraits/p_east_europe_sci_m_mid_1.webp",
+   "source": "p_east_europe_sci_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.45220133662223816,
+     "chroma": 0.06820081919431686
+    },
+    "after": {
+     "luma": 0.4202298491713794,
+     "chroma": 0.10559975984905384
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_east_europe_tv_f_mid_1",
+   "region": "east_europe",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_east_europe_tv_f_mid_1.webp",
+   "source": "p_east_europe_tv_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25097712874412537,
+     "chroma": 0.09601928293704987
+    },
+    "after": {
+     "luma": 0.3470425237323028,
+     "chroma": 0.1308275707946684
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_east_europe_tv_f_young_1",
+   "region": "east_europe",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "tv",
+   "file": "res://assets/portraits/p_east_europe_tv_f_young_1.webp",
+   "source": "p_east_europe_tv_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.23764583468437195,
+     "chroma": 0.09242565184831619
+    },
+    "after": {
+     "luma": 0.34772233143950765,
+     "chroma": 0.12288530507157078
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_east_europe_tv_m_mid_1",
+   "region": "east_europe",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_east_europe_tv_m_mid_1.webp",
+   "source": "p_east_europe_tv_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.22766675055027008,
+     "chroma": 0.06738662719726562
+    },
+    "after": {
+     "luma": 0.3370241915053464,
+     "chroma": 0.11841792201847823
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_latin_america_mil_f_mid_1",
+   "region": "latin_america",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_latin_america_mil_f_mid_1.webp",
+   "source": "p_latin_america_mil_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.21112754940986633,
+     "chroma": 0.07579051703214645
+    },
+    "after": {
+     "luma": 0.3248147994007085,
+     "chroma": 0.11909758825952557
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_latin_america_mil_m_mid_1",
+   "region": "latin_america",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_latin_america_mil_m_mid_1.webp",
+   "source": "p_latin_america_mil_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.228123739361763,
+     "chroma": 0.07960482686758041
+    },
+    "after": {
+     "luma": 0.332603615116563,
+     "chroma": 0.11931023786740985
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_latin_america_mil_m_old_1",
+   "region": "latin_america",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "mil",
+   "file": "res://assets/portraits/p_latin_america_mil_m_old_1.webp",
+   "source": "p_latin_america_mil_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2356838434934616,
+     "chroma": 0.08034243434667587
+    },
+    "after": {
+     "luma": 0.3400684738612181,
+     "chroma": 0.12004568214292363
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_latin_america_pol_f_mid_1",
+   "region": "latin_america",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_latin_america_pol_f_mid_1.webp",
+   "source": "p_latin_america_pol_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25244683027267456,
+     "chroma": 0.09304966777563095
+    },
+    "after": {
+     "luma": 0.36073541937374737,
+     "chroma": 0.1250156454833241
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_latin_america_pol_f_mid_2",
+   "region": "latin_america",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_latin_america_pol_f_mid_2.webp",
+   "source": "p_latin_america_pol_f_mid_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.23329412937164307,
+     "chroma": 0.08333761245012283
+    },
+    "after": {
+     "luma": 0.339975134246194,
+     "chroma": 0.11800443118860145
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_latin_america_pol_f_old_1",
+   "region": "latin_america",
+   "gender": "f",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_latin_america_pol_f_old_1.webp",
+   "source": "p_latin_america_pol_f_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24960868060588837,
+     "chroma": 0.09602738171815872
+    },
+    "after": {
+     "luma": 0.3446524902590213,
+     "chroma": 0.12600251998484752
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_latin_america_pol_f_old_2",
+   "region": "latin_america",
+   "gender": "f",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_latin_america_pol_f_old_2.webp",
+   "source": "p_latin_america_pol_f_old_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2762773036956787,
+     "chroma": 0.08492323756217957
+    },
+    "after": {
+     "luma": 0.35094104412000715,
+     "chroma": 0.12253142923653478
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_latin_america_pol_f_young_1",
+   "region": "latin_america",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_latin_america_pol_f_young_1.webp",
+   "source": "p_latin_america_pol_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.23889952898025513,
+     "chroma": 0.08557452261447906
+    },
+    "after": {
+     "luma": 0.34209889083826234,
+     "chroma": 0.12345873624071578
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_latin_america_pol_f_young_2",
+   "region": "latin_america",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_latin_america_pol_f_young_2.webp",
+   "source": "p_latin_america_pol_f_young_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.20451267063617706,
+     "chroma": 0.09088756144046783
+    },
+    "after": {
+     "luma": 0.33061513461038367,
+     "chroma": 0.12512936940900254
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_latin_america_pol_m_mid_1",
+   "region": "latin_america",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_latin_america_pol_m_mid_1.webp",
+   "source": "p_latin_america_pol_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.27328670024871826,
+     "chroma": 0.09580369293689728
+    },
+    "after": {
+     "luma": 0.35985595615779137,
+     "chroma": 0.12056819756760957
+    },
+    "source": [
+     330,
+     440
+    ]
+   }
+  },
+  {
+   "id": "p_latin_america_pol_m_mid_2",
+   "region": "latin_america",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_latin_america_pol_m_mid_2.webp",
+   "source": "p_latin_america_pol_m_mid_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2874167263507843,
+     "chroma": 0.10132056474685669
+    },
+    "after": {
+     "luma": 0.3588891039205679,
+     "chroma": 0.12086960198650935
+    },
+    "source": [
+     330,
+     440
+    ]
+   }
+  },
+  {
+   "id": "p_latin_america_pol_m_mid_3",
+   "region": "latin_america",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_latin_america_pol_m_mid_3.webp",
+   "source": "p_latin_america_pol_m_mid_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.28232136368751526,
+     "chroma": 0.08624640852212906
+    },
+    "after": {
+     "luma": 0.3560885329461539,
+     "chroma": 0.11820652112701555
+    },
+    "source": [
+     330,
+     440
+    ]
+   }
+  },
+  {
+   "id": "p_latin_america_pol_m_old_1",
+   "region": "latin_america",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_latin_america_pol_m_old_1.webp",
+   "source": "p_latin_america_pol_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.28508928418159485,
+     "chroma": 0.08959799259901047
+    },
+    "after": {
+     "luma": 0.3552664481345485,
+     "chroma": 0.1188916350165916
+    },
+    "source": [
+     330,
+     440
+    ]
+   }
+  },
+  {
+   "id": "p_latin_america_pol_m_old_2",
+   "region": "latin_america",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_latin_america_pol_m_old_2.webp",
+   "source": "p_latin_america_pol_m_old_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2830260097980499,
+     "chroma": 0.08533589541912079
+    },
+    "after": {
+     "luma": 0.3502864275771011,
+     "chroma": 0.11784246274447263
+    },
+    "source": [
+     330,
+     440
+    ]
+   }
+  },
+  {
+   "id": "p_latin_america_pol_m_old_3",
+   "region": "latin_america",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_latin_america_pol_m_old_3.webp",
+   "source": "p_latin_america_pol_m_old_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.3231980800628662,
+     "chroma": 0.11229144036769867
+    },
+    "after": {
+     "luma": 0.3613702866274303,
+     "chroma": 0.1253459482050279
+    },
+    "source": [
+     330,
+     440
+    ]
+   }
+  },
+  {
+   "id": "p_latin_america_pol_m_young_1",
+   "region": "latin_america",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_latin_america_pol_m_young_1.webp",
+   "source": "p_latin_america_pol_m_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.3035399913787842,
+     "chroma": 0.08302377909421921
+    },
+    "after": {
+     "luma": 0.3503746621509105,
+     "chroma": 0.1209150555082156
+    },
+    "source": [
+     270,
+     360
+    ]
+   }
+  },
+  {
+   "id": "p_latin_america_pol_m_young_2",
+   "region": "latin_america",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_latin_america_pol_m_young_2.webp",
+   "source": "p_latin_america_pol_m_young_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2782314121723175,
+     "chroma": 0.09367598593235016
+    },
+    "after": {
+     "luma": 0.3528710779127219,
+     "chroma": 0.12191044369905848
+    },
+    "source": [
+     270,
+     360
+    ]
+   }
+  },
+  {
+   "id": "p_latin_america_pol_m_young_3",
+   "region": "latin_america",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_latin_america_pol_m_young_3.webp",
+   "source": "p_latin_america_pol_m_young_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.29656898975372314,
+     "chroma": 0.08501657843589783
+    },
+    "after": {
+     "luma": 0.3553405580220412,
+     "chroma": 0.11853893004362091
+    },
+    "source": [
+     270,
+     360
+    ]
+   }
+  },
+  {
+   "id": "p_latin_america_sci_f_mid_1",
+   "region": "latin_america",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "sci",
+   "file": "res://assets/portraits/p_latin_america_sci_f_mid_1.webp",
+   "source": "p_latin_america_sci_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.27463674545288086,
+     "chroma": 0.10837562382221222
+    },
+    "after": {
+     "luma": 0.3634020443100923,
+     "chroma": 0.12023529439728137
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_latin_america_tv_f_mid_1",
+   "region": "latin_america",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_latin_america_tv_f_mid_1.webp",
+   "source": "p_latin_america_tv_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2331821620464325,
+     "chroma": 0.0954209566116333
+    },
+    "after": {
+     "luma": 0.32179025155566726,
+     "chroma": 0.1281618421202555
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_latin_america_tv_f_young_1",
+   "region": "latin_america",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "tv",
+   "file": "res://assets/portraits/p_latin_america_tv_f_young_1.webp",
+   "source": "p_latin_america_tv_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.22530610859394073,
+     "chroma": 0.1062346026301384
+    },
+    "after": {
+     "luma": 0.3162561187426148,
+     "chroma": 0.11927961390702295
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_latin_america_tv_m_mid_1",
+   "region": "latin_america",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_latin_america_tv_m_mid_1.webp",
+   "source": "p_latin_america_tv_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.23381884396076202,
+     "chroma": 0.08225826174020767
+    },
+    "after": {
+     "luma": 0.29720981270542685,
+     "chroma": 0.12138643777402014
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_middle_east_mil_f_mid_1",
+   "region": "middle_east",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_middle_east_mil_f_mid_1.webp",
+   "source": "p_middle_east_mil_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.21612773835659027,
+     "chroma": 0.062040261924266815
+    },
+    "after": {
+     "luma": 0.34342507540274864,
+     "chroma": 0.11202728644128214
+    },
+    "source": [
+     414,
+     552
+    ]
+   }
+  },
+  {
+   "id": "p_middle_east_mil_m_mid_1",
+   "region": "middle_east",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_middle_east_mil_m_mid_1.webp",
+   "source": "p_middle_east_mil_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.23510578274726868,
+     "chroma": 0.06141658127307892
+    },
+    "after": {
+     "luma": 0.35218498972948903,
+     "chroma": 0.11075689814365706
+    },
+    "source": [
+     414,
+     552
+    ]
+   }
+  },
+  {
+   "id": "p_middle_east_mil_m_old_1",
+   "region": "middle_east",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "mil",
+   "file": "res://assets/portraits/p_middle_east_mil_m_old_1.webp",
+   "source": "p_middle_east_mil_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2349565327167511,
+     "chroma": 0.05997718498110771
+    },
+    "after": {
+     "luma": 0.34721625292232483,
+     "chroma": 0.10791689424140673
+    },
+    "source": [
+     414,
+     552
+    ]
+   }
+  },
+  {
+   "id": "p_middle_east_pol_f_mid_1",
+   "region": "middle_east",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_middle_east_pol_f_mid_1.webp",
+   "source": "p_middle_east_pol_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2261219173669815,
+     "chroma": 0.07950387895107269
+    },
+    "after": {
+     "luma": 0.33131045299658585,
+     "chroma": 0.12451742805323719
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_middle_east_pol_f_mid_2",
+   "region": "middle_east",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_middle_east_pol_f_mid_2.webp",
+   "source": "p_middle_east_pol_f_mid_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2029213160276413,
+     "chroma": 0.0585775189101696
+    },
+    "after": {
+     "luma": 0.3110296439970362,
+     "chroma": 0.11371625798760772
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_middle_east_pol_f_old_1",
+   "region": "middle_east",
+   "gender": "f",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_middle_east_pol_f_old_1.webp",
+   "source": "p_middle_east_pol_f_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.26288041472435,
+     "chroma": 0.06345025449991226
+    },
+    "after": {
+     "luma": 0.35631162951239537,
+     "chroma": 0.1191066235728753
+    },
+    "source": [
+     414,
+     552
+    ]
+   }
+  },
+  {
+   "id": "p_middle_east_pol_f_old_2",
+   "region": "middle_east",
+   "gender": "f",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_middle_east_pol_f_old_2.webp",
+   "source": "p_middle_east_pol_f_old_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24544835090637207,
+     "chroma": 0.07132851332426071
+    },
+    "after": {
+     "luma": 0.34396927805142236,
+     "chroma": 0.11998453060587072
+    },
+    "source": [
+     414,
+     552
+    ]
+   }
+  },
+  {
+   "id": "p_middle_east_pol_f_young_1",
+   "region": "middle_east",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_middle_east_pol_f_young_1.webp",
+   "source": "p_middle_east_pol_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2453552931547165,
+     "chroma": 0.06745872646570206
+    },
+    "after": {
+     "luma": 0.3489077700232992,
+     "chroma": 0.11217829175783296
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_middle_east_pol_f_young_2",
+   "region": "middle_east",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_middle_east_pol_f_young_2.webp",
+   "source": "p_middle_east_pol_f_young_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.23136815428733826,
+     "chroma": 0.07087679207324982
+    },
+    "after": {
+     "luma": 0.34523816384491757,
+     "chroma": 0.11910682064157248
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_middle_east_pol_m_mid_1",
+   "region": "middle_east",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_middle_east_pol_m_mid_1.webp",
+   "source": "p_middle_east_pol_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.4453994929790497,
+     "chroma": 0.0885399729013443
+    },
+    "after": {
+     "luma": 0.4290709286535211,
+     "chroma": 0.1115057421224112
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_middle_east_pol_m_mid_2",
+   "region": "middle_east",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_middle_east_pol_m_mid_2.webp",
+   "source": "p_middle_east_pol_m_mid_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2753903865814209,
+     "chroma": 0.06329721957445145
+    },
+    "after": {
+     "luma": 0.34306124575000463,
+     "chroma": 0.1019559537415489
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_middle_east_pol_m_mid_3",
+   "region": "middle_east",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_middle_east_pol_m_mid_3.webp",
+   "source": "p_middle_east_pol_m_mid_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.26027342677116394,
+     "chroma": 0.08559323847293854
+    },
+    "after": {
+     "luma": 0.3216431654126056,
+     "chroma": 0.1220056974833869
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_middle_east_pol_m_old_1",
+   "region": "middle_east",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_middle_east_pol_m_old_1.webp",
+   "source": "p_middle_east_pol_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.45169520378112793,
+     "chroma": 0.093588687479496
+    },
+    "after": {
+     "luma": 0.4318169419362725,
+     "chroma": 0.11122072582370782
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_middle_east_pol_m_old_2",
+   "region": "middle_east",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_middle_east_pol_m_old_2.webp",
+   "source": "p_middle_east_pol_m_old_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.254526287317276,
+     "chroma": 0.06909247487783432
+    },
+    "after": {
+     "luma": 0.34475823960111035,
+     "chroma": 0.11954592123831748
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_middle_east_pol_m_old_3",
+   "region": "middle_east",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_middle_east_pol_m_old_3.webp",
+   "source": "p_middle_east_pol_m_old_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.237749382853508,
+     "chroma": 0.06618651002645493
+    },
+    "after": {
+     "luma": 0.3430397368461649,
+     "chroma": 0.11980372014313476
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_middle_east_pol_m_young_1",
+   "region": "middle_east",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_middle_east_pol_m_young_1.webp",
+   "source": "p_middle_east_pol_m_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.3543214797973633,
+     "chroma": 0.08695919811725616
+    },
+    "after": {
+     "luma": 0.39020632765809665,
+     "chroma": 0.11612946142959206
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_middle_east_pol_m_young_2",
+   "region": "middle_east",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_middle_east_pol_m_young_2.webp",
+   "source": "p_middle_east_pol_m_young_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2526800036430359,
+     "chroma": 0.06752084940671921
+    },
+    "after": {
+     "luma": 0.3229803100366347,
+     "chroma": 0.10966438358172169
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_middle_east_pol_m_young_3",
+   "region": "middle_east",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_middle_east_pol_m_young_3.webp",
+   "source": "p_middle_east_pol_m_young_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2591300904750824,
+     "chroma": 0.07682635635137558
+    },
+    "after": {
+     "luma": 0.32338048586419876,
+     "chroma": 0.11950351814076084
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_middle_east_sci_m_mid_1",
+   "region": "middle_east",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "sci",
+   "file": "res://assets/portraits/p_middle_east_sci_m_mid_1.webp",
+   "source": "p_middle_east_sci_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.4408951699733734,
+     "chroma": 0.07226084172725677
+    },
+    "after": {
+     "luma": 0.4119414458763801,
+     "chroma": 0.10402980669866824
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_middle_east_tv_f_mid_1",
+   "region": "middle_east",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_middle_east_tv_f_mid_1.webp",
+   "source": "p_middle_east_tv_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25126540660858154,
+     "chroma": 0.10335586965084076
+    },
+    "after": {
+     "luma": 0.3477194981425705,
+     "chroma": 0.11601631435617579
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_middle_east_tv_f_young_1",
+   "region": "middle_east",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "tv",
+   "file": "res://assets/portraits/p_middle_east_tv_f_young_1.webp",
+   "source": "p_middle_east_tv_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.22969689965248108,
+     "chroma": 0.08675520867109299
+    },
+    "after": {
+     "luma": 0.3370370677432519,
+     "chroma": 0.11376955098298795
+    },
+    "source": [
+     414,
+     552
+    ]
+   }
+  },
+  {
+   "id": "p_middle_east_tv_m_mid_1",
+   "region": "middle_east",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_middle_east_tv_m_mid_1.webp",
+   "source": "p_middle_east_tv_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24714316427707672,
+     "chroma": 0.06369300931692123
+    },
+    "after": {
+     "luma": 0.34313488750657,
+     "chroma": 0.10678335426857255
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_north_america_oceania_mil_f_mid_1",
+   "region": "north_america_oceania",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_north_america_oceania_mil_f_mid_1.webp",
+   "source": "p_north_america_oceania_mil_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24930965900421143,
+     "chroma": 0.07519599050283432
+    },
+    "after": {
+     "luma": 0.3474814348345444,
+     "chroma": 0.11313598950524562
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_north_america_oceania_mil_m_mid_1",
+   "region": "north_america_oceania",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_north_america_oceania_mil_m_mid_1.webp",
+   "source": "p_north_america_oceania_mil_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.21803759038448334,
+     "chroma": 0.07427911460399628
+    },
+    "after": {
+     "luma": 0.3425786592772168,
+     "chroma": 0.1189002759171512
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_north_america_oceania_mil_m_old_1",
+   "region": "north_america_oceania",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "mil",
+   "file": "res://assets/portraits/p_north_america_oceania_mil_m_old_1.webp",
+   "source": "p_north_america_oceania_mil_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24431724846363068,
+     "chroma": 0.08286835998296738
+    },
+    "after": {
+     "luma": 0.3496923473020585,
+     "chroma": 0.12039264309589587
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_north_america_oceania_pol_f_mid_1",
+   "region": "north_america_oceania",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_north_america_oceania_pol_f_mid_1.webp",
+   "source": "p_north_america_oceania_pol_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.261739045381546,
+     "chroma": 0.0887010246515274
+    },
+    "after": {
+     "luma": 0.35570766140394877,
+     "chroma": 0.11755976716947682
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_north_america_oceania_pol_f_mid_2",
+   "region": "north_america_oceania",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_north_america_oceania_pol_f_mid_2.webp",
+   "source": "p_north_america_oceania_pol_f_mid_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.20755544304847717,
+     "chroma": 0.09357311576604843
+    },
+    "after": {
+     "luma": 0.32317402183731675,
+     "chroma": 0.1250562423412141
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_north_america_oceania_pol_f_old_1",
+   "region": "north_america_oceania",
+   "gender": "f",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_north_america_oceania_pol_f_old_1.webp",
+   "source": "p_north_america_oceania_pol_f_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2677348554134369,
+     "chroma": 0.0891035869717598
+    },
+    "after": {
+     "luma": 0.3547577070883523,
+     "chroma": 0.12605073366608766
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_north_america_oceania_pol_f_old_2",
+   "region": "north_america_oceania",
+   "gender": "f",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_north_america_oceania_pol_f_old_2.webp",
+   "source": "p_north_america_oceania_pol_f_old_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2568604052066803,
+     "chroma": 0.08530954271554947
+    },
+    "after": {
+     "luma": 0.3476943779798577,
+     "chroma": 0.1229802465804121
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_north_america_oceania_pol_f_young_1",
+   "region": "north_america_oceania",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_north_america_oceania_pol_f_young_1.webp",
+   "source": "p_north_america_oceania_pol_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.21839198470115662,
+     "chroma": 0.09190400689840317
+    },
+    "after": {
+     "luma": 0.3215948839770868,
+     "chroma": 0.12367679250467475
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_north_america_oceania_pol_f_young_2",
+   "region": "north_america_oceania",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_north_america_oceania_pol_f_young_2.webp",
+   "source": "p_north_america_oceania_pol_f_young_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2626076638698578,
+     "chroma": 0.09228473901748657
+    },
+    "after": {
+     "luma": 0.36418779862596473,
+     "chroma": 0.12372123446395293
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_north_america_oceania_pol_m_mid_1",
+   "region": "north_america_oceania",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_north_america_oceania_pol_m_mid_1.webp",
+   "source": "p_north_america_oceania_pol_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2379082441329956,
+     "chroma": 0.09138175845146179
+    },
+    "after": {
+     "luma": 0.3320393566115673,
+     "chroma": 0.12547318960016218
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_north_america_oceania_pol_m_mid_2",
+   "region": "north_america_oceania",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_north_america_oceania_pol_m_mid_2.webp",
+   "source": "p_north_america_oceania_pol_m_mid_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.26437076926231384,
+     "chroma": 0.08383795619010925
+    },
+    "after": {
+     "luma": 0.3418823804660362,
+     "chroma": 0.12290220025306696
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_north_america_oceania_pol_m_mid_3",
+   "region": "north_america_oceania",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_north_america_oceania_pol_m_mid_3.webp",
+   "source": "p_north_america_oceania_pol_m_mid_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2507529854774475,
+     "chroma": 0.0796814113855362
+    },
+    "after": {
+     "luma": 0.33124832501952506,
+     "chroma": 0.12181694215651746
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_north_america_oceania_pol_m_old_1",
+   "region": "north_america_oceania",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_north_america_oceania_pol_m_old_1.webp",
+   "source": "p_north_america_oceania_pol_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24259202182292938,
+     "chroma": 0.08161896467208862
+    },
+    "after": {
+     "luma": 0.33286879678202524,
+     "chroma": 0.1215599486588764
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_north_america_oceania_pol_m_old_2",
+   "region": "north_america_oceania",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_north_america_oceania_pol_m_old_2.webp",
+   "source": "p_north_america_oceania_pol_m_old_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2597578465938568,
+     "chroma": 0.08991765230894089
+    },
+    "after": {
+     "luma": 0.34136984937477965,
+     "chroma": 0.12649752783284857
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_north_america_oceania_pol_m_old_3",
+   "region": "north_america_oceania",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_north_america_oceania_pol_m_old_3.webp",
+   "source": "p_north_america_oceania_pol_m_old_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25508418679237366,
+     "chroma": 0.08896008133888245
+    },
+    "after": {
+     "luma": 0.33566128506798015,
+     "chroma": 0.12530922247490628
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_north_america_oceania_pol_m_young_1",
+   "region": "north_america_oceania",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_north_america_oceania_pol_m_young_1.webp",
+   "source": "p_north_america_oceania_pol_m_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.21662740409374237,
+     "chroma": 0.07919623702764511
+    },
+    "after": {
+     "luma": 0.30191921156928614,
+     "chroma": 0.12168821827387774
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_north_america_oceania_pol_m_young_2",
+   "region": "north_america_oceania",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_north_america_oceania_pol_m_young_2.webp",
+   "source": "p_north_america_oceania_pol_m_young_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.26965728402137756,
+     "chroma": 0.08128799498081207
+    },
+    "after": {
+     "luma": 0.3462102543479897,
+     "chroma": 0.11926290598462151
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_north_america_oceania_pol_m_young_3",
+   "region": "north_america_oceania",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_north_america_oceania_pol_m_young_3.webp",
+   "source": "p_north_america_oceania_pol_m_young_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.23284704983234406,
+     "chroma": 0.08198658376932144
+    },
+    "after": {
+     "luma": 0.31865923004212693,
+     "chroma": 0.12251589764846253
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_north_america_oceania_sci_m_mid_1",
+   "region": "north_america_oceania",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "sci",
+   "file": "res://assets/portraits/p_north_america_oceania_sci_m_mid_1.webp",
+   "source": "p_north_america_oceania_sci_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.40126246213912964,
+     "chroma": 0.08380942791700363
+    },
+    "after": {
+     "luma": 0.39744994835576036,
+     "chroma": 0.11441337360344496
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_north_america_oceania_tv_f_mid_1",
+   "region": "north_america_oceania",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_north_america_oceania_tv_f_mid_1.webp",
+   "source": "p_north_america_oceania_tv_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.23099853098392487,
+     "chroma": 0.10309237241744995
+    },
+    "after": {
+     "luma": 0.3275790231022132,
+     "chroma": 0.11755574486989054
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_north_america_oceania_tv_f_young_1",
+   "region": "north_america_oceania",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "tv",
+   "file": "res://assets/portraits/p_north_america_oceania_tv_f_young_1.webp",
+   "source": "p_north_america_oceania_tv_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2195875644683838,
+     "chroma": 0.09015514701604843
+    },
+    "after": {
+     "luma": 0.31651652659691965,
+     "chroma": 0.12634710326565146
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_north_america_oceania_tv_m_mid_1",
+   "region": "north_america_oceania",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_north_america_oceania_tv_m_mid_1.webp",
+   "source": "p_north_america_oceania_tv_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25378742814064026,
+     "chroma": 0.07849476486444473
+    },
+    "after": {
+     "luma": 0.3367245890784139,
+     "chroma": 0.12041570359345594
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_nw_europe_mil_f_mid_1",
+   "region": "nw_europe",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_nw_europe_mil_f_mid_1.webp",
+   "source": "p_nw_europe_mil_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.22444923222064972,
+     "chroma": 0.055237531661987305
+    },
+    "after": {
+     "luma": 0.33854104059170403,
+     "chroma": 0.11430211850935003
+    },
+    "source": [
+     439,
+     585
+    ]
+   }
+  },
+  {
+   "id": "p_nw_europe_mil_m_mid_1",
+   "region": "nw_europe",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_nw_europe_mil_m_mid_1.webp",
+   "source": "p_nw_europe_mil_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2148524522781372,
+     "chroma": 0.047023575752973557
+    },
+    "after": {
+     "luma": 0.33604647847554076,
+     "chroma": 0.09730238855067572
+    },
+    "source": [
+     439,
+     585
+    ]
+   }
+  },
+  {
+   "id": "p_nw_europe_mil_m_old_1",
+   "region": "nw_europe",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "mil",
+   "file": "res://assets/portraits/p_nw_europe_mil_m_old_1.webp",
+   "source": "p_nw_europe_mil_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2160894125699997,
+     "chroma": 0.04856913536787033
+    },
+    "after": {
+     "luma": 0.33731075512407493,
+     "chroma": 0.10374862360112937
+    },
+    "source": [
+     440,
+     587
+    ]
+   }
+  },
+  {
+   "id": "p_nw_europe_pol_f_mid_1",
+   "region": "nw_europe",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_nw_europe_pol_f_mid_1.webp",
+   "source": "p_nw_europe_pol_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2570282816886902,
+     "chroma": 0.09388232231140137
+    },
+    "after": {
+     "luma": 0.37412020981555444,
+     "chroma": 0.12547181377909225
+    },
+    "source": [
+     354,
+     472
+    ]
+   }
+  },
+  {
+   "id": "p_nw_europe_pol_f_mid_2",
+   "region": "nw_europe",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_nw_europe_pol_f_mid_2.webp",
+   "source": "p_nw_europe_pol_f_mid_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.22507131099700928,
+     "chroma": 0.06330632418394089
+    },
+    "after": {
+     "luma": 0.327219879186842,
+     "chroma": 0.11877796764861337
+    },
+    "source": [
+     439,
+     585
+    ]
+   }
+  },
+  {
+   "id": "p_nw_europe_pol_f_old_1",
+   "region": "nw_europe",
+   "gender": "f",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_nw_europe_pol_f_old_1.webp",
+   "source": "p_nw_europe_pol_f_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25015538930892944,
+     "chroma": 0.05271364003419876
+    },
+    "after": {
+     "luma": 0.34997275416736373,
+     "chroma": 0.10675583466015502
+    },
+    "source": [
+     440,
+     587
+    ]
+   }
+  },
+  {
+   "id": "p_nw_europe_pol_f_old_2",
+   "region": "nw_europe",
+   "gender": "f",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_nw_europe_pol_f_old_2.webp",
+   "source": "p_nw_europe_pol_f_old_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.22913604974746704,
+     "chroma": 0.051311030983924866
+    },
+    "after": {
+     "luma": 0.33673838957441415,
+     "chroma": 0.10210784090169686
+    },
+    "source": [
+     439,
+     585
+    ]
+   }
+  },
+  {
+   "id": "p_nw_europe_pol_f_young_1",
+   "region": "nw_europe",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_nw_europe_pol_f_young_1.webp",
+   "source": "p_nw_europe_pol_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.26112064719200134,
+     "chroma": 0.09293706715106964
+    },
+    "after": {
+     "luma": 0.3642836157085634,
+     "chroma": 0.12102916002243998
+    },
+    "source": [
+     354,
+     472
+    ]
+   }
+  },
+  {
+   "id": "p_nw_europe_pol_f_young_2",
+   "region": "nw_europe",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_nw_europe_pol_f_young_2.webp",
+   "source": "p_nw_europe_pol_f_young_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2630763351917267,
+     "chroma": 0.08033114671707153
+    },
+    "after": {
+     "luma": 0.37410881142868785,
+     "chroma": 0.12206138209221155
+    },
+    "source": [
+     354,
+     472
+    ]
+   }
+  },
+  {
+   "id": "p_nw_europe_pol_m_mid_1",
+   "region": "nw_europe",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_nw_europe_pol_m_mid_1.webp",
+   "source": "p_nw_europe_pol_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2697736620903015,
+     "chroma": 0.07540924847126007
+    },
+    "after": {
+     "luma": 0.33985421195666693,
+     "chroma": 0.12003759209414748
+    },
+    "source": [
+     394,
+     525
+    ]
+   }
+  },
+  {
+   "id": "p_nw_europe_pol_m_mid_2",
+   "region": "nw_europe",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_nw_europe_pol_m_mid_2.webp",
+   "source": "p_nw_europe_pol_m_mid_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.26046910881996155,
+     "chroma": 0.0527530163526535
+    },
+    "after": {
+     "luma": 0.32320936080461876,
+     "chroma": 0.09328817881162027
+    },
+    "source": [
+     393,
+     524
+    ]
+   }
+  },
+  {
+   "id": "p_nw_europe_pol_m_mid_3",
+   "region": "nw_europe",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_nw_europe_pol_m_mid_3.webp",
+   "source": "p_nw_europe_pol_m_mid_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25669941306114197,
+     "chroma": 0.055763427168130875
+    },
+    "after": {
+     "luma": 0.3134531588999348,
+     "chroma": 0.10432952508424732
+    },
+    "source": [
+     394,
+     525
+    ]
+   }
+  },
+  {
+   "id": "p_nw_europe_pol_m_old_1",
+   "region": "nw_europe",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_nw_europe_pol_m_old_1.webp",
+   "source": "p_nw_europe_pol_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2757696211338043,
+     "chroma": 0.07833953201770782
+    },
+    "after": {
+     "luma": 0.3469747371315539,
+     "chroma": 0.12047794852026943
+    },
+    "source": [
+     354,
+     472
+    ]
+   }
+  },
+  {
+   "id": "p_nw_europe_pol_m_old_2",
+   "region": "nw_europe",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_nw_europe_pol_m_old_2.webp",
+   "source": "p_nw_europe_pol_m_old_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2796289324760437,
+     "chroma": 0.07203829288482666
+    },
+    "after": {
+     "luma": 0.3376466062495052,
+     "chroma": 0.11908461322068221
+    },
+    "source": [
+     354,
+     472
+    ]
+   }
+  },
+  {
+   "id": "p_nw_europe_pol_m_old_3",
+   "region": "nw_europe",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_nw_europe_pol_m_old_3.webp",
+   "source": "p_nw_europe_pol_m_old_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2867429256439209,
+     "chroma": 0.08045033365488052
+    },
+    "after": {
+     "luma": 0.35516696957507987,
+     "chroma": 0.1203772777063496
+    },
+    "source": [
+     354,
+     472
+    ]
+   }
+  },
+  {
+   "id": "p_nw_europe_pol_m_young_1",
+   "region": "nw_europe",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_nw_europe_pol_m_young_1.webp",
+   "source": "p_nw_europe_pol_m_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2654152512550354,
+     "chroma": 0.07723167538642883
+    },
+    "after": {
+     "luma": 0.33626652419576253,
+     "chroma": 0.12030666182508917
+    },
+    "source": [
+     394,
+     525
+    ]
+   }
+  },
+  {
+   "id": "p_nw_europe_pol_m_young_2",
+   "region": "nw_europe",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_nw_europe_pol_m_young_2.webp",
+   "source": "p_nw_europe_pol_m_young_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2631683349609375,
+     "chroma": 0.05108707398176193
+    },
+    "after": {
+     "luma": 0.3182213058840214,
+     "chroma": 0.09784200372621424
+    },
+    "source": [
+     393,
+     524
+    ]
+   }
+  },
+  {
+   "id": "p_nw_europe_pol_m_young_3",
+   "region": "nw_europe",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_nw_europe_pol_m_young_3.webp",
+   "source": "p_nw_europe_pol_m_young_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2500564157962799,
+     "chroma": 0.049151767045259476
+    },
+    "after": {
+     "luma": 0.32679022025891236,
+     "chroma": 0.08464583446558342
+    },
+    "source": [
+     394,
+     525
+    ]
+   }
+  },
+  {
+   "id": "p_nw_europe_sci_m_mid_1",
+   "region": "nw_europe",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "sci",
+   "file": "res://assets/portraits/p_nw_europe_sci_m_mid_1.webp",
+   "source": "p_nw_europe_sci_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.44882655143737793,
+     "chroma": 0.06780079007148743
+    },
+    "after": {
+     "luma": 0.42013702272151454,
+     "chroma": 0.11083328939397936
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_nw_europe_tv_f_mid_1",
+   "region": "nw_europe",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_nw_europe_tv_f_mid_1.webp",
+   "source": "p_nw_europe_tv_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2342500388622284,
+     "chroma": 0.0892367735505104
+    },
+    "after": {
+     "luma": 0.34601360477320353,
+     "chroma": 0.12027892478271666
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_nw_europe_tv_f_young_1",
+   "region": "nw_europe",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "tv",
+   "file": "res://assets/portraits/p_nw_europe_tv_f_young_1.webp",
+   "source": "p_nw_europe_tv_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.23708389699459076,
+     "chroma": 0.06817378103733063
+    },
+    "after": {
+     "luma": 0.3424109475703185,
+     "chroma": 0.11994114936849194
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_nw_europe_tv_m_mid_1",
+   "region": "nw_europe",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_nw_europe_tv_m_mid_1.webp",
+   "source": "p_nw_europe_tv_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.23232656717300415,
+     "chroma": 0.07855571806430817
+    },
+    "after": {
+     "luma": 0.3327284306927073,
+     "chroma": 0.12398590656135157
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_pacific_mil_f_mid_1",
+   "region": "pacific",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_pacific_mil_f_mid_1.webp",
+   "source": "p_pacific_mil_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.21786652505397797,
+     "chroma": 0.07651383429765701
+    },
+    "after": {
+     "luma": 0.3436315125069499,
+     "chroma": 0.11649030714163167
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_pacific_mil_m_mid_1",
+   "region": "pacific",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_pacific_mil_m_mid_1.webp",
+   "source": "p_pacific_mil_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.23369354009628296,
+     "chroma": 0.08077830821275711
+    },
+    "after": {
+     "luma": 0.3296246070878121,
+     "chroma": 0.11908650088831603
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_pacific_mil_m_old_1",
+   "region": "pacific",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "mil",
+   "file": "res://assets/portraits/p_pacific_mil_m_old_1.webp",
+   "source": "p_pacific_mil_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2515001595020294,
+     "chroma": 0.08230146765708923
+    },
+    "after": {
+     "luma": 0.34820660648193075,
+     "chroma": 0.11728162836035276
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_pacific_pol_f_mid_1",
+   "region": "pacific",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_pacific_pol_f_mid_1.webp",
+   "source": "p_pacific_pol_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2425159364938736,
+     "chroma": 0.08809143304824829
+    },
+    "after": {
+     "luma": 0.3430815897126408,
+     "chroma": 0.12516402524148978
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_pacific_pol_f_old_1",
+   "region": "pacific",
+   "gender": "f",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_pacific_pol_f_old_1.webp",
+   "source": "p_pacific_pol_f_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.22813254594802856,
+     "chroma": 0.08694042265415192
+    },
+    "after": {
+     "luma": 0.3128203090184061,
+     "chroma": 0.1243731526192615
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_pacific_pol_f_young_1",
+   "region": "pacific",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_pacific_pol_f_young_1.webp",
+   "source": "p_pacific_pol_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.31848403811454773,
+     "chroma": 0.14826226234436035
+    },
+    "after": {
+     "luma": 0.36624886933577083,
+     "chroma": 0.1330411251186323
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_pacific_pol_m_mid_1",
+   "region": "pacific",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_pacific_pol_m_mid_1.webp",
+   "source": "p_pacific_pol_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.23088975250720978,
+     "chroma": 0.08405976742506027
+    },
+    "after": {
+     "luma": 0.31858543854199756,
+     "chroma": 0.12298105047178008
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_pacific_pol_m_old_1",
+   "region": "pacific",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_pacific_pol_m_old_1.webp",
+   "source": "p_pacific_pol_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.22196346521377563,
+     "chroma": 0.08160083740949631
+    },
+    "after": {
+     "luma": 0.31141697396855295,
+     "chroma": 0.12348897227829363
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_pacific_pol_m_young_1",
+   "region": "pacific",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_pacific_pol_m_young_1.webp",
+   "source": "p_pacific_pol_m_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2860053777694702,
+     "chroma": 0.11262468248605728
+    },
+    "after": {
+     "luma": 0.36131973144693014,
+     "chroma": 0.13225059244982662
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_pacific_sci_f_mid_1",
+   "region": "pacific",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "sci",
+   "file": "res://assets/portraits/p_pacific_sci_f_mid_1.webp",
+   "source": "p_pacific_sci_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.41853952407836914,
+     "chroma": 0.11081061512231827
+    },
+    "after": {
+     "luma": 0.4139191870958537,
+     "chroma": 0.12026471366036451
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_pacific_tv_f_mid_1",
+   "region": "pacific",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_pacific_tv_f_mid_1.webp",
+   "source": "p_pacific_tv_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.22660814225673676,
+     "chroma": 0.11896263062953949
+    },
+    "after": {
+     "luma": 0.3530817689078786,
+     "chroma": 0.12205380212402563
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_pacific_tv_f_young_1",
+   "region": "pacific",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "tv",
+   "file": "res://assets/portraits/p_pacific_tv_f_young_1.webp",
+   "source": "p_pacific_tv_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2340979129076004,
+     "chroma": 0.10306403040885925
+    },
+    "after": {
+     "luma": 0.34095079497146097,
+     "chroma": 0.12545536102217317
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_pacific_tv_m_mid_1",
+   "region": "pacific",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_pacific_tv_m_mid_1.webp",
+   "source": "p_pacific_tv_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2223784476518631,
+     "chroma": 0.08962023258209229
+    },
+    "after": {
+     "luma": 0.32462999076252663,
+     "chroma": 0.12415199716663095
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_south_asia_mil_f_mid_1",
+   "region": "south_asia",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_south_asia_mil_f_mid_1.webp",
+   "source": "p_south_asia_mil_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2256307750940323,
+     "chroma": 0.06506188958883286
+    },
+    "after": {
+     "luma": 0.345996475273734,
+     "chroma": 0.11478687397019559
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_south_asia_mil_m_mid_1",
+   "region": "south_asia",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_south_asia_mil_m_mid_1.webp",
+   "source": "p_south_asia_mil_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24760277569293976,
+     "chroma": 0.07198481261730194
+    },
+    "after": {
+     "luma": 0.3483720255069621,
+     "chroma": 0.11945011931007958
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_south_asia_mil_m_old_1",
+   "region": "south_asia",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "mil",
+   "file": "res://assets/portraits/p_south_asia_mil_m_old_1.webp",
+   "source": "p_south_asia_mil_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2527507245540619,
+     "chroma": 0.06355541199445724
+    },
+    "after": {
+     "luma": 0.3483824673702279,
+     "chroma": 0.11027631516510268
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_south_asia_pol_f_mid_1",
+   "region": "south_asia",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_asia_pol_f_mid_1.webp",
+   "source": "p_south_asia_pol_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24957595765590668,
+     "chroma": 0.07231328636407852
+    },
+    "after": {
+     "luma": 0.34666573873740825,
+     "chroma": 0.12065273749615833
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_south_asia_pol_f_mid_2",
+   "region": "south_asia",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_asia_pol_f_mid_2.webp",
+   "source": "p_south_asia_pol_f_mid_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.22944723069667816,
+     "chroma": 0.08136504888534546
+    },
+    "after": {
+     "luma": 0.32801092919504565,
+     "chroma": 0.1239405454767253
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_south_asia_pol_f_old_1",
+   "region": "south_asia",
+   "gender": "f",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_asia_pol_f_old_1.webp",
+   "source": "p_south_asia_pol_f_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.3452691435813904,
+     "chroma": 0.1119164302945137
+    },
+    "after": {
+     "luma": 0.3920339113912024,
+     "chroma": 0.12096776113856077
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_south_asia_pol_f_old_2",
+   "region": "south_asia",
+   "gender": "f",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_asia_pol_f_old_2.webp",
+   "source": "p_south_asia_pol_f_old_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24528653919696808,
+     "chroma": 0.07696454972028732
+    },
+    "after": {
+     "luma": 0.33925600789169547,
+     "chroma": 0.12329886498608658
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_south_asia_pol_f_young_1",
+   "region": "south_asia",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_asia_pol_f_young_1.webp",
+   "source": "p_south_asia_pol_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.23896993696689606,
+     "chroma": 0.10034903138875961
+    },
+    "after": {
+     "luma": 0.33560952509116354,
+     "chroma": 0.12636226530588118
+    },
+    "source": [
+     621,
+     828
+    ]
+   }
+  },
+  {
+   "id": "p_south_asia_pol_f_young_2",
+   "region": "south_asia",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_asia_pol_f_young_2.webp",
+   "source": "p_south_asia_pol_f_young_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.3081984221935272,
+     "chroma": 0.1273098587989807
+    },
+    "after": {
+     "luma": 0.3805094157816498,
+     "chroma": 0.12558549536388924
+    },
+    "source": [
+     621,
+     828
+    ]
+   }
+  },
+  {
+   "id": "p_south_asia_pol_m_mid_1",
+   "region": "south_asia",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_asia_pol_m_mid_1.webp",
+   "source": "p_south_asia_pol_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2510187029838562,
+     "chroma": 0.08488711714744568
+    },
+    "after": {
+     "luma": 0.3335501595027984,
+     "chroma": 0.12360353174906284
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_south_asia_pol_m_mid_2",
+   "region": "south_asia",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_asia_pol_m_mid_2.webp",
+   "source": "p_south_asia_pol_m_mid_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.28628772497177124,
+     "chroma": 0.07189250737428665
+    },
+    "after": {
+     "luma": 0.3458516423100073,
+     "chroma": 0.11881896593805391
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_south_asia_pol_m_mid_3",
+   "region": "south_asia",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_asia_pol_m_mid_3.webp",
+   "source": "p_south_asia_pol_m_mid_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24634172022342682,
+     "chroma": 0.07577229291200638
+    },
+    "after": {
+     "luma": 0.3264268197505049,
+     "chroma": 0.11987675094500902
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_south_asia_pol_m_old_1",
+   "region": "south_asia",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_asia_pol_m_old_1.webp",
+   "source": "p_south_asia_pol_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.249617338180542,
+     "chroma": 0.09138383716344833
+    },
+    "after": {
+     "luma": 0.3353579901947743,
+     "chroma": 0.12513036873640515
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_south_asia_pol_m_old_2",
+   "region": "south_asia",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_asia_pol_m_old_2.webp",
+   "source": "p_south_asia_pol_m_old_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25818899273872375,
+     "chroma": 0.08007275313138962
+    },
+    "after": {
+     "luma": 0.3161390268315966,
+     "chroma": 0.12217289340132928
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_south_asia_pol_m_old_3",
+   "region": "south_asia",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_asia_pol_m_old_3.webp",
+   "source": "p_south_asia_pol_m_old_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2530544102191925,
+     "chroma": 0.08453353494405746
+    },
+    "after": {
+     "luma": 0.32356844017506725,
+     "chroma": 0.12092389329511775
+    },
+    "source": [
+     621,
+     828
+    ]
+   }
+  },
+  {
+   "id": "p_south_asia_pol_m_young_1",
+   "region": "south_asia",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_asia_pol_m_young_1.webp",
+   "source": "p_south_asia_pol_m_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24873454868793488,
+     "chroma": 0.07497794926166534
+    },
+    "after": {
+     "luma": 0.3379004825629879,
+     "chroma": 0.11943126473878915
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_south_asia_pol_m_young_2",
+   "region": "south_asia",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_asia_pol_m_young_2.webp",
+   "source": "p_south_asia_pol_m_young_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2768350839614868,
+     "chroma": 0.06516106426715851
+    },
+    "after": {
+     "luma": 0.3448340303660081,
+     "chroma": 0.10620803442372223
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_south_asia_pol_m_young_3",
+   "region": "south_asia",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_asia_pol_m_young_3.webp",
+   "source": "p_south_asia_pol_m_young_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2654450833797455,
+     "chroma": 0.0726022720336914
+    },
+    "after": {
+     "luma": 0.34250434537557933,
+     "chroma": 0.11869462985729935
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_south_asia_sci_m_mid_1",
+   "region": "south_asia",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "sci",
+   "file": "res://assets/portraits/p_south_asia_sci_m_mid_1.webp",
+   "source": "p_south_asia_sci_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.4347410500049591,
+     "chroma": 0.07120990008115768
+    },
+    "after": {
+     "luma": 0.411149082993209,
+     "chroma": 0.09855962032688424
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_south_asia_tv_f_mid_1",
+   "region": "south_asia",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_south_asia_tv_f_mid_1.webp",
+   "source": "p_south_asia_tv_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24043601751327515,
+     "chroma": 0.08102059364318848
+    },
+    "after": {
+     "luma": 0.3530035123680354,
+     "chroma": 0.12598948459052073
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_south_asia_tv_f_young_1",
+   "region": "south_asia",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "tv",
+   "file": "res://assets/portraits/p_south_asia_tv_f_young_1.webp",
+   "source": "p_south_asia_tv_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25377246737480164,
+     "chroma": 0.09626545011997223
+    },
+    "after": {
+     "luma": 0.34172519136401724,
+     "chroma": 0.12002339452397157
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_south_asia_tv_m_mid_1",
+   "region": "south_asia",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_south_asia_tv_m_mid_1.webp",
+   "source": "p_south_asia_tv_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.255390465259552,
+     "chroma": 0.07286375015974045
+    },
+    "after": {
+     "luma": 0.3405531678388793,
+     "chroma": 0.11862967410738619
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_south_europe_mil_f_mid_1",
+   "region": "south_europe",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_south_europe_mil_f_mid_1.webp",
+   "source": "p_south_europe_mil_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.22053948044776917,
+     "chroma": 0.05925815925002098
+    },
+    "after": {
+     "luma": 0.3212888170559996,
+     "chroma": 0.11024890984371391
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_south_europe_mil_m_mid_1",
+   "region": "south_europe",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_south_europe_mil_m_mid_1.webp",
+   "source": "p_south_europe_mil_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.23328270018100739,
+     "chroma": 0.06395114213228226
+    },
+    "after": {
+     "luma": 0.3220135500802829,
+     "chroma": 0.11197903263466263
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_south_europe_mil_m_old_1",
+   "region": "south_europe",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "mil",
+   "file": "res://assets/portraits/p_south_europe_mil_m_old_1.webp",
+   "source": "p_south_europe_mil_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.22413145005702972,
+     "chroma": 0.060173872858285904
+    },
+    "after": {
+     "luma": 0.32808617762254005,
+     "chroma": 0.11292432459626928
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_south_europe_pol_f_mid_1",
+   "region": "south_europe",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_europe_pol_f_mid_1.webp",
+   "source": "p_south_europe_pol_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2421964854001999,
+     "chroma": 0.08542803674936295
+    },
+    "after": {
+     "luma": 0.3421828420652681,
+     "chroma": 0.12100045643979675
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_south_europe_pol_f_mid_2",
+   "region": "south_europe",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_europe_pol_f_mid_2.webp",
+   "source": "p_south_europe_pol_f_mid_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2555115520954132,
+     "chroma": 0.06800970435142517
+    },
+    "after": {
+     "luma": 0.3537838967024346,
+     "chroma": 0.11758096520073609
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_south_europe_pol_f_old_1",
+   "region": "south_europe",
+   "gender": "f",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_europe_pol_f_old_1.webp",
+   "source": "p_south_europe_pol_f_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25453415513038635,
+     "chroma": 0.06506747007369995
+    },
+    "after": {
+     "luma": 0.3463712425946279,
+     "chroma": 0.11506279302106527
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_south_europe_pol_f_old_2",
+   "region": "south_europe",
+   "gender": "f",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_europe_pol_f_old_2.webp",
+   "source": "p_south_europe_pol_f_old_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2568264901638031,
+     "chroma": 0.07942401617765427
+    },
+    "after": {
+     "luma": 0.3482707473184547,
+     "chroma": 0.12277387095621746
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_south_europe_pol_f_young_1",
+   "region": "south_europe",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_europe_pol_f_young_1.webp",
+   "source": "p_south_europe_pol_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25751855969429016,
+     "chroma": 0.06976740807294846
+    },
+    "after": {
+     "luma": 0.3556180841975333,
+     "chroma": 0.12111914325121347
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_south_europe_pol_f_young_2",
+   "region": "south_europe",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_europe_pol_f_young_2.webp",
+   "source": "p_south_europe_pol_f_young_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2439885437488556,
+     "chroma": 0.07440947741270065
+    },
+    "after": {
+     "luma": 0.3595583237266092,
+     "chroma": 0.12218026570368508
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_south_europe_pol_m_mid_1",
+   "region": "south_europe",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_europe_pol_m_mid_1.webp",
+   "source": "p_south_europe_pol_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2673119604587555,
+     "chroma": 0.07722777873277664
+    },
+    "after": {
+     "luma": 0.34406128803469593,
+     "chroma": 0.1203392362536672
+    },
+    "source": [
+     390,
+     520
+    ]
+   }
+  },
+  {
+   "id": "p_south_europe_pol_m_mid_2",
+   "region": "south_europe",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_europe_pol_m_mid_2.webp",
+   "source": "p_south_europe_pol_m_mid_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25279709696769714,
+     "chroma": 0.07371173053979874
+    },
+    "after": {
+     "luma": 0.3434055012679708,
+     "chroma": 0.11906978461085671
+    },
+    "source": [
+     390,
+     520
+    ]
+   }
+  },
+  {
+   "id": "p_south_europe_pol_m_mid_3",
+   "region": "south_europe",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_europe_pol_m_mid_3.webp",
+   "source": "p_south_europe_pol_m_mid_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.242013081908226,
+     "chroma": 0.08440306782722473
+    },
+    "after": {
+     "luma": 0.3394646969039385,
+     "chroma": 0.12253523760887876
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_south_europe_pol_m_old_1",
+   "region": "south_europe",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_europe_pol_m_old_1.webp",
+   "source": "p_south_europe_pol_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.26256293058395386,
+     "chroma": 0.07355297356843948
+    },
+    "after": {
+     "luma": 0.3419735445567053,
+     "chroma": 0.11891757116348059
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_south_europe_pol_m_old_2",
+   "region": "south_europe",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_europe_pol_m_old_2.webp",
+   "source": "p_south_europe_pol_m_old_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2871469259262085,
+     "chroma": 0.08562987297773361
+    },
+    "after": {
+     "luma": 0.34792912404861137,
+     "chroma": 0.12070171723251727
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_south_europe_pol_m_old_3",
+   "region": "south_europe",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_europe_pol_m_old_3.webp",
+   "source": "p_south_europe_pol_m_old_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.260390967130661,
+     "chroma": 0.0665411576628685
+    },
+    "after": {
+     "luma": 0.347183623758795,
+     "chroma": 0.11697021231655401
+    },
+    "source": [
+     390,
+     520
+    ]
+   }
+  },
+  {
+   "id": "p_south_europe_pol_m_young_1",
+   "region": "south_europe",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_europe_pol_m_young_1.webp",
+   "source": "p_south_europe_pol_m_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2562088072299957,
+     "chroma": 0.05840791389346123
+    },
+    "after": {
+     "luma": 0.32923205891441365,
+     "chroma": 0.10294913702338138
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_south_europe_pol_m_young_2",
+   "region": "south_europe",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_europe_pol_m_young_2.webp",
+   "source": "p_south_europe_pol_m_young_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.22733673453330994,
+     "chroma": 0.05446238070726395
+    },
+    "after": {
+     "luma": 0.3147368974806591,
+     "chroma": 0.09749772109199471
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_south_europe_pol_m_young_3",
+   "region": "south_europe",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_south_europe_pol_m_young_3.webp",
+   "source": "p_south_europe_pol_m_young_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2652687728404999,
+     "chroma": 0.09294860810041428
+    },
+    "after": {
+     "luma": 0.3507661390757078,
+     "chroma": 0.12091891421965904
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_south_europe_sci_f_mid_1",
+   "region": "south_europe",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "sci",
+   "file": "res://assets/portraits/p_south_europe_sci_f_mid_1.webp",
+   "source": "p_south_europe_sci_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2669133245944977,
+     "chroma": 0.0857246071100235
+    },
+    "after": {
+     "luma": 0.3650084601667025,
+     "chroma": 0.11412542300627902
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_south_europe_tv_f_mid_1",
+   "region": "south_europe",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_south_europe_tv_f_mid_1.webp",
+   "source": "p_south_europe_tv_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24696142971515656,
+     "chroma": 0.08394347876310349
+    },
+    "after": {
+     "luma": 0.3489562606214595,
+     "chroma": 0.11765133089759039
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_south_europe_tv_f_young_1",
+   "region": "south_europe",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "tv",
+   "file": "res://assets/portraits/p_south_europe_tv_f_young_1.webp",
+   "source": "p_south_europe_tv_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2573680579662323,
+     "chroma": 0.07900039106607437
+    },
+    "after": {
+     "luma": 0.3597563060611577,
+     "chroma": 0.1210566893793266
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_south_europe_tv_m_mid_1",
+   "region": "south_europe",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_south_europe_tv_m_mid_1.webp",
+   "source": "p_south_europe_tv_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24515633285045624,
+     "chroma": 0.06631259620189667
+    },
+    "after": {
+     "luma": 0.3454784574942193,
+     "chroma": 0.11879871622547265
+    },
+    "source": [
+     426,
+     568
+    ]
+   }
+  },
+  {
+   "id": "p_southeast_asia_mil_f_mid_1",
+   "region": "southeast_asia",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_southeast_asia_mil_f_mid_1.webp",
+   "source": "p_southeast_asia_mil_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24549256265163422,
+     "chroma": 0.07638318091630936
+    },
+    "after": {
+     "luma": 0.35114783513192044,
+     "chroma": 0.11856908916525716
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_southeast_asia_mil_m_mid_1",
+   "region": "southeast_asia",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "mil",
+   "file": "res://assets/portraits/p_southeast_asia_mil_m_mid_1.webp",
+   "source": "p_southeast_asia_mil_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24253970384597778,
+     "chroma": 0.07159288227558136
+    },
+    "after": {
+     "luma": 0.3506405252715711,
+     "chroma": 0.11829581515444873
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_southeast_asia_mil_m_old_1",
+   "region": "southeast_asia",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "mil",
+   "file": "res://assets/portraits/p_southeast_asia_mil_m_old_1.webp",
+   "source": "p_southeast_asia_mil_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2581913471221924,
+     "chroma": 0.07851705700159073
+    },
+    "after": {
+     "luma": 0.3524908924500994,
+     "chroma": 0.11993549540205946
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_southeast_asia_pol_f_mid_1",
+   "region": "southeast_asia",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_southeast_asia_pol_f_mid_1.webp",
+   "source": "p_southeast_asia_pol_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.3310868740081787,
+     "chroma": 0.11536671221256256
+    },
+    "after": {
+     "luma": 0.3930147436224073,
+     "chroma": 0.12134775704833645
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_southeast_asia_pol_f_mid_2",
+   "region": "southeast_asia",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_southeast_asia_pol_f_mid_2.webp",
+   "source": "p_southeast_asia_pol_f_mid_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24727791547775269,
+     "chroma": 0.07964182645082474
+    },
+    "after": {
+     "luma": 0.34328732665033634,
+     "chroma": 0.1222539380951707
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_southeast_asia_pol_f_old_1",
+   "region": "southeast_asia",
+   "gender": "f",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_southeast_asia_pol_f_old_1.webp",
+   "source": "p_southeast_asia_pol_f_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25742673873901367,
+     "chroma": 0.08467737585306168
+    },
+    "after": {
+     "luma": 0.34815728997062123,
+     "chroma": 0.12424226942200309
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_southeast_asia_pol_f_old_2",
+   "region": "southeast_asia",
+   "gender": "f",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_southeast_asia_pol_f_old_2.webp",
+   "source": "p_southeast_asia_pol_f_old_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.40113455057144165,
+     "chroma": 0.11435957998037338
+    },
+    "after": {
+     "luma": 0.40228957558404693,
+     "chroma": 0.12087326306076182
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_southeast_asia_pol_f_young_1",
+   "region": "southeast_asia",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_southeast_asia_pol_f_young_1.webp",
+   "source": "p_southeast_asia_pol_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24902451038360596,
+     "chroma": 0.08126944303512573
+    },
+    "after": {
+     "luma": 0.3489965441791451,
+     "chroma": 0.12263422407579985
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_southeast_asia_pol_f_young_2",
+   "region": "southeast_asia",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_southeast_asia_pol_f_young_2.webp",
+   "source": "p_southeast_asia_pol_f_young_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.23426243662834167,
+     "chroma": 0.08504290878772736
+    },
+    "after": {
+     "luma": 0.34090212102825707,
+     "chroma": 0.12418144383810122
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_southeast_asia_pol_m_mid_1",
+   "region": "southeast_asia",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_southeast_asia_pol_m_mid_1.webp",
+   "source": "p_southeast_asia_pol_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2688710391521454,
+     "chroma": 0.08484948426485062
+    },
+    "after": {
+     "luma": 0.3395877432121546,
+     "chroma": 0.12218725255833787
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_southeast_asia_pol_m_mid_2",
+   "region": "southeast_asia",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_southeast_asia_pol_m_mid_2.webp",
+   "source": "p_southeast_asia_pol_m_mid_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24968060851097107,
+     "chroma": 0.09019344300031662
+    },
+    "after": {
+     "luma": 0.32517177832314176,
+     "chroma": 0.12381930574387473
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_southeast_asia_pol_m_mid_3",
+   "region": "southeast_asia",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "pol",
+   "file": "res://assets/portraits/p_southeast_asia_pol_m_mid_3.webp",
+   "source": "p_southeast_asia_pol_m_mid_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2866548001766205,
+     "chroma": 0.1338234394788742
+    },
+    "after": {
+     "luma": 0.37033338919403314,
+     "chroma": 0.13394228364369623
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_southeast_asia_pol_m_old_1",
+   "region": "southeast_asia",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_southeast_asia_pol_m_old_1.webp",
+   "source": "p_southeast_asia_pol_m_old_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2613702416419983,
+     "chroma": 0.08774716407060623
+    },
+    "after": {
+     "luma": 0.3359889864796772,
+     "chroma": 0.12370753229228722
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_southeast_asia_pol_m_old_2",
+   "region": "southeast_asia",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_southeast_asia_pol_m_old_2.webp",
+   "source": "p_southeast_asia_pol_m_old_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2658765912055969,
+     "chroma": 0.10449553281068802
+    },
+    "after": {
+     "luma": 0.3422998799382784,
+     "chroma": 0.12972396950649034
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_southeast_asia_pol_m_old_3",
+   "region": "southeast_asia",
+   "gender": "m",
+   "age": "old",
+   "age_years": "60–75",
+   "role": "pol",
+   "file": "res://assets/portraits/p_southeast_asia_pol_m_old_3.webp",
+   "source": "p_southeast_asia_pol_m_old_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.298042356967926,
+     "chroma": 0.1422875076532364
+    },
+    "after": {
+     "luma": 0.3744704441070481,
+     "chroma": 0.1347646165492536
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_southeast_asia_pol_m_young_1",
+   "region": "southeast_asia",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_southeast_asia_pol_m_young_1.webp",
+   "source": "p_southeast_asia_pol_m_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.26314884424209595,
+     "chroma": 0.08155513554811478
+    },
+    "after": {
+     "luma": 0.34549191930923956,
+     "chroma": 0.12131119606061348
+    },
+    "source": [
+     432,
+     576
+    ]
+   }
+  },
+  {
+   "id": "p_southeast_asia_pol_m_young_2",
+   "region": "southeast_asia",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_southeast_asia_pol_m_young_2.webp",
+   "source": "p_southeast_asia_pol_m_young_2.jpg",
+   "color": {
+    "before": {
+     "luma": 0.252011775970459,
+     "chroma": 0.09791044145822525
+    },
+    "after": {
+     "luma": 0.341060043983445,
+     "chroma": 0.1260701236084971
+    },
+    "source": [
+     432,
+     576
+    ]
+   }
+  },
+  {
+   "id": "p_southeast_asia_pol_m_young_3",
+   "region": "southeast_asia",
+   "gender": "m",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "pol",
+   "file": "res://assets/portraits/p_southeast_asia_pol_m_young_3.webp",
+   "source": "p_southeast_asia_pol_m_young_3.jpg",
+   "color": {
+    "before": {
+     "luma": 0.30360183119773865,
+     "chroma": 0.129738450050354
+    },
+    "after": {
+     "luma": 0.37433101956869574,
+     "chroma": 0.13019614599053678
+    },
+    "source": [
+     432,
+     576
+    ]
+   }
+  },
+  {
+   "id": "p_southeast_asia_sci_m_mid_1",
+   "region": "southeast_asia",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "sci",
+   "file": "res://assets/portraits/p_southeast_asia_sci_m_mid_1.webp",
+   "source": "p_southeast_asia_sci_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.4250824451446533,
+     "chroma": 0.08133609592914581
+    },
+    "after": {
+     "luma": 0.41768548000757655,
+     "chroma": 0.11279339779844484
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_southeast_asia_tv_f_mid_1",
+   "region": "southeast_asia",
+   "gender": "f",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_southeast_asia_tv_f_mid_1.webp",
+   "source": "p_southeast_asia_tv_f_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24291794002056122,
+     "chroma": 0.08969272673130035
+    },
+    "after": {
+     "luma": 0.3452796187993639,
+     "chroma": 0.12670712520721897
+    },
+    "source": [
+     438,
+     584
+    ]
+   }
+  },
+  {
+   "id": "p_southeast_asia_tv_f_young_1",
+   "region": "southeast_asia",
+   "gender": "f",
+   "age": "young",
+   "age_years": "30–44",
+   "role": "tv",
+   "file": "res://assets/portraits/p_southeast_asia_tv_f_young_1.webp",
+   "source": "p_southeast_asia_tv_f_young_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24943168461322784,
+     "chroma": 0.0936821773648262
+    },
+    "after": {
+     "luma": 0.34912426145219444,
+     "chroma": 0.11948714984331081
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  },
+  {
+   "id": "p_southeast_asia_tv_m_mid_1",
+   "region": "southeast_asia",
+   "gender": "m",
+   "age": "mid",
+   "age_years": "45–59",
+   "role": "tv",
+   "file": "res://assets/portraits/p_southeast_asia_tv_m_mid_1.webp",
+   "source": "p_southeast_asia_tv_m_mid_1.jpg",
+   "color": {
+    "before": {
+     "luma": 0.25590983033180237,
+     "chroma": 0.07480934262275696
+    },
+    "after": {
+     "luma": 0.342321839135864,
+     "chroma": 0.11865097950111952
+    },
+    "source": [
+     435,
+     580
+    ]
+   }
+  }
+ ],
+ "events": [
+  {
+   "id": "e_ai_boom",
+   "event": "ai_boom",
+   "file": "res://assets/events/ai_boom.webp",
+   "source": "e_ai_boom.jpg",
+   "color": {
+    "before": {
+     "luma": 0.26003459095954895,
+     "chroma": 0.10354110598564148
+    },
+    "after": {
+     "luma": 0.3592464165674025,
+     "chroma": 0.1316350177325533
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_alliance_offer",
+   "event": "alliance_offer",
+   "file": "res://assets/events/alliance_offer.webp",
+   "source": "e_alliance_offer.jpg",
+   "color": {
+    "before": {
+     "luma": 0.29138249158859253,
+     "chroma": 0.11071754992008209
+    },
+    "after": {
+     "luma": 0.3688977385928592,
+     "chroma": 0.11857857518605525
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_bank_failure",
+   "event": "bank_failure",
+   "file": "res://assets/events/bank_failure.webp",
+   "source": "e_bank_failure.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2700805366039276,
+     "chroma": 0.04968627914786339
+    },
+    "after": {
+     "luma": 0.37277385050943873,
+     "chroma": 0.07023341564074913
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_blackout",
+   "event": "blackout",
+   "file": "res://assets/events/blackout.webp",
+   "source": "e_blackout.jpg",
+   "color": {
+    "before": {
+     "luma": 0.13023073971271515,
+     "chroma": 0.04796620085835457
+    },
+    "after": {
+     "luma": 0.2715882791978205,
+     "chroma": 0.10462104652063178
+    },
+    "source": [
+     1136,
+     639
+    ]
+   }
+  },
+  {
+   "id": "e_border_incident",
+   "event": "border_incident",
+   "file": "res://assets/events/border_incident.webp",
+   "source": "e_border_incident.jpg",
+   "color": {
+    "before": {
+     "luma": 0.3583526015281677,
+     "chroma": 0.056709568947553635
+    },
+    "after": {
+     "luma": 0.4106141072051746,
+     "chroma": 0.08830145672111181
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_bridge_collapse",
+   "event": "bridge_collapse",
+   "file": "res://assets/events/bridge_collapse.webp",
+   "source": "e_bridge_collapse.jpg",
+   "color": {
+    "before": {
+     "luma": 0.39283305406570435,
+     "chroma": 0.0942915827035904
+    },
+    "after": {
+     "luma": 0.4130346523471148,
+     "chroma": 0.12920354323091277
+    },
+    "source": [
+     1120,
+     630
+    ]
+   }
+  },
+  {
+   "id": "e_capital_flight",
+   "event": "capital_flight",
+   "file": "res://assets/events/capital_flight.webp",
+   "source": "e_capital_flight.jpg",
+   "color": {
+    "before": {
+     "luma": 0.264801561832428,
+     "chroma": 0.06404993683099747
+    },
+    "after": {
+     "luma": 0.36274708024424407,
+     "chroma": 0.09254345614829068
+    },
+    "source": [
+     672,
+     378
+    ]
+   }
+  },
+  {
+   "id": "e_chemical_plant_accident",
+   "event": "chemical_plant_accident",
+   "file": "res://assets/events/chemical_plant_accident.webp",
+   "source": "e_chemical_plant_accident.jpg",
+   "color": {
+    "before": {
+     "luma": 0.37471550703048706,
+     "chroma": 0.13351678848266602
+    },
+    "after": {
+     "luma": 0.4141292194734785,
+     "chroma": 0.13815983650166072
+    },
+    "source": [
+     1120,
+     630
+    ]
+   }
+  },
+  {
+   "id": "e_cholera_outbreak",
+   "event": "cholera_outbreak",
+   "file": "res://assets/events/cholera_outbreak.webp",
+   "source": "e_cholera_outbreak.jpg",
+   "color": {
+    "before": {
+     "luma": 0.39020901918411255,
+     "chroma": 0.07839754223823547
+    },
+    "after": {
+     "luma": 0.4210247206504485,
+     "chroma": 0.11841254379001478
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_coup_rumors",
+   "event": "coup_rumors",
+   "file": "res://assets/events/coup_rumors.webp",
+   "source": "e_coup_rumors.jpg",
+   "color": {
+    "before": {
+     "luma": 0.24504828453063965,
+     "chroma": 0.0848689079284668
+    },
+    "after": {
+     "luma": 0.33446828735514966,
+     "chroma": 0.09122169119090265
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_currency_crisis",
+   "event": "currency_crisis",
+   "file": "res://assets/events/currency_crisis.webp",
+   "source": "e_currency_crisis.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2627246677875519,
+     "chroma": 0.07171936333179474
+    },
+    "after": {
+     "luma": 0.3668213777533678,
+     "chroma": 0.09677051284919201
+    },
+    "source": [
+     672,
+     378
+    ]
+   }
+  },
+  {
+   "id": "e_cyberattack",
+   "event": "cyberattack",
+   "file": "res://assets/events/cyberattack.webp",
+   "source": "e_cyberattack.jpg",
+   "color": {
+    "before": {
+     "luma": 0.19031751155853271,
+     "chroma": 0.10562964528799057
+    },
+    "after": {
+     "luma": 0.3418212464337547,
+     "chroma": 0.1396505080937433
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_dam_failure",
+   "event": "dam_failure",
+   "file": "res://assets/events/dam_failure.webp",
+   "source": "e_dam_failure.jpg",
+   "color": {
+    "before": {
+     "luma": 0.4117341637611389,
+     "chroma": 0.07027553021907806
+    },
+    "after": {
+     "luma": 0.41936056020064044,
+     "chroma": 0.08974659254302875
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_data_leak",
+   "event": "data_leak",
+   "file": "res://assets/events/data_leak.webp",
+   "source": "e_data_leak.jpg",
+   "color": {
+    "before": {
+     "luma": 0.36486613750457764,
+     "chroma": 0.08770912140607834
+    },
+    "after": {
+     "luma": 0.406545276875183,
+     "chroma": 0.11582277992893097
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_default_threshold",
+   "event": "default_threshold",
+   "file": "res://assets/events/default_threshold.webp",
+   "source": "e_default_threshold.jpg",
+   "color": {
+    "before": {
+     "luma": 0.22227756679058075,
+     "chroma": 0.07045147567987442
+    },
+    "after": {
+     "luma": 0.3168234211910611,
+     "chroma": 0.09806626468651079
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_doctors_strike",
+   "event": "doctors_strike",
+   "file": "res://assets/events/doctors_strike.webp",
+   "source": "e_doctors_strike.jpg",
+   "color": {
+    "before": {
+     "luma": 0.4712008237838745,
+     "chroma": 0.07520360499620438
+    },
+    "after": {
+     "luma": 0.44356080345161014,
+     "chroma": 0.10510292818519745
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_drought",
+   "event": "drought",
+   "file": "res://assets/events/drought.webp",
+   "source": "e_drought.jpg",
+   "color": {
+    "before": {
+     "luma": 0.5000011324882507,
+     "chroma": 0.1747184544801712
+    },
+    "after": {
+     "luma": 0.44346595033398467,
+     "chroma": 0.13581989264335062
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_earthquake",
+   "event": "earthquake",
+   "file": "res://assets/events/earthquake.webp",
+   "source": "e_earthquake.jpg",
+   "color": {
+    "before": {
+     "luma": 0.31139370799064636,
+     "chroma": 0.08539331704378128
+    },
+    "after": {
+     "luma": 0.4008875559265846,
+     "chroma": 0.10076006182517369
+    },
+    "source": [
+     1136,
+     639
+    ]
+   }
+  },
+  {
+   "id": "e_ev_transition",
+   "event": "ev_transition",
+   "file": "res://assets/events/ev_transition.webp",
+   "source": "e_ev_transition.jpg",
+   "color": {
+    "before": {
+     "luma": 0.3381374478340149,
+     "chroma": 0.07640253752470016
+    },
+    "after": {
+     "luma": 0.38186808988778037,
+     "chroma": 0.09464585390275441
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_farmers_blockade",
+   "event": "farmers_blockade",
+   "file": "res://assets/events/farmers_blockade.webp",
+   "source": "e_farmers_blockade.jpg",
+   "color": {
+    "before": {
+     "luma": 0.31091389060020447,
+     "chroma": 0.08089984208345413
+    },
+    "after": {
+     "luma": 0.3847016813571297,
+     "chroma": 0.09864864491445224
+    },
+    "source": [
+     1040,
+     585
+    ]
+   }
+  },
+  {
+   "id": "e_flood",
+   "event": "flood",
+   "file": "res://assets/events/flood.webp",
+   "source": "e_flood.jpg",
+   "color": {
+    "before": {
+     "luma": 0.3883313536643982,
+     "chroma": 0.09133385866880417
+    },
+    "after": {
+     "luma": 0.4336398269146067,
+     "chroma": 0.13267859776018484
+    },
+    "source": [
+     1136,
+     639
+    ]
+   }
+  },
+  {
+   "id": "e_food_price_spike",
+   "event": "food_price_spike",
+   "file": "res://assets/events/food_price_spike.webp",
+   "source": "e_food_price_spike.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2572716474533081,
+     "chroma": 0.09642301499843597
+    },
+    "after": {
+     "luma": 0.36881068905631964,
+     "chroma": 0.10948168166718476
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_general_strike",
+   "event": "general_strike",
+   "file": "res://assets/events/general_strike.webp",
+   "source": "e_general_strike.jpg",
+   "color": {
+    "before": {
+     "luma": 0.36672165989875793,
+     "chroma": 0.05911950021982193
+    },
+    "after": {
+     "luma": 0.41004563936408417,
+     "chroma": 0.08168777687422135
+    },
+    "source": [
+     912,
+     513
+    ]
+   }
+  },
+  {
+   "id": "e_green_protests",
+   "event": "green_protests",
+   "file": "res://assets/events/green_protests.webp",
+   "source": "e_green_protests.jpg",
+   "color": {
+    "before": {
+     "luma": 0.4206085503101349,
+     "chroma": 0.05710853263735771
+    },
+    "after": {
+     "luma": 0.44062118842534265,
+     "chroma": 0.0943303622933969
+    },
+    "source": [
+     928,
+     522
+    ]
+   }
+  },
+  {
+   "id": "e_heatwave",
+   "event": "heatwave",
+   "file": "res://assets/events/heatwave.webp",
+   "source": "e_heatwave.jpg",
+   "color": {
+    "before": {
+     "luma": 0.4206604063510895,
+     "chroma": 0.1996261328458786
+    },
+    "after": {
+     "luma": 0.4127274979240906,
+     "chroma": 0.13942714319556737
+    },
+    "source": [
+     896,
+     504
+    ]
+   }
+  },
+  {
+   "id": "e_housing_crash",
+   "event": "housing_crash",
+   "file": "res://assets/events/housing_crash.webp",
+   "source": "e_housing_crash.jpg",
+   "color": {
+    "before": {
+     "luma": 0.31900259852409363,
+     "chroma": 0.05995531007647514
+    },
+    "after": {
+     "luma": 0.39878983817034397,
+     "chroma": 0.08271505324188339
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_infection_second_wave",
+   "event": "infection_second_wave",
+   "file": "res://assets/events/infection_second_wave.webp",
+   "source": "e_infection_second_wave.jpg",
+   "color": {
+    "before": {
+     "luma": 0.3607369661331177,
+     "chroma": 0.06814751029014587
+    },
+    "after": {
+     "luma": 0.41305780601234454,
+     "chroma": 0.09371742757903215
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_locust_swarm",
+   "event": "locust_swarm",
+   "file": "res://assets/events/locust_swarm.webp",
+   "source": "e_locust_swarm.jpg",
+   "color": {
+    "before": {
+     "luma": 0.3803175389766693,
+     "chroma": 0.1418895572423935
+    },
+    "after": {
+     "luma": 0.3990537308913946,
+     "chroma": 0.13190350943530832
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_media_closure",
+   "event": "media_closure",
+   "file": "res://assets/events/media_closure.webp",
+   "source": "e_media_closure.jpg",
+   "color": {
+    "before": {
+     "luma": 0.16468609869480133,
+     "chroma": 0.03595118224620819
+    },
+    "after": {
+     "luma": 0.31315630060216426,
+     "chroma": 0.06376819614378797
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_mine_disaster",
+   "event": "mine_disaster",
+   "file": "res://assets/events/mine_disaster.webp",
+   "source": "e_mine_disaster.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2382550686597824,
+     "chroma": 0.07646296173334122
+    },
+    "after": {
+     "luma": 0.3362526652720705,
+     "chroma": 0.10883587728630263
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_miners_strike",
+   "event": "miners_strike",
+   "file": "res://assets/events/miners_strike.webp",
+   "source": "e_miners_strike.jpg",
+   "color": {
+    "before": {
+     "luma": 0.36670368909835815,
+     "chroma": 0.07551882416009903
+    },
+    "after": {
+     "luma": 0.4089633706432141,
+     "chroma": 0.08185419056618617
+    },
+    "source": [
+     736,
+     414
+    ]
+   }
+  },
+  {
+   "id": "e_minister_scandal",
+   "event": "minister_scandal",
+   "file": "res://assets/events/minister_scandal.webp",
+   "source": "e_minister_scandal.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2537860572338104,
+     "chroma": 0.07204177975654602
+    },
+    "after": {
+     "luma": 0.3593208251256942,
+     "chroma": 0.08968001403862173
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_new_infection",
+   "event": "new_infection",
+   "file": "res://assets/events/new_infection.webp",
+   "source": "e_new_infection.jpg",
+   "color": {
+    "before": {
+     "luma": 0.28383421897888184,
+     "chroma": 0.03836216405034065
+    },
+    "after": {
+     "luma": 0.3850816903184126,
+     "chroma": 0.05845887426536319
+    },
+    "source": [
+     1136,
+     639
+    ]
+   }
+  },
+  {
+   "id": "e_nuclear_accident",
+   "event": "nuclear_accident",
+   "file": "res://assets/events/nuclear_accident.webp",
+   "source": "e_nuclear_accident.jpg",
+   "color": {
+    "before": {
+     "luma": 0.35630494356155396,
+     "chroma": 0.07064630091190338
+    },
+    "after": {
+     "luma": 0.4056046620571203,
+     "chroma": 0.09628968613016313
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_offshore_leak",
+   "event": "offshore_leak",
+   "file": "res://assets/events/offshore_leak.webp",
+   "source": "e_offshore_leak.jpg",
+   "color": {
+    "before": {
+     "luma": 0.31207382678985596,
+     "chroma": 0.08689484000205994
+    },
+    "after": {
+     "luma": 0.37490397395573216,
+     "chroma": 0.09214360363376622
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_oil_price_crash",
+   "event": "oil_price_crash",
+   "file": "res://assets/events/oil_price_crash.webp",
+   "source": "e_oil_price_crash.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2948949635028839,
+     "chroma": 0.08365579694509506
+    },
+    "after": {
+     "luma": 0.38719840188109134,
+     "chroma": 0.11762770897623658
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_oil_spill",
+   "event": "oil_spill",
+   "file": "res://assets/events/oil_spill.webp",
+   "source": "e_oil_spill.jpg",
+   "color": {
+    "before": {
+     "luma": 0.394525408744812,
+     "chroma": 0.07431831955909729
+    },
+    "after": {
+     "luma": 0.42226134045021024,
+     "chroma": 0.10375366108300485
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_oil_windfall",
+   "event": "oil_windfall",
+   "file": "res://assets/events/oil_windfall.webp",
+   "source": "e_oil_windfall.jpg",
+   "color": {
+    "before": {
+     "luma": 0.35710689425468445,
+     "chroma": 0.19146212935447693
+    },
+    "after": {
+     "luma": 0.4056389480082153,
+     "chroma": 0.14989041730371047
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_opposition_rally",
+   "event": "opposition_rally",
+   "file": "res://assets/events/opposition_rally.webp",
+   "source": "e_opposition_rally.jpg",
+   "color": {
+    "before": {
+     "luma": 0.31894412636756897,
+     "chroma": 0.09905635565519333
+    },
+    "after": {
+     "luma": 0.38222133541927206,
+     "chroma": 0.12439200081775015
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_police_video",
+   "event": "police_video",
+   "file": "res://assets/events/police_video.webp",
+   "source": "e_police_video.jpg",
+   "color": {
+    "before": {
+     "luma": 0.2404555231332779,
+     "chroma": 0.059279728680849075
+    },
+    "after": {
+     "luma": 0.36234639770431526,
+     "chroma": 0.09535622686847754
+    },
+    "source": [
+     928,
+     522
+    ]
+   }
+  },
+  {
+   "id": "e_record_harvest",
+   "event": "record_harvest",
+   "file": "res://assets/events/record_harvest.webp",
+   "source": "e_record_harvest.jpg",
+   "color": {
+    "before": {
+     "luma": 0.4547111690044403,
+     "chroma": 0.19137421250343323
+    },
+    "after": {
+     "luma": 0.4374501552682475,
+     "chroma": 0.14938670648331798
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_refugees",
+   "event": "refugees",
+   "file": "res://assets/events/refugees.webp",
+   "source": "e_refugees.jpg",
+   "color": {
+    "before": {
+     "luma": 0.3503984808921814,
+     "chroma": 0.07483290135860443
+    },
+    "after": {
+     "luma": 0.396687745272637,
+     "chroma": 0.08812669582945362
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_robotization",
+   "event": "robotization",
+   "file": "res://assets/events/robotization.webp",
+   "source": "e_robotization.jpg",
+   "color": {
+    "before": {
+     "luma": 0.37151774764060974,
+     "chroma": 0.08409715443849564
+    },
+    "after": {
+     "luma": 0.3943774593794314,
+     "chroma": 0.11474002400525277
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_smog_crisis",
+   "event": "smog_crisis",
+   "file": "res://assets/events/smog_crisis.webp",
+   "source": "e_smog_crisis.jpg",
+   "color": {
+    "before": {
+     "luma": 0.3854013979434967,
+     "chroma": 0.11504607647657394
+    },
+    "after": {
+     "luma": 0.4414098909247723,
+     "chroma": 0.10315161234225713
+    },
+    "source": [
+     896,
+     504
+    ]
+   }
+  },
+  {
+   "id": "e_space_program",
+   "event": "space_program",
+   "file": "res://assets/events/space_program.webp",
+   "source": "e_space_program.jpg",
+   "color": {
+    "before": {
+     "luma": 0.37944889068603516,
+     "chroma": 0.1129518672823906
+    },
+    "after": {
+     "luma": 0.4033857734078876,
+     "chroma": 0.13246889157852335
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_student_protests",
+   "event": "student_protests",
+   "file": "res://assets/events/student_protests.webp",
+   "source": "e_student_protests.jpg",
+   "color": {
+    "before": {
+     "luma": 0.41541314125061035,
+     "chroma": 0.08393119275569916
+    },
+    "after": {
+     "luma": 0.4280744140864945,
+     "chroma": 0.10229415169289391
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_teachers_strike",
+   "event": "teachers_strike",
+   "file": "res://assets/events/teachers_strike.webp",
+   "source": "e_teachers_strike.jpg",
+   "color": {
+    "before": {
+     "luma": 0.3928571939468384,
+     "chroma": 0.10613515228033066
+    },
+    "after": {
+     "luma": 0.41873547491578567,
+     "chroma": 0.10723742536803775
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_tech_breakthrough",
+   "event": "tech_breakthrough",
+   "file": "res://assets/events/tech_breakthrough.webp",
+   "source": "e_tech_breakthrough.jpg",
+   "color": {
+    "before": {
+     "luma": 0.38379231095314026,
+     "chroma": 0.1180683895945549
+    },
+    "after": {
+     "luma": 0.40106075176764033,
+     "chroma": 0.13076731335242112
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_term_limit_end",
+   "event": "term_limit_end",
+   "file": "res://assets/events/term_limit_end.webp",
+   "source": "e_term_limit_end.jpg",
+   "color": {
+    "before": {
+     "luma": 0.27341610193252563,
+     "chroma": 0.11730749905109406
+    },
+    "after": {
+     "luma": 0.3486839874864755,
+     "chroma": 0.11716717037450135
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_truckers_blockade",
+   "event": "truckers_blockade",
+   "file": "res://assets/events/truckers_blockade.webp",
+   "source": "e_truckers_blockade.jpg",
+   "color": {
+    "before": {
+     "luma": 0.33988073468208313,
+     "chroma": 0.05591233819723129
+    },
+    "after": {
+     "luma": 0.3946660174720178,
+     "chroma": 0.0894857313590868
+    },
+    "source": [
+     1040,
+     585
+    ]
+   }
+  },
+  {
+   "id": "e_tsunami",
+   "event": "tsunami",
+   "file": "res://assets/events/tsunami.webp",
+   "source": "e_tsunami.jpg",
+   "color": {
+    "before": {
+     "luma": 0.36944612860679626,
+     "chroma": 0.08324497938156128
+    },
+    "after": {
+     "luma": 0.3979787474343701,
+     "chroma": 0.11580518358520293
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_wildfires",
+   "event": "wildfires",
+   "file": "res://assets/events/wildfires.webp",
+   "source": "e_wildfires.jpg",
+   "color": {
+    "before": {
+     "luma": 0.3508133888244629,
+     "chroma": 0.1690230369567871
+    },
+    "after": {
+     "luma": 0.4053602372996205,
+     "chroma": 0.14581833419966744
+    },
+    "source": [
+     1168,
+     657
+    ]
+   }
+  },
+  {
+   "id": "e_winter_cold_snap",
+   "event": "winter_cold_snap",
+   "file": "res://assets/events/winter_cold_snap.webp",
+   "source": "e_winter_cold_snap.jpg",
+   "color": {
+    "before": {
+     "luma": 0.31391215324401855,
+     "chroma": 0.10233744978904724
+    },
+    "after": {
+     "luma": 0.3961728690695102,
+     "chroma": 0.13213328417346049
+    },
+    "source": [
+     896,
+     504
+    ]
+   }
+  }
+ ],
+ "missing": {},
+ "missing_events": [],
+ "unknown": []
+}

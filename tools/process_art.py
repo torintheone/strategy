@@ -5,11 +5,12 @@
   --force  обработать заново даже то, что уже обработано.
 
 Что делает с каждой картинкой, имя которой есть в PORTRAITS.md (регистр и расширение не важны):
-  портрет — обрезка до 3:4 (лицо ближе к верхней трети), 600×800; иллюстрация события — обрезка до 16:9, 1280×720;
+  портрет — обрезка до 3:4 (лицо ближе к верхней трети), 450×600; иллюстрация события — обрезка до 16:9, 1280×720;
   выравнивание цвета: баланс белого (серый мир, частично), растяжка уровней, яркость и насыщенность к общим
   значениям и общий лёгкий «тон» игры — чтобы картинки из разных генераций смотрелись одной серией;
   сохранение в WebP: game/assets/portraits/<имя>.webp и game/assets/events/<событие>.webp.
-Пишет art/manifest.json: теги каждого портрета (регион, пол, возраст, роль), обработанные иллюстрации, недостающее.
+Пишет art/manifest.json: теги каждого портрета (регион, пол, возраст, роль), обработанные иллюстрации, недостающее;
+и data/portraits.json — то, что читает игра: регионы внешности (страны) и готовые портреты с тегами.
 Нужны Pillow и numpy (tools/requirements.txt).
 """
 import argparse
@@ -26,9 +27,10 @@ INCOMING = ROOT / "art" / "incoming"
 PORTRAITS_OUT = ROOT / "game" / "assets" / "portraits"
 EVENTS_OUT = ROOT / "game" / "assets" / "events"
 MANIFEST = ROOT / "art" / "manifest.json"
+GAME_LIST = ROOT / "data" / "portraits.json"
 EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
 
-PORTRAIT_SIZE = (600, 800)
+PORTRAIT_SIZE = (450, 600)  # самый крупный портрет в игре — 168×218 (телевыпуск), запас на 2× экраны
 EVENT_SIZE = (1280, 720)
 # Общие значения, к которым тянется каждая картинка (доля пути — STRENGTH, чтобы не «убить» удачные картинки).
 TARGET = {
@@ -209,7 +211,21 @@ def main():
         "missing_events": missing_events,
         "unknown": unknown,
     }, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(f"Записано: {MANIFEST.relative_to(ROOT)}")
+    regions = json.loads((ROOT / "art" / "portrait_regions.json").read_text(encoding="utf-8"))["regions"]
+    lines = ['{',
+             ' "_comment": "Пишет tools/process_art.py — руками не править. Портреты персонажей (MODEL.md, «Портреты»): regions — регион '
+             'внешности и его страны (art/portrait_regions.json), portraits — готовые портреты (game/assets/portraits/<id>.webp): регион, '
+             'роль (pol — политик, mil — военный, tv — ведущий, sci — учёный), пол (m, f), возраст (young 30–44, mid 45–59, old 60–75).",',
+             ' "regions": [']
+    lines += [f'  {{"id": "{r["id"]}", "countries": {json.dumps(r["countries"])}}}' + ("," if i < len(regions) - 1 else "")
+              for i, r in enumerate(regions)]
+    lines += [' ],', ' "portraits": [']
+    done = sorted(done_portraits, key=lambda p: p["id"])
+    lines += [f'  {{"id": "{p["id"]}", "region": "{p["region"]}", "role": "{p["role"]}", "gender": "{p["gender"]}", "age": "{p["age"]}"}}'
+              + ("," if i < len(done) - 1 else "") for i, p in enumerate(done)]
+    lines += [' ]', '}']
+    GAME_LIST.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"Записано: {MANIFEST.relative_to(ROOT)}, {GAME_LIST.relative_to(ROOT)}")
     return 0
 
 

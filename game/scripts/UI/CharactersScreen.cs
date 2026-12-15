@@ -220,7 +220,7 @@ public partial class CharactersScreen : GlassPanel
             line.AddThemeConstantOverride("separation", 10);
             row.AddChild(line);
             var portrait = new Portrait { CustomMinimumSize = new Vector2(32, 42), SizeFlagsVertical = SizeFlags.ShrinkCenter };
-            portrait.Show(r.Person.Female, r.Person.Age, r.Person.Id);
+            portrait.Show(snapshot, r.Country, r.Person);
             line.AddChild(portrait);
             var text = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
             text.AddThemeConstantOverride("separation", 0);
@@ -262,7 +262,7 @@ public partial class CharactersScreen : GlassPanel
         top.AddThemeConstantOverride("separation", 18);
         _detail.AddChild(top);
         var portrait = new Portrait { CustomMinimumSize = new Vector2(120, 160) };
-        portrait.Show(p.Female, p.Age, p.Id);
+        portrait.Show(snapshot, row.Country, p);
         top.AddChild(portrait);
         var head = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         head.AddThemeConstantOverride("separation", 4);

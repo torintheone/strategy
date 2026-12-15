@@ -379,7 +379,7 @@ public partial class MinistryScreen : GlassPanel
         _ministerCard.Visible = minister != null;
         if (minister != null)
         {
-            _portrait.Show(minister.Female, minister.Age, minister.Id);
+            _portrait.Show(country.Id, country.System, post.Id, minister);
             _ministerName.Text = minister.Name;
             _ministerInfo.Text = Fmt.Age(minister.Age) + (minister.Traits.Count == 0 ? ""
                 : " · " + string.Join(", ", minister.Traits.Select(t => _traits.TryGetValue(t, out var r) ? r.Name : t)));

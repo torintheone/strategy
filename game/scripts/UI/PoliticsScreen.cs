@@ -421,7 +421,7 @@ public partial class PoliticsScreen : GlassPanel
             var row = new HBoxContainer();
             row.AddThemeConstantOverride("separation", 8);
             var portrait = new Portrait { CustomMinimumSize = new Vector2(30, 38) };
-            portrait.Show(leader.Female, leader.Age, leader.Id);
+            portrait.Show(country.Id, country.System, leader.Id == country.Government?.Leader.Id ? null : "", leader);
             row.AddChild(portrait);
             var text = UiTheme.Text($"{leader.Name}, {Fmt.Age(leader.Age)}\n" + (party.Head ? "лидер партии и глава исполнительной власти" : "лидер партии") +
                                     $" · популярность {Fmt.Number(leader.Popularity, 0)}", 12, null, UiTheme.TextSecondary);
