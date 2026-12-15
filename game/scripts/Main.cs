@@ -1061,7 +1061,10 @@ public partial class Main : Node
     {
         var papers = snapshot.News.PapersOf("RUS");
         if (papers.Count < 2 || papers.Any(p => p.Date.Day != 1))
+        {
+            GD.Print($"SMOKE газета: номеров {papers.Count} ({string.Join(", ", papers.Select(p => p.Date.ToString("yyyy-MM-dd")))})");
             return false;
+        }
         CloseDialogs();
         ShowNewspaper();
         var last = _newspaper.ShownId;
@@ -1070,7 +1073,11 @@ public partial class Main : Node
         CloseDialogs();
         var post = _data.Government.Posts.First(p => p.Id == "finance");
         var report = MinistryReport.Lines(_data, post, snapshot.Countries["RUS"], snapshot, snapshot.Countries["RUS"].Government?.Minister("finance"));
-        return last == papers[^1].Id && turned == papers[^2].Id && !_newspaper.Visible && report.Any(l => l.StartsWith("Совет министра: "));
+        var ok = last == papers[^1].Id && turned == papers[^2].Id && !_newspaper.Visible && report.Any(l => l.StartsWith("Совет министра: "));
+        if (!ok)
+            GD.Print($"SMOKE газета: показан {last} (ждали {papers[^1].Id}), листнули на {turned} (ждали {papers[^2].Id}), окно открыто {_newspaper.Visible}, " +
+                     $"совет министра {report.Any(l => l.StartsWith("Совет министра: "))}");
+        return ok;
     }
 
     /// <summary>
