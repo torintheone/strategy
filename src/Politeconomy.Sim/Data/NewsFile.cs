@@ -128,6 +128,8 @@ public sealed class NewsBalance
 /// <summary>Коэффициенты телевыпуска из data/balance.json (раздел broadcast). MODEL.md, «Телевыпуск».</summary>
 public sealed class BroadcastBalance
 {
+    /// <summary>Числа месяца, когда выходит выпуск (1 — «Итоги месяца» 1-го числа, после новостей месяца).</summary>
+    public IReadOnlyList<int> Days { get; init; } = [1];
     /// <summary>Сколько сюжетов в выпуске: не меньше StoriesMin (если столько новостей есть), не больше StoriesMax.</summary>
     public int StoriesMin { get; init; } = 3;
     public int StoriesMax { get; init; } = 5;

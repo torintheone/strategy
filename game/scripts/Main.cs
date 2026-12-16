@@ -989,6 +989,7 @@ public partial class Main : Node
                     ("новости", snapshot.News.Items.Any(n => n.Home && n.Source.StartsWith("event:")) && snapshot.News.Items.Any(n => !n.Home)
                                 && snapshot.News.Items.All(n => _data.News.Topic(n.Topic) != null) && _newsTicker.Current != null),
                     ("телевыпуск", SmokeBroadcast(snapshot)),
+                    ("темп", SmokePace(snapshot)),
                     ("газета", SmokeNewspaper(snapshot)),
                     ("меню и обучение", SmokeMenu(snapshot)),
                     ("сценарии", SmokeScenarios(snapshot)),
@@ -1033,12 +1034,12 @@ public partial class Main : Node
     }
 
     /// <summary>
-    /// Телевыпуск в дымовом тесте: за два месяца для России вышли выпуски по понедельникам, окно открылось само
+    /// Телевыпуск в дымовом тесте: за два месяца для России вышли выпуски 1-го числа, окно открылось само
     /// (или откроется сейчас), листается до конца и закрывается; в ленте есть кнопка «Выпуск».
     /// </summary>
     bool SmokeBroadcast(WorldSnapshot snapshot)
     {
-        if (snapshot.News.LastBroadcast("RUS") is not { Stories.Count: > 0 } show || snapshot.News.Broadcasts!.Any(b => b.Date.DayOfWeek != DayOfWeek.Monday))
+        if (snapshot.News.LastBroadcast("RUS") is not { Stories.Count: > 0 } show || snapshot.News.Broadcasts!.Any(b => b.Date.Day != 1))
             return false;
         CloseDialogs();
         _broadcastDialog.Show(show);
@@ -1724,6 +1725,18 @@ public partial class Main : Node
                 CloseDialogs();
                 OpenCharacters("NGA", "government");
             }),
+            // Темп (10.1): обычное событие ждёт в лотке, игра идёт; настройка «Останавливать игру».
+            ("106_event_tray", () =>
+            {
+                CloseScreens();
+                var player = _host!.Snapshot.PlayerCountry ?? "IDN";
+                _host.Post(w => Politeconomy.Sim.Events.EventModel.Fire(w, w[player], w.Data.Events.Event("teachers_strike")! with { When = [] }));
+            }),
+            ("107_settings_pace", () =>
+            {
+                CloseDialogs();
+                _settings.Open();
+            }),
         };
         if (_shotStep > 0)
         {
@@ -2041,7 +2054,7 @@ public partial class Main : Node
         if (!GameSettings.BroadcastWindow && snapshot.News.LastBroadcast(snapshot.PlayerCountry) is { } quiet && quiet.Id > _seenBroadcast)
         {
             _seenBroadcast = quiet.Id;
-            _newsTicker.Announce(quiet);
+            AnnounceBroadcast(quiet);
         }
         if (DialogOpen)
             return;
@@ -2105,8 +2118,7 @@ public partial class Main : Node
         else if (snapshot.Events?.Pending.FirstOrDefault(p => !_seenEvents.Contains($"{player}/{p.Id}")) is { } pending)
         {
             _seenEvents.Add($"{player}/{pending.Id}");
-            _eventDialog.Show(pending);
-            PauseForDialog();
+            OfferEvent(pending);
         }
         else if (snapshot.Wars.Peace.FirstOrDefault(p => p.Offer != null && !_seenPeace.Contains($"{player}/{p.Partner}/{p.Offer}")) is { } peace)
         {
@@ -2135,6 +2147,67 @@ public partial class Main : Node
             _narrator.SayLine(_summaryDialog, VoiceLines.ReignSummary);
             _sounds.Play(Sounds.Applause);
         }
+    }
+
+    /// <summary>
+    /// Новое событие страны игрока: срочное (или любое — по настройке «Останавливать игру») открывает окно и ставит
+    /// паузу; обычное ждёт в лотке слева вверху, игра идёт, о нём говорит всплывающая строка (D-291). true — окно открыто.
+    /// </summary>
+    bool OfferEvent(PendingEventSnapshot pending)
+    {
+        if (GameSettings.EventStops(pending.Urgent))
+        {
+            _eventDialog.Show(pending);
+            PauseForDialog();
+            return true;
+        }
+        _toasts.Push($"Новое событие: {pending.Title}. Решить до {Fmt.Date(pending.Deadline)} — кнопка слева вверху.");
+        _sounds.Play(Sounds.Open, -8);
+        return false;
+    }
+
+    /// <summary>Телевыпуск без окна: строка в ленте, а с озвучкой ведущий читает выпуск на фоне, игра идёт (D-290).</summary>
+    void AnnounceBroadcast(Politeconomy.Sim.News.Broadcast show)
+    {
+        _newsTicker.Announce(show);
+        // Новое окно или фраза прервут чтение.
+        if (!DialogOpen)
+            _narrator.Say(null, show.Script(), show.Anchor.Female);
+    }
+
+    /// <summary>
+    /// Темп в дымовом тесте (10.1): по умолчанию выпуск не открывает окно, обычное событие не открывает окно и не
+    /// ставит паузу, срочное — открывает; «на всех» открывает и обычное; выпуск без окна читается голосом на фоне.
+    /// </summary>
+    bool SmokePace(WorldSnapshot snapshot)
+    {
+        var (mode, voice) = (GameSettings.EventPause, GameSettings.Voice);
+        CloseDialogs();
+        var ok = true;
+        var pending = new PendingEventSnapshot(-1, "earthquake", "Катастрофа", "#b5651d", "Проверка темпа", "", snapshot.Date, snapshot.Date.AddDays(30),
+            "", null, [], [], null, "RUS");
+        GameSettings.EventPause = "urgent";
+        ok &= OfferEvent(pending with { Urgent = true }) && _eventDialog.Visible;
+        _eventDialog.Visible = false;
+        ok &= !OfferEvent(pending with { Urgent = false }) && !_eventDialog.Visible;
+        GameSettings.EventPause = "all";
+        ok &= OfferEvent(pending with { Urgent = false }) && _eventDialog.Visible;
+        _eventDialog.Visible = false;
+        GameSettings.EventPause = "never";
+        ok &= !OfferEvent(pending with { Urgent = true }) && !_eventDialog.Visible;
+        GameSettings.EventPause = mode;
+        if (snapshot.News.LastBroadcast("RUS") is { } show)
+        {
+            GameSettings.Voice = true;
+            AnnounceBroadcast(show);
+            ok &= _newsTicker.Announced == show && _narrator.LastLines.SequenceEqual(show.Script().Where(l => !string.IsNullOrWhiteSpace(l)));
+            _narrator.Stop();
+        }
+        else
+            ok = false;
+        GameSettings.Voice = voice;
+        ok &= _data.BroadcastBalance.Days.SequenceEqual([1]) && _data.Balance.Time.DaysPerSecond[1] * 600 is > 300 and < 400;
+        return ok;
     }
 
     void PauseForDialog()
@@ -2179,7 +2252,7 @@ public partial class Main : Node
         PauseForDialog();
     }
 
-    /// <summary>Открыть телевыпуск страны игрока (из ленты, списка или сам по себе в понедельник).</summary>
+    /// <summary>Открыть телевыпуск страны игрока (из ленты, списка или сам по себе в день выпуска).</summary>
     void ShowBroadcast(int id)
     {
         if (DialogOpen || _host?.Snapshot.News.Broadcasts?.FirstOrDefault(b => b.Id == id) is not { } show)

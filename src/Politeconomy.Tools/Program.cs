@@ -429,6 +429,7 @@ int EventsReport()
     var runYears = int.TryParse(Option("--years"), out var ry) ? ry : 10;
     Politeconomy.Sim.Politics.PoliticsActions.PlayAs(world, player);
     var mine = new List<string>();
+    var urgent = 0;
     var perYear = new SortedDictionary<int, HashSet<string>>();
     var byCountry = new Dictionary<string, int>(StringComparer.Ordinal);
     var seen = 0;
@@ -443,7 +444,10 @@ int EventsReport()
             var record = data.Events.Event(pending.Event)!;
             var option = Politeconomy.Sim.Events.EventModel.DefaultOption(world, world[player], record);
             var title = Politeconomy.Sim.Text.EventText.Fill(world, world[player], record, pending, record.Title);
-            mine.Add($"  {world.Date:yyyy-MM-dd} [{record.Category}] {title} → {option.Name}. Почему: {string.Join("; ", pending.Why)}");
+            var isUrgent = data.Events.IsUrgent(record);
+            if (isUrgent)
+                urgent++;
+            mine.Add($"  {world.Date:yyyy-MM-dd} [{record.Category}{(isUrgent ? ", срочное" : "")}] {title} → {option.Name}. Почему: {string.Join("; ", pending.Why)}");
             if (!perYear.TryGetValue(world.Date.Year, out var set))
                 perYear[world.Date.Year] = set = [];
             set.Add(record.Id);
@@ -459,7 +463,7 @@ int EventsReport()
     }
     Console.WriteLine($"События за {runYears} лет, игрок — {world[player].Name}; прогон {timer.Elapsed.TotalSeconds:F0} с.");
     Console.WriteLine("Игрок видит разных событий в год: " + string.Join(", ", perYear.Select(kv => $"{kv.Key}: {kv.Value.Count}")) +
-                      $"; в среднем {(double)mine.Count / runYears:F1}");
+                      $"; в среднем {(double)mine.Count / runYears:F1}, из них срочных (окно и пауза) {(double)urgent / runYears:F1}");
     var rates = world.Countries.Select(c => byCountry.GetValueOrDefault(c.Id) / (double)runYears).OrderBy(x => x).ToList();
     Console.WriteLine($"Все страны, событий в год: в среднем {rates.Average():F1}, у десятой части меньше {rates[rates.Count / 10]:F1}, у десятой части больше {rates[rates.Count * 9 / 10]:F1}, больше всего {rates[^1]:F1}");
     Console.WriteLine("Чаще всего: " + string.Join(", ", world.Events!.Counts.OrderByDescending(kv => kv.Value).Select(kv => $"{kv.Key} {kv.Value}")));

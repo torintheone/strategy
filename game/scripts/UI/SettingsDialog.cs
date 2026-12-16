@@ -6,12 +6,13 @@ using Politeconomy.Sim.Voice;
 namespace Politeconomy.Game.UI;
 
 /// <summary>
-/// Окно «Настройки»: масштаб интерфейса и полный экран, громкость, озвучка, телевыпуск окном, обучение заново.
+/// Окно «Настройки»: масштаб интерфейса и полный экран, громкость, озвучка, когда останавливать игру, телевыпуск окном, обучение заново.
 /// Всё применяется сразу и запоминается в <see cref="GameSettings"/>.
 /// </summary>
 public partial class SettingsDialog : ModalDialog
 {
     CheckButton _broadcast = null!;
+    OptionButton _pause = null!;
 
     /// <summary>Что-то поменялось — применить к окну и звуку.</summary>
     public event Action? Changed;
@@ -85,9 +86,20 @@ public partial class SettingsDialog : ModalDialog
         Section("Озвучка");
         BuildVoice(data, narrator);
 
+        Section("Темп");
+        _pause = new OptionButton { FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(280, 32), FitToLongestItem = false };
+        _pause.AddItem("Только на срочных событиях");
+        _pause.AddItem("На всех событиях");
+        _pause.AddItem("Никогда — события ждут в лотке");
+        _pause.Select(Array.IndexOf(GameSettings.EventPauseModes, GameSettings.EventPause));
+        _pause.ItemSelected += index => GameSettings.EventPause = GameSettings.EventPauseModes[(int)index];
+        Row("Останавливать игру", _pause,
+            "Срочные — катастрофы, эпидемии, угроза дефолта, заговор, вотум недоверия. Остальные события ждут решения в лотке слева вверху, " +
+            "а игра идёт; не решили в срок — сработает вариант по умолчанию. Выборы, протесты и предложения мира останавливают игру всегда.");
+
         Section("Новости и подсказки");
         _broadcast = Toggle(GameSettings.BroadcastWindow, on => BroadcastWindowToggled?.Invoke(on));
-        Row("Телевыпуск по понедельникам окном", _broadcast, "Окно ставит игру на паузу. Иначе выпуск выходит только строкой в ленте.");
+        Row("Телевыпуск окном", _broadcast, "Окно ставит игру на паузу. Иначе выпуск выходит строкой в ленте, а с озвучкой ведущий читает его на фоне.");
         var tutorial = new Button { Text = "Пройти обучение заново", FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 32) };
         tutorial.Pressed += () =>
         {
@@ -108,7 +120,7 @@ public partial class SettingsDialog : ModalDialog
         var russian = narrator.Russian;
         var voice = Toggle(GameSettings.Voice, on => GameSettings.Voice = on);
         Row("Читать вслух телевыпуск и доклады министров", voice,
-            "Телевыпуск и события в вашей стране читаются сами, когда открываются. Доклад на экране «Ведомства» — кнопкой «Прослушать доклад».");
+            "Телевыпуск и события в вашей стране читаются сами, когда открываются (выпуск строкой в ленте — на фоне). Доклад на экране «Ведомства» — кнопкой «Прослушать доклад».");
         VoiceEnabled = voice;
 
         var choice = new OptionButton { FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(280, 32), FitToLongestItem = false };
@@ -183,6 +195,7 @@ public partial class SettingsDialog : ModalDialog
     public void Open()
     {
         _broadcast.SetPressedNoSignal(GameSettings.BroadcastWindow);
+        _pause.Select(Array.IndexOf(GameSettings.EventPauseModes, GameSettings.EventPause));
         VoiceEnabled.SetPressedNoSignal(GameSettings.Voice);
         Visible = true;
     }

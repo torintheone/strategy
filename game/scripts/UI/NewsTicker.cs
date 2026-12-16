@@ -99,7 +99,7 @@ public partial class NewsTicker : GlassPanel
         _date.MouseFilter = MouseFilterEnum.Ignore;
         _row.AddChild(_date);
 
-        _tv = new Button { Text = "Выпуск", FocusMode = FocusModeEnum.None, Visible = false, TooltipText = "Последний телевыпуск «Неделя»" };
+        _tv = new Button { Text = "Выпуск", FocusMode = FocusModeEnum.None, Visible = false, TooltipText = "Последний телевыпуск «Итоги месяца»" };
         _tv.AddThemeFontSizeOverride("font_size", 13);
         _tv.Pressed += () =>
         {
@@ -174,7 +174,7 @@ public partial class NewsTicker : GlassPanel
         _paper.AddThemeColorOverride("font_color", unread ? UiTheme.Accent : UiTheme.TextPrimary);
     }
 
-    /// <summary>Сообщить о новом выпуске строкой в ленте: «Телевыпуск · «Неделя»: главный сюжет и ещё два».</summary>
+    /// <summary>Сообщить о новом выпуске строкой в ленте: «Телевыпуск · «Итоги месяца»: главный сюжет и ещё два».</summary>
     public void Announce(Politeconomy.Sim.News.Broadcast show)
     {
         _announced = show;

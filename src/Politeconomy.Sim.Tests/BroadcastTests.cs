@@ -122,7 +122,7 @@ public class BroadcastTests
     }
 
     [Fact]
-    public void BroadcastAirsOnMondaysForThePlayerAndSurvivesSaving()
+    public void BroadcastAirsMonthlyForThePlayerAndSurvivesSaving()
     {
         var sim = GameSetup.NewGame(TestData.Game, 2).Simulation;
         var world = sim.World;
@@ -142,18 +142,18 @@ public class BroadcastTests
         }
         var shows = seen.Values.ToList();
         var b = TestData.Game.BroadcastBalance;
-        // Выпуск — почти каждую неделю; хранятся последние.
-        Assert.InRange(shows.Count, 17, 22);
-        Assert.Equal(b.Keep, world.News.Broadcasts.Count);
+        // «Итоги месяца» — 1-го числа каждого месяца; хранятся последние.
+        Assert.InRange(shows.Count, 4, 5);
+        Assert.Equal(Math.Min(b.Keep, shows.Count), world.News.Broadcasts.Count);
         Assert.All(shows, s =>
         {
-            Assert.Equal(DayOfWeek.Monday, s.Date.DayOfWeek);
+            Assert.Equal(1, s.Date.Day);
             Assert.Equal("BRA", s.Country);
             Assert.InRange(s.Stories.Count, 1, b.StoriesMax);
             Assert.Equal(s.Stories.OrderByDescending(x => x.Home).ToList(), s.Stories);
             Assert.Equal(s.Stories.Where(x => x.NewsId > 0).Count(), s.Stories.Where(x => x.NewsId > 0).Select(x => x.NewsId).Distinct().Count());
         });
-        // Обычно в выпуске три сюжета и больше (в первые месяцы мировых новостей меньше).
+        // Обычно в выпуске четыре сюжета и больше (в первые месяцы мировых новостей меньше).
         Assert.True(shows.Count(s => s.Stories.Count >= b.StoriesMin) >= shows.Count * 0.5);
         // Ведущий один и тот же.
         Assert.Single(shows.Select(s => s.Anchor).Distinct());

@@ -6,16 +6,16 @@ using Politeconomy.Sim.Text;
 namespace Politeconomy.Sim.News;
 
 /// <summary>
-/// Телевыпуск: раз в неделю, по понедельникам, для страны игрока. Ведущий (один на страну, меняется раз в несколько
+/// Телевыпуск: «Итоги месяца» в дни из balance.json → broadcast → days (сейчас 1-го числа), для страны игрока. Ведущий (один на страну, меняется раз в несколько
 /// лет) рассказывает 3–5 главных сюжетов из ленты: сначала свои, потом мировые, по важности новости. Выпуск ничего
 /// не меняет в модели; его текст написан для чтения вслух (озвучка — этап 8). MODEL.md, «Телевыпуск».
 /// </summary>
 public static class BroadcastModel
 {
-    /// <summary>День: по понедельникам выходит выпуск для страны игрока (без страны игрока выпуска нет).</summary>
+    /// <summary>День: в дни выпуска (числа месяца из баланса) выходит выпуск для страны игрока (без страны игрока выпуска нет).</summary>
     public static void Day(World world)
     {
-        if (world.Date.DayOfWeek == DayOfWeek.Monday && world.PlayerCountry is { } player && world.ById(player) != null)
+        if (world.Data.BroadcastBalance.Days.Contains(world.Date.Day) && world.PlayerCountry is { } player && world.ById(player) != null)
             Air(world, player);
     }
 

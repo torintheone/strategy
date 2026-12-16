@@ -3,7 +3,7 @@ using Politeconomy.Sim.Model;
 
 namespace Politeconomy.Sim.News.Systems;
 
-/// <summary>Телевыпуск для страны игрока: каждый понедельник, после новостей дня. MODEL.md, «Телевыпуск».</summary>
+/// <summary>Телевыпуск для страны игрока: в дни выпуска (1-го числа), после новостей. MODEL.md, «Телевыпуск».</summary>
 public sealed class BroadcastSystem : ISimSystem
 {
     public string Name => "Телевыпуск";

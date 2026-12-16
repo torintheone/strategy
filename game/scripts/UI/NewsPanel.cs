@@ -64,7 +64,7 @@ public partial class NewsPanel : GlassPanel
                  {
                      ("all", "Все", "Все новости"), ("home", "Дома", "Новости вашей страны и то, что её касается"),
                      ("world", "В мире", "Важное в других странах и на мировых рынках"),
-                     ("tv", "Выпуски", "Телевыпуски «Неделя» — каждый понедельник"),
+                     ("tv", "Выпуски", "Телевыпуски «Итоги месяца» — 1-го числа"),
                  })
         {
             var button = new Button { Text = name, ToggleMode = true, ButtonGroup = group, FocusMode = FocusModeEnum.None, TooltipText = tip, ButtonPressed = id == _filter };
@@ -84,8 +84,8 @@ public partial class NewsPanel : GlassPanel
         _window = new CheckButton
         {
             Text = "Выпуск окном", FocusMode = FocusModeEnum.None,
-            TooltipText = "Телевыпуск выходит по понедельникам. Включено — он открывается окном и игра встаёт на паузу; " +
-                          "выключено — о выпуске сообщает строка в ленте, а посмотреть его можно щелчком или на вкладке «Выпуски».",
+            TooltipText = "Телевыпуск выходит 1-го числа. Включено — он открывается окном и игра встаёт на паузу; " +
+                          "выключено — о выпуске сообщает строка в ленте (с озвучкой ведущий читает его на фоне), а посмотреть его можно щелчком или на вкладке «Выпуски».",
         };
         _window.AddThemeFontSizeOverride("font_size", 13);
         _window.Toggled += on => BroadcastWindowToggled?.Invoke(on);
@@ -145,7 +145,7 @@ public partial class NewsPanel : GlassPanel
             {
                 var none = UiTheme.Text(_player == null
                     ? "Телевыпуск выходит для вашей страны — сначала выберите её."
-                    : "Выпусков пока не было. «Неделя» выходит каждый понедельник.", 14, null, UiTheme.TextMuted);
+                    : "Выпусков пока не было. «Итоги месяца» выходят 1-го числа.", 14, null, UiTheme.TextMuted);
                 none.AutowrapMode = TextServer.AutowrapMode.WordSmart;
                 _list.AddChild(none);
             }

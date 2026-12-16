@@ -34,6 +34,28 @@ public class EventTests
     }
 
     [Fact]
+    public void UrgentEventsAreAFewAndCrisesAmongThem()
+    {
+        var events = TestData.Game.Events;
+        // Срочные — катастрофы и эпидемии (кроме мелких), а также кризисы власти и денег; остальные ждут в лотке (D-291).
+        Assert.True(events.IsUrgent(Event("earthquake")));
+        Assert.True(events.IsUrgent(Event("default_threshold")));
+        Assert.True(events.IsUrgent(Event("coup_rumors")));
+        Assert.False(events.IsUrgent(Event("blackout")));
+        Assert.False(events.IsUrgent(Event("flu_season")));
+        Assert.False(events.IsUrgent(Event("miners_strike")));
+        // По весу срочных — меньше трети: остановок в год у игрока втрое меньше, чем событий.
+        var all = events.Events.Where(e => !e.Chain && !e.Scenario).ToList();
+        var urgentWeight = all.Where(events.IsUrgent).Sum(e => e.Weight);
+        Assert.InRange(urgentWeight / all.Sum(e => e.Weight), 0.05, 0.33);
+        // В снимке у ожидающего события есть этот признак.
+        var world = NewWorld();
+        PoliticsActions.PlayAs(world, "DEU");
+        world.Events!.Countries["DEU"].Pending.Add(new EventInstance { Id = 999, Event = "earthquake", Date = world.Date, Deadline = world.Date.AddDays(30) });
+        Assert.True(EventsSnapshot.Capture(world)!.Pending.Single(p => p.Id == 999).Urgent);
+    }
+
+    [Fact]
     public void ConditionsFollowTheStateOfTheCountry()
     {
         var world = NewWorld();

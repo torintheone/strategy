@@ -61,7 +61,7 @@ public partial class TopBar : GlassPanel
                 Text = speed.ToString(),
                 ToggleMode = true,
                 CustomMinimumSize = new Vector2(30, 0),
-                TooltipText = $"Скорость {speed}: {Fmt.Number(data.Balance.Time.DaysPerSecond[i], 0)} дн. в секунду (клавиша {speed})",
+                TooltipText = $"Скорость {speed}: {Fmt.Number(data.Balance.Time.DaysPerSecond[i], data.Balance.Time.DaysPerSecond[i] % 1 != 0 ? 1 : 0)} дн. в секунду (клавиша {speed})",
                 FocusMode = FocusModeEnum.None,
             };
             b.Pressed += () => SpeedChosen?.Invoke(speed);
