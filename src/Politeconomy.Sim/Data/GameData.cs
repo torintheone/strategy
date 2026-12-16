@@ -38,6 +38,8 @@ public sealed class GameData
     /// <summary>Обучение первым шагам и титры.</summary>
     public required MenuFile Menu { get; init; }
     public required ScenariosFile Scenarios { get; init; }
+    /// <summary>Повестка: задачи от министров и партии, подсказки министров.</summary>
+    public required AgendaFile Agenda { get; init; }
     public required VoiceFile Voice { get; init; }
     /// <summary>Музыка по настроениям и звуки игры.</summary>
     public required MusicFile Music { get; init; }
@@ -166,6 +168,11 @@ public sealed class GameData
 
     static readonly NewspaperBalance DefaultNewspaper = new();
 
+    /// <summary>Коэффициенты повестки и подсказок министров; если раздела нет в balance.json — значения по умолчанию.</summary>
+    public AgendaBalance AgendaBalance => Balance.Agenda ?? DefaultAgenda;
+
+    static readonly AgendaBalance DefaultAgenda = new();
+
     /// <summary>Честность докладов министров; если раздела нет в balance.json — значения по умолчанию.</summary>
     public ReportsBalance ReportsBalance => Balance.Reports ?? DefaultReports;
 
@@ -243,6 +250,7 @@ public sealed class GameData
             News = Read(directory, "news.json", ctx.NewsFile),
             Menu = Read(directory, "menu.json", ctx.MenuFile),
             Scenarios = Read(directory, "scenarios.json", ctx.ScenariosFile),
+            Agenda = Read(directory, "agenda.json", ctx.AgendaFile),
             Voice = Read(directory, "voice.json", ctx.VoiceFile),
             Music = Read(directory, "music.json", ctx.MusicFile),
             Portraits = Read(directory, "portraits.json", ctx.PortraitsFile),

@@ -27,6 +27,8 @@ public sealed class WorldSnapshot
     public Politics.ReignSummary? LastReign { get; init; }
     /// <summary>Цель сценария (и её итог); null — свободная игра.</summary>
     public ScenarioSnapshot? Goal { get; init; }
+    /// <summary>Повестка и подсказки министров страны игрока; null — игрок не выбрал страну.</summary>
+    public AgendaSnapshot? Agenda { get; init; }
     /// <summary>Последние записи журнала (отставки, назначения, голосования), новые — в конце.</summary>
     public IReadOnlyList<JournalEntry> Journal { get; init; } = [];
     /// <summary>Дипломатия страны игрока: отношения, торговля и договоры с каждой страной; null, если игрок не выбрал страну.</summary>
@@ -130,6 +132,7 @@ public sealed class WorldSnapshot
             Defeat = world.Defeat,
             LastReign = world.LastReign,
             Goal = ScenarioSnapshot.Capture(world),
+            Agenda = AgendaSnapshot.Capture(world),
             Adoption = world.Science?.Adoption.ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal) ?? new Dictionary<string, double>(),
             Diplomacy = world.PlayerCountry is { } me && world.Diplomacy != null && world.ById(me) != null ? DiplomacySnapshot.Capture(world, me) : null,
             Wars = WarsSnapshot.Capture(world),

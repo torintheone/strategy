@@ -466,6 +466,8 @@ public partial class Main : Node
             }
         };
 
+        BuildAgenda();
+
         _toasts = new Toasts();
         _uiRoot.AddChild(_toasts);
         _toasts.Setup();
@@ -514,6 +516,7 @@ public partial class Main : Node
         _shownVersion = snapshot.Version;
         _topBar.Show(snapshot);
         UpdateScenario(snapshot);
+        UpdateAgenda(snapshot);
         if (_government.Visible)
             _government.Refresh(snapshot);
         if (_ministries.Visible)
@@ -998,6 +1001,7 @@ public partial class Main : Node
                     ("музыка и звуки", SmokeAudio(snapshot)),
                     ("статистика и персонажи", _smokeStatistics),
                     ("портреты", SmokePortraits(snapshot)),
+                    ("повестка", SmokeAgenda(snapshot)),
                     // Полировка (9.6): месячный шаг посчитан и не завис (в CI без видеокарты и с параллельной отрисовкой предел мягкий).
                     ("скорость", _host.LastMonthMs is > 0 and < 2000),
                     ("ИИ", snapshot.Countries.Values.Count(c => c.Ai is { Decisions.Count: > 0 }) > 50 && rus.Ai == null
@@ -1736,6 +1740,16 @@ public partial class Main : Node
             {
                 CloseDialogs();
                 _settings.Open();
+            }),
+            // Насыщенность (10.2): повестка справа и подсказка министра в углу, игра идёт.
+            ("108_agenda", () =>
+            {
+                _settings.Visible = false;
+                CloseDialogs();
+                CloseScreens();
+                SelectRegion(null);
+                _camera.FitWorld(instant: true);
+                _host!.Post(w => Politeconomy.Sim.Agenda.MinisterHints.Say(w, "finance", "Нефть и газ подешевели на 18% — доходы от добычи упадут. Возможно, придётся урезать расходы или занять.", "bad"));
             }),
         };
         if (_shotStep > 0)
