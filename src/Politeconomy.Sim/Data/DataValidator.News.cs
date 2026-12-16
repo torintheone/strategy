@@ -158,6 +158,8 @@ public static partial class DataValidator
         var tb = data.BroadcastBalance;
         if (tb.StoriesMin < 1 || tb.StoriesMax < tb.StoriesMin || tb.StoriesMax > 8)
             add("balance.json", "broadcast: нужно 1 ≤ stories_min ≤ stories_max ≤ 8");
+        if (tb.Days.Count == 0 || tb.Days.Any(d => d is < 1 or > 28) || tb.Days.Distinct().Count() != tb.Days.Count)
+            add("balance.json", "broadcast: days — числа месяца от 1 до 28, без повторов");
         if (tb.WindowDays is < 7 or > 60 || tb.Stale < 0 || tb.PerCountry < 1 || tb.Keep < 1)
             add("balance.json", "broadcast: window_days — от 7 до 60, stale — не меньше нуля, per_country и keep — не меньше 1");
         if (tb.AnchorAge is not [var a0, var a1] || a0 < 18 || a1 < a0 || tb.AnchorYears is not [var y0, var y1] || y0 < 1 || y1 < y0

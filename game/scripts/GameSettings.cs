@@ -40,10 +40,10 @@ public static class GameSettings
             File.Save(Path);
     }
 
-    /// <summary>Телевыпуск по понедельникам открывается окном и ставит игру на паузу (иначе — только строка в ленте).</summary>
+    /// <summary>Телевыпуск открывается окном и ставит игру на паузу; по умолчанию — нет: строка в ленте и голос ведущего на фоне (D-290).</summary>
     public static bool BroadcastWindow
     {
-        get => File.GetValue("news", "broadcast_window", true).AsBool();
+        get => File.GetValue("news", "broadcast_window", false).AsBool();
         set => Set("news", "broadcast_window", value);
     }
 
@@ -96,6 +96,22 @@ public static class GameSettings
         get => Math.Clamp(File.GetValue("voice", "volume", 1f).AsSingle(), 0, 1);
         set => Set("voice", "volume", Math.Clamp(value, 0, 1));
     }
+
+    /// <summary>Какие события страны открывают окно и ставят игру на паузу (D-291).</summary>
+    public static readonly string[] EventPauseModes = ["urgent", "all", "never"];
+
+    /// <summary>
+    /// Останавливать игру на событиях: urgent — только на срочных (катастрофы, эпидемии, угроза дефолта, заговор…;
+    /// по умолчанию), all — на всех, never — ни на каких: события ждут решения в лотке слева вверху.
+    /// </summary>
+    public static string EventPause
+    {
+        get => File.GetValue("events", "pause", "urgent").AsString() is var mode && EventPauseModes.Contains(mode) ? mode : "urgent";
+        set => Set("events", "pause", EventPauseModes.Contains(value) ? value : "urgent");
+    }
+
+    /// <summary>Открыть ли окно события сразу (и поставить паузу) — по настройке <see cref="EventPause"/>.</summary>
+    public static bool EventStops(bool urgent) => EventPause switch { "all" => true, "never" => false, _ => urgent };
 
     /// <summary>Обучение пройдено или пропущено — в новых партиях подсказки не показываются.</summary>
     public static bool TutorialDone

@@ -17,7 +17,7 @@ public sealed record BroadcastAnchor(string Name, bool Female, int BirthYear, Da
 public sealed record BroadcastStory(int NewsId, string? Country, string Topic, string Tone, bool Home, string Headline, string Lead, string Speech);
 
 /// <summary>
-/// Телевыпуск: номер, дата (понедельник), страна, для которой он вышел, название передачи, ведущий, первый ли это его
+/// Телевыпуск: номер, дата выхода, страна, для которой он вышел, название передачи, ведущий, первый ли это его
 /// выпуск, сюжеты (сначала свои, потом мировые), приветствие и прощание. Весь текст — для чтения вслух. MODEL.md, «Телевыпуск».
 /// </summary>
 public sealed record Broadcast(int Id, DateOnly Date, string Country, string Show, BroadcastAnchor Anchor, bool Debut,

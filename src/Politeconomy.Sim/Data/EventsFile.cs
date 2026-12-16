@@ -15,15 +15,20 @@ public sealed record EventsFile(
 {
     public EventRecord? Event(string id) => Events.FirstOrDefault(e => e.Id == id);
     public EventCategoryRecord? Category(string id) => Categories.FirstOrDefault(c => c.Id == id);
+
+    /// <summary>Срочное ли событие: своё поле Urgent, иначе — как у категории.</summary>
+    public bool IsUrgent(EventRecord e) => e.Urgent ?? Category(e.Category)?.Urgent ?? false;
 }
 
-public sealed record EventCategoryRecord(string Id, string Name, string Color);
+/// <summary>Категория события. Urgent — события категории срочные: открывают окно и ставят игру на паузу (у события можно переопределить).</summary>
+public sealed record EventCategoryRecord(string Id, string Name, string Color, bool Urgent = false);
 
 /// <summary>
 /// Событие. When — условия (все должны выполняться); Weight — сколько раз в год событие случалось бы, пока условия
 /// выполняются (до перезарядки); Scale — как вес растёт с показателем; CooldownMonths — перезарядка в стране; Reporter —
 /// пост министра-докладчика; Chain — событие приходит только как продолжение другого (само не случается);
 /// Scenario — событие начинает сценарий с целью (scenarios.json → start_event) и само не случается.
+/// Urgent — срочное ли событие (окно и пауза у игрока); не задано — как у категории.
 /// В Title и Text можно писать {country}, {leader}, {reporter}, {subject}, {subject_post}, {partner}, {region}.
 /// </summary>
 public sealed record EventRecord(
@@ -39,7 +44,8 @@ public sealed record EventRecord(
     EventScale? Scale = null,
     bool Chain = false,
     string? Image = null,
-    bool Scenario = false)
+    bool Scenario = false,
+    bool? Urgent = null)
 {
     public EventOptionRecord? Option(string id) => Options.FirstOrDefault(o => o.Id == id);
 }
