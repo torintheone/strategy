@@ -507,6 +507,7 @@ public partial class Main : Node
         _dialogWasOpen = DialogOpen;
         UpdateMapEffects(snapshot);
         UpdateAudio(snapshot);
+        UpdateAgenda(snapshot);
         if (snapshot.Version == _shownVersion)
             return;
         _toasts.Feed(snapshot.Journal, snapshot.PlayerCountry, silent: _shownVersion < 0);
@@ -516,7 +517,6 @@ public partial class Main : Node
         _shownVersion = snapshot.Version;
         _topBar.Show(snapshot);
         UpdateScenario(snapshot);
-        UpdateAgenda(snapshot);
         if (_government.Visible)
             _government.Refresh(snapshot);
         if (_ministries.Visible)
@@ -1749,7 +1749,8 @@ public partial class Main : Node
                 CloseScreens();
                 SelectRegion(null);
                 _camera.FitWorld(instant: true);
-                _host!.Post(w => Politeconomy.Sim.Agenda.MinisterHints.Say(w, "finance", "Нефть и газ подешевели на 18% — доходы от добычи упадут. Возможно, придётся урезать расходы или занять.", "bad"));
+                _host!.Post(w => Politeconomy.Sim.Agenda.AgendaModel.Begin(w));
+                _host.Post(w => Politeconomy.Sim.Agenda.MinisterHints.Say(w, "finance", "Нефть и газ подешевели на 18% — доходы от добычи упадут. Возможно, придётся урезать расходы или занять.", "bad"));
             }),
         };
         if (_shotStep > 0)

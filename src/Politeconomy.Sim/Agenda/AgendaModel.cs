@@ -53,6 +53,25 @@ public static class AgendaModel
             MinisterHints.Check(world, agenda, country);
     }
 
+    /// <summary>
+    /// Раздать задачи сразу, не дожидаясь 3-го числа (кадры скриншотов: мир там стоит на паузе). Ничего не делает,
+    /// если игрок не выбрал страну.
+    /// </summary>
+    public static void Begin(World world)
+    {
+        Ensure(world);
+        var agenda = world.Agenda!;
+        if (world.PlayerCountry is not { } id || world.ById(id) is not { } country
+            || world.Government?.Countries.GetValueOrDefault(id) is not { } g)
+            return;
+        if (agenda.Country != id || agenda.Leader != g.Leader.Id)
+        {
+            Reset(agenda, id);
+            agenda.Leader = g.Leader.Id;
+        }
+        Offer(world, agenda, country, world.Data.AgendaBalance);
+    }
+
     static void Reset(WorldAgenda agenda, string? country)
     {
         agenda.Country = country;
