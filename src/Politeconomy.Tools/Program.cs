@@ -26,6 +26,7 @@ using static Politeconomy.Tools.Checks;
 //                         без действий игрока (на события — ответ по умолчанию) до итога или срока; ошибка, если какой-то
 //                         прошёлся сам; --player — играет «разумный игрок» (ScenarioBot), ошибка, если какой-то сценарий
 //                         он не прошёл ни за одну страну; --yearly — его показатели по годам; --candidates — страны на старте
+//   agenda [--years N] [--country ISO[,ISO]] — повестка и подсказки министров без действий игрока (AgendaReport.cs)
 // Общий ключ: --data <папка> — где лежит data/ (по умолчанию ищется рядом и выше).
 
 var command = args.FirstOrDefault() ?? "help";
@@ -34,7 +35,7 @@ var years = int.TryParse(Option("--years"), out var y) ? y : 50;
 
 if (command is "help" or "--help" or "-h")
 {
-    Console.WriteLine("Politeconomy.Tools validate | run [--years N] | check [--years N] | report [--years N] [--country ISO] | classes [--years N] [--country ISO] | government [--country ISO] | ministry [--country ISO] [--years N] | politics [--country ISO] [--years N] | campaign [--country ISO] [--count N] | groups | protests | education | living [--years N] [--country ISO] | energy [--years N] [--country ISO] | infrastructure [--years N] [--country ISO] | science [--years N] [--country ISO] | diplomacy [--country ISO] | ai [--years N] | war [--attacker ISO --defender ISO] | events [--years N] [--country ISO] | news [--years N] [--country ISO|none] [--broadcasts N] [--papers N] | perf [--years N] | scenarios [--scenario ID] [--country ISO] [--years N] [--candidates] [--player [--yearly]] [--data <папка>]");
+    Console.WriteLine("Politeconomy.Tools validate | run [--years N] | check [--years N] | report [--years N] [--country ISO] | classes [--years N] [--country ISO] | government [--country ISO] | ministry [--country ISO] [--years N] | politics [--country ISO] [--years N] | campaign [--country ISO] [--count N] | groups | protests | education | living [--years N] [--country ISO] | energy [--years N] [--country ISO] | infrastructure [--years N] [--country ISO] | science [--years N] [--country ISO] | diplomacy [--country ISO] | ai [--years N] | war [--attacker ISO --defender ISO] | events [--years N] [--country ISO] | news [--years N] [--country ISO|none] [--broadcasts N] [--papers N] | perf [--years N] | agenda [--years N] [--country ISO[,ISO]] | scenarios [--scenario ID] [--country ISO] [--years N] [--candidates] [--player [--yearly]] [--data <папка>]");
     return 0;
 }
 if (dataDir is null)
@@ -108,6 +109,8 @@ switch (command)
         return NewsReport();
     case "perf":
         return Perf.Report(data, int.TryParse(Option("--years"), out var py) ? py : 3);
+    case "agenda":
+        return AgendaReport.Run(data, int.TryParse(Option("--years"), out var ay) ? ay : 5, Option("--country"));
     case "scenarios":
         return args.Contains("--candidates") ? ScenarioCandidates() : ScenariosReport();
     default:

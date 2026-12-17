@@ -44,6 +44,7 @@ public static class GameSetup
         Ai.AiModel.Setup(world);
         Events.EventModel.Setup(world);
         News.NewsModel.Setup(world);
+        Agenda.AgendaModel.Setup(world);
         Politics.InterestGroupsModel.Setup(world);
         Politics.ProtestModel.Setup(world);
         world.Budgets = new Budget.WorldBudgets();
@@ -57,7 +58,7 @@ public static class GameSetup
             .. Education.EducationModel.Systems(), .. Health.HealthModel.Systems(), .. Living.LivingModel.Systems(),
             .. SocietyModel.Systems(), .. GovernmentModel.Systems(), .. Politics.PoliticsModel.Systems(),
             .. Ai.AiModel.Systems(), .. History.HistoryModel.Systems(), .. News.NewsModel.Systems(), .. Events.EventModel.Systems(),
-            .. Scenarios.ScenarioModel.Systems()];
+            .. Agenda.AgendaModel.Systems(), .. Scenarios.ScenarioModel.Systems()];
 
     /// <summary>Подключить системы модели к миру из сохранения.</summary>
     public static Simulation Resume(World world)
@@ -69,6 +70,7 @@ public static class GameSetup
         Ai.AiModel.Ensure(world);
         Events.EventModel.Ensure(world);
         News.NewsModel.Ensure(world);
+        Agenda.AgendaModel.Ensure(world);
         History.HistoryModel.Ensure(world);
         return new(world, Systems());
     }

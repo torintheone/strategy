@@ -971,5 +971,22 @@
   "election_days_after": 3,
   "crossfade": 4,
   "pause": [6, 20]
+ },
+ "agenda": {
+  "_comment": "Повестка и подсказки министров (MODEL.md, «Повестка и подсказки министров»), только у страны игрока. Задачи проверяются и предлагаются раз в месяц в день task_day: держится не меньше min_tasks и не больше max_tasks задач, новая сверх минимума — не чаще раза в offer_gap_months; одна и та же задача — не чаще раза в cooldown_months. Выполнил — награда из agenda.json и + reward_loyalty к лояльности просившего министра; провалил — популярность главы − fail_popularity, лояльность министра − fail_loyalty. Подсказки — в дни hint_days, не больше одной за раз; одна и та же — не чаще раза в hint_cooldown_months. Напоминание о задаче — за remind_days дней до срока, если пройдено меньше remind_progress пути. Хранится keep решённых задач и keep_hints подсказок.",
+  "task_day": 3,
+  "min_tasks": 2,
+  "max_tasks": 3,
+  "offer_gap_months": 2,
+  "cooldown_months": 18,
+  "reward_loyalty": 8,
+  "fail_popularity": 1,
+  "fail_loyalty": 6,
+  "hint_days": [12, 26],
+  "hint_cooldown_months": 6,
+  "remind_days": 60,
+  "remind_progress": 0.75,
+  "keep": 12,
+  "keep_hints": 20
  }
 }

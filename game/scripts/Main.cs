@@ -466,6 +466,8 @@ public partial class Main : Node
             }
         };
 
+        BuildAgenda();
+
         _toasts = new Toasts();
         _uiRoot.AddChild(_toasts);
         _toasts.Setup();
@@ -505,6 +507,7 @@ public partial class Main : Node
         _dialogWasOpen = DialogOpen;
         UpdateMapEffects(snapshot);
         UpdateAudio(snapshot);
+        UpdateAgenda(snapshot);
         if (snapshot.Version == _shownVersion)
             return;
         _toasts.Feed(snapshot.Journal, snapshot.PlayerCountry, silent: _shownVersion < 0);
@@ -998,6 +1001,7 @@ public partial class Main : Node
                     ("музыка и звуки", SmokeAudio(snapshot)),
                     ("статистика и персонажи", _smokeStatistics),
                     ("портреты", SmokePortraits(snapshot)),
+                    ("повестка", SmokeAgenda(snapshot)),
                     // Полировка (9.6): месячный шаг посчитан и не завис (в CI без видеокарты и с параллельной отрисовкой предел мягкий).
                     ("скорость", _host.LastMonthMs is > 0 and < 2000),
                     ("ИИ", snapshot.Countries.Values.Count(c => c.Ai is { Decisions.Count: > 0 }) > 50 && rus.Ai == null
@@ -1736,6 +1740,17 @@ public partial class Main : Node
             {
                 CloseDialogs();
                 _settings.Open();
+            }),
+            // Насыщенность (10.2): повестка справа и подсказка министра в углу, игра идёт.
+            ("108_agenda", () =>
+            {
+                _settings.Visible = false;
+                CloseDialogs();
+                CloseScreens();
+                SelectRegion(null);
+                _camera.FitWorld(instant: true);
+                _host!.Post(w => Politeconomy.Sim.Agenda.AgendaModel.Begin(w));
+                _host.Post(w => Politeconomy.Sim.Agenda.MinisterHints.Say(w, "finance", "Нефть и газ подешевели на 18% — доходы от добычи упадут. Возможно, придётся урезать расходы или занять.", "bad"));
             }),
         };
         if (_shotStep > 0)

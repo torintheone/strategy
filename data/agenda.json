@@ -1,0 +1,221 @@
+{
+ "_comment": "Повестка и подсказки министров (MODEL.md, «Повестка и подсказки министров»), только для страны игрока. tasks — задачи: from — пост министра из government.json или party (партия главы); stat — показатель, direction — up или down; задача предлагается, когда показатель не ниже offer_min и не выше offer_max; цель — сдвиг на step (или на долю relative от значения, если больше), не дальше limit, с округлением до round; months — срок (before_elections — до ближайших выборов, если они раньше); text — просьба ({value} — сейчас, {target} — цель, {deadline} — срок); reward — популярность главы и одобрение групп интересов; weight — насколько часто. hints — подсказки министров: post замечает, что показатель (stat) или мировая цена (price: oil_price, ores_price, food_price) сдвинулись в сторону direction на step (у цены — доля, у показателя — или доля relative) с прошлой подсказки; min/max — пределы нового значения, if — условие на другой показатель; text — {value} — сейчас, {change} — насколько изменилось; tone — good, bad, neutral.",
+ "tasks": [
+  {
+   "id": "inflation", "from": "central_bank", "stat": "inflation_pct", "direction": "down", "offer_min": 5, "step": 1.5, "relative": 0.25, "limit": 3, "months": 12,
+   "title": "Обуздать инфляцию",
+   "text": "Цены растут на {value} в год. Прошу снизить инфляцию до {target} к {deadline}: поднять ставку, придержать расходы.",
+   "reward": { "popularity": 2, "groups": { "financiers": 4, "small_business": 2 } }
+  },
+  {
+   "id": "growth", "from": "economy", "stat": "gdp_growth_pct", "direction": "up", "offer_max": 2.5, "step": 1.0, "limit": 6, "months": 12,
+   "title": "Разогнать экономику",
+   "text": "Экономика растёт всего на {value} в год. Давайте выйдем на {target} к {deadline}: инвестиции, стройки, дешёвые кредиты.",
+   "reward": { "popularity": 3, "groups": { "industrialists": 3, "small_business": 3 } }
+  },
+  {
+   "id": "jobs", "from": "labor", "stat": "unemployment_pct", "direction": "down", "offer_min": 6, "step": 1.0, "relative": 0.15, "limit": 3, "months": 12,
+   "title": "Снизить безработицу",
+   "text": "Без работы {value} людей, готовых трудиться. Прошу снизить безработицу до {target} к {deadline}.",
+   "reward": { "popularity": 3, "groups": { "unions": 4 } }
+  },
+  {
+   "id": "deficit", "from": "finance", "stat": "budget_balance_pct_gdp", "direction": "up", "offer_max": -3, "step": 1.5, "limit": 0, "months": 12,
+   "title": "Сократить дефицит бюджета",
+   "text": "Сальдо бюджета — {value}. Рынки нервничают. Прошу довести его до {target} к {deadline}: урезать лишнее или поднять налоги.",
+   "reward": { "popularity": 1, "groups": { "financiers": 5 } }
+  },
+  {
+   "id": "debt", "from": "finance", "stat": "gov_debt_pct_gdp", "direction": "down", "offer_min": 70, "step": 3, "months": 24,
+   "title": "Снизить госдолг",
+   "text": "Госдолг — {value}, проценты съедают бюджет. Прошу снизить его до {target} к {deadline}.",
+   "reward": { "popularity": 1, "groups": { "financiers": 5 } }, "weight": 0.8
+  },
+  {
+   "id": "borrowing", "from": "finance", "stat": "bond_yield_pct", "direction": "down", "offer_min": 9, "step": 1.5, "relative": 0.15, "limit": 4, "months": 12,
+   "title": "Удешевить займы",
+   "text": "Мы занимаем под {value} годовых. Если вернуть доверие рынка, ставка упадёт до {target} к {deadline}.",
+   "reward": { "popularity": 1, "groups": { "financiers": 4, "industrialists": 2 } }, "weight": 0.8
+  },
+  {
+   "id": "health", "from": "health", "stat": "health_access_pct", "direction": "up", "offer_max": 88, "step": 3, "limit": 100, "months": 24,
+   "title": "Сделать медицину доступнее",
+   "text": "Лечиться могут {value} жителей. Прошу поднять доступность медицины до {target} к {deadline}: больницы, врачи, страховка.",
+   "reward": { "popularity": 3, "groups": { "intelligentsia": 2, "unions": 2 } }
+  },
+  {
+   "id": "schools", "from": "education", "stat": "education_quality", "direction": "up", "offer_max": 70, "step": 2, "limit": 100, "months": 24, "round": 1,
+   "title": "Поднять качество образования",
+   "text": "Качество образования — {value} из 100. Прошу поднять его до {target} к {deadline}: учителям — зарплаты, школам — деньги.",
+   "reward": { "popularity": 2, "groups": { "intelligentsia": 4 } }
+  },
+  {
+   "id": "crime", "from": "interior", "stat": "crime_index", "direction": "down", "offer_min": 35, "step": 3, "months": 12, "round": 1,
+   "title": "Снизить преступность",
+   "text": "Индекс преступности — {value} из 100, люди боятся выходить вечером. Прошу снизить его до {target} к {deadline}.",
+   "reward": { "popularity": 3, "groups": { "security": 3, "small_business": 2 } }
+  },
+  {
+   "id": "corruption", "from": "prosecutor", "stat": "corruption_index", "direction": "down", "offer_min": 40, "step": 3, "months": 24, "round": 1,
+   "title": "Прижать коррупцию",
+   "text": "Индекс коррупции — {value} из 100. Дайте прокуратуре и судам больше воли, и к {deadline} он опустится до {target}.",
+   "reward": { "popularity": 3, "groups": { "intelligentsia": 3, "small_business": 2 } }
+  },
+  {
+   "id": "power", "from": "energy", "stat": "power_shortage_pct", "direction": "down", "offer_min": 1.5, "step": 1, "relative": 0.5, "limit": 0, "months": 12,
+   "title": "Прекратить отключения света",
+   "text": "Не хватает {value} электричества, идут веерные отключения. Прошу снизить нехватку до {target} к {deadline}: строить станции, покупать у соседей.",
+   "reward": { "popularity": 3, "groups": { "industrialists": 4 } }, "weight": 1.5
+  },
+  {
+   "id": "clean_power", "from": "energy", "stat": "low_carbon_power_pct", "direction": "up", "offer_max": 60, "step": 2, "limit": 100, "months": 24,
+   "title": "Больше чистого электричества",
+   "text": "Чистые станции дают {value} электричества. Прошу довести их долю до {target} к {deadline}: ветер, солнце, ГЭС или атом.",
+   "reward": { "popularity": 1, "groups": { "intelligentsia": 3 } }, "weight": 0.6
+  },
+  {
+   "id": "roads", "from": "transport", "stat": "infrastructure_condition_pct", "direction": "up", "offer_max": 75, "step": 3, "limit": 100, "months": 24,
+   "title": "Обновить дороги и сети",
+   "text": "Состояние инфраструктуры — {value}. Прошу поднять его до {target} к {deadline}: денег на ремонт и новые стройки.",
+   "reward": { "popularity": 2, "groups": { "industrialists": 3, "agrarians": 2 } }
+  },
+  {
+   "id": "industry", "from": "industry", "stat": "manufacturing_pct_gdp", "direction": "up", "offer_max": 18, "step": 0.5, "months": 24,
+   "title": "Поднять промышленность",
+   "text": "Заводы дают {value}. Прошу поднять долю обрабатывающей промышленности до {target} к {deadline}.",
+   "reward": { "popularity": 1, "groups": { "industrialists": 4, "unions": 2 } }, "weight": 0.7
+  },
+  {
+   "id": "research", "from": "science", "stat": "research_effort_pct_gdp", "direction": "up", "offer_max": 2.5, "step": 0.2, "relative": 0.15, "limit": 5, "months": 12, "round": 0.1,
+   "title": "Больше денег на науку",
+   "text": "На исследования идёт {value} ВВП. Прошу поднять до {target} к {deadline}: без этого мы отстанем в технологиях.",
+   "reward": { "popularity": 1, "groups": { "intelligentsia": 4 } }, "weight": 0.8
+  },
+  {
+   "id": "living", "from": "labor", "stat": "standard_of_living", "direction": "up", "offer_max": 70, "step": 2, "limit": 100, "months": 24, "round": 1,
+   "title": "Поднять уровень жизни",
+   "text": "Уровень жизни — {value} из 100. Прошу поднять его до {target} к {deadline}: зарплаты, пенсии, доступное жильё.",
+   "reward": { "popularity": 3, "groups": { "unions": 3 } }
+  },
+  {
+   "id": "housing", "from": "labor", "stat": "housing_shortage_pct", "direction": "down", "offer_min": 10, "step": 2, "relative": 0.2, "limit": 0, "months": 24,
+   "title": "Построить больше жилья",
+   "text": "Жилья не хватает: дефицит {value}. Прошу снизить его до {target} к {deadline}.",
+   "reward": { "popularity": 2, "groups": { "small_business": 2, "industrialists": 2 } }, "weight": 0.8
+  },
+  {
+   "id": "unrest", "from": "interior", "stat": "unrest_index", "direction": "down", "offer_min": 25, "step": 5, "relative": 0.3, "limit": 0, "months": 12, "round": 1,
+   "title": "Успокоить улицы",
+   "text": "Индекс беспорядков — {value} из 100. Прошу снизить его до {target} к {deadline}: уступки, переговоры или порядок.",
+   "reward": { "popularity": 2, "groups": { "security": 3, "small_business": 2 } }, "weight": 1.5
+  },
+  {
+   "id": "smog", "from": "health", "stat": "pollution_index", "direction": "down", "offer_min": 45, "step": 3, "months": 24, "round": 1,
+   "title": "Очистить воздух",
+   "text": "Индекс загрязнения — {value} из 100, больницы полны астматиков. Прошу снизить его до {target} к {deadline}.",
+   "reward": { "popularity": 2, "groups": { "intelligentsia": 3 } }, "weight": 0.7
+  },
+  {
+   "id": "babies", "from": "health", "stat": "infant_mortality", "direction": "down", "offer_min": 15, "step": 1, "relative": 0.08, "months": 24,
+   "title": "Спасти больше младенцев",
+   "text": "Младенческая смертность — {value} на 1000 рождений. Прошу снизить её до {target} к {deadline}: роддома, прививки, чистая вода.",
+   "reward": { "popularity": 2, "groups": { "religious": 2, "intelligentsia": 2 } }, "weight": 0.8
+  },
+  {
+   "id": "exports", "from": "foreign", "stat": "exports_pct_gdp", "direction": "up", "offer_max": 40, "step": 1.5, "months": 24,
+   "title": "Нарастить экспорт",
+   "text": "Экспорт — {value}. Новые торговые договоры поднимут его до {target} к {deadline}.",
+   "reward": { "popularity": 1, "groups": { "industrialists": 3, "agrarians": 3 } }, "weight": 0.6
+  },
+  {
+   "id": "approval", "from": "chief_of_staff", "stat": "approval_pct", "direction": "up", "offer_max": 45, "step": 5, "limit": 70, "months": 12, "round": 1,
+   "title": "Вернуть доверие людей",
+   "text": "Власть одобряют только {value}. Нужно поднять одобрение до {target} к {deadline}, иначе нас ждут тяжёлые времена.",
+   "reward": { "popularity": 2 }
+  },
+  {
+   "id": "poll", "from": "party", "stat": "ruling_poll_pct", "direction": "up", "offer_max": 40, "step": 4, "limit": 60, "months": 12, "before_elections": true, "round": 1,
+   "title": "Поднять рейтинг партии",
+   "text": "За нас готовы голосовать {value}. Поднимите рейтинг до {target} к {deadline} — иначе выборы проиграны.",
+   "reward": { "popularity": 3 }, "weight": 1.5
+  },
+  {
+   "id": "satisfaction", "from": "party", "stat": "satisfaction", "direction": "up", "offer_max": 55, "step": 2, "limit": 100, "months": 12, "before_elections": true, "round": 1,
+   "title": "Сделать людей довольнее",
+   "text": "Удовлетворённость жизнью — {value} из 100. Поднимите её до {target} к {deadline}: людям нужно почувствовать перемены.",
+   "reward": { "popularity": 3 }
+  },
+  {
+   "id": "legitimacy", "from": "party", "stat": "legitimacy", "direction": "up", "offer_max": 55, "step": 3, "limit": 100, "months": 12, "round": 1,
+   "title": "Укрепить доверие к власти",
+   "text": "Легитимность власти — {value} из 100. Поднимите её до {target} к {deadline}: честнее суды и выборы, меньше скандалов.",
+   "reward": { "popularity": 2, "groups": { "intelligentsia": 2 } }, "weight": 0.8
+  },
+  {
+   "id": "radicalism", "from": "party", "stat": "radicalism", "direction": "down", "offer_min": 35, "step": 3, "months": 12, "round": 1,
+   "title": "Остудить радикалов",
+   "text": "Радикализм — {value} из 100, крайние набирают силу. Снизьте его до {target} к {deadline}.",
+   "reward": { "popularity": 2, "groups": { "religious": 2, "security": 2 } }
+  }
+ ],
+ "hints": [
+  { "id": "oil_up_exporter", "post": "finance", "price": "oil_price", "direction": "up", "step": 0.15, "if": { "stat": "oil_rents_pct_gdp", "min": 3 }, "tone": "good",
+    "text": "Нефть и газ подорожали на {change} — в бюджет пойдёт больше денег от добычи. Лишнее лучше отложить: цены не вечны." },
+  { "id": "oil_down_exporter", "post": "finance", "price": "oil_price", "direction": "down", "step": 0.15, "if": { "stat": "oil_rents_pct_gdp", "min": 3 }, "tone": "bad",
+    "text": "Нефть и газ подешевели на {change} — доходы от добычи упадут. Возможно, придётся урезать расходы или занять." },
+  { "id": "oil_up_importer", "post": "energy", "price": "oil_price", "direction": "up", "step": 0.15, "if": { "stat": "oil_rents_pct_gdp", "max": 1 }, "tone": "bad",
+    "text": "Нефть и газ подорожали на {change} — топливо и электричество станут дороже, инфляция подрастёт." },
+  { "id": "oil_down_importer", "post": "energy", "price": "oil_price", "direction": "down", "step": 0.15, "if": { "stat": "oil_rents_pct_gdp", "max": 1 }, "tone": "good",
+    "text": "Нефть и газ подешевели на {change} — топливо дешевле, это поддержит заводы и кошельки." },
+  { "id": "ores_up_exporter", "post": "industry", "price": "ores_price", "direction": "up", "step": 0.15, "if": { "stat": "mineral_rents_pct_gdp", "min": 1.5 }, "tone": "good",
+    "text": "Руды и уголь подорожали на {change} — горнякам и бюджету это на руку." },
+  { "id": "food_up", "post": "agriculture", "price": "food_price", "direction": "up", "step": 0.1, "tone": "bad",
+    "text": "Продовольствие на мировых рынках подорожало на {change} — скоро цены вырастут и в наших магазинах. Бедные почувствуют первыми." },
+  { "id": "food_down", "post": "agriculture", "price": "food_price", "direction": "down", "step": 0.1, "tone": "neutral",
+    "text": "Продовольствие в мире подешевело на {change}: еда дешевле, но фермеры будут жаловаться на цены." },
+  { "id": "inflation_up", "post": "central_bank", "stat": "inflation_pct", "direction": "up", "step": 1.0, "relative": 0.2, "min": 4, "tone": "bad",
+    "text": "Инфляция ускорилась до {value}. Если не поднять ставку, цены разгонятся дальше." },
+  { "id": "inflation_down", "post": "central_bank", "stat": "inflation_pct", "direction": "down", "step": 1.0, "relative": 0.2, "max": 5, "tone": "good",
+    "text": "Инфляция отступает: {value}. Можно подумать о снижении ставки." },
+  { "id": "unemployment_up", "post": "labor", "stat": "unemployment_pct", "direction": "up", "step": 0.5, "relative": 0.08, "tone": "bad",
+    "text": "Безработица выросла до {value}. Пособия и общественные работы смягчат удар, но обойдутся бюджету." },
+  { "id": "growth_down", "post": "economy", "stat": "gdp_growth_pct", "direction": "down", "step": 1.2, "tone": "bad",
+    "text": "Рост экономики замедлился до {value}. Стройки и снижение налогов могут её подтолкнуть." },
+  { "id": "growth_up", "post": "economy", "stat": "gdp_growth_pct", "direction": "up", "step": 1.2, "min": 2, "tone": "good",
+    "text": "Экономика ускорилась: рост {value}. Хорошее время собрать налоги и отдать долги." },
+  { "id": "debt_up", "post": "finance", "stat": "gov_debt_pct_gdp", "direction": "up", "step": 4, "relative": 0.06, "min": 50, "tone": "bad",
+    "text": "Госдолг дошёл до {value}. Рынок следит за нами: ещё немного — и займы подорожают." },
+  { "id": "yield_up", "post": "finance", "stat": "bond_yield_pct", "direction": "up", "step": 1.5, "relative": 0.2, "tone": "bad",
+    "text": "Ставка по новым займам выросла до {value}: занимать становится дорого." },
+  { "id": "power_shortage", "post": "energy", "stat": "power_shortage_pct", "direction": "up", "step": 1, "tone": "bad",
+    "text": "Электричества не хватает: дефицит {value}. Станции строятся годами — начинать надо сейчас." },
+  { "id": "infrastructure_down", "post": "transport", "stat": "infrastructure_condition_pct", "direction": "down", "step": 3, "tone": "bad",
+    "text": "Дороги и сети изнашиваются: состояние {value}. Без денег на ремонт станет хуже." },
+  { "id": "crime_up", "post": "interior", "stat": "crime_index", "direction": "up", "step": 3, "tone": "bad",
+    "text": "Преступность растёт: индекс {value} из 100. Полиции нужны люди и деньги." },
+  { "id": "unrest_up", "post": "interior", "stat": "unrest_index", "direction": "up", "step": 6, "tone": "bad",
+    "text": "На улицах неспокойно: индекс беспорядков {value} из 100. Лучше договориться, пока не поздно." },
+  { "id": "approval_down", "post": "chief_of_staff", "stat": "approval_pct", "direction": "down", "step": 4, "tone": "bad",
+    "text": "Одобрение власти упало до {value}. Люди ждут от нас перемен." },
+  { "id": "approval_up", "post": "chief_of_staff", "stat": "approval_pct", "direction": "up", "step": 5, "tone": "good",
+    "text": "Одобрение власти выросло до {value}. Хороший момент для трудных реформ." },
+  { "id": "housing_up", "post": "labor", "stat": "housing_price_index", "direction": "up", "step": 8, "tone": "bad",
+    "text": "Жильё дорожает: индекс цен {value}. Молодым семьям всё труднее купить квартиру." },
+  { "id": "war_exhaustion", "post": "defense", "stat": "war_exhaustion", "direction": "up", "step": 12, "tone": "bad",
+    "text": "Страна устаёт от войны: усталость {value} из 100. Пора думать о мире или о мобилизации." },
+  { "id": "rating_down", "post": "finance", "stat": "credit_rating", "direction": "down", "step": 1, "tone": "bad",
+    "text": "Агентство понизило наш рейтинг до {value}. Займы подорожают." },
+  { "id": "rating_up", "post": "finance", "stat": "credit_rating", "direction": "up", "step": 1, "tone": "good",
+    "text": "Агентство повысило наш рейтинг до {value}. Занимать станет дешевле." },
+  { "id": "elections", "post": "chief_of_staff", "election": 6, "direction": "up", "step": 1, "tone": "neutral",
+    "text": "До выборов {left}. Самое время для решений, которые люди почувствуют сразу, а крупные реформы лучше отложить." },
+  { "id": "satisfaction_down", "post": "labor", "stat": "satisfaction", "direction": "down", "step": 3, "tone": "bad",
+    "text": "Люди всё меньше довольны жизнью: удовлетворённость {value} из 100. Зарплаты, пенсии и цены — вот что они замечают." },
+  { "id": "radicalism_up", "post": "interior", "stat": "radicalism", "direction": "up", "step": 3, "tone": "bad",
+    "text": "Радикализм растёт: {value} из 100. Крайние партии и уличные вожаки набирают сторонников." },
+  { "id": "poll_down", "post": "chief_of_staff", "stat": "ruling_poll_pct", "direction": "down", "step": 4, "tone": "bad",
+    "text": "Опрос: за нас готовы голосовать только {value}. Оппозиция поднимает голову." },
+  { "id": "living_up", "post": "labor", "stat": "standard_of_living", "direction": "up", "step": 3, "tone": "good",
+    "text": "Люди стали жить лучше: уровень жизни {value} из 100. Об этом стоит говорить с трибуны." }
+ ]
+}
