@@ -53,6 +53,36 @@ public static class Narration
         return result;
     }
 
+    /// <summary>
+    /// Строка, разбитая на куски не длиннее maxLength по концам предложений (а слишком длинное предложение — по
+    /// точкам с запятой, запятым и пробелам): встроенный голос готовит первый кусок за доли секунды и начинает
+    /// говорить, пока готовятся следующие.
+    /// </summary>
+    public static IReadOnlyList<string> Chunks(string line, int maxLength)
+    {
+        var result = new List<string>();
+        var rest = line.Trim();
+        while (rest.Length > maxLength)
+        {
+            var cut = LastBreak(rest, maxLength, ".!?…") ?? LastBreak(rest, maxLength, ";:") ?? LastBreak(rest, maxLength, ",")
+                      ?? LastBreak(rest, maxLength, " ") ?? maxLength;
+            result.Add(rest[..cut].Trim());
+            rest = rest[cut..].Trim();
+        }
+        if (rest.Length > 0)
+            result.Add(rest);
+        return result;
+    }
+
+    /// <summary>Позиция сразу за последним знаком из marks в первых limit символах, если за ним пробел; иначе null.</summary>
+    static int? LastBreak(string text, int limit, string marks)
+    {
+        for (var i = Math.Min(limit, text.Length - 1) - 1; i > 0; i--)
+            if (marks.Contains(text[i]) && (char.IsWhiteSpace(text[i + 1]) || marks == " "))
+                return i + 1;
+        return null;
+    }
+
     /// <summary>Заранее записанная фраза по id; null — такой фразы нет в voice.json.</summary>
     public static VoiceLineRecord? Line(VoiceFile file, string id) => file.Lines.FirstOrDefault(l => l.Id == id);
 

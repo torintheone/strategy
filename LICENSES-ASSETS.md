@@ -52,6 +52,20 @@
 
 299 портретов вымышленных людей (`game/assets/portraits/`) и 53 иллюстрации событий (`game/assets/events/`) созданы с помощью ChatGPT (OpenAI) по промптам из [PORTRAITS.md](PORTRAITS.md) и обработаны скриптом `tools/process_art.py` (обрезка, выравнивание цвета). Оригиналы — `art/incoming/`. Люди на портретах вымышлены; перед публикацией игры проверьте, что условия использования OpenAI разрешают их использование в игре.
 
+## Голоса озвучки
+
+Встроенные голоса (папка `voices` в архиве игры; скачивает `tools/fetch_voices.py`) — модели [Piper](https://github.com/rhasspy/piper) (MIT) в сборке [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models):
+
+| Голос | Модель | Записи, на которых обучен голос |
+| --- | --- | --- |
+| Дмитрий | `ru_RU-dmitri-medium` | [NabuCasa voice-datasets](https://github.com/NabuCasa/voice-datasets) — CC0 1.0 |
+| Денис | `ru_RU-denis-medium` | [NabuCasa voice-datasets](https://github.com/NabuCasa/voice-datasets) — CC0 1.0 |
+| Ирина | `ru_RU-irina-medium` | [RHVoice](https://github.com/RHVoice/RHVoice) — лицензия записей в карточке модели не указана («Unknown»); голос взят по решению автора игры (D-297). Если правообладатель возразит, голос убирается одной записью в `data/voice.json` — женщин тогда читает голос системы |
+
+Словарь произношения `espeak-ng-data` — из [eSpeak NG](https://github.com/espeak-ng/espeak-ng) (GPL-3.0), поставляется отдельными файлами данных вместе с моделями. Движок речи — [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache 2.0) и [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT).
+
+Запасной голос — голоса, установленные в системе игрока (синтез речи Windows, macOS или speech-dispatcher в Linux): в игру они не входят.
+
 ## Пока не используется
 
-Озвучка читает текст голосами, установленными в системе игрока (синтез речи Windows, macOS или speech-dispatcher в Linux): в игру они не входят; заранее записанных фраз пока нет.
+Заранее записанных фраз озвучки пока нет.

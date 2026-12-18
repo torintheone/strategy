@@ -111,6 +111,15 @@ jobs:
           chmod +x "$godot"
           echo "GODOT=$godot" >> "$GITHUB_ENV"
 
+      - name: Кэш встроенных голосов Piper
+        uses: actions/cache@v4
+        with:
+          path: voices
+          key: voices-${{ hashFiles('data/voice.json') }}
+
+      - name: Встроенные голоса Piper (tools/fetch_voices.py)
+        run: python3 tools/fetch_voices.py
+
       - name: Сборка C# и импорт ресурсов
         run: |
           dotnet build game/Politeconomy.Game.csproj
@@ -121,6 +130,8 @@ jobs:
           set -o pipefail
           "$GODOT" --headless --path game -- --smoke 2>&1 | tee smoke.log
           grep -q "SMOKE OK" smoke.log
+          voices=$(python3 -c "import json; print(len(json.load(open('data/voice.json'))['builtin']))")
+          grep -q "Встроенные голоса: $voices" smoke.log
           if grep -E "Unhandled exception|System\.[A-Za-z.]*Exception|SCRIPT ERROR" smoke.log; then exit 1; fi
 
       - name: Экспорт Windows-версии
@@ -130,6 +141,8 @@ jobs:
           "$GODOT" --headless --path game --export-release "Windows Desktop" "$GITHUB_WORKSPACE/build/Politeconomy/Politeconomy.exe"
           test -f build/Politeconomy/Politeconomy.exe
           cp -r data build/Politeconomy/data
+          cp -r voices build/Politeconomy/voices
+          find build/Politeconomy -name 'sherpa-onnx-c-api.dll' | grep -q . && find build/Politeconomy -name 'onnxruntime.dll' | grep -q .
           cp README.md LICENSES-ASSETS.md CHANGELOG.md build/Politeconomy/
           ls -la build/Politeconomy
 

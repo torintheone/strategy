@@ -112,19 +112,20 @@ public partial class SettingsDialog : ModalDialog
     }
 
     /// <summary>
-    /// Озвучка: переключатель «читать само», голос системы (только русские; «автоматически» — по полу говорящего),
-    /// скорость, громкость и «Прослушать». Если русского голоса нет — подсказка, как его установить.
+    /// Озвучка: переключатель «читать само», голос (встроенные Piper и русские голоса системы; «автоматически» — по
+    /// роли и полу говорящего), скорость, громкость и «Прослушать». Если голоса нет — подсказка, как его установить.
     /// </summary>
     void BuildVoice(GameData data, Narrator narrator)
     {
-        var russian = narrator.Russian;
+        var russian = narrator.Choices;
+        var builtin = russian.Count(v => v.Builtin != null);
         var voice = Toggle(GameSettings.Voice, on => GameSettings.Voice = on);
         Row("Читать вслух телевыпуск и доклады министров", voice,
             "Телевыпуск и события в вашей стране читаются сами, когда открываются (выпуск строкой в ленте — на фоне). Доклад на экране «Ведомства» — кнопкой «Прослушать доклад».");
         VoiceEnabled = voice;
 
         var choice = new OptionButton { FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(280, 32), FitToLongestItem = false };
-        choice.AddItem("Автоматически: по полу говорящего");
+        choice.AddItem(builtin > 0 ? "Автоматически: встроенные, по полу и роли" : "Автоматически: по полу говорящего");
         choice.SetItemMetadata(0, "");
         foreach (var v in russian)
         {
@@ -135,7 +136,9 @@ public partial class SettingsDialog : ModalDialog
         }
         choice.Disabled = russian.Count == 0;
         choice.ItemSelected += index => GameSettings.VoiceId = choice.GetItemMetadata((int)index).AsString();
-        Row("Голос", choice, "Голоса, установленные в системе. Читаем только русскими: другие прочтут текст неверно.");
+        Row("Голос", choice, builtin > 0
+            ? "Встроенные голоса звучат как диктор и работают без интернета. Автоматически: ведущий и голос за кадром — Дмитрий, министры — Денис, женщины — Ирина. Ниже — русские голоса системы."
+            : "Голоса, установленные в системе. Читаем только русскими: другие прочтут текст неверно.");
 
         var b = data.VoiceBalance;
         var rateValue = UiTheme.Text("", 14, UiTheme.Numbers, UiTheme.TextSecondary);
@@ -184,7 +187,9 @@ public partial class SettingsDialog : ModalDialog
 
         VoiceHint = russian.Count == 0
             ? Line(narrator.Hint, 13, UiTheme.AccentLight)
-            : Line($"Русских голосов в системе: {russian.Count}. Голос работает без интернета.", 13, UiTheme.TextMuted);
+            : Line(builtin > 0
+                ? $"Встроенных голосов: {builtin}, русских голосов системы: {russian.Count - builtin}. Голос работает без интернета."
+                : $"Русских голосов в системе: {russian.Count}. Голос работает без интернета.", 13, UiTheme.TextMuted);
         Content.AddChild(VoiceHint);
     }
 

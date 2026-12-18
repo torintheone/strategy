@@ -5,8 +5,11 @@ public static class VoiceSpeakers
 {
     public const string Narrator = "narrator";
     public const string Anchor = "anchor";
+    /// <summary>Министр с докладом — только для выбора встроенного голоса, в фразах voice.json его нет.</summary>
+    public const string Minister = "minister";
 
     public static readonly IReadOnlyList<string> All = [Narrator, Anchor];
+    public static readonly IReadOnlyList<string> Roles = [Narrator, Anchor, Minister];
 }
 
 /// <summary>

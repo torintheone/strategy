@@ -57,6 +57,46 @@ public class VoiceTests
         Assert.Equal(1, VoicePicker.Pick([irina], null, null, File, Balance)!.Pitch);
     }
 
+    static VoiceInfo Builtin(string id) => VoiceInfo.Of(File.BuiltinVoices.Single(v => v.Id == id));
+
+    [Fact]
+    public void BuiltinVoicesReadByRoleAndSex()
+    {
+        VoiceInfo dmitri = Builtin("dmitri"), denis = Builtin("denis"), irina = Builtin("irina");
+        VoiceInfo systemIrina = new("ru1", "Microsoft Irina Desktop", "ru-RU"), pavel = new("ru2", "Microsoft Pavel", "ru-RU");
+        VoiceInfo[] all = [pavel, systemIrina, dmitri, denis, irina];
+        // Ведущий и голос за кадром — Дмитрий, министр — Денис, женщины — Ирина; голоса системы не нужны.
+        Assert.Equal(dmitri, VoicePicker.Pick(all, null, false, File, Balance, VoiceSpeakers.Anchor)!.Voice);
+        Assert.Equal(dmitri, VoicePicker.Pick(all, null, null, File, Balance)!.Voice);
+        Assert.Equal(denis, VoicePicker.Pick(all, null, false, File, Balance, VoiceSpeakers.Minister)!.Voice);
+        Assert.Equal(irina, VoicePicker.Pick(all, null, true, File, Balance, VoiceSpeakers.Anchor)!.Voice);
+        Assert.Equal(irina, VoicePicker.Pick(all, null, true, File, Balance, VoiceSpeakers.Minister)!.Voice);
+        // Без встроенного женского голоса женщину читает женский голос системы, а без него — встроенный мужской
+        // без смены высоты.
+        Assert.Equal(systemIrina, VoicePicker.Pick([pavel, systemIrina, dmitri, denis], null, true, File, Balance, VoiceSpeakers.Minister)!.Voice);
+        var noWoman = VoicePicker.Pick([pavel, dmitri, denis], null, true, File, Balance, VoiceSpeakers.Minister)!;
+        Assert.Equal(denis, noWoman.Voice);
+        Assert.Equal(1, noWoman.Pitch);
+        // Выбранный в настройках — для всех; встроенные голоса — русские, пол по данным.
+        Assert.Equal(denis, VoicePicker.Pick(all, "piper:denis", true, File, Balance, VoiceSpeakers.Anchor)!.Voice);
+        Assert.Equal(dmitri, VoicePicker.Pick([dmitri], null, false, File, Balance, VoiceSpeakers.Minister)!.Voice);
+        Assert.False(VoicePicker.Female(File, dmitri));
+        Assert.True(VoicePicker.Female(File, irina));
+    }
+
+    [Fact]
+    public void LongLinesAreCutAtSentenceEnds()
+    {
+        const string text = "Инфляция выросла до восьми процентов. Безработица снизилась, а рост ускорился! Что дальше? Решать вам.";
+        var chunks = Narration.Chunks(text, 50);
+        Assert.Equal(["Инфляция выросла до восьми процентов.", "Безработица снизилась, а рост ускорился!", "Что дальше? Решать вам."], chunks);
+        Assert.Equal(text.Replace(" ", ""), string.Concat(chunks).Replace(" ", ""));
+        // Без знаков — по пробелам; без пробелов — ровно по длине; короткая строка — как есть.
+        Assert.All(Narration.Chunks(string.Join(' ', Enumerable.Repeat("слово", 40)), 50), c => Assert.InRange(c.Length, 1, 50));
+        Assert.Equal(3, Narration.Chunks(new string('а', 120), 50).Count);
+        Assert.Equal(["Коротко."], Narration.Chunks(" Коротко. ", 50));
+    }
+
     [Fact]
     public void BroadcastPagesAreReadAsShown()
     {
@@ -115,7 +155,8 @@ public class VoiceTests
     public void ValidatorCatchesBrokenVoiceData()
     {
         var d = TestData.Game;
-        var broken = new VoiceFile([new("Bad Id", "", "robot", "")], ["anna"], ["anna"], []);
+        var broken = new VoiceFile([new("Bad Id", "", "robot", "")], ["anna"], ["anna"], [],
+            [new("Olga", "", "x", true, ["singer"], "", "https://example.com/x.tar.bz2")]);
         var data = DataTests.Copy(d, d.Countries, d.Politics, voice: broken);
         var problems = DataValidator.Validate(data);
         Assert.Contains(problems, p => p.Message.Contains("Bad Id"));
@@ -123,5 +164,9 @@ public class VoiceTests
         Assert.Contains(problems, p => p.Message.Contains("нет фразы welcome"));
         Assert.Contains(problems, p => p.Message.Contains("anna"));
         Assert.Contains(problems, p => p.Message.Contains("macos"));
+        Assert.Contains(problems, p => p.Message.Contains("«Olga»"));
+        Assert.Contains(problems, p => p.Message.Contains("singer") || p.Message.Contains("роли"));
+        Assert.Contains(problems, p => p.Message.Contains("архив sherpa-onnx"));
+        Assert.Contains(problems, p => p.Message.Contains("роль anchor"));
     }
 }

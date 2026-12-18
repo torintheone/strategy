@@ -5,6 +5,10 @@
     <RootNamespace>Politeconomy.Game</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Встроенный голос Piper (этап 10.3, D-298): движок sherpa-onnx, Apache 2.0. -->
+    <PackageReference Include="org.k2fsa.sherpa.onnx" Version="1.13.8" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\src\Politeconomy.Sim\Politeconomy.Sim.csproj" />
   </ItemGroup>
 </Project>

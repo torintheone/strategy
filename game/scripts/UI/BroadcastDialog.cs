@@ -236,7 +236,7 @@ public partial class BroadcastDialog : ModalDialog
     void Speak(bool force = false)
     {
         if (_show != null)
-            Narrator?.Say(this, Narration.BroadcastPage(_show, _page), _show.Anchor.Female, force);
+            Narrator?.Say(this, Narration.BroadcastPage(_show, _page), _show.Anchor.Female, force, VoiceSpeakers.Anchor);
     }
 
     void UpdateVoice() => _voice.Text = GameSettings.Voice ? "Голос: включён" : "Голос: выключен";

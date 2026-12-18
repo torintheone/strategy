@@ -141,6 +141,7 @@ public partial class Main : Node
         try
         {
             _data = GameData.Load(dir);
+            _dataDirectory = dir;
             Portrait.Data = _data.Portraits;
         }
         catch (DataException e)
@@ -939,6 +940,7 @@ public partial class Main : Node
                 CloseDialogs();
                 // Экраны «Статистика» и «Персонажи» строят сотни строк — проверяем их здесь, до замера двух месяцев.
                 _smokeStatistics = SmokeStatistics(_host!.Snapshot);
+                StartSmokeBuiltinVoice();
                 OpenLaws("RUS");
                 OpenBudget();
                 _smokeStep++;
@@ -997,6 +999,7 @@ public partial class Main : Node
                     ("меню и обучение", SmokeMenu(snapshot)),
                     ("сценарии", SmokeScenarios(snapshot)),
                     ("озвучка", SmokeVoice(snapshot)),
+                    ("встроенный голос", SmokeBuiltinVoice()),
                     ("анимации карты", SmokeMapEffects(snapshot)),
                     ("музыка и звуки", SmokeAudio(snapshot)),
                     ("статистика и персонажи", _smokeStatistics),
@@ -2187,7 +2190,7 @@ public partial class Main : Node
         _newsTicker.Announce(show);
         // Новое окно или фраза прервут чтение.
         if (!DialogOpen)
-            _narrator.Say(null, show.Script(), show.Anchor.Female);
+            _narrator.Say(null, show.Script(), show.Anchor.Female, role: VoiceSpeakers.Anchor);
     }
 
     /// <summary>
