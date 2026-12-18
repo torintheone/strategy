@@ -92,6 +92,16 @@ public partial class RailButton : Button
                 DrawLine(c + new Vector2(3, -3), c + new Vector2(9, -3), color, w, true);
                 DrawLine(c + new Vector2(3, 2), c + new Vector2(9, 2), color, w, true);
                 break;
+            case "war":
+                // Два скрещённых меча: клинки, гарды и навершия.
+                foreach (var sign in new[] { -1f, 1f })
+                {
+                    DrawLine(c + new Vector2(-10 * sign, 10), c + new Vector2(9 * sign, -9), color, w + 0.4f, true);
+                    DrawLine(c + new Vector2(9 * sign, -9), c + new Vector2(11 * sign, -11), color, w, true);
+                    DrawLine(c + new Vector2(-10 * sign, 4), c + new Vector2(-4 * sign, 10), color, w + 0.4f, true);
+                    DrawArc(c + new Vector2(-11 * sign, 11), 1.6f, 0, Mathf.Tau, 12, color, w, true);
+                }
+                break;
             case "society":
                 // Три фигуры: люди.
                 foreach (var (dx, r) in new[] { (-8f, 3.2f), (8f, 3.2f), (0f, 4f) })

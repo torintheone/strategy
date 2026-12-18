@@ -5115,6 +5115,48 @@
      "authoritarian": "filter"
     }
    }
+  },
+  {
+   "id": "martial_law",
+   "group": "security",
+   "name": "Военное положение",
+   "post": "defense",
+   "description": "Особый порядок на время войны: армия и хозяйство работают на фронт, свободы ограничены, выборы откладываются. Ввести можно только на войне; с её концом снимается само.",
+   "drafting_months": 1,
+   "transition_months": 0,
+   "constitutional": false,
+   "wartime": true,
+   "variants": [
+    {
+     "id": "none",
+     "name": "Нет",
+     "description": "Обычный мирный порядок.",
+     "effects": {},
+     "attitudes": {}
+    },
+    {
+     "id": "martial",
+     "name": "Военное положение",
+     "description": "Комендантский час, военная цензура, запрет митингов и выезда мужчин призывного возраста. Выборы — после войны.",
+     "effects": {
+      "index.civil_liberties": -20,
+      "index.press_freedom": -12,
+      "index.democracy": -8,
+      "protest_rate": -0.3,
+      "military_power": 0.08
+     },
+     "attitudes": {
+      "officials": 1,
+      "professionals": -2,
+      "capitalists": -1,
+      "skilled": -1,
+      "clerks": -1
+     }
+    }
+   ],
+   "start": {
+    "default": "none"
+   }
   }
  ]
 }

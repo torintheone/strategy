@@ -15,7 +15,7 @@ namespace Politeconomy.Sim.Military;
 /// </summary>
 public static class WarModel
 {
-    public static IReadOnlyList<ISimSystem> Systems() => [new Systems.WarSystem()];
+    public static IReadOnlyList<ISimSystem> Systems() => [new Systems.WarSystem(), new Systems.WarHqSystem()];
 
     public static void Setup(World world)
     {
@@ -302,18 +302,37 @@ public static class WarModel
             {
                 a.Equipment = Math.Max(0, a.Equipment + DefenseUsd(world, country.Id) * b.Procurement / 12 - a.Equipment * b.Depreciation / 12);
                 var atWar = AtWar(world, country.Id);
-                var target = a.Base * (atWar ? 1 + b.Mobilization : 1);
-                a.Soldiers += (target - a.Soldiers) / (atWar ? b.MobilizationMonths : 2 * b.MobilizationMonths);
+                var level = WarCommand.Mobilization(world, country.Id);
+                var target = a.Base * WarCommand.Target(world.Data, level);
+                var drafted = (target - a.Soldiers) / (level > 0 ? b.MobilizationMonths : 2 * b.MobilizationMonths);
+                a.Soldiers += drafted;
+                if (drafted > 0 && level > 0)
+                    Flee(world, country.Id, a, drafted, level);
                 if (!atWar)
                     a.Exhaustion = Math.Max(0, a.Exhaustion - b.ExhaustionPeace);
                 a.Damage *= 1 - b.Recovery / 12;
             }
-            a.Morale = Math.Max(10, b.Morale - b.MoraleExhaustion * a.Exhaustion);
+            var martial = WarCommand.IsMartial(world, country.Id) ? world.Data.WarCommandBalance.MartialMorale : 0;
+            a.Morale = Math.Max(10, b.Morale + martial - b.MoraleExhaustion * a.Exhaustion);
         }
         if (monthly)
             Resistance(world);
         foreach (var country in world.Countries)
             w.Strength[country.Id] = ComputeStrength(world, country.Id);
+    }
+
+    /// <summary>
+    /// Бегство от мобилизации: из призванных за месяц доля Flight мужчин 20–44 лет уезжает за границу (при всеобщей —
+    /// × GeneralFlight, при военном положении — × MartialFlight).
+    /// </summary>
+    static void Flee(World world, string country, Army a, double drafted, int level)
+    {
+        var c = world.Data.WarCommandBalance;
+        var fled = drafted * c.Flight * (level >= 2 ? c.GeneralFlight : 1) * (WarCommand.IsMartial(world, country) ? c.MartialFlight : 1);
+        if (fled <= 0)
+            return;
+        a.Fled += fled;
+        Kill(world, country, fled, 0);
     }
 
     /// <summary>
@@ -356,7 +375,7 @@ public static class WarModel
             {
                 var burden = war.IsMain(country.Id) ? 1 : b.AllyBurden;
                 a.Effects["spending.defense"] = b.WarSpending * burden;
-                a.Effects["potential_growth"] = b.WarGrowth * burden;
+                a.Effects["potential_growth"] = b.WarGrowth * burden * (WarCommand.IsMartial(world, country.Id) ? world.Data.WarCommandBalance.MartialGrowth : 1);
                 a.Effects["spread"] = b.WarSpread * burden;
                 var months = Math.Max(0, (world.Date.Year - war.Start.Year) * 12 + world.Date.Month - war.Start.Month);
                 a.Effects["legitimacy"] = b.Rally * burden * Math.Exp(-(double)months / b.RallyMonths);
@@ -365,8 +384,10 @@ public static class WarModel
                 a.Effects["legitimacy"] = a.Effects.GetValueOrDefault("legitimacy") - b.ExhaustionLegitimacy * a.Exhaustion;
             if (a.Mood.Length != ClassIds.Count)
                 a.Mood = new double[ClassIds.Count];
-            Array.Fill(a.Mood, -b.ExhaustionMood * a.Exhaustion);
-            a.Output = now[country.Id] / Math.Max(0.05, start[country.Id]) * (1 - a.Damage);
+            // Мобилизованные сверх мирной армии: меньше рабочих рук, семьи призванных недовольны.
+            var mobilized = WarCommand.MobilizedShare(world, country.Id);
+            Array.Fill(a.Mood, -b.ExhaustionMood * a.Exhaustion - world.Data.WarCommandBalance.Mood * mobilized * 100);
+            a.Output = now[country.Id] / Math.Max(0.05, start[country.Id]) * (1 - a.Damage) * Math.Max(0.5, 1 - world.Data.WarCommandBalance.Output * mobilized);
         }
     }
 

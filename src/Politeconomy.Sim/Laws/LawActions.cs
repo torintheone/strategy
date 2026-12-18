@@ -17,6 +17,8 @@ public static class LawActions
         var law = world.Data.Law(lawId);
         if (law.Variants.All(v => v.Id != variantId) || laws.Current[lawId] == variantId || laws.BillFor(lawId) != null)
             return false;
+        if (!CanPropose(world, countryId, law, variantId).Allowed)
+            return false;
         var months = Legislation.DraftingMonths(world, countryId, law);
         laws.Bills.Add(new Bill
         {
@@ -31,6 +33,14 @@ public static class LawActions
         world.Log(countryId, "bill", $"{ministry}: начата подготовка закона «{law.Name}: {law.Variant(variantId).Name.ToLowerInvariant()}». " +
                                      $"Проект будет готов примерно через {Text.Fmt.Plural(months, "месяц", "месяца", "месяцев")}.");
         return true;
+    }
+
+    /// <summary>Можно ли готовить такой закон сейчас: закон военного времени (кроме отмены) — только на войне.</summary>
+    public static (bool Allowed, string Reason) CanPropose(World world, string countryId, Data.LawRecord law, string variantId)
+    {
+        if (law.Wartime && world.Laws?[countryId] is { } laws && variantId != laws.Start[law.Id] && !Military.WarModel.AtWar(world, countryId))
+            return (false, "Это закон военного времени: ввести его можно только во время войны.");
+        return (true, "");
     }
 
     /// <summary>Отозвать законопроект, пока он не проголосован.</summary>

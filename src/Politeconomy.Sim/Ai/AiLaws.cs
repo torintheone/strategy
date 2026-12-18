@@ -23,7 +23,8 @@ public static class AiLaws
             return;
         var context = Context.Of(turn);
         var candidates = new List<(LawRecord Law, string Variant, Score Score)>();
-        foreach (var law in world.Data.Laws.Laws)
+        // Законы военного времени ИИ пока не вводит (решения ИИ на войне — этап 10, D-302).
+        foreach (var law in world.Data.Laws.Laws.Where(l => !l.Wartime))
         {
             var current = laws.Current[law.Id];
             foreach (var v in law.Variants)

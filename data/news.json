@@ -161,6 +161,7 @@
     "war_region": { "topic": "war", "weight": 60 },
     "war": { "topic": "war", "weight": 55 },
     "war_end": { "topic": "war", "weight": 90 },
+    "war_hq": { "topic": "war", "weight": 12 },
     "peace_treaty": { "topic": "war", "weight": 85, "tone": "good" }
   },
   "events": {

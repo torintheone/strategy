@@ -989,5 +989,26 @@
   "remind_progress": 0.75,
   "keep": 12,
   "keep_hints": 20
+ },
+ "war_command": {
+  "_comment": "Решения на войне (MODEL.md, «Решения на войне»). Приказ на направлении (страна противника): наступать — как без приказа; держать оборону — не наступаем, оборона × defend_defense, потери × defend_losses, прирост усталости × defend_exhaustion; отходить — оборона × withdraw_defense, потери × withdraw_losses, усталость × withdraw_exhaustion. Главный удар: на регион в strike раз больше сил, потери наступающих × strike_losses. Мобилизация: частичная — армия до (1 + war.mobilization) × мирной, всеобщая — до (1 + general); мобилизованные сверх мирной армии: выпуск × (1 − output × их доля в населении), настроение − mood × их доля в процентах, из призванных за месяц уезжает доля flight (при всеобщей × general_flight). Военное положение: усталость × martial_exhaustion, дух + martial_morale, удар войны по росту × martial_growth, бегство × martial_flight, выборы переносятся на postpone_months.",
+  "defend_defense": 1.3,
+  "defend_losses": 0.6,
+  "defend_exhaustion": 0.7,
+  "withdraw_defense": 0.5,
+  "withdraw_losses": 0.3,
+  "withdraw_exhaustion": 0.5,
+  "strike": 3,
+  "strike_losses": 1.15,
+  "general": 2,
+  "output": 1.2,
+  "mood": 1.5,
+  "flight": 0.06,
+  "general_flight": 2,
+  "martial_exhaustion": 0.75,
+  "martial_morale": 8,
+  "martial_growth": 0.5,
+  "martial_flight": 0.3,
+  "postpone_months": 6
  }
 }
