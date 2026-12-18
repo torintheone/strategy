@@ -168,7 +168,7 @@ public partial class WarScreen : GlassPanel
             ? $" Сейчас мобилизовано {Fmt.Number(room.MobilizedShare * 100, 1)}% населения: выпуск ниже на {Fmt.Number(room.OutputLoss, 1)}%, " +
               $"настроение всех классов −{Fmt.Number(room.MoodLoss, 1)}."
             : "";
-        var fled = room.Fled >= 1000 ? $" От призыва уехали за границу: {Fmt.People(room.Fled)}." : "";
+        var fled = room.Fled >= 1000 ? Sentence($" От призыва уехали за границу: {Fmt.People(room.Fled)}") : "";
         _content.AddChild(Wrapped($"Цель — {Fmt.People(room.MobilizationTarget)}.{auto}{cost}{fled}", 12, UiTheme.TextMuted));
 
         Section("ВОЕННОЕ ПОЛОЖЕНИЕ");
@@ -193,7 +193,7 @@ public partial class WarScreen : GlassPanel
                     (war.Enemies.Count > 1 ? $"Против нас: {string.Join(", ", war.Enemies.Select(CountryName))}. " : "");
         var ratio = war.Ours / Math.Max(1e-9, war.Theirs);
         _content.AddChild(Wrapped($"С {Fmt.Date(war.Start)}, мы {(war.Side == 1 ? "нападаем" : "обороняемся")}. {sides}" +
-                                  $"Соотношение сил {Fmt.Number(ratio, 1)} : 1. Погибли наши солдаты: {Fmt.People(war.OurLosses)}, их — {Fmt.People(war.TheirLosses)}. " +
+                                  $"Соотношение сил {Fmt.Number(ratio, 1)} : 1. " + Sentence($"Погибли наши солдаты: {Fmt.People(war.OurLosses)}, их — {Fmt.People(war.TheirLosses)}") + " " +
                                   $"Усталость: наша {Fmt.Number(war.OurExhaustion, 0)}, их {Fmt.Number(war.TheirExhaustion, 0)}.",
             13, ratio >= 1 ? UiTheme.TextPrimary : UiTheme.Critical));
 
@@ -304,6 +304,9 @@ public partial class WarScreen : GlassPanel
         }
         _content.AddChild(row);
     }
+
+    /// <summary>Точка в конце предложения, если её ещё нет (числа вида «27,8 тыс.» уже кончаются точкой).</summary>
+    static string Sentence(string text) => text.EndsWith('.') ? text : text + ".";
 
     void Section(string text) => _content.AddChild(UiTheme.Text(text, 11, UiTheme.MapCountryFont, UiTheme.Accent));
 
