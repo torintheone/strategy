@@ -352,6 +352,18 @@ public static class EventModel
             else if (double.TryParse(o.Subject, System.Globalization.CultureInfo.InvariantCulture, out var shift))
                 minister.Loyalty = Math.Clamp(minister.Loyalty + shift, 0, 100);
         }
+        if (o.Commander is { } cmd && Military.CommanderModel.Of(world, id) is { } commander)
+        {
+            if (cmd.Fire)
+                Military.CommanderModel.Replace(world, id);
+            else
+            {
+                commander.Person.Loyalty = Math.Clamp(commander.Loyalty + cmd.Loyalty, 1, 99);
+                commander.Person.Popularity = Math.Clamp(commander.Fame + cmd.Fame, 1, 99);
+            }
+        }
+        if (o.Aid != null && instance.Partner is { } ally && world.War?.Wars.Where(w => w.IsMain(ally)).OrderBy(w => w.Id).FirstOrDefault() is { } allyWar)
+            Military.WarSupport.Start(world, id, allyWar.Id, ally, o.Aid, player: false);
         if (o.Next is { } next)
             foreach (var n in next)
                 if (world.Events!.Random.Chance(n.Chance))

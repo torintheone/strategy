@@ -79,7 +79,9 @@ public static class PowerModel
         if (country.System != PoliticalSystem.MilitaryRegime)
         {
             var army = Math.Max(0, (b.ArmyLow - p.Security.ArmyLoyalty) / b.ArmyScale);
-            military = b.MilitaryCoup * prone * army * (1 + legitimacyAnger + p.Unrest / b.CoupUnrest);
+            // Знаменитый нелояльный командующий — своя угроза (MODEL.md, «Вокруг фронта»); у обычного опасность 0.
+            var commander = Military.CommanderModel.Danger(world, country.Id) * world.Data.WarSupportBalance.CoupDanger;
+            military = b.MilitaryCoup * prone * (army * (1 + legitimacyAnger + p.Unrest / b.CoupUnrest) + commander);
             if (country.Regime == Regime.Democracy)
                 military *= Stat(country, "democracy_index", 50) >= b.StableDemocracy ? b.StableCoup : b.DemocracyCoup;
         }
@@ -199,6 +201,8 @@ public static class PowerModel
         country.Regime = Regime.Authoritarian;
         g.Parliament = Parliament.Blocks("none", GovernmentModel.SystemOf(data, country).ParliamentName, 0, 0, 0);
         var general = CharacterFactory.Create(world, country, null, leader: true, rng);
+        // Опасный командующий берёт власть сам (генерал выше уже создан — порядок случайных чисел тот же).
+        general = Military.CommanderModel.TakePower(world, country.Id) ?? general;
         if (!general.Has("silovik"))
             general.Traits.Add("silovik");
         general.Party = null;

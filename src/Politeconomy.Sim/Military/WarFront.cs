@@ -19,7 +19,12 @@ public static class WarFront
         var w = world.War!;
         var b = world.Data.WarBalance;
         var map = w.Map;
-        var strength = new[] { 0.0, WarModel.SideStrength(world, war, 1), WarModel.SideStrength(world, war, 2) };
+        // Талант командующих главных сторон — множитель силы в боях (MODEL.md, «Вокруг фронта»).
+        var strength = new[]
+        {
+            0.0, WarModel.SideStrength(world, war, 1) * CommanderModel.Factor(world, war.Attacker),
+            WarModel.SideStrength(world, war, 2) * CommanderModel.Factor(world, war.Defender),
+        };
 
         // Кто на что может наступать: регион стороны s, у которого есть сосед стороны 3 − s; from — откуда наступают
         // (страна соседнего региона, первая по коду): по ней оборона выбирает приказ своего направления.
@@ -125,6 +130,7 @@ public static class WarFront
                 : (by == 1 ? war.Attacker : war.Defender);
         }
         world.TransferControl(region, controller);
+        CommanderModel.Captured(world, war, by);
         var name = WarModel.RegionName(world, region);
         WarModel.News(world, war, controller == r.Owner
             ? $"Освобождён регион «{name}»: он снова под контролем страны «{world[controller].Name}»."
@@ -160,7 +166,8 @@ public static class WarFront
                 var occupied = OccupiedShare(world, c);
                 var tired = tiredFactor * (WarCommand.IsMartial(world, c) ? world.Data.WarCommandBalance.MartialExhaustion : 1);
                 a.Exhaustion = Math.Clamp(a.Exhaustion + (war.IsMain(c) ? b.Exhaustion : b.Exhaustion * b.AllyBurden) * tired
-                                          + b.ExhaustionCasualties * dead / population * 1e4 + b.ExhaustionOccupied * occupied / 12, 0, 100);
+                                          + b.ExhaustionCasualties * dead / population * 1e4 + b.ExhaustionOccupied * occupied / 12
+                                          + Laws.LawModel.Effect(world, c, "war_exhaustion"), 0, 100);
             }
         }
         foreach (var region in front)

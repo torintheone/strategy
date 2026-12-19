@@ -59,7 +59,8 @@ public sealed record EventRecord(
 /// Minister — пост или any, What: corruption, competence, loyalty, popularity (Min/Max) — найденный министр становится
 /// «героем» события ({subject}); Partner — другая страна по условиям, становится {partner};
 /// Hazard — природная угроза есть у страны (её уровень умножает вес); War — страна воюет (Is);
-/// Any — выполняется хотя бы одно из вложенных условий.
+/// Commander — командующий армией: talent, loyalty, fame, ambition (Min/Max); Front — на войне: winning (сила нашей
+/// стороны не меньше силы противника) или losing; Any — выполняется хотя бы одно из вложенных условий.
 /// </summary>
 public sealed record EventCondition(
     string? Stat = null,
@@ -79,6 +80,8 @@ public sealed record EventCondition(
     string? Hazard = null,
     bool? War = null,
     IReadOnlyList<EventCondition>? Any = null,
+    string? Commander = null,
+    string? Front = null,
     string? What = null,
     double? Min = null,
     double? Max = null,
@@ -101,7 +104,8 @@ public sealed record EventScale(string Stat, double From, double To, double Fact
 /// (удовлетворённость классов, пункты). Сразу: Cost (% ВВП — в долг; отрицательный — доход), Popularity (главы),
 /// Groups (одобрение групп интересов), Loyalty (police, army), Relations, Subject (fire — уволить «героя»; число —
 /// сдвиг его лояльности), Treaty (подписать договор с партнёром события — id из diplomacy.json), Fund (попросить кредит
-/// Валютного совета), Next (продолжения). Requires — условия, без которых вариант закрыт (RequiresText — почему).
+/// Валютного совета), Next (продолжения), Commander (командующий: сдвиг лояльности и известности или отставка),
+/// Aid (помощь партнёру события в его войне: arms или volunteers). Requires — условия, без которых вариант закрыт (RequiresText — почему).
 /// Ai — насколько вариант служит приоритетам ИИ: рост, стабильность, сила, переизбрание. Default — вариант, который
 /// сработает, если игрок не решит в срок.
 /// </summary>
@@ -124,7 +128,12 @@ public sealed record EventOptionRecord(
     IReadOnlyList<double>? Ai = null,
     bool Default = false,
     string? Treaty = null,
-    bool Fund = false);
+    bool Fund = false,
+    EventCommander? Commander = null,
+    string? Aid = null);
+
+/// <summary>Командующий армией в варианте события: сдвиг лояльности и известности; Fire — отставка (новый командующий).</summary>
+public sealed record EventCommander(double Loyalty = 0, double Fame = 0, bool Fire = false);
 
 /// <summary>Сдвиг отношений: With — partner (партнёр события), neighbors (соседи), powers (первые пять по мощи), all (все).</summary>
 public sealed record EventRelations(string With, double Value);

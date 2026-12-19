@@ -44,13 +44,13 @@ public static partial class DataValidator
 
         void Condition(string where, EventCondition x, bool subjectAllowed)
         {
-            var kinds = new object?[] { x.Stat, x.World, x.Law, x.Regime, x.Income, x.System, x.Tech, x.Program, x.Class, x.Group, x.Funding, x.Minister, x.Partner, x.Hazard, x.War, x.Any }
+            var kinds = new object?[] { x.Stat, x.World, x.Law, x.Regime, x.Income, x.System, x.Tech, x.Program, x.Class, x.Group, x.Funding, x.Minister, x.Partner, x.Hazard, x.War, x.Any, x.Commander, x.Front }
                 .Count(v => v != null);
             if (kinds != 1)
                 add(file, $"{where}: в условии должно быть ровно одно «что проверяем», а их {kinds}");
             if (x.Min is { } min && x.Max is { } max && min > max)
                 add(file, $"{where}: min {min} больше max {max}");
-            var ranged = x.Stat != null || x.World != null || x.Class != null || x.Group != null || x.Funding != null || x.Minister != null;
+            var ranged = x.Stat != null || x.World != null || x.Class != null || x.Group != null || x.Funding != null || x.Minister != null || x.Commander != null;
             if (ranged && x.Min == null && x.Max == null)
                 add(file, $"{where}: нужен min или max");
             if (x.Stat is { } stat && !indicators.Contains(stat))
@@ -104,6 +104,10 @@ public static partial class DataValidator
                 add(file, $"{where}: у партнёра can_sign «{canSign}» — такого договора нет в diplomacy.json");
             if (x.Partner?.Recent is { } recent && !categories.Contains(recent))
                 add(file, $"{where}: у партнёра recent «{recent}» — такой категории нет");
+            if (x.Commander is { } quality && quality is not ("talent" or "loyalty" or "fame" or "ambition"))
+                add(file, $"{where}: у командующего — talent, loyalty, fame или ambition");
+            if (x.Front is { } front && front is not ("winning" or "losing"))
+                add(file, $"{where}: front — winning или losing");
             if (x.Hazard is { } hazard && !events.Hazards.ContainsKey(hazard))
                 add(file, $"{where}: нет природной угрозы «{hazard}»");
             foreach (var nested in x.Any ?? [])
@@ -194,6 +198,15 @@ public static partial class DataValidator
                     if (!subject && !e.Chain)
                         add(file, $"{at}: действие с министром, но в условиях события министра нет");
                 }
+                if (o.Aid != null)
+                {
+                    if (o.Aid is not (Military.WarSupport.Arms or Military.WarSupport.Volunteers))
+                        add(file, $"{at}: aid — arms или volunteers");
+                    if (e.When.All(c => c.Partner?.War != true))
+                        add(file, $"{at}: помощь партнёру в войне, но в условиях нет партнёра, который воюет (partner.war: true)");
+                }
+                if (o.Commander is { Loyalty: < -50 or > 50 } or { Fame: < -50 or > 50 })
+                    add(file, $"{at}: сдвиг командующего вне −50…50");
                 foreach (var next in o.Next ?? [])
                 {
                     if (events.Event(next.Event) is not { } target)

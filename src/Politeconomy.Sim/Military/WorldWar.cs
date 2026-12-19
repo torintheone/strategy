@@ -26,6 +26,15 @@ public sealed class WorldWar
     /// <summary>Сила армий, посчитанная в начале месяца (сохраняется: потери и передачи регионов за месяц меняют армию, но не силу до следующего месяца).</summary>
     public SortedDictionary<string, double> Strength { get; set; } = new(StringComparer.Ordinal);
 
+    /// <summary>Помощь чужим войнам: оружие, добровольцы, блокада (MODEL.md, «Вокруг фронта»).</summary>
+    public List<WarAid> Aid { get; set; } = [];
+    /// <summary>Учения у границ соседей: идущие и прошедшие, пока не кончилась перезарядка.</summary>
+    public List<Exercise> Exercises { get; set; } = [];
+    /// <summary>Военные базы на земле союзников.</summary>
+    public List<MilitaryBase> Bases { get; set; } = [];
+    /// <summary>Номер следующего командующего (по нему — его случайные качества и портрет).</summary>
+    public int NextCommander { get; set; } = 1;
+
     public Army this[string country] => Armies[country];
 }
 
@@ -50,6 +59,13 @@ public sealed class Army
     public int? Mobilization { get; set; }
     /// <summary>Сколько мужчин уехало за границу от мобилизации (за всё время).</summary>
     public double Fled { get; set; }
+    /// <summary>Командующий армией (MODEL.md, «Вокруг фронта»).</summary>
+    public Commander? Commander { get; set; }
+    /// <summary>Кандидаты на пост командующего (появляются, когда игрок решает его сменить).</summary>
+    public List<Commander> Candidates { get; set; } = [];
+    /// <summary>Когда командующего последний раз сменили и наградили (для перезарядки).</summary>
+    public DateOnly? Replaced { get; set; }
+    public DateOnly? Rewarded { get; set; }
 }
 
 /// <summary>

@@ -57,6 +57,7 @@ public static class WarModel
         if (w.Strength.Count == 0)
             foreach (var country in world.Countries)
                 w.Strength[country.Id] = ComputeStrength(world, country.Id);
+        CommanderModel.Ensure(world);
     }
 
     /// <summary>Военные расходы страны за год, долл.</summary>
@@ -117,6 +118,19 @@ public static class WarModel
     /// </summary>
     public static string Baseline(World world, Region r) =>
         world.War!.Baseline.TryGetValue(r.Id, out var c) ? c : world.War.Map.StartControl.GetValueOrDefault(r.Id, r.Info.Country);
+
+    /// <summary>Соотношение сил в главной войне страны (наша сторона / противник, с талантом командующих); null — не воюет.</summary>
+    public static double? FrontRatio(World world, string country)
+    {
+        var war = world.War?.Wars.Where(x => x.Involves(country)).OrderBy(x => x.IsMain(country) ? 0 : 1).ThenBy(x => x.Id).FirstOrDefault();
+        if (war == null)
+            return null;
+        var side = war.Side(country);
+        var main = side == 1 ? war.Attacker : war.Defender;
+        var enemy = side == 1 ? war.Defender : war.Attacker;
+        return SideStrength(world, war, side) * CommanderModel.Factor(world, main)
+               / Math.Max(1e-9, SideStrength(world, war, 3 - side) * CommanderModel.Factor(world, enemy));
+    }
 
     public static bool AtWar(World world, string country) => world.War?.Wars.Any(w => w.Involves(country)) == true;
 
@@ -228,12 +242,19 @@ public static class WarModel
     public static bool GoalTaken(World world, War war) =>
         war.Goal.Count > 0 && war.Goal.All(r => war.Side(world.RegionById(r)?.Controller) == 1);
 
-    /// <summary>Сила стороны в войне: главные — CommitMain своей силы, союзники — CommitAlly (делится на все войны страны).</summary>
+    /// <summary>
+    /// Сила стороны в войне: главные — CommitMain своей силы, союзники — CommitAlly (делится на все войны страны); союзник
+    /// с базой на земле главной страны стороны воюет долей CommitMain; добровольцы чужих стран прибавляют свою долю.
+    /// </summary>
     public static double SideStrength(World world, War war, int side)
     {
         var b = world.Data.WarBalance;
         var members = side == 1 ? war.Attackers : war.Defenders;
-        return members.Sum(c => Strength(world, c) * (war.IsMain(c) ? b.CommitMain : b.CommitAlly) / Math.Max(1, world.War!.Wars.Count(x => x.Involves(c))));
+        var main = side == 1 ? war.Attacker : war.Defender;
+        var bases = world.War!.Bases.Count > 0;
+        return members.Sum(c => Strength(world, c) * (war.IsMain(c) || (bases && WarSupport.HasBase(world, c, main)) ? b.CommitMain : b.CommitAlly)
+                                / Math.Max(1, world.War!.Wars.Count(x => x.Involves(c))))
+               + WarSupport.VolunteerStrength(world, war, side);
     }
 
     /// <summary>Предложить перемирие (игрок): другая главная сторона соглашается, если ей это выгодно; на встречное предложение — согласие сразу.</summary>
@@ -313,7 +334,9 @@ public static class WarModel
                 a.Damage *= 1 - b.Recovery / 12;
             }
             var martial = WarCommand.IsMartial(world, country.Id) ? world.Data.WarCommandBalance.MartialMorale : 0;
-            a.Morale = Math.Max(10, b.Morale + martial - b.MoraleExhaustion * a.Exhaustion);
+            // Учения и решения по военным событиям (war_morale) поднимают или роняют дух.
+            var extra = WarSupport.Morale(world, country.Id) + LawModel.Effect(world, country.Id, "war_morale");
+            a.Morale = Math.Max(10, b.Morale + martial + extra - b.MoraleExhaustion * a.Exhaustion);
         }
         if (monthly)
             Resistance(world);
@@ -370,13 +393,15 @@ public static class WarModel
         {
             var a = w.Armies[country.Id];
             a.Effects.Clear();
+            WarSupport.Effects(world, country.Id, a.Effects);
             var war = w.Wars.Where(x => x.Involves(country.Id)).OrderBy(x => x.IsMain(country.Id) ? 0 : 1).FirstOrDefault();
             if (war != null)
             {
                 var burden = war.IsMain(country.Id) ? 1 : b.AllyBurden;
-                a.Effects["spending.defense"] = b.WarSpending * burden;
-                a.Effects["potential_growth"] = b.WarGrowth * burden * (WarCommand.IsMartial(world, country.Id) ? world.Data.WarCommandBalance.MartialGrowth : 1);
-                a.Effects["spread"] = b.WarSpread * burden;
+                a.Effects["spending.defense"] = a.Effects.GetValueOrDefault("spending.defense") + b.WarSpending * burden;
+                a.Effects["potential_growth"] = a.Effects.GetValueOrDefault("potential_growth")
+                                                + b.WarGrowth * burden * (WarCommand.IsMartial(world, country.Id) ? world.Data.WarCommandBalance.MartialGrowth : 1);
+                a.Effects["spread"] = a.Effects.GetValueOrDefault("spread") + b.WarSpread * burden;
                 var months = Math.Max(0, (world.Date.Year - war.Start.Year) * 12 + world.Date.Month - war.Start.Month);
                 a.Effects["legitimacy"] = b.Rally * burden * Math.Exp(-(double)months / b.RallyMonths);
             }

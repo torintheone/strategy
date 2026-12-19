@@ -82,6 +82,7 @@ public static class LawModel
         "protest_rate", "protest_escalation", "disperse", "health_access", "health_capacity", "disease_burden",
         "housing_build", "housing_price", "crime", "pollution", "power_demand", "power_investment", "power_access", "power_renewables",
         "power_intermittency", "power_nuclear", "infra_efficiency", "military_power", "research", "fuel_cost",
+        "war_morale", "war_exhaustion",
     };
 
     /// <summary>Индексы институтов, которые законы могут сдвигать (index.*).</summary>
