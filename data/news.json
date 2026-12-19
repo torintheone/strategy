@@ -162,6 +162,7 @@
     "war": { "topic": "war", "weight": 55 },
     "war_end": { "topic": "war", "weight": 90 },
     "war_hq": { "topic": "war", "weight": 12 },
+    "war_support": { "topic": "war", "weight": 25 },
     "peace_treaty": { "topic": "war", "weight": 85, "tone": "good" }
   },
   "events": {
@@ -173,7 +174,8 @@
     "epidemic": { "topic": "disaster", "weight": 34, "tone": "bad" },
     "technology": { "topic": "science", "weight": 14 },
     "international": { "topic": "diplomacy", "weight": 18 },
-    "characters": { "topic": "politics", "weight": 10 }
+    "characters": { "topic": "politics", "weight": 10 },
+    "military": { "topic": "war", "weight": 20 }
   },
   "broadcast": {
     "show": "Итоги месяца",
