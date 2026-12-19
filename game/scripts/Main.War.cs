@@ -94,6 +94,14 @@ public partial class Main
                 "unstrike" => WarCommand.SetStrike(w, me, int.Parse(parts[1]), null),
                 "mobilize" => WarCommand.Mobilize(w, me, int.Parse(parts[1])),
                 "martial" => Politeconomy.Sim.Laws.LawActions.Propose(w, me, WarCommand.MartialLaw, parts[1] == "on" ? WarCommand.Martial : "none"),
+                "reward" => CommanderModel.Reward(w, me),
+                "candidates" => CommanderModel.Candidates(w, me),
+                "appoint" => CommanderModel.Appoint(w, me, parts[1] == "none" ? null : int.Parse(parts[1])),
+                "aid" => WarSupport.Start(w, me, int.Parse(parts[1]), parts[2], parts[3]),
+                "stopaid" => WarSupport.Stop(w, me, int.Parse(parts[1]), parts[2]),
+                "exercise" => WarSupport.StartExercise(w, me, parts[1]),
+                "base" => WarSupport.OpenBase(w, me, parts[1]),
+                "unbase" => WarSupport.CloseBase(w, me, parts[1]),
                 _ => false,
             };
         });
@@ -101,6 +109,19 @@ public partial class Main
             _toasts.Push(parts[1] == "on"
                 ? "Закон о военном положении готовится: через месяц его проголосует парламент."
                 : "Готовится отмена военного положения.");
+        var toast = parts[0] switch
+        {
+            "reward" => "Командующий награждён: он лояльнее, но и знаменитее.",
+            "appoint" when parts[1] != "none" => "Новый командующий принял армию.",
+            "aid" => $"Начато: {WarSupport.KindName(parts[3])}.",
+            "stopaid" => $"Прекращено: {WarSupport.KindName(parts[2])}.",
+            "exercise" => "Учения у границы начались.",
+            "base" => "Военная база открыта.",
+            "unbase" => "Военная база закрыта.",
+            _ => null,
+        };
+        if (toast != null)
+            _toasts.Push(toast);
     }
 
     /// <summary>
@@ -146,5 +167,39 @@ public partial class Main
             GD.Print($"SMOKE война: экран {opened}, приказы {orders} (мобилизация {room?.Mobilization}, закон {room?.MartialBill}/{room?.Martial}, " +
                      $"направлений {ukraine?.Directions.Count}), сводка {hq}, щелчок {clicked}, закрыт {closed}");
         return opened && orders && hq && clicked && closed;
+    }
+
+    /// <summary>Номер командующего России до смены — дымовая проверка видит, что командующий сменился (часть 10.5).</summary>
+    int _smokeCommander;
+
+    /// <summary>
+    /// Шаг 1 дымового теста (поток модели): Россия меняет и награждает командующего, поставляет оружие Венесуэле в её войне
+    /// с Гайаной и проводит учения у границы Финляндии.
+    /// </summary>
+    void SmokeWarSupportSetup(Politeconomy.Sim.Model.World w)
+    {
+        _smokeCommander = CommanderModel.Of(w, "RUS")?.Person.Id ?? 0;
+        CommanderModel.Candidates(w, "RUS");
+        CommanderModel.Appoint(w, "RUS", 0);
+        CommanderModel.Reward(w, "RUS");
+        if (WarModel.Declare(w, "VEN", "GUY") is { } war)
+            WarSupport.Start(w, "RUS", war.Id, "VEN", WarSupport.Arms);
+        WarSupport.StartExercise(w, "RUS", "FIN");
+    }
+
+    /// <summary>
+    /// Дымовой тест 10.5: у России новый командующий (награждённый), помощь Венесуэле и учения видны на экране войны;
+    /// военные события есть в данных.
+    /// </summary>
+    bool SmokeWarSupport(WorldSnapshot snapshot)
+    {
+        var room = snapshot.WarRoom;
+        var commander = room?.Commander is { } c && c.Id != _smokeCommander && room.Candidates.Count == 0 && !room.CanReward;
+        var aid = room?.ForeignWars.Any(f => f.Recipient == "VEN" && f.Aid.Contains(WarSupport.Arms)) == true;
+        var exercise = room?.ExerciseTarget == "FIN" || room?.Neighbors.Any(n => n.Id == "FIN" && !n.Allowed) == true;
+        var events = _data.Events.Events.Count(e => e.Category == "military") >= 10;
+        if (!(commander && aid && exercise && events))
+            GD.Print($"SMOKE вокруг фронта: командующий {commander} ({room?.Commander?.Id} / {_smokeCommander}), помощь {aid}, учения {exercise}, события {events}");
+        return commander && aid && exercise && events;
     }
 }

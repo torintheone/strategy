@@ -9,7 +9,8 @@
   {"id": "epidemic", "name": "Эпидемия", "color": "#7fb069", "urgent": true},
   {"id": "technology", "name": "Технологии", "color": "#4f7fd6"},
   {"id": "international", "name": "Международные дела", "color": "#5c9bd6"},
-  {"id": "characters", "name": "Персонажи", "color": "#c9a0dc"}
+  {"id": "characters", "name": "Персонажи", "color": "#c9a0dc"},
+  {"id": "military", "name": "Армия и война", "color": "#b0503c"}
  ],
  "hazard_names": {"earthquake": "землетрясения", "flood": "наводнения", "drought": "засухи", "wildfire": "лесные пожары"},
  "hazards": {
@@ -1969,6 +1970,326 @@
     {"id": "fund", "name": "Просить помощи у Валютного совета", "text": "Кредит с условиями: дефицит в рамки, никаких национализаций. Рынок успокоится быстрее, но совет решает голосованием — деньги дадут не всем.", "months": 36, "effects": {"spread": 1.5, "potential_growth": -0.2, "legitimacy": -1}, "groups": {"financiers": 5, "unions": -4}, "popularity": -3, "ai": [0.2, 0.8, 0, 0.2], "fund": true},
     {"id": "austerity", "name": "Жёсткая экономия", "text": "Урезать пособия и госаппарат и платить по счетам. Кредиторы поверят, но люди почувствуют это на себе.", "months": 36, "effects": {"spread": 1.0, "spending.social": -0.5, "spending.administration": -0.2, "potential_growth": -0.4}, "moods": {"pensioners": -5, "officials": -4, "unskilled": -2}, "groups": {"unions": -8, "financiers": 4}, "popularity": -4, "ai": [-0.2, 0.6, 0, -0.5]},
     {"id": "calm", "name": "Успокоить рынки обещаниями", "text": "Пообещать дисциплину и ничего не менять. Дёшево сегодня, но рынок будет требовать высокую плату за долг, пока не увидит дела.", "months": 36, "effects": {"spread": 3.0, "potential_growth": -0.3}, "groups": {"financiers": -4}, "ai": [0.3, -0.5, 0, 0.5], "default": true}
+   ]
+  },
+  {
+   "id": "shell_shortage",
+   "category": "military",
+   "title": "Не хватает снарядов",
+   "text": "Склады пустеют быстрее, чем заводы успевают делать новое: на фронте берегут каждый выстрел. {reporter} просит решить, где взять боеприпасы.",
+   "reporter": "defense",
+   "weight": 0.35,
+   "cooldown_months": 36,
+   "when": [{"war": true}, {"stat": "war_exhaustion", "min": 8}],
+   "options": [
+    {"id": "buy", "name": "Срочно закупить за границей", "text": "Снаряды придут через пару месяцев и дорого, зато фронт не будет голодать.", "months": 12, "cost": 0.4, "effects": {"military_power": 0.04}, "groups": {"security": 2}, "ai": [-0.3, 0.2, 0.8, 0.2]},
+    {"id": "factories", "name": "Перевести заводы на военные заказы", "text": "Гражданские цеха начнут точить корпуса снарядов. Армия получит своё, а экономика — меньше товаров.", "months": 24, "effects": {"military_power": 0.06, "potential_growth": -0.3}, "moods": {"skilled": 1}, "groups": {"industrialists": 2}, "ai": [-0.5, 0, 1, 0]},
+    {"id": "ration", "name": "Экономить на фронте", "text": "Стрелять реже и только наверняка. Денег не нужно, но солдаты чувствуют, что их бросили.", "months": 6, "effects": {"military_power": -0.06, "war_morale": -4}, "groups": {"security": -3}, "ai": [0.5, -0.3, -0.8, -0.2], "default": true}
+   ]
+  },
+  {
+   "id": "desertion",
+   "category": "military",
+   "title": "Дезертирство",
+   "text": "Всё больше солдат уходит с позиций и не возвращается из отпусков. Командиры боятся, что это станет повальным. {reporter} докладывает: нужно решение.",
+   "reporter": "defense",
+   "weight": 0.35,
+   "cooldown_months": 36,
+   "when": [{"war": true}, {"stat": "war_exhaustion", "min": 25}],
+   "options": [
+    {"id": "tribunals", "name": "Военные трибуналы", "text": "Показательные суды остановят бегство, но страх в окопах — плохой товарищ.", "months": 12, "effects": {"war_morale": 2, "index.civil_liberties": -2}, "moods": {"unskilled": -2, "skilled": -1}, "groups": {"security": 3, "intelligentsia": -3}, "ai": [0, 0.2, 0.6, -0.3]},
+    {"id": "pay", "name": "Поднять жалованье и дать отпуска", "text": "Солдатам станет за что держаться. Дорого, но честно.", "months": 12, "cost": 0.2, "effects": {"spending.defense": 0.2, "war_morale": 5}, "moods": {"unskilled": 1}, "ai": [-0.3, 0.5, 0.6, 0.4]},
+    {"id": "amnesty", "name": "Объявить амнистию вернувшимся", "text": "Кто вернётся в часть сам, того не накажут. Многие вернутся — и все поймут, что можно уйти.", "months": 12, "effects": {"war_morale": -2, "war_exhaustion": -0.3}, "groups": {"security": -2}, "ai": [0.2, 0.3, -0.3, 0.2], "default": true}
+   ]
+  },
+  {
+   "id": "soldier_crimes",
+   "category": "military",
+   "title": "Солдаты обвиняются в преступлении",
+   "text": "Журналисты нашли свидетельства, что наши солдаты расправились с мирными жителями в прифронтовом селе. Видео разошлось по миру. {reporter} просит определить позицию.",
+   "reporter": "justice",
+   "weight": 0.25,
+   "cooldown_months": 48,
+   "when": [{"war": true}],
+   "options": [
+    {"id": "trial", "name": "Открытый суд над виновными", "text": "Мир увидит, что мы наказываем своих. Часть армии сочтёт это предательством.", "months": 12, "effects": {"war_morale": -3, "index.rule_of_law": 1}, "groups": {"security": -3, "intelligentsia": 3}, "relations": {"with": "all", "value": 3}, "ai": [0, 0.3, -0.3, 0.1]},
+    {"id": "deny", "name": "Назвать это пропагандой противника", "text": "Дома многие поверят. За границей — нет.", "months": 12, "effects": {"index.press_freedom": -2}, "groups": {"security": 2}, "relations": {"with": "all", "value": -4}, "popularity": 1, "ai": [0, 0, 0.3, 0.3], "default": true},
+    {"id": "quiet", "name": "Тихое внутреннее расследование", "text": "Виновных переведут подальше, громких слов не будет. Никто не доволен, никто не в ярости.", "months": 12, "effects": {"legitimacy": -0.5}, "relations": {"with": "all", "value": -1}, "ai": [0.1, 0.2, 0.1, 0]}
+   ]
+  },
+  {
+   "id": "prisoner_exchange",
+   "category": "military",
+   "title": "Противник предлагает обмен пленными",
+   "text": "Через посредников пришло предложение: обменять пленных «всех на всех». Семьи ждут ответа. {reporter} докладывает условия.",
+   "reporter": "foreign",
+   "weight": 0.3,
+   "cooldown_months": 24,
+   "when": [{"war": true}],
+   "options": [
+    {"id": "all", "name": "Согласиться: всех на всех", "text": "Сотни семей дождутся своих. Противник получит обратно опытных солдат.", "months": 6, "effects": {"war_morale": 3, "war_exhaustion": -0.4}, "popularity": 2, "ai": [0, 0.6, -0.1, 0.6]},
+    {"id": "wounded", "name": "Обменять только раненых", "text": "Гуманный шаг без выгоды для врага. Семьи здоровых пленных разочарованы.", "months": 6, "effects": {"war_morale": 1}, "popularity": 1, "ai": [0, 0.3, 0.1, 0.3], "default": true},
+    {"id": "refuse", "name": "Отказаться", "text": "Пленные — козырь на переговорах. Но семьи этого не простят.", "months": 6, "effects": {"war_morale": -2}, "popularity": -2, "groups": {"security": 1}, "ai": [0, -0.4, 0.3, -0.5]}
+   ]
+  },
+  {
+   "id": "power_grid_strikes",
+   "category": "military",
+   "urgent": true,
+   "image": "blackout",
+   "title": "Удары по электростанциям",
+   "text": "Противник бьёт ракетами по электростанциям и подстанциям. В городах отключают свет по графику, больницы на генераторах. {reporter} просит срочно решить, что делать.",
+   "reporter": "energy",
+   "weight": 0.4,
+   "cooldown_months": 24,
+   "when": [{"war": true}, {"front": "losing"}],
+   "options": [
+    {"id": "repair", "name": "Бросить всё на ремонт и ПВО", "text": "Ремонтные бригады и зенитки вокруг станций. Дорого, но свет вернётся быстрее.", "months": 12, "cost": 0.4, "effects": {"potential_growth": -0.2}, "moods": {"skilled": 1}, "ai": [0.3, 0.6, 0.3, 0.4]},
+    {"id": "import", "name": "Покупать электричество у соседей", "text": "Перетоки из-за границы закроют часть дыры. Счета вырастут.", "months": 12, "effects": {"fuel_cost": 0.08, "potential_growth": -0.3}, "ai": [0.2, 0.3, 0, 0.2]},
+    {"id": "ration", "name": "Графики отключений", "text": "Света будет меньше у всех поровну. Заводы встанут, люди злы.", "months": 6, "effects": {"potential_growth": -0.8, "war_exhaustion": 0.3}, "moods": {"skilled": -3, "unskilled": -3, "clerks": -2}, "ai": [-0.5, -0.4, 0, -0.5], "default": true}
+   ]
+  },
+  {
+   "id": "general_wants_money",
+   "category": "military",
+   "title": "Командующий требует денег",
+   "text": "{commander} пишет главе правительства: армии нужно вдвое больше техники, иначе он не отвечает за фронт. Письмо уже обсуждают в столице. {reporter} просит ответа.",
+   "reporter": "defense",
+   "weight": 0.3,
+   "cooldown_months": 36,
+   "when": [{"war": true}, {"commander": "ambition", "min": 35}],
+   "options": [
+    {"id": "give", "name": "Дать деньги", "text": "Армия получит технику, генерал — уверенность, что на правительство можно давить.", "months": 18, "effects": {"spending.defense": 0.5, "military_power": 0.05}, "commander": {"loyalty": 8, "fame": 3}, "groups": {"security": 3}, "ai": [-0.4, 0.2, 0.8, 0.1]},
+    {"id": "part", "name": "Дать часть и потребовать результатов", "text": "Компромисс: денег меньше, но с условием. Генерал недоволен, но служит.", "months": 12, "effects": {"spending.defense": 0.2, "military_power": 0.02}, "commander": {"loyalty": -3}, "ai": [0, 0.3, 0.3, 0.1], "default": true},
+    {"id": "refuse", "name": "Отказать", "text": "Бюджет не резиновый. Генерал не забудет.", "months": 12, "effects": {"war_morale": -2}, "commander": {"loyalty": -12}, "groups": {"security": -3}, "ai": [0.4, -0.3, -0.4, 0]},
+    {"id": "fire", "name": "Отправить в отставку", "text": "Ультиматумы правительству не ставят. Новый командующий начнёт с чистого листа, армия — в смятении.", "months": 3, "effects": {"war_morale": -4}, "commander": {"fire": true}, "groups": {"security": -4}, "ai": [0.1, 0.1, -0.5, -0.1]}
+   ]
+  },
+  {
+   "id": "popular_general",
+   "category": "military",
+   "title": "Генерал — народный герой",
+   "text": "{commander} — самое популярное имя в стране: о победах командующего поют песни, газеты зовут его в политику, а сам он не спешит отказываться. {reporter} советует подумать, как с этим быть.",
+   "reporter": "chief_of_staff",
+   "weight": 0.4,
+   "cooldown_months": 36,
+   "when": [{"commander": "fame", "min": 58}],
+   "options": [
+    {"id": "award", "name": "Наградить высшим орденом", "text": "Герой станет ещё знаменитее, но будет помнить, кто его наградил.", "months": 12, "commander": {"loyalty": 10, "fame": 5}, "popularity": 2, "groups": {"security": 2}, "ai": [0, 0.3, 0.3, 0.4]},
+    {"id": "retire", "name": "Почётно отправить в отставку", "text": "Ордена, дача, мемуары — и подальше от армии. Многие увидят в этом зависть.", "months": 6, "commander": {"fire": true}, "effects": {"war_morale": -3}, "popularity": -3, "groups": {"security": -4}, "ai": [0, 0.5, -0.3, -0.3]},
+    {"id": "ignore", "name": "Не обращать внимания", "text": "Пусть себе прославляется. Главное — побеждает.", "months": 12, "commander": {"loyalty": -8}, "ai": [0, -0.3, 0.2, 0], "default": true}
+   ]
+  },
+  {
+   "id": "general_criticizes",
+   "category": "military",
+   "image": "coup_rumors",
+   "title": "Командующий критикует правительство",
+   "text": "{commander} в интервью назвал решения правительства «трусливыми» и намекнул, что армия знает, как надо. Слова генерала разлетелись по стране. {reporter} просит реакции.",
+   "reporter": "chief_of_staff",
+   "weight": 0.4,
+   "cooldown_months": 36,
+   "when": [{"commander": "loyalty", "max": 42}, {"commander": "fame", "min": 45}],
+   "options": [
+    {"id": "fire", "name": "Уволить", "text": "Генерал уйдёт, но его сторонники в погонах останутся.", "months": 6, "commander": {"fire": true}, "groups": {"security": -5}, "loyalty": {"army": -3}, "popularity": 1, "ai": [0, 0.4, -0.3, 0.1]},
+    {"id": "reconcile", "name": "Встретиться и договориться", "text": "Больше денег армии и место в совете безопасности — генерал успокоится.", "months": 12, "effects": {"spending.defense": 0.3}, "commander": {"loyalty": 12}, "groups": {"security": 3}, "popularity": -1, "ai": [-0.2, 0.3, 0.3, 0]},
+    {"id": "silence", "name": "Промолчать", "text": "Не раздувать скандал. Генерал решит, что ему всё можно.", "months": 6, "commander": {"loyalty": -6, "fame": 3}, "effects": {"legitimacy": -1}, "ai": [0, -0.4, 0, -0.2], "default": true}
+   ]
+  },
+  {
+   "id": "ally_asks_troops",
+   "category": "military",
+   "title": "{partner} просит войск",
+   "text": "{partner} воюет и просит о помощи: «Без ваших солдат и оружия мы не выстоим». Посол ждёт ответа. {reporter} напоминает: противник запомнит наш выбор.",
+   "reporter": "foreign",
+   "weight": 0.35,
+   "cooldown_months": 36,
+   "when": [{"war": false}, {"partner": {"war": true, "relations_min": 40}}],
+   "options": [
+    {"id": "volunteers", "name": "Отправить добровольцев", "text": "Наши солдаты будут воевать под чужим флагом. Союзник благодарен, противник — в ярости.", "months": 12, "aid": "volunteers", "relations": {"with": "partner", "value": 6}, "groups": {"security": 2}, "ai": [-0.3, -0.3, 0.5, 0.1]},
+    {"id": "arms", "name": "Поставлять оружие", "text": "Наши склады помогут союзнику. Дешевле крови, но тоже не бесплатно.", "months": 12, "aid": "arms", "relations": {"with": "partner", "value": 4}, "ai": [-0.2, 0, 0.4, 0.1]},
+    {"id": "refuse", "name": "Вежливо отказать", "text": "Это не наша война. Союзник обижен.", "months": 12, "relations": {"with": "partner", "value": -8}, "ai": [0.3, 0.4, -0.2, 0], "default": true}
+   ]
+  },
+  {
+   "id": "foreign_volunteers",
+   "category": "military",
+   "title": "Иностранцы хотят воевать за нас",
+   "text": "Из разных стран едут добровольцы: бывшие военные, искатели приключений, идейные. Их тысячи. {reporter} спрашивает, принимать ли.",
+   "reporter": "defense",
+   "weight": 0.3,
+   "cooldown_months": 48,
+   "when": [{"war": true}, {"front": "losing"}],
+   "options": [
+    {"id": "legion", "name": "Создать иностранный легион", "text": "Опытные бойцы закроют дыры на фронте. Кто-то из них окажется не тем, за кого себя выдаёт.", "months": 24, "effects": {"military_power": 0.05, "crime": 0.02}, "relations": {"with": "all", "value": -1}, "ai": [0, 0, 0.6, 0.1]},
+    {"id": "refuse", "name": "Отказаться", "text": "Война — дело своих граждан. Помощь пусть шлют деньгами.", "months": 12, "effects": {"war_morale": 1}, "ai": [0, 0.3, -0.2, 0.1], "default": true}
+   ]
+  },
+  {
+   "id": "war_profiteers",
+   "category": "scandal",
+   "title": "Наживаются на войне",
+   "text": "Расследование показало: поставщики армии продают ей сапоги втрое дороже, а часть денег уходит чиновникам. {reporter} ждёт указаний.",
+   "reporter": "prosecutor",
+   "weight": 0.3,
+   "cooldown_months": 48,
+   "when": [{"war": true}, {"stat": "corruption_index", "min": 30}],
+   "options": [
+    {"id": "purge", "name": "Показательные аресты", "text": "Пару поставщиков и чиновников — под суд. Армия получит больше за те же деньги, бизнес насторожится.", "months": 12, "effects": {"military_power": 0.03, "war_morale": 2, "index.corruption": 2}, "groups": {"industrialists": -4, "security": 2}, "popularity": 2, "ai": [0, 0.3, 0.4, 0.5]},
+    {"id": "audit", "name": "Тихая проверка закупок", "text": "Схемы прикроют без шума. Виновных никто не назовёт.", "months": 12, "effects": {"military_power": 0.01}, "ai": [0.1, 0.3, 0.2, 0], "default": true},
+    {"id": "ignore", "name": "Не мешать — война всё спишет", "text": "Поставщики довольны, солдаты в плохих сапогах — нет.", "months": 12, "effects": {"military_power": -0.04, "war_morale": -2, "index.corruption": -2}, "groups": {"industrialists": 2}, "popularity": -2, "ai": [0.2, -0.3, -0.3, -0.4]}
+   ]
+  },
+  {
+   "id": "soldiers_mothers",
+   "category": "social",
+   "title": "Матери солдат требуют вернуть сыновей",
+   "text": "У министерства обороны стоят сотни женщин с портретами сыновей: «Верните их домой». Телевидение показывает их каждый вечер. {reporter} просит решить, как ответить.",
+   "reporter": "defense",
+   "weight": 0.35,
+   "cooldown_months": 36,
+   "when": [{"war": true}, {"stat": "war_exhaustion", "min": 30}],
+   "options": [
+    {"id": "rotation", "name": "Ротация: сменить тех, кто воюет дольше всех", "text": "Солдаты поедут домой, но на фронте станет меньше опытных.", "months": 12, "effects": {"military_power": -0.04, "war_exhaustion": -0.4, "war_morale": 2}, "moods": {"unskilled": 2, "skilled": 1}, "popularity": 2, "ai": [0, 0.6, -0.4, 0.6]},
+    {"id": "meet", "name": "Принять матерей и пообещать помощь семьям", "text": "Выплаты семьям и разговор по душам. Дорого, но по-человечески.", "months": 12, "cost": 0.15, "moods": {"unskilled": 1}, "popularity": 1, "ai": [-0.1, 0.4, 0, 0.4], "default": true},
+    {"id": "disperse", "name": "Разогнать пикет", "text": "Порядок восстановлен. Видео с полицией и матерями посмотрит вся страна.", "months": 18, "effects": {"index.civil_liberties": -3, "radicalism": 1, "war_exhaustion": 0.3}, "moods": {"unskilled": -3, "skilled": -2, "professionals": -3}, "popularity": -4, "requires": [{"regime": ["hybrid", "authoritarian"]}], "requires_text": "В демократии разгонять мирный пикет матерей нельзя.", "ai": [0, -0.3, 0.3, -0.8]}
+   ]
+  },
+  {
+   "id": "war_bonds",
+   "category": "economy",
+   "title": "Военный заём",
+   "text": "Война съедает бюджет. Министр финансов предлагает выпустить военные облигации для граждан, а кое-кто в правительстве — ввести военный налог. {reporter} просит выбрать.",
+   "reporter": "finance",
+   "weight": 0.3,
+   "cooldown_months": 48,
+   "when": [{"war": true}, {"stat": "budget_balance_pct_gdp", "max": -2}],
+   "options": [
+    {"id": "bonds", "name": "Выпустить военные облигации", "text": "Граждане одолжат государству. Деньги сейчас, проценты — потом.", "months": 24, "cost": -0.4, "effects": {"spread": 0.2}, "moods": {"professionals": 1}, "popularity": 1, "ai": [0.2, 0.3, 0.3, 0.3]},
+    {"id": "tax", "name": "Ввести военный налог", "text": "Платят все, кто зарабатывает. Деньги будут, любви — нет.", "months": 24, "cost": -0.8, "moods": {"professionals": -2, "skilled": -2, "capitalists": -2}, "groups": {"financiers": -3}, "popularity": -2, "ai": [-0.2, 0.2, 0.5, -0.5]},
+    {"id": "borrow", "name": "Занимать как обычно", "text": "Рынок даст денег — под проценты, которые растут с каждым месяцем войны.", "months": 24, "effects": {"spread": 0.5}, "ai": [0.1, -0.1, 0.2, 0.2], "default": true}
+   ]
+  },
+  {
+   "id": "drone_workshops",
+   "category": "technology",
+   "title": "Самодельные дроны",
+   "text": "Волонтёры и инженеры по всей стране собирают дешёвые дроны, и на фронте они творят чудеса. Мастерские просят у государства денег и заказов. {reporter} за.",
+   "reporter": "science",
+   "weight": 0.3,
+   "cooldown_months": 48,
+   "when": [{"war": true}],
+   "options": [
+    {"id": "fund", "name": "Государственный заказ мастерским", "text": "Сотни мастерских станут оборонной отраслью. Армия получит глаза и руки в небе.", "months": 24, "cost": 0.1, "effects": {"military_power": 0.06, "research": 0.03}, "groups": {"industrialists": 1}, "ai": [0.1, 0, 0.8, 0.2]},
+    {"id": "absorb", "name": "Отдать разработку оборонным заводам", "text": "Надёжнее и скучнее: заводы сделают своё через год.", "months": 24, "effects": {"military_power": 0.03}, "ai": [0, 0.2, 0.4, 0], "default": true},
+    {"id": "ignore", "name": "Не вмешиваться", "text": "Волонтёры справятся сами — как смогут.", "months": 12, "effects": {"military_power": 0.01}, "ai": [0.2, 0, -0.1, -0.2]}
+   ]
+  },
+  {
+   "id": "frontline_refugees",
+   "category": "social",
+   "image": "refugees",
+   "title": "Беженцы из прифронтовых районов",
+   "text": "Из городов у линии фронта уезжают сотни тысяч людей. Вокзалы переполнены, в тыловых городах не хватает жилья. {reporter} просит решить, как их принять.",
+   "reporter": "interior",
+   "weight": 0.35,
+   "cooldown_months": 36,
+   "when": [{"war": true}, {"front": "losing"}],
+   "options": [
+    {"id": "housing", "name": "Временное жильё и выплаты", "text": "Модульные городки и пособия. Дорого, но люди не окажутся на улице.", "months": 18, "cost": 0.3, "effects": {"housing_build": 0.05}, "moods": {"unskilled": 2, "pensioners": 1}, "popularity": 2, "ai": [-0.2, 0.7, 0, 0.5]},
+    {"id": "relocate", "name": "Расселить по тыловым регионам", "text": "Каждый регион примет свою долю. Местные ворчат, но место найдётся.", "months": 12, "moods": {"clerks": -1, "skilled": -1}, "ai": [0.1, 0.3, 0, 0], "default": true},
+    {"id": "stay", "name": "Призвать людей не уезжать", "text": "Те, кто останется, будут работать на фронт. Тех, кто погибнет, не вернёшь.", "months": 12, "effects": {"war_morale": 1, "legitimacy": -1}, "moods": {"unskilled": -3, "pensioners": -3}, "popularity": -3, "ai": [0.2, -0.5, 0.2, -0.5]}
+   ]
+  },
+  {
+   "id": "troops_at_border",
+   "category": "international",
+   "image": "border_incident",
+   "title": "{partner} стягивает войска к границе",
+   "text": "Спутники показывают колонны техники у нашей границы: {partner} проводит «учения», но их масштаб тревожит. {reporter} просит решить, как ответить.",
+   "reporter": "defense",
+   "weight": 0.3,
+   "cooldown_months": 48,
+   "when": [{"war": false}, {"partner": {"neighbor": true, "relations_max": -25}}],
+   "options": [
+    {"id": "answer", "name": "Ответить своими учениями", "text": "Покажем, что нас не застать врасплох. Напряжение вырастет у обоих.", "months": 12, "cost": 0.05, "effects": {"war_morale": 3, "military_power": 0.02}, "groups": {"security": 3}, "popularity": 1, "relations": {"with": "partner", "value": -5}, "ai": [-0.1, -0.2, 0.6, 0.3]},
+    {"id": "protest", "name": "Дипломатический протест", "text": "Нота и вызов посла. Без лишнего шума.", "months": 12, "relations": {"with": "partner", "value": -2}, "ai": [0.1, 0.3, 0, 0], "default": true},
+    {"id": "talks", "name": "Предложить переговоры о мерах доверия", "text": "Наблюдатели на учениях друг друга. Кто-то назовёт это слабостью.", "months": 12, "groups": {"security": -2}, "relations": {"with": "partner", "value": 5}, "ai": [0.2, 0.5, -0.2, -0.1]}
+   ]
+  },
+  {
+   "id": "army_reform",
+   "category": "military",
+   "title": "Генштаб предлагает реформу армии",
+   "text": "{commander} принёс план: меньше призывников, больше контрактников, новые штабы и учения. План дорогой, но генералы уверены — армия станет вдвое сильнее. {reporter} просит решения.",
+   "reporter": "defense",
+   "weight": 0.25,
+   "cooldown_months": 72,
+   "when": [{"war": false}, {"commander": "talent", "min": 60}],
+   "options": [
+    {"id": "full", "name": "Принять реформу целиком", "text": "Пять лет перестройки и много денег. Армия выйдет из неё другой.", "months": 60, "effects": {"spending.defense": 0.4, "military_power": 0.1}, "commander": {"loyalty": 6, "fame": 3}, "groups": {"security": 4}, "ai": [-0.4, 0, 1, 0]},
+    {"id": "partial", "name": "Взять главное", "text": "Контрактники в ключевые части, остальное — потом.", "months": 36, "effects": {"spending.defense": 0.15, "military_power": 0.04}, "commander": {"loyalty": 2}, "ai": [0, 0.2, 0.5, 0], "default": true},
+    {"id": "reject", "name": "Отложить", "text": "Сейчас есть дела важнее. Генерал обидится.", "months": 12, "commander": {"loyalty": -6}, "groups": {"security": -2}, "ai": [0.4, 0.1, -0.3, 0]}
+   ]
+  },
+  {
+   "id": "draft_dodgers",
+   "category": "social",
+   "title": "Уклонисты",
+   "text": "Призывники прячутся у родственников, покупают справки и уезжают. В некоторых районах на сборный пункт пришла треть. {reporter} просит решить, что делать.",
+   "reporter": "interior",
+   "weight": 0.3,
+   "cooldown_months": 36,
+   "when": [{"war": true}, {"stat": "war_exhaustion", "min": 15}],
+   "options": [
+    {"id": "raids", "name": "Облавы и уголовные дела", "text": "Призыв выполнят, но страх и злость поселятся в каждой семье.", "months": 12, "effects": {"war_morale": -1, "index.civil_liberties": -3, "military_power": 0.02}, "moods": {"unskilled": -3, "skilled": -2, "professionals": -2}, "groups": {"security": 2, "intelligentsia": -4}, "ai": [0, -0.3, 0.5, -0.4]},
+    {"id": "alternative", "name": "Альтернативная служба", "text": "Кто не хочет воевать — строит укрепления и работает в госпиталях. Армия чуть меньше, общество спокойнее.", "months": 12, "effects": {"military_power": -0.02}, "moods": {"professionals": 2, "skilled": 1}, "groups": {"intelligentsia": 2}, "ai": [0, 0.5, -0.2, 0.3], "default": true},
+    {"id": "bonus", "name": "Подъёмные добровольцам", "text": "Деньги за контракт: пойдут те, кому нужнее. Дорого, но без насилия.", "months": 12, "cost": 0.25, "effects": {"military_power": 0.03}, "moods": {"unskilled": 1}, "ai": [-0.3, 0.3, 0.4, 0.2]}
+   ]
+  },
+  {
+   "id": "veterans_return",
+   "category": "social",
+   "title": "Ветераны возвращаются",
+   "text": "Война позади, но домой возвращаются десятки тысяч людей, которые видели слишком много. Работы нет, нервы на пределе. {reporter} предлагает программу помощи.",
+   "reporter": "labor",
+   "weight": 0.5,
+   "cooldown_months": 36,
+   "when": [{"war": false}, {"stat": "war_exhaustion", "min": 12}],
+   "options": [
+    {"id": "program", "name": "Программа для ветеранов", "text": "Работа, лечение, льготы на жильё. Деньги вернутся спокойствием.", "months": 36, "cost": 0.3, "effects": {"radicalism": -0.5, "crime": -0.02}, "moods": {"unskilled": 2, "skilled": 1}, "groups": {"security": 3}, "popularity": 2, "ai": [-0.2, 0.8, 0.2, 0.6]},
+    {"id": "pensions", "name": "Только военные пенсии", "text": "Скромно, но каждому. Остальное — сами.", "months": 24, "effects": {"spending.social": 0.1}, "groups": {"security": 1}, "ai": [0, 0.3, 0.1, 0.1], "default": true},
+    {"id": "nothing", "name": "Ничего особенного", "text": "Война кончилась — пора жить дальше. Не все смогут.", "months": 24, "effects": {"radicalism": 0.8, "crime": 0.04}, "groups": {"security": -3}, "popularity": -2, "ai": [0.3, -0.5, 0, -0.4]}
+   ]
+  },
+  {
+   "id": "enemy_offensive_warning",
+   "category": "military",
+   "urgent": true,
+   "title": "Противник готовит наступление",
+   "text": "Разведка докладывает: противник стягивает резервы к нашему фронту — наступление начнётся через несколько недель. {reporter} просит решить, как встретить удар.",
+   "reporter": "intelligence",
+   "weight": 0.35,
+   "cooldown_months": 24,
+   "when": [{"war": true}, {"front": "losing"}],
+   "options": [
+    {"id": "dig", "name": "Зарыться в землю", "text": "Окопы, мины, бетон. Удар встретят готовые позиции — дорого и надёжно.", "months": 6, "cost": 0.15, "effects": {"military_power": 0.05, "war_morale": 2}, "ai": [0, 0.4, 0.6, 0.2]},
+    {"id": "preempt", "name": "Ударить первыми", "text": "Сорвать подготовку противника. Рискованно: потери будут в любом случае.", "months": 3, "effects": {"military_power": 0.08, "war_exhaustion": 0.8}, "commander": {"fame": 3}, "ai": [0, -0.2, 0.8, 0.1]},
+    {"id": "wait", "name": "Ждать и смотреть", "text": "Может, разведка ошиблась.", "months": 3, "effects": {"war_morale": -2}, "ai": [0.2, 0, -0.4, 0], "default": true}
+   ]
+  },
+  {
+   "id": "war_hero",
+   "category": "characters",
+   "title": "Народный герой",
+   "text": "Сержант, который в одиночку удержал мост, стал героем всей страны. Его лицо — на плакатах, его историю пересказывают в школах. {reporter} предлагает этим воспользоваться.",
+   "reporter": "chief_of_staff",
+   "weight": 0.3,
+   "cooldown_months": 36,
+   "when": [{"war": true}, {"front": "winning"}],
+   "options": [
+    {"id": "campaign", "name": "Сделать лицом кампании", "text": "Герой поедет по стране, и в армию пойдут добровольцы. Сам он об этом не просил.", "months": 12, "effects": {"war_morale": 4, "military_power": 0.02}, "popularity": 2, "ai": [0, 0.3, 0.4, 0.5]},
+    {"id": "award", "name": "Наградить скромно", "text": "Орден и отпуск домой. Без шума.", "months": 6, "effects": {"war_morale": 2}, "popularity": 1, "ai": [0, 0.3, 0.2, 0.2], "default": true}
    ]
   }
  ]

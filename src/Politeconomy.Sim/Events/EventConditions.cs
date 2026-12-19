@@ -154,6 +154,34 @@ public static class EventConditions
         }
         if (x.War is { } war)
             return Military.WarModel.AtWar(world, c.Id) == war;
+        if (x.Commander is { } quality)
+        {
+            var person = Military.CommanderModel.Of(world, c.Id);
+            var value = person == null ? (double?)null : quality switch
+            {
+                "talent" => person.Talent,
+                "loyalty" => person.Loyalty,
+                "fame" => person.Fame,
+                _ => person.Ambition,
+            };
+            if (!In(value, x))
+                return false;
+            if (m.Explain)
+            {
+                var name = quality switch { "talent" => "талант", "loyalty" => "лояльность", "fame" => "известность", _ => "амбиции" };
+                m.Why.Add($"Командующий {person!.Person.Name}: {name} {Fmt.Number(value!.Value, 0)} ({Bound(x, v => Fmt.Number(v, 0))})");
+            }
+            return true;
+        }
+        if (x.Front is { } front)
+        {
+            var ratio = Military.WarModel.FrontRatio(world, c.Id);
+            if (ratio is not { } r || (front == "winning") != (r >= 1))
+                return false;
+            if (m.Explain)
+                m.Why.Add($"Соотношение сил на войне {Fmt.Number(r, 1)} : 1");
+            return true;
+        }
         if (x.Any is { } any)
         {
             // Первое выполненное условие объясняет событие; остальные не проверяются.

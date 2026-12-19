@@ -148,6 +148,11 @@ public sealed class GameData
 
     static readonly WarCommandBalance DefaultWarCommand = new();
 
+    /// <summary>Коэффициенты «вокруг фронта» (командующий, помощь чужой войне, блокада, учения, базы, приказы ИИ); если раздела нет — значения по умолчанию.</summary>
+    public WarSupportBalance WarSupportBalance => Balance.WarSupport ?? DefaultWarSupport;
+
+    static readonly WarSupportBalance DefaultWarSupport = new();
+
     /// <summary>Коэффициенты мирных договоров; если раздела нет в balance.json — значения по умолчанию.</summary>
     public PeaceBalance PeaceBalance => Balance.Peace ?? DefaultPeace;
 

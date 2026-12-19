@@ -20,13 +20,15 @@ public partial class WarScreen : GlassPanel
     Label _title = null!;
     Label _subtitle = null!;
     VBoxContainer _content = null!;
+    ScrollContainer _scroll = null!;
     string? _shown;
     WarRoomSnapshot? _room;
 
     public event Action? Closed;
     /// <summary>
     /// Решение: order:война:противник:приказ, strike:война:регион, unstrike:война, mobilize:уровень, martial:on|off,
-    /// diplomacy (открыть переговоры о мире), show:регион (показать на карте).
+    /// diplomacy (открыть переговоры о мире), show:регион (показать на карте); reward, candidates, appoint:номер|none
+    /// (командующий), aid:война:получатель:вид, stopaid:война:вид, exercise:страна, base:страна, unbase:страна.
     /// </summary>
     public event Action<string>? Command;
 
@@ -68,6 +70,7 @@ public partial class WarScreen : GlassPanel
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
         };
         column.AddChild(scroll);
+        _scroll = scroll;
         _content = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _content.AddThemeConstantOverride("separation", 8);
         scroll.AddChild(_content);
@@ -79,6 +82,18 @@ public partial class WarScreen : GlassPanel
         _shown = null;
         Refresh(snapshot);
         AnimateIn(new Vector2(Size.X, 0));
+    }
+
+    /// <summary>Прокрутить экран к разделу с заголовком section (для скриншотов). Возвращает false, если раздела нет.</summary>
+    public bool ScrollTo(string section)
+    {
+        foreach (var child in _content.GetChildren())
+            if (child is Label { } label && label.Text == section)
+            {
+                _scroll.ScrollVertical = (int)label.Position.Y;
+                return true;
+            }
+        return false;
     }
 
     public void Refresh(WorldSnapshot snapshot)
@@ -110,6 +125,7 @@ public partial class WarScreen : GlassPanel
                 state.Add(Math.Round(r.Progress / 5));
             }
         }
+        SupportState(ref state, room);
         var signature = $"{snapshot.Date:yyyy-MM}|{state.ToHashCode()}";
         if (signature == _shown)
             return;
@@ -125,13 +141,15 @@ public partial class WarScreen : GlassPanel
         _title.Text = "Война: " + CountryName(room.Country);
         _subtitle.Text = room.AtWar
             ? "Карта слева — в режиме «Войны». Щёлкните регион противника на линии фронта, чтобы направить туда главный удар."
-            : "Сейчас мы ни с кем не воюем. Объявить войну можно в «Дипломатии» у соседа; здесь — армия, мобилизация и приказы на фронте, когда война идёт.";
+            : "Сейчас мы ни с кем не воюем. Здесь — армия и командующий, помощь чужим войнам, учения у границы и базы у союзников; объявить войну можно в «Дипломатии» у соседа.";
 
         RenderArmy(room);
+        RenderCommander(room);
         foreach (var war in room.Wars)
             RenderWar(room, war);
         if (room.AtWar)
             ActionRow("Мир и перемирие", "Счёт войны, условия мира и предложения противника — на вкладке «Войны» в «Дипломатии».", "Открыть", "diplomacy");
+        RenderSupport(room);
     }
 
     void RenderArmy(WarRoomSnapshot room)

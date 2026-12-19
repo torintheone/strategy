@@ -7,7 +7,7 @@ namespace Politeconomy.Sim.Text;
 /// <summary>Тексты событий: подстановки в заголовке и описании и строки «что будет» у каждого варианта — прямо из данных, чтобы текст не расходился с моделью.</summary>
 public static class EventText
 {
-    /// <summary>Подстановки: {country}, {leader}, {reporter}, {subject}, {subject_post}, {partner}, {region}.</summary>
+    /// <summary>Подстановки: {country}, {leader}, {reporter}, {subject}, {subject_post}, {partner}, {region}, {commander}.</summary>
     public static string Fill(World world, Country c, EventRecord e, EventInstance i, string text)
     {
         if (!text.Contains('{'))
@@ -23,7 +23,8 @@ public static class EventText
             .Replace("{subject_post}", Post(i.Subject))
             .Replace("{subject}", Person(i.Subject))
             .Replace("{partner}", i.Partner != null && world.ById(i.Partner) is { } p ? p.Name : "соседняя страна")
-            .Replace("{region}", i.Region != null && world.RegionById(i.Region) is { } r ? r.Name : c.Name);
+            .Replace("{region}", i.Region != null && world.RegionById(i.Region) is { } r ? r.Name : c.Name)
+            .Replace("{commander}", Military.CommanderModel.Of(world, c.Id)?.Person.Name ?? "командующий");
     }
 
     /// <summary>«на 6 месяцев», «на год», «на 2 года», «на 5 лет», «надолго».</summary>
@@ -75,6 +76,13 @@ public static class EventText
             lines.Add("Министр уходит в отставку");
         else if (double.TryParse(o.Subject, System.Globalization.CultureInfo.InvariantCulture, out var shift) && shift != 0)
             lines.Add($"Лояльность министра: {Fmt.Signed(shift, 0)}");
+        if (o.Commander is { Fire: true })
+            lines.Add("Командующий уходит в отставку, армию возглавит другой генерал");
+        else if (o.Commander is { } cmd)
+            lines.Add("Командующий: " + string.Join(", ", new[] { (cmd.Loyalty, "лояльность"), (cmd.Fame, "известность") }
+                .Where(x => x.Item1 != 0).Select(x => $"{x.Item2} {Fmt.Signed(x.Item1, 0)}")));
+        if (o.Aid != null)
+            lines.Add($"Помощь этой стране в её войне: {Military.WarSupport.KindName(o.Aid)} — отношения с её противником хуже");
         if (o.Next is { Count: > 0 })
             lines.Add("У этого решения может быть продолжение");
         if (lines.Count == 0)

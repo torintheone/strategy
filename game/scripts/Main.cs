@@ -103,6 +103,8 @@ public partial class Main : Node
     DateOnly? _shotUntil;
     bool _shotDrain;
     bool _shotWar;
+    /// <summary>Раздел экрана войны, к которому прокрутить перед кадром (часть 10.5).</summary>
+    string? _shotWarSection;
 
     // Дымовой тест для CI: запуск с аргументом «-- --smoke» проходит по всем режимам карты и выходит.
     bool _smoke;
@@ -947,6 +949,7 @@ public partial class Main : Node
                             Politeconomy.Sim.Military.WarCommand.SetStrike(w, "RUS", ukraine.Id, front.Id);
                         Politeconomy.Sim.Laws.LawActions.Propose(w, "RUS", Politeconomy.Sim.Military.WarCommand.MartialLaw, Politeconomy.Sim.Military.WarCommand.Martial);
                     }
+                    SmokeWarSupportSetup(w);
                 });
                 _defeatDialog.Show(new Politeconomy.Sim.Politics.Defeat(_data.Scenario.StartDate, "RUS", "А", "Б", "В"), "Россия");
                 _summaryDialog.Show(new Politeconomy.Sim.Politics.ReignSummary("RUS", _data.Scenario.StartDate, _data.Scenario.StartDate.AddYears(3),
@@ -1021,6 +1024,7 @@ public partial class Main : Node
                     ("портреты", SmokePortraits(snapshot)),
                     ("повестка", SmokeAgenda(snapshot)),
                     ("экран войны", SmokeWar(snapshot)),
+                    ("вокруг фронта", SmokeWarSupport(snapshot)),
                     // Полировка (9.6): месячный шаг посчитан и не завис (в CI без видеокарты и с параллельной отрисовкой предел мягкий).
                     ("скорость", _host.LastMonthMs is > 0 and < 2000),
                     ("ИИ", snapshot.Countries.Values.Count(c => c.Ai is { Decisions.Count: > 0 }) > 50 && rus.Ai == null
@@ -1137,6 +1141,11 @@ public partial class Main : Node
             CloseScreens();
             CloseDialogs();
             OpenWar();
+        }
+        if (_shotWarSection != null && _shotFrames == 32)
+        {
+            _warScreen.ScrollTo(_shotWarSection);
+            _shotWarSection = null;
         }
         if (_shotFrames < 45)
             return;
@@ -1810,6 +1819,33 @@ public partial class Main : Node
                     new Politeconomy.Sim.Military.Systems.WarSystem().Run(w);
                 });
                 _shotWar = true;
+            }),
+            // Вокруг фронта (10.5): командующий — знаменит и нелоялен (опасен), кандидаты на его пост.
+            ("111_war_commander", () =>
+            {
+                _host!.Post(w =>
+                {
+                    if (Politeconomy.Sim.Military.CommanderModel.Of(w, "IND") is { } c)
+                        (c.Person.Popularity, c.Person.Loyalty, c.Ambition, c.Captured) = (82, 28, 75, 4);
+                    Politeconomy.Sim.Military.CommanderModel.Candidates(w, "IND");
+                });
+                _shotWar = true;
+                _shotWarSection = "КОМАНДУЮЩИЙ";
+            }),
+            // Чужая война (Россия против Украины): Индия поставляет оружие; учения у границы, базы у союзников.
+            ("112_war_support", () =>
+            {
+                _host!.Post(w =>
+                {
+                    Politeconomy.Sim.Military.CommanderModel.Appoint(w, "IND", null);
+                    var war = Politeconomy.Sim.Military.WarModel.WarBetween(w, "RUS", "UKR") ?? Politeconomy.Sim.Military.WarModel.Declare(w, "RUS", "UKR");
+                    if (war != null)
+                        Politeconomy.Sim.Military.WarSupport.Start(w, "IND", war.Id, "RUS", Politeconomy.Sim.Military.WarSupport.Arms);
+                    Politeconomy.Sim.Military.WarSupport.StartExercise(w, "IND", "BGD");
+                    new Politeconomy.Sim.Military.Systems.WarSystem().Run(w);
+                });
+                _shotWar = true;
+                _shotWarSection = "ЧУЖИЕ ВОЙНЫ";
             }),
         };
         if (_shotStep > 0)

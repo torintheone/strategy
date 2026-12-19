@@ -4,6 +4,7 @@ using Politeconomy.Sim.Data;
 using Politeconomy.Sim.Economy;
 using Politeconomy.Sim.Engine;
 using Politeconomy.Sim.Government;
+using Politeconomy.Sim.Infrastructure;
 using Politeconomy.Sim.Model;
 using Politeconomy.Sim.Text;
 
@@ -62,15 +63,54 @@ static class Checks
         return 0;
     }
 
-    // Инфраструктура в конце прогона: перегрузка, которая режет выпуск больше чем на 5%, — не больше чем у двадцатой
-    // части стран; среднее состояние — от 55 до 95%.
-    public static int InfrastructureCheck(World world)
+    /// <summary>Доля выпуска страны, которую режет перегрузка инфраструктуры (потери отраслей, взвешенные по выпуску).</summary>
+    static double OutputLoss(World world, string id, CountryInfrastructure c)
+    {
+        var output = world.Economy![id].Output;
+        double total = 0, lost = 0;
+        for (var i = 0; i < output.Length && i < c.Cut.Length; i++)
+        {
+            total += output[i];
+            lost += output[i] * c.Cut[i];
+        }
+        return total > 0 ? lost / total : 0;
+    }
+
+    /// <summary>Перегрузка инфраструктуры на 1 января: какую долю выпуска она режет, по странам.</summary>
+    public static void RecordOverload(World world, Dictionary<string, List<double>> overload)
+    {
+        if (world.Infrastructure is null)
+            return;
+        foreach (var (id, c) in world.Infrastructure.Countries)
+        {
+            if (!overload.TryGetValue(id, out var list))
+                overload[id] = list = [];
+            list.Add(OutputLoss(world, id, c));
+        }
+    }
+
+    // Инфраструктура в конце прогона: перегрузка, которая режет больше OverloadLoss выпуска страны в среднем за последние
+    // OverloadYears лет, — не больше чем у двадцатой части стран; среднее состояние — от 55 до 95%. Доля всего выпуска, а не
+    // самой задетой отрасли (у крошечной отрасли с большим весом вида потеря выходит до cut_max от 2% нехватки), и среднее за
+    // несколько лет, а не один день: нагрузка портов идёт за торговлей и скачет вместе с ценой нефти (D-315).
+    const int OverloadYears = 5;
+    const double OverloadLoss = 0.02;
+
+    public static int InfrastructureCheck(World world, IReadOnlyDictionary<string, List<double>>? overload = null)
     {
         var all = world.Infrastructure!.Countries;
-        var choked = all.Where(kv => kv.Value.Cut.Max() > 0.05).Select(kv => kv.Key).ToList();
+        double Overload(string id, CountryInfrastructure c)
+        {
+            if (overload?.GetValueOrDefault(id) is not { Count: > 0 } years)
+                return OutputLoss(world, id, c);
+            return years.Skip(Math.Max(0, years.Count - OverloadYears)).Average();
+        }
+        var losses = all.ToDictionary(kv => kv.Key, kv => Overload(kv.Key, kv.Value));
+        var choked = losses.Where(kv => kv.Value > OverloadLoss).Select(kv => kv.Key).ToList();
         var condition = world.Countries.Average(c => c.Stat("infrastructure_condition_pct"));
-        Console.WriteLine($"Инфраструктура: перегрузка режет выпуск больше 5% у {choked.Count} стран{(choked.Count > 0 ? " (" + string.Join(", ", choked.Take(10)) + ")" : "")}, " +
-                          $"состояние в среднем {condition:F0}%.");
+        Console.WriteLine($"Инфраструктура: перегрузка режет больше {100 * OverloadLoss:F0}% выпуска (в среднем за {OverloadYears} лет) у {choked.Count} стран{(choked.Count > 0 ? " (" + string.Join(", ", choked.Take(10)) + ")" : "")}, " +
+                          $"состояние в среднем {condition:F0}%; больше всего теряют " +
+                          string.Join(", ", losses.OrderByDescending(kv => kv.Value).Take(5).Select(kv => $"{kv.Key} {100 * kv.Value:F1}%")) + ".");
         if (choked.Count > all.Count / 20 || condition is < 55 or > 95)
         {
             Console.WriteLine("  НАРУШЕНИЕ: инфраструктура ушла слишком далеко от старта");
