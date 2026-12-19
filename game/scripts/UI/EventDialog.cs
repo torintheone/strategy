@@ -66,10 +66,13 @@ public partial class EventDialog : ModalDialog
             Content.AddChild(Card(e, option));
         ClearButtons();
         AddButton("Решить позже", false, () => Visible = false);
-        AddButton("Прослушать", false, () => Narrator?.Say(this, Narration.Event(e), e.Reporter?.Female, force: true));
+        AddButton("Прослушать", false, () => Narrator?.Say(this, Narration.Event(e), e.Reporter?.Female, force: true, role: EventRole(e)));
         Visible = true;
-        Narrator?.Say(this, Narration.Event(e), e.Reporter?.Female);
+        Narrator?.Say(this, Narration.Event(e), e.Reporter?.Female, role: EventRole(e));
     }
+
+    /// <summary>Событие с докладчиком читает голос министра, без него — голос за кадром.</summary>
+    static string EventRole(PendingEventSnapshot e) => e.Reporter != null ? VoiceSpeakers.Minister : VoiceSpeakers.Narrator;
 
     Control Card(PendingEventSnapshot e, EventOptionSnapshot option)
     {

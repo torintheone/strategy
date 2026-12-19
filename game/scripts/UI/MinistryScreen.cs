@@ -180,7 +180,7 @@ public partial class MinistryScreen : GlassPanel
         _listen.Pressed += () =>
         {
             if (_spoken is { } report)
-                Narrator?.Say(this, Narration.Report(report.Post, report.Minister, report.Lines, _data.VoiceBalance), report.Minister?.Female, force: true);
+                Narrator?.Say(this, Narration.Report(report.Post, report.Minister, report.Lines, _data.VoiceBalance), report.Minister?.Female, force: true, role: VoiceSpeakers.Minister);
         };
         reportHead.AddChild(_listen);
         _report = new VBoxContainer();

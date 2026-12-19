@@ -30,6 +30,23 @@ public static partial class DataValidator
             add(file, $"имя голоса «{name}»: одно слово строчными буквами");
         foreach (var system in new[] { "windows", "linux", "macos" }.Where(s => data.Voice.Hints.All(h => h.System != s)))
             add(file, $"нет подсказки для {system}");
+        var builtinIds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var v in data.Voice.BuiltinVoices)
+        {
+            if (string.IsNullOrWhiteSpace(v.Id) || v.Id.Any(c => c is not (>= 'a' and <= 'z')))
+                add(file, $"встроенный голос «{v.Id}»: id — только строчные латинские буквы (это имя папки)");
+            if (!builtinIds.Add(v.Id))
+                add(file, $"встроенный голос {v.Id} повторяется");
+            if (string.IsNullOrWhiteSpace(v.Name) || string.IsNullOrWhiteSpace(v.Model) || string.IsNullOrWhiteSpace(v.License))
+                add(file, $"встроенный голос {v.Id}: нужны имя, модель и лицензия");
+            if (!v.Url.StartsWith("https://github.com/", StringComparison.Ordinal) || !v.Url.EndsWith(v.Model + ".tar.bz2", StringComparison.Ordinal))
+                add(file, $"встроенный голос {v.Id}: url — архив sherpa-onnx на GitHub с моделью {v.Model}");
+            if (v.Roles.Count == 0 || v.Roles.Any(r => !VoiceSpeakers.Roles.Contains(r)))
+                add(file, $"встроенный голос {v.Id}: роли — из {string.Join(", ", VoiceSpeakers.Roles)}");
+        }
+        if (data.Voice.BuiltinVoices.Count > 0)
+            foreach (var role in VoiceSpeakers.Roles.Where(r => data.Voice.BuiltinVoices.All(v => !v.Roles.Contains(r))))
+                add(file, $"роль {role} не читает ни один встроенный голос");
 
         var b = data.VoiceBalance;
         if (!(b.RateMin > 0 && b.RateMin <= b.Rate && b.Rate <= b.RateMax && b.RateMax <= 3))
@@ -38,5 +55,7 @@ public static partial class DataValidator
             add("balance.json", "voice: высота голоса — от 0 до 2");
         if (b.ReportLines < 0)
             add("balance.json", "voice: report_lines не меньше 0");
+        if (b.ChunkLength < 40)
+            add("balance.json", "voice: chunk_length не меньше 40");
     }
 }

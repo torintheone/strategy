@@ -17,3 +17,6 @@ tools/.cache/
 tools/node_modules/
 __pycache__/
 *.tmp
+
+# Встроенные голоса Piper (tools/fetch_voices.py)
+/voices/

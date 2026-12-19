@@ -1,5 +1,5 @@
 {
-  "_comment": "Озвучка (MODEL.md, «Озвучка»). lines — фразы, которые можно записать заранее: id (запись кладётся в game/audio/voice/<id>.ogg), text, speaker — кто говорит (narrator — голос за кадром, anchor — ведущий новостей), place — где в игре звучит. Пока записи нет, фразу читает голос системы. female_names и male_names — части названий голосов системы, по которым узнаётся женский или мужской голос (регистр не важен). hints — подсказка для настроек, если русского голоса нет: system — windows, linux или macos.",
+  "_comment": "Озвучка (MODEL.md, «Озвучка»). lines — фразы, которые можно записать заранее: id (запись кладётся в game/audio/voice/<id>.ogg), text, speaker — кто говорит (narrator — голос за кадром, anchor — ведущий новостей), place — где в игре звучит. Пока записи нет, фразу читает голос системы. female_names и male_names — части названий голосов системы, по которым узнаётся женский или мужской голос (регистр не важен). hints — подсказка для настроек, если русского голоса нет: system — windows, linux или macos. builtin — встроенные нейросетевые голоса Piper (этап 10.3): id — папка voices/<id> рядом с data, name — имя в настройках, model — файл модели без .onnx, female — пол, roles — кого читает (narrator, anchor, minister), license — лицензия, url — архив sherpa-onnx, из которого модель берёт tools/fetch_voices.py. Лицензии голосов — D-297 и LICENSES-ASSETS.md.",
   "lines": [
     { "id": "welcome", "text": "Добро пожаловать. Выберите страну, которой будете править.", "speaker": "narrator", "place": "Новая партия: меню закрылось, карта мира" },
     { "id": "take_power", "text": "Вы у власти. Страна ждёт ваших решений.", "speaker": "narrator", "place": "Кнопка «Играть за эту страну»" },
@@ -20,5 +20,10 @@
     { "system": "windows", "text": "В Windows нет русского голоса. Откройте «Параметры» → «Время и язык» → «Речь» → «Добавить голоса», выберите «Русский» и перезапустите игру. Голос работает без интернета." },
     { "system": "linux", "text": "Русский голос не найден. Установите speech-dispatcher и русский голос RHVoice (пакеты speech-dispatcher и rhvoice-russian) и перезапустите игру." },
     { "system": "macos", "text": "Русский голос не найден. Откройте «Системные настройки» → «Универсальный доступ» → «Устный контент» → «Системный голос» → «Управление голосами», добавьте русский голос (например, Milena) и перезапустите игру." }
+  ],
+  "builtin": [
+    { "id": "dmitri", "name": "Дмитрий (встроенный)", "model": "ru_RU-dmitri-medium", "female": false, "roles": ["narrator", "anchor"], "license": "записи — CC0 1.0 (NabuCasa voice-datasets), модель Piper — MIT", "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ru_RU-dmitri-medium.tar.bz2" },
+    { "id": "denis", "name": "Денис (встроенный)", "model": "ru_RU-denis-medium", "female": false, "roles": ["minister"], "license": "записи — CC0 1.0 (NabuCasa voice-datasets), модель Piper — MIT", "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ru_RU-denis-medium.tar.bz2" },
+    { "id": "irina", "name": "Ирина (встроенный)", "model": "ru_RU-irina-medium", "female": true, "roles": ["anchor", "minister"], "license": "записи — RHVoice, лицензия не указана (выбор пользователя, D-297), модель Piper — MIT", "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ru_RU-irina-medium.tar.bz2" }
   ]
 }
