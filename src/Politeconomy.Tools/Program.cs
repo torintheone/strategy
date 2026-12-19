@@ -161,6 +161,8 @@ int Run(string mode)
     var startRegimes = world.Countries.ToDictionary(c => c.Id, c => (c.System, c.Regime));
     // Протесты по месяцам: сколько стран-месяцев с массовыми протестами и с восстаниями.
     var unrest = (Months: 0, Any: 0, Mass: 0, Uprising: 0);
+    // Перегрузка инфраструктуры по годам (1 января) — проверка смотрит на последние годы, а не на один день.
+    var overload = new Dictionary<string, List<double>>(StringComparer.Ordinal);
     var end = world.Date.AddYears(years);
     timer.Restart();
     var days = 0;
@@ -172,7 +174,10 @@ int Run(string mode)
         worstDayMs = Math.Max(worstDayMs, timer.Elapsed.TotalMilliseconds - t);
         days++;
         if (world.Date is { Month: 1, Day: 1 })
+        {
             Record();
+            RecordOverload(world, overload);
+        }
         if (world.Date.Day == 1)
             foreach (var country in world.Countries)
             {
@@ -205,7 +210,7 @@ int Run(string mode)
     failures += PowerCheck(world, startRegimes, randomLaws);
     failures += LivingCheck(world);
     failures += EnergyCheck(world);
-    failures += InfrastructureCheck(world);
+    failures += InfrastructureCheck(world, overload);
     failures += ScienceCheck(world);
     failures += CollapseCheck(world);
     failures += AiCheck(world, years);
