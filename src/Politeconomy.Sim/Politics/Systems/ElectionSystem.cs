@@ -4,7 +4,7 @@ using Politeconomy.Sim.Model;
 namespace Politeconomy.Sim.Politics.Systems;
 
 /// <summary>
-/// 1-го числа: если подошла дата — выборы президента, затем парламента, и конец кампании; переговоры о коалиции,
+/// 1-го числа: если подошла дата — выборы президента (на войне при военном положении они переносятся), затем парламента, и конец кампании; переговоры о коалиции,
 /// у которых вышел срок; обещания партнёрам по коалиции. MODEL.md, «Выборы».
 /// </summary>
 public sealed class ElectionSystem : ISimSystem
@@ -25,6 +25,7 @@ public sealed class ElectionSystem : ISimSystem
                 CoalitionTalksModel.Expire(world, country);
             if (p.Promises.Count > 0)
                 CoalitionTalksModel.CheckPromises(world, country);
+            Military.WarCommand.PostponeElections(world, country.Id, p);
             if (p.NextPresident is { } president && world.Date >= president)
                 Elections.HoldPresident(world, country);
             if (p.NextElection is { } election && world.Date >= election && world.Government![country.Id].Parliament.Exists)

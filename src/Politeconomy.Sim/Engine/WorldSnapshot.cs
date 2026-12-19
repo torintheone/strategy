@@ -39,6 +39,8 @@ public sealed class WorldSnapshot
     public NewsSnapshot News { get; init; } = NewsSnapshot.Empty;
     /// <summary>Войны, перемирия и законченные войны (последние) — для карты и экрана дипломатии.</summary>
     public WarsSnapshot Wars { get; init; } = WarsSnapshot.Empty;
+    /// <summary>Экран «Война» страны игрока: армия, мобилизация, военное положение, приказы на фронтах; null — игрок не выбрал страну.</summary>
+    public WarRoomSnapshot? WarRoom { get; init; }
     /// <summary>Доля мира (по ВВП по ППС), которая освоила каждую технологию.</summary>
     public IReadOnlyDictionary<string, double> Adoption { get; init; } = new Dictionary<string, double>();
     /// <summary>Валюта каждой страны: код, режим курса, якорь и сколько стран ею пользуются.</summary>
@@ -136,6 +138,7 @@ public sealed class WorldSnapshot
             Adoption = world.Science?.Adoption.ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal) ?? new Dictionary<string, double>(),
             Diplomacy = world.PlayerCountry is { } me && world.Diplomacy != null && world.ById(me) != null ? DiplomacySnapshot.Capture(world, me) : null,
             Wars = WarsSnapshot.Capture(world),
+            WarRoom = WarRoomSnapshot.Capture(world),
             Events = EventsSnapshot.Capture(world),
             News = NewsSnapshot.Capture(world),
             Journal = world.Journal.Count <= JournalShown ? world.Journal.ToList() : world.Journal.GetRange(world.Journal.Count - JournalShown, JournalShown),

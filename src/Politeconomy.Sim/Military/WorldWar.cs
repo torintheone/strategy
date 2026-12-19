@@ -46,6 +46,10 @@ public sealed class Army
     public Dictionary<string, double> Effects { get; set; } = new(StringComparer.Ordinal);
     public double[] Mood { get; set; } = [];
     public double Output { get; set; } = 1;
+    /// <summary>Мобилизация по решению правительства: 0 — нет, 1 — частичная, 2 — всеобщая; null — как без приказа (на войне частичная, в мире нет).</summary>
+    public int? Mobilization { get; set; }
+    /// <summary>Сколько мужчин уехало за границу от мобилизации (за всё время).</summary>
+    public double Fled { get; set; }
 }
 
 /// <summary>
@@ -66,6 +70,10 @@ public sealed class War
     public List<WarNews> News { get; set; } = [];
     public string? Offer { get; set; }
     public DateOnly? OfferDate { get; set; }
+    /// <summary>Приказы на направлениях: «страна:противник» → attack, defend или withdraw (нет приказа — наступать).</summary>
+    public SortedDictionary<string, string> Orders { get; set; } = new(StringComparer.Ordinal);
+    /// <summary>Главный удар: страна → регион противника, куда она стягивает силы.</summary>
+    public SortedDictionary<string, string> Strike { get; set; } = new(StringComparer.Ordinal);
 
     public string Attacker => Attackers[0];
     public string Defender => Defenders[0];

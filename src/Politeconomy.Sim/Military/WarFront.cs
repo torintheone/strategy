@@ -21,8 +21,10 @@ public static class WarFront
         var map = w.Map;
         var strength = new[] { 0.0, WarModel.SideStrength(world, war, 1), WarModel.SideStrength(world, war, 2) };
 
-        // Кто на что может наступать: регион стороны s, у которого есть сосед стороны 3 − s.
+        // Кто на что может наступать: регион стороны s, у которого есть сосед стороны 3 − s; from — откуда наступают
+        // (страна соседнего региона, первая по коду): по ней оборона выбирает приказ своего направления.
         var targets = new[] { new Dictionary<string, bool>(), new Dictionary<string, bool>(), new Dictionary<string, bool>() };
+        var from = new[] { new Dictionary<string, string>(), new Dictionary<string, string>(), new Dictionary<string, string>() };
         foreach (var r in world.Regions)
         {
             var s = war.Side(r.Controller);
@@ -30,10 +32,13 @@ public static class WarFront
                 continue;
             foreach (var (n, land) in map.Neighbors(r.Id))
             {
-                if (war.Side(world.RegionById(n)?.Controller) != 3 - s)
+                var by = world.RegionById(n)?.Controller;
+                if (war.Side(by) != 3 - s)
                     continue;
                 var attackers = targets[3 - s];
                 attackers[r.Id] = attackers.GetValueOrDefault(r.Id) || land;
+                if (!from[3 - s].TryGetValue(r.Id, out var was) || string.CompareOrdinal(by, was) < 0)
+                    from[3 - s][r.Id] = by!;
             }
         }
         var front = new HashSet<string>(targets[1].Keys.Concat(targets[2].Keys), StringComparer.Ordinal);
@@ -48,16 +53,22 @@ public static class WarFront
             var defenders = 3 - t;
             if (targets[t].Count == 0 || strength[t] <= 0)
                 continue;
-            // Наступающие сосредоточивают силы на цели войны (нападающие — на спорных регионах), обороняющиеся — поровну.
+            // Наступающие сосредоточивают силы на цели войны (нападающие — на спорных регионах) и на главном ударе;
+            // на направлениях, где приказано держать оборону или отходить, не наступают. Обороняющиеся — поровну.
             var goal = t == 1 ? war.Goal.ToHashSet(StringComparer.Ordinal) : [];
-            double Weight(string region) => goal.Contains(region) ? b.Focus : 1;
-            var weights = targets[t].Keys.Sum(Weight);
+            var strike = WarCommand.StrikeOf(war, t);
+            var c = world.Data.WarCommandBalance;
+            bool Attacks(string region) => WarCommand.Stance(war, t, world.RegionById(region)!.Controller) == WarCommand.Attack;
+            double Weight(string region) => (goal.Contains(region) ? b.Focus : 1) * (region == strike ? c.Strike : 1);
+            var weights = targets[t].Keys.Where(Attacks).Sum(Weight);
             var defense = strength[defenders] / targets[t].Count;
             foreach (var (region, land) in targets[t].OrderBy(kv => kv.Key, StringComparer.Ordinal))
             {
                 var r = world.RegionById(region)!;
-                var attack = strength[t] * Weight(region) / weights;
-                var ratio = Math.Min(4, attack * (land ? 1 : b.SeaPenalty) / Math.Max(1e-9, defense * Defense(world, r, defenders, war)));
+                var attacks = Attacks(region);
+                var hold = WarCommand.DefenseFactor(world.Data, WarCommand.Stance(war, defenders, from[t][region]));
+                var attack = attacks ? strength[t] * Weight(region) / weights : 0;
+                var ratio = Math.Min(4, attack * (land ? 1 : b.SeaPenalty) / Math.Max(1e-9, defense * Defense(world, r, defenders, war) * hold));
                 if (ratio > 1)
                     advancing[t] = true;
                 var progress = war.Front.GetValueOrDefault(region);
@@ -79,7 +90,7 @@ public static class WarFront
         foreach (var (region, by) in captured)
             Capture(world, war, region, by);
 
-        Losses(world, war, strength, front, advancing);
+        Losses(world, war, strength, front, advancing, targets);
         Finish(world, war);
     }
 
@@ -121,14 +132,15 @@ public static class WarFront
     }
 
     /// <summary>Потери: солдаты и оснащение воюющих, мирные жители и разрушения в регионах фронта, усталость.</summary>
-    static void Losses(World world, War war, double[] strength, HashSet<string> front, bool[] advancing)
+    static void Losses(World world, War war, double[] strength, HashSet<string> front, bool[] advancing, Dictionary<string, bool>[] targets)
     {
         var w = world.War!;
         var b = world.Data.WarBalance;
         for (var s = 1; s <= 2; s++)
         {
             var members = s == 1 ? war.Attackers : war.Defenders;
-            var intensity = Math.Clamp(Math.Sqrt(strength[3 - s] / Math.Max(1e-9, strength[s])), 0.5, 2) * (advancing[s] ? b.Assault : 1);
+            var (lossFactor, tiredFactor) = Orders(world, war, s, targets[s]);
+            var intensity = Math.Clamp(Math.Sqrt(strength[3 - s] / Math.Max(1e-9, strength[s])), 0.5, 2) * (advancing[s] ? b.Assault : 1) * lossFactor;
             if (front.Count == 0)
                 intensity = 0;
             foreach (var c in members)
@@ -146,7 +158,8 @@ public static class WarFront
                 WarModel.Kill(world, c, dead, 0);
                 var population = Math.Max(1, world.Economy![c].Population);
                 var occupied = OccupiedShare(world, c);
-                a.Exhaustion = Math.Clamp(a.Exhaustion + (war.IsMain(c) ? b.Exhaustion : b.Exhaustion * b.AllyBurden)
+                var tired = tiredFactor * (WarCommand.IsMartial(world, c) ? world.Data.WarCommandBalance.MartialExhaustion : 1);
+                a.Exhaustion = Math.Clamp(a.Exhaustion + (war.IsMain(c) ? b.Exhaustion : b.Exhaustion * b.AllyBurden) * tired
                                           + b.ExhaustionCasualties * dead / population * 1e4 + b.ExhaustionOccupied * occupied / 12, 0, 100);
             }
         }
@@ -157,6 +170,25 @@ public static class WarFront
             if (w.Armies.TryGetValue(r.Owner, out var owner))
                 owner.Damage = Math.Min(0.5, owner.Damage + b.Damage * w.Map.Share(region, r.Owner));
         }
+    }
+
+    /// <summary>
+    /// Множители потерь и прироста усталости стороны от приказов: среднее по регионам противника на фронте (у каждого —
+    /// множитель приказа его направления); главный удар — потери × StrikeLosses. Без приказов — 1 и 1.
+    /// </summary>
+    public static (double Losses, double Exhaustion) Orders(World world, War war, int side, Dictionary<string, bool> targets)
+    {
+        if (targets.Count == 0 || (war.Orders.Count == 0 && war.Strike.Count == 0))
+            return (1, 1);
+        var (losses, tired) = (0.0, 0.0);
+        foreach (var region in targets.Keys)
+        {
+            var stance = WarCommand.Stance(war, side, world.RegionById(region)!.Controller);
+            losses += WarCommand.LossFactor(world.Data, stance);
+            tired += WarCommand.ExhaustionFactor(world.Data, stance);
+        }
+        var strike = WarCommand.StrikeOf(war, side) is { } r && targets.ContainsKey(r) ? world.Data.WarCommandBalance.StrikeLosses : 1;
+        return (losses / targets.Count * strike, tired / targets.Count);
     }
 
     /// <summary>Доля населения страны (по данным), чьи регионы контролирует кто-то другой.</summary>

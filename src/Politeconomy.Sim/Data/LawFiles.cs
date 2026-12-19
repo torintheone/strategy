@@ -14,7 +14,8 @@ public sealed record EffectRecord(string Name, string Unit, string Description);
 
 /// <summary>
 /// Закон: группа, ведомство, которое его готовит (Post), сроки подготовки и перехода, нужно ли конституционное
-/// большинство, варианты и правило выбора варианта на старте.
+/// большинство, варианты и правило выбора варианта на старте. Wartime — закон военного времени: другой вариант, чем на
+/// старте, можно ввести только на войне, а с концом войны закон сам возвращается к варианту на старте.
 /// </summary>
 public sealed record LawRecord(
     string Id,
@@ -26,7 +27,8 @@ public sealed record LawRecord(
     int TransitionMonths,
     bool Constitutional,
     IReadOnlyList<LawVariantRecord> Variants,
-    LawStartRecord Start)
+    LawStartRecord Start,
+    bool Wartime = false)
 {
     public LawVariantRecord Variant(string id) =>
         Variants.FirstOrDefault(v => v.Id == id) ?? throw new KeyNotFoundException($"У закона {Id} нет варианта {id}");

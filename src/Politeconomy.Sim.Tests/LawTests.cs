@@ -183,7 +183,7 @@ public class LawTests
     public void EightyLawsCoverAllElevenGroups()
     {
         var laws = TestData.Game.Laws;
-        Assert.Equal(80, laws.Laws.Count);
+        Assert.Equal(81, laws.Laws.Count);
         Assert.Equal(11, laws.Groups.Count);
         foreach (var g in laws.Groups)
             Assert.True(laws.Laws.Count(l => l.Group == g.Id) >= 5, $"в группе «{g.Name}» меньше пяти законов");

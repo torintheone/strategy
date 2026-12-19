@@ -17,6 +17,7 @@ public sealed class WarSystem : ISimSystem
         foreach (var war in world.War!.Wars.ToList())
             WarFront.Month(world, war);
         PeaceModel.Month(world);
+        WarCommand.Month(world);
         WarModel.Apply(world);
         WarModel.Publish(world);
     }
