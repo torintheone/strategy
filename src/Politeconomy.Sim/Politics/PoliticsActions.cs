@@ -15,6 +15,8 @@ public static class PoliticsActions
         world.PlayerCountry = countryId;
         world.Defeat = null;
         world.Reign = new Reign { Country = countryId, Since = world.Date, Start = Stats(world, countryId) };
+        if (world.Intelligence != null)
+            Intelligence.IntelligenceModel.Publish(world);
     }
 
     static Dictionary<string, double> Stats(World world, string countryId)

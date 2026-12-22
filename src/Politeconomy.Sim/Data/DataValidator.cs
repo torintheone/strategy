@@ -98,6 +98,7 @@ public static partial class DataValidator
         ["brain_drain_pct"] = (0, 100),
         ["relations_player"] = (-100, 100),
         ["trade_share_player"] = (0, 100),
+        ["spy_network"] = (0, 100),
         ["approval_pct"] = (0, 100),
         ["ruling_poll_pct"] = (0, 100),
     };
@@ -320,6 +321,7 @@ public static partial class DataValidator
         ValidateScience(data, Add);
         ValidateDiplomacy(data, Add);
         ValidateMilitary(data, Add);
+        ValidateIntelligence(data, Add);
         ValidateEvents(data, Add);
         ValidateNews(data, Add);
         ValidateMenu(data, Add);

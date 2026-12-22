@@ -103,7 +103,7 @@ public sealed record BalanceFile(TimeBalance Time, EconomyBalance? Economy = nul
     BroadcastBalance? Broadcast = null, NewspaperBalance? Newspaper = null, ReportsBalance? Reports = null,
     VoiceBalance? Voice = null, MapEffectsBalance? MapEffects = null,
     MusicBalance? Music = null, AgendaBalance? Agenda = null, WarCommandBalance? WarCommand = null,
-    WarSupportBalance? WarSupport = null);
+    WarSupportBalance? WarSupport = null, IntelligenceBalance? Intelligence = null);
 
 public sealed record TimeBalance(IReadOnlyList<double> DaysPerSecond);
 

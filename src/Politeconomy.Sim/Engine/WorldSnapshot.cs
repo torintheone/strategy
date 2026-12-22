@@ -41,6 +41,8 @@ public sealed class WorldSnapshot
     public WarsSnapshot Wars { get; init; } = WarsSnapshot.Empty;
     /// <summary>Экран «Война» страны игрока: армия, мобилизация, военное положение, приказы на фронтах; null — игрок не выбрал страну.</summary>
     public WarRoomSnapshot? WarRoom { get; init; }
+    /// <summary>Экран «Разведка» страны игрока: служба, сети, досье, проверки министров; null — игрок не выбрал страну.</summary>
+    public IntelligenceSnapshot? Intelligence { get; init; }
     /// <summary>Доля мира (по ВВП по ППС), которая освоила каждую технологию.</summary>
     public IReadOnlyDictionary<string, double> Adoption { get; init; } = new Dictionary<string, double>();
     /// <summary>Валюта каждой страны: код, режим курса, якорь и сколько стран ею пользуются.</summary>
@@ -139,6 +141,7 @@ public sealed class WorldSnapshot
             Diplomacy = world.PlayerCountry is { } me && world.Diplomacy != null && world.ById(me) != null ? DiplomacySnapshot.Capture(world, me) : null,
             Wars = WarsSnapshot.Capture(world),
             WarRoom = WarRoomSnapshot.Capture(world),
+            Intelligence = IntelligenceSnapshot.Capture(world),
             Events = EventsSnapshot.Capture(world),
             News = NewsSnapshot.Capture(world),
             Journal = world.Journal.Count <= JournalShown ? world.Journal.ToList() : world.Journal.GetRange(world.Journal.Count - JournalShown, JournalShown),

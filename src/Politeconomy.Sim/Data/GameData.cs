@@ -153,6 +153,11 @@ public sealed class GameData
 
     static readonly WarSupportBalance DefaultWarSupport = new();
 
+    /// <summary>Коэффициенты разведки; если раздела нет в balance.json — значения по умолчанию.</summary>
+    public IntelligenceBalance IntelligenceBalance => Balance.Intelligence ?? DefaultIntelligence;
+
+    static readonly IntelligenceBalance DefaultIntelligence = new();
+
     /// <summary>Коэффициенты мирных договоров; если раздела нет в balance.json — значения по умолчанию.</summary>
     public PeaceBalance PeaceBalance => Balance.Peace ?? DefaultPeace;
 

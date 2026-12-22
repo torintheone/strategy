@@ -164,6 +164,9 @@ public sealed class World
     /// <summary>Повестка страны игрока: задачи от министров и партии, подсказки министров. Создаёт <see cref="Agenda.AgendaModel.Setup"/>.</summary>
     public Agenda.WorldAgenda? Agenda { get; set; }
 
+    /// <summary>Разведка стран: службы, агентурные сети, контрразведка, досье. Создаёт <see cref="Intelligence.IntelligenceModel.Setup"/>.</summary>
+    public Intelligence.WorldIntelligence? Intelligence { get; set; }
+
     public Scenarios.ScenarioGoal? Goal { get; set; }
 
     /// <summary>История показателей по годам (для графиков); создаётся <see cref="History.HistoryModel.Setup"/>.</summary>

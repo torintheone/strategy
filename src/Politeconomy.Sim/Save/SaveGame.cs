@@ -62,7 +62,8 @@ public static class SaveGame
         world.Events,
         world.News,
         world.Goal,
-        world.Agenda);
+        world.Agenda,
+        world.Intelligence);
 
     public static void Write(World world, Stream output)
     {
@@ -177,6 +178,7 @@ public static class SaveGame
             News = state.News,
             Goal = state.Goal,
             Agenda = state.Agenda,
+            Intelligence = state.Intelligence,
         };
     }
 
@@ -222,7 +224,8 @@ public sealed record SaveState(
     Events.WorldEvents? Events = null,
     News.WorldNews? News = null,
     Scenarios.ScenarioGoal? Goal = null,
-    Agenda.WorldAgenda? Agenda = null);
+    Agenda.WorldAgenda? Agenda = null,
+    Intelligence.WorldIntelligence? Intelligence = null);
 
 /// <summary>Регион, который контролирует не владелец или который сменил владельца по мирному договору (Owner).</summary>
 public sealed record RegionState(string Id, string Controller, string? Owner = null);
