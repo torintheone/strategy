@@ -163,6 +163,8 @@
     "war_end": { "topic": "war", "weight": 90 },
     "war_hq": { "topic": "war", "weight": 12 },
     "war_support": { "topic": "war", "weight": 25 },
+    "spy_caught": { "topic": "politics", "weight": 25 },
+    "spy_exposed": { "topic": "diplomacy", "weight": 45, "tone": "bad" },
     "peace_treaty": { "topic": "war", "weight": 85, "tone": "good" }
   },
   "events": {

@@ -117,7 +117,7 @@ public static class LawModel
 
     /// <summary>
     /// Поправка к модели по ключу эффекта: от законов, давления групп интересов, протестов и репрессий, человеческого
-    /// капитала, здоровья и старения, программ ведомств, жилья, преступности, коррупции и загрязнения, энергетики, строек и водопровода, технологий, договоров с другими странами, войны, решений по событиям (0, если поправок нет).
+    /// капитала, здоровья и старения, программ ведомств, жилья, преступности, коррупции и загрязнения, энергетики, строек и водопровода, технологий, договоров с другими странами, войны, бюджета разведки, решений по событиям (0, если поправок нет).
     /// </summary>
     public static double Effect(World world, string country, string key) =>
         (world.Laws?.Countries.GetValueOrDefault(country)?.Effect(key) ?? 0)
@@ -133,6 +133,7 @@ public static class LawModel
         + (world.Science?.Countries.GetValueOrDefault(country)?.Effects.GetValueOrDefault(key) ?? 0)
         + (world.Diplomacy?.Countries.GetValueOrDefault(country)?.Effects.GetValueOrDefault(key) ?? 0)
         + (world.War?.Armies.GetValueOrDefault(country)?.Effects.GetValueOrDefault(key) ?? 0)
+        + (world.Intelligence?.Countries.GetValueOrDefault(country)?.Effects.GetValueOrDefault(key) ?? 0)
         + (world.Events?.Countries.GetValueOrDefault(country)?.Effects.GetValueOrDefault(key) ?? 0);
 
     /// <summary>

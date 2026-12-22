@@ -23,7 +23,7 @@ public partial class CountryPanel : GlassPanel
             "death_rate", "net_migration_rate", "age_0_14_pct", "age_65_plus_pct", "urban_pct", "labor_force", "gini"]),
         ("Классы", ["standard_of_living", "satisfaction", "radicalism"]),
         ("Условия жизни", ["housing_m2_per_person", "housing_price_index", "housing_shortage_pct", "crime_index", "pollution_index"]),
-        ("Дипломатия", ["relations_player", "trade_share_player", "power_index", "power_rank", "sanctions_against"]),
+        ("Дипломатия", ["relations_player", "trade_share_player", "power_index", "power_rank", "sanctions_against", "spy_network"]),
         ("Армия", ["military_strength", "soldiers", "military_pct_gdp", "war_exhaustion"]),
         ("Энергетика", ["electricity_kwh_per_capita", "electricity_access_pct", "power_shortage_pct", "electricity_price_index",
             "low_carbon_power_pct", "power_imports_pct", "energy_import_dependence_pct"]),
@@ -43,6 +43,7 @@ public partial class CountryPanel : GlassPanel
     GridContainer _facts = null!;
     Button _play = null!;
     Label _playing = null!;
+    Button _intelligence = null!;
     Label _regionsHeader = null!;
     VBoxContainer _regionList = null!;
     readonly Dictionary<string, (Control Row, Label Value)> _rows = new();
@@ -60,6 +61,7 @@ public partial class CountryPanel : GlassPanel
     public event Action<string>? RegionChosen;
     public event Action<string>? GovernmentRequested;
     public event Action<string>? PoliticsRequested;
+    public event Action<string>? IntelligenceRequested;
 
     public string? CountryId => _countryId;
 
@@ -154,6 +156,13 @@ public partial class CountryPanel : GlassPanel
                 PoliticsRequested?.Invoke(_countryId);
         };
         buttons.AddChild(politicsButton);
+        _intelligence = new Button { Text = "Разведка: сеть и досье", FocusMode = FocusModeEnum.None };
+        _intelligence.Pressed += () =>
+        {
+            if (_countryId != null)
+                IntelligenceRequested?.Invoke(_countryId);
+        };
+        column.AddChild(_intelligence);
 
         var scroll = _scroll = new ScrollContainer
         {
@@ -350,6 +359,7 @@ public partial class CountryPanel : GlassPanel
         var isPlayer = snapshot.PlayerCountry == _countryId;
         _play.Visible = !isPlayer;
         _playing.Visible = isPlayer;
+        _intelligence.Visible = !isPlayer && snapshot.Intelligence != null;
 
         var region = _regionId is null ? null : _regions.GetValueOrDefault(_regionId);
         _regionBox.GetParent<Control>().Visible = region != null;

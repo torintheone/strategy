@@ -42,6 +42,7 @@ public static class GameSetup
         Military.WarModel.Setup(world);
         Diplomacy.DiplomacyModel.Setup(world);
         Ai.AiModel.Setup(world);
+        Intelligence.IntelligenceModel.Setup(world);
         Events.EventModel.Setup(world);
         News.NewsModel.Setup(world);
         Agenda.AgendaModel.Setup(world);
@@ -54,7 +55,7 @@ public static class GameSetup
 
     /// <summary>Все системы модели: законы, экономика, демография, классы, правительство, политика (порядок внутри месяца — по фазам).</summary>
     public static IReadOnlyList<ISimSystem> Systems() =>
-        [.. LawModel.Systems(), .. EconomyModel.Systems(), .. Energy.EnergyModel.Systems(), .. Infrastructure.InfrastructureModel.Systems(), .. Science.ScienceModel.Systems(), .. Diplomacy.DiplomacyModel.Systems(), .. Military.WarModel.Systems(), new Budget.Systems.BudgetCycleSystem(), .. DemographyModel.Systems(),
+        [.. LawModel.Systems(), .. EconomyModel.Systems(), .. Energy.EnergyModel.Systems(), .. Infrastructure.InfrastructureModel.Systems(), .. Science.ScienceModel.Systems(), .. Diplomacy.DiplomacyModel.Systems(), .. Military.WarModel.Systems(), .. Intelligence.IntelligenceModel.Systems(), new Budget.Systems.BudgetCycleSystem(), .. DemographyModel.Systems(),
             .. Education.EducationModel.Systems(), .. Health.HealthModel.Systems(), .. Living.LivingModel.Systems(),
             .. SocietyModel.Systems(), .. GovernmentModel.Systems(), .. Politics.PoliticsModel.Systems(),
             .. Ai.AiModel.Systems(), .. History.HistoryModel.Systems(), .. News.NewsModel.Systems(), .. Events.EventModel.Systems(),
@@ -68,6 +69,7 @@ public static class GameSetup
         Diplomacy.DiplomacyModel.Ensure(world);
         Military.WarModel.Ensure(world);
         Ai.AiModel.Ensure(world);
+        Intelligence.IntelligenceModel.Ensure(world);
         Events.EventModel.Ensure(world);
         News.NewsModel.Ensure(world);
         Agenda.AgendaModel.Ensure(world);

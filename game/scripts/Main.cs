@@ -105,6 +105,9 @@ public partial class Main : Node
     bool _shotWar;
     /// <summary>Раздел экрана войны, к которому прокрутить перед кадром (часть 10.5).</summary>
     string? _shotWarSection;
+    /// <summary>Кадры разведки: страна, на которой открыть экран, и раздел, к которому его прокрутить.</summary>
+    string? _shotIntelligence;
+    string? _shotIntelligenceSection;
 
     // Дымовой тест для CI: запуск с аргументом «-- --smoke» проходит по всем режимам карты и выходит.
     bool _smoke;
@@ -266,7 +269,7 @@ public partial class Main : Node
         _rail.Setup([("government", "government", "Правительство и парламент (G)"), ("ministries", "ministries", "Ведомства и доклады министров (M)"),
             ("politics", "politics", "Партии и опросы (P)"), ("society", "society", "Общество и группы интересов (O)"), ("laws", "laws", "Законы (L)"),
             ("budget", "budget", "Бюджет и налоги (B)"), ("science", "science", "Наука и технологии (N)"),
-            ("diplomacy", "diplomacy", "Дипломатия (I)"), ("war", "war", "Война: армия, мобилизация, приказы на фронте (V)"),
+            ("diplomacy", "diplomacy", "Дипломатия (I)"), ("war", "war", "Война: армия, мобилизация, приказы на фронте (V)"), ("intelligence", "intelligence", "Разведка: агентурные сети, досье, проверка министров (R)"),
             ("statistics", "statistics", "Статистика: рейтинги и сравнение стран (T)"),
             ("characters", "characters", "Персонажи: правительство, оппозиция, лидеры мира (C)")]);
         _rail.ScreenChosen += ToggleScreen;
@@ -473,6 +476,7 @@ public partial class Main : Node
 
         BuildAgenda();
         BuildWar();
+        BuildIntelligence();
 
         _toasts = new Toasts();
         _uiRoot.AddChild(_toasts);
@@ -545,6 +549,8 @@ public partial class Main : Node
             _diplomacy.Refresh(snapshot);
         if (_warScreen.Visible)
             _warScreen.Refresh(snapshot);
+        if (_intelligence.Visible)
+            _intelligence.Refresh(snapshot);
         _eventsTray.Show(snapshot.Events?.Pending);
         _newsTicker.Show(snapshot.News, snapshot.PlayerCountry);
         _newsTicker.SetLatest(snapshot.News.LastBroadcast(snapshot.PlayerCountry));
@@ -681,12 +687,12 @@ public partial class Main : Node
             ShowNewspaper();
             return;
         }
-        if (physical is Key.G or Key.M or Key.P or Key.O or Key.L or Key.B or Key.N or Key.I or Key.T or Key.C or Key.V)
+        if (physical is Key.G or Key.M or Key.P or Key.O or Key.L or Key.B or Key.N or Key.I or Key.T or Key.C or Key.V or Key.R)
         {
             ToggleScreen(physical switch
             {
                 Key.G => "government", Key.M => "ministries", Key.P => "politics", Key.O => "society", Key.L => "laws", Key.N => "science", Key.I => "diplomacy",
-                Key.T => "statistics", Key.C => "characters", Key.V => "war", _ => "budget",
+                Key.T => "statistics", Key.C => "characters", Key.V => "war", Key.R => "intelligence", _ => "budget",
             });
             return;
         }
@@ -746,7 +752,7 @@ public partial class Main : Node
     void ClickAt(Vector2 screen)
     {
         var (region, country) = Pick(screen);
-        if (WarClick(region))
+        if (WarClick(region) || IntelligenceClick(country?.Id))
             return;
         if (region != null)
             SelectRegion(region.IsNeutral ? null : region);
@@ -950,6 +956,7 @@ public partial class Main : Node
                         Politeconomy.Sim.Laws.LawActions.Propose(w, "RUS", Politeconomy.Sim.Military.WarCommand.MartialLaw, Politeconomy.Sim.Military.WarCommand.Martial);
                     }
                     SmokeWarSupportSetup(w);
+                    SmokeIntelligenceSetup(w);
                 });
                 _defeatDialog.Show(new Politeconomy.Sim.Politics.Defeat(_data.Scenario.StartDate, "RUS", "А", "Б", "В"), "Россия");
                 _summaryDialog.Show(new Politeconomy.Sim.Politics.ReignSummary("RUS", _data.Scenario.StartDate, _data.Scenario.StartDate.AddYears(3),
@@ -1025,6 +1032,7 @@ public partial class Main : Node
                     ("повестка", SmokeAgenda(snapshot)),
                     ("экран войны", SmokeWar(snapshot)),
                     ("вокруг фронта", SmokeWarSupport(snapshot)),
+                    ("разведка", SmokeIntelligence(snapshot)),
                     // Полировка (9.6): месячный шаг посчитан и не завис (в CI без видеокарты и с параллельной отрисовкой предел мягкий).
                     ("скорость", _host.LastMonthMs is > 0 and < 2000),
                     ("ИИ", snapshot.Countries.Values.Count(c => c.Ai is { Decisions.Count: > 0 }) > 50 && rus.Ai == null
@@ -1141,6 +1149,19 @@ public partial class Main : Node
             CloseScreens();
             CloseDialogs();
             OpenWar();
+        }
+        if (_shotIntelligence != null && _shotFrames == 20)
+        {
+            CloseScreens();
+            CloseDialogs();
+            OpenIntelligence(_shotIntelligence);
+            ShowAt(_shotIntelligence, 3f);
+            _shotIntelligence = null;
+        }
+        if (_shotIntelligenceSection != null && _shotFrames == 32)
+        {
+            _intelligence.ScrollTo(_shotIntelligenceSection);
+            _shotIntelligenceSection = null;
         }
         if (_shotWarSection != null && _shotFrames == 32)
         {
@@ -1847,6 +1868,35 @@ public partial class Main : Node
                 _shotWar = true;
                 _shotWarSection = "ЧУЖИЕ ВОЙНЫ";
             }),
+            // Разведка (10.6): Польша следит за Беларусью — досье с сетью 60, карта сетей; ниже — служба и проверенные министры.
+            ("113_intelligence_dossier", () =>
+            {
+                _host!.Post(w =>
+                {
+                    Politeconomy.Sim.Politics.PoliticsActions.PlayAs(w, "POL");
+                    var c = w.Intelligence!["POL"];
+                    (c.Networks["BLR"], c.Networks["RUS"], c.Networks["CZE"]) = (60, 34, 12);
+                    c.Dossiers["BLR"] = Politeconomy.Sim.Intelligence.DossierWriter.Write(w, "POL", "BLR", 60);
+                    Politeconomy.Sim.Intelligence.IntelligenceModel.Publish(w);
+                });
+                _shotIntelligence = "BLR";
+            }),
+            ("114_intelligence_ministers", () =>
+            {
+                _host!.Post(w =>
+                {
+                    var c = w.Intelligence!["POL"];
+                    c.Counter = 100;
+                    foreach (var post in new[] { "finance", "health", "labor", "chief_of_staff" })
+                        if (Politeconomy.Sim.Intelligence.IntelligenceOps.StartVet(w, "POL", post))
+                        {
+                            c.Operations[^1].Until = w.Date;
+                            Politeconomy.Sim.Intelligence.IntelligenceOps.Month(w);
+                        }
+                });
+                _shotIntelligence = "BLR";
+                _shotIntelligenceSection = "НАШИ СЕТИ";
+            }),
         };
         if (_shotStep > 0)
         {
@@ -1868,7 +1918,7 @@ public partial class Main : Node
 
     /// <summary>Открыть или закрыть экран: страны игрока, а если игрок ещё не выбрал страну — выбранной на карте.</summary>
     bool ScreenOpen => _government.Visible || _ministries.Visible || _politicsScreen.Visible || _society.Visible || _laws.Visible || _budget.Visible
-                       || _science.Visible || _diplomacy.Visible || _statistics.Visible || _characters.Visible || _warScreen.Visible;
+                       || _science.Visible || _diplomacy.Visible || _statistics.Visible || _characters.Visible || _warScreen.Visible || _intelligence.Visible;
 
     void ToggleScreen(string screen)
     {
@@ -1884,6 +1934,7 @@ public partial class Main : Node
             "characters" => _characters.Visible,
             "diplomacy" => _diplomacy.Visible,
             "war" => _warScreen.Visible,
+            "intelligence" => _intelligence.Visible,
             _ => _budget.Visible,
         };
         if (open)
@@ -1904,6 +1955,11 @@ public partial class Main : Node
         if (screen == "war")
         {
             OpenWar();
+            return;
+        }
+        if (screen == "intelligence")
+        {
+            OpenIntelligence(_selectedCountry?.Id);
             return;
         }
         var id = _host?.Snapshot.PlayerCountry ?? _selectedCountry?.Id;
@@ -1989,6 +2045,7 @@ public partial class Main : Node
             _warScreen.Visible = false;
             RestoreModeAfterWar();
         }
+        HideIntelligence();
     }
 
     void OpenBudget()
@@ -2440,6 +2497,7 @@ public partial class Main : Node
             _warScreen.Visible = false;
             RestoreModeAfterWar();
         }
+        HideIntelligence();
         _rail.SetActive(null);
     }
 

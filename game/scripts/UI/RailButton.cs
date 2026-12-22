@@ -102,6 +102,13 @@ public partial class RailButton : Button
                     DrawArc(c + new Vector2(-11 * sign, 11), 1.6f, 0, Mathf.Tau, 12, color, w, true);
                 }
                 break;
+            case "intelligence":
+                // Глаз: веки, радужка и зрачок.
+                DrawArc(c + new Vector2(0, 9), 15, Mathf.Pi * 1.21f, Mathf.Pi * 1.79f, 28, color, w, true);
+                DrawArc(c + new Vector2(0, -9), 15, Mathf.Pi * 0.21f, Mathf.Pi * 0.79f, 28, color, w, true);
+                DrawArc(c, 4.2f, 0, Mathf.Tau, 24, color, w, true);
+                DrawCircle(c, 1.6f, color);
+                break;
             case "society":
                 // Три фигуры: люди.
                 foreach (var (dx, r) in new[] { (-8f, 3.2f), (8f, 3.2f), (0f, 4f) })
