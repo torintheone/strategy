@@ -225,7 +225,7 @@ public static partial class DataValidator
             }
         }
         foreach (var chain in events.Events.Where(e => e.Chain))
-            if (!events.Events.Any(e => e.Options.Any(o => o.Next?.Any(n => n.Event == chain.Id) == true)))
-                add(file, $"событие {chain.Id}: помечено chain, но ни один вариант к нему не ведёт");
+            if (!events.Events.Any(e => e.Options.Any(o => o.Next?.Any(n => n.Event == chain.Id) == true)) && data.Operations.Operations.All(o => o.Event != chain.Id))
+                add(file, $"событие {chain.Id}: помечено chain, но к нему не ведёт ни один вариант и ни одна тайная операция");
     }
 }

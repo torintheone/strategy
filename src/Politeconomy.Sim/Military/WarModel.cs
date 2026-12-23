@@ -191,7 +191,7 @@ public static class WarModel
 
     /// <summary>
     /// Объявить войну: за жертву вступаются её союзники; агрессор портит отношения со всеми (со спором за регионы —
-    /// вполовину, но не если нарушен мирный договор), с жертвой — вдвое; перемирие между ними, если было, разорвано,
+    /// или поводом — её диверсанты пойманы у нас — вполовину, но не если нарушен мирный договор), с жертвой — вдвое; перемирие между ними, если было, разорвано,
     /// мирный договор — тоже. Цель — спорные регионы, если они есть.
     /// </summary>
     public static War? Declare(World world, string attacker, string defender)
@@ -215,7 +215,7 @@ public static class WarModel
         var treaty = PeaceModel.TreatyBetween(world, attacker, defender);
         if (treaty != null)
             treaty.Until = world.Date;
-        DiplomacyModel.Aggression(world, attacker, war.Defenders, treaty == null && (goal.Count > 0 || truce != null));
+        DiplomacyModel.Aggression(world, attacker, war.Defenders, treaty == null && (goal.Count > 0 || truce != null || Intelligence.CovertOps.HasPretext(world, attacker, defender)));
         var allies = war.Defenders.Skip(1).ToList();
         var text = $"Война: {Name(world, attacker)} нападает на страну «{world[defender].Name}»" +
                    (goal.Count > 0 ? $" из-за спорных регионов ({string.Join(", ", goal.Select(r => RegionName(world, r)))})" : "") +

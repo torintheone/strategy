@@ -165,6 +165,8 @@
     "war_support": { "topic": "war", "weight": 25 },
     "spy_caught": { "topic": "politics", "weight": 25 },
     "spy_exposed": { "topic": "diplomacy", "weight": 45, "tone": "bad" },
+    "spy_scandal": { "topic": "diplomacy", "weight": 60, "tone": "bad" },
+    "sabotage": { "topic": "economy", "weight": 50, "tone": "bad" },
     "peace_treaty": { "topic": "war", "weight": 85, "tone": "good" }
   },
   "events": {

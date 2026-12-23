@@ -1,0 +1,62 @@
+{
+ "_comment": "Тайные операции разведки (MODEL.md, «Тайные операции»). Поля описаны в data/README.md, силы последствий — balance.json → covert.",
+ "operations": [
+  {
+   "id": "steal_tech", "name": "Кража технологий", "choice": "Что украсть",
+   "text": "Агенты вынесут чертежи технологии, которая у этой страны уже есть: половина работы наших учёных будет сделана.",
+   "danger": "Вышлют наших дипломатов.",
+   "scandal": "кража технологий",
+   "network": 30, "months": 6, "cost": 0.02, "success": 0.55, "risk": 1.7, "relations": 10,
+   "event": "foreign_spies_caught", "ai_relations": 15, "ai_weight": 1.2
+  },
+  {
+   "id": "disinformation", "name": "Дезинформация", "choice": "С кем поссорить",
+   "text": "Фальшивые документы и слухи поссорят эту страну с третьей: отношения между ними станут хуже.",
+   "danger": "Обе страны будут злы на нас.",
+   "scandal": "фальшивки, чтобы поссорить её с соседями",
+   "network": 30, "months": 4, "cost": 0.01, "success": 0.6, "risk": 1.5, "relations": 12,
+   "event": "foreign_spies_caught", "ai_relations": -15, "ai_weight": 0.35
+  },
+  {
+   "id": "election", "name": "Поддержка партии на выборах", "choice": "Кому помочь",
+   "text": "Деньги и СМИ для дружественной партии перед выборами. Если она возглавит страну, она будет нам благодарна.",
+   "danger": "Тяжёлый скандал: отношения резко хуже, у себя дома тоже осудят.",
+   "scandal": "вмешательство в выборы",
+   "network": 40, "months": 6, "cost": 0.04, "success": 0.6, "risk": 2, "relations": 25, "popularity": -2,
+   "event": "foreign_meddling", "ai_relations": -10, "ai_weight": 1
+  },
+  {
+   "id": "protests", "name": "Поддержка протестов",
+   "text": "Деньги, связь и советы недовольным: люди станут радикальнее и выйдут на улицы.",
+   "danger": "Страна ответит санкциями.",
+   "scandal": "деньги для уличных протестов",
+   "network": 40, "months": 5, "cost": 0.03, "success": 0.6, "risk": 2, "relations": 25, "sanctions": "partial",
+   "event": "foreign_meddling", "ai_relations": -30, "ai_weight": 0.8
+  },
+  {
+   "id": "bribe", "name": "Подкуп министра", "choice": "Кого подкупить",
+   "text": "Министр начнёт работать на нас: сведения о стране будут обновляться сами, сеть вырастет, а решения станут мягче к нам. Легче подкупить жадного и нелояльного.",
+   "danger": "Министр уйдёт в отставку, отношения хуже.",
+   "scandal": "подкуп министра",
+   "network": 50, "months": 4, "cost": 0.03, "success": 0.4, "risk": 1.7, "relations": 18,
+   "event": "foreign_spies_caught", "ai_relations": -5, "ai_weight": 0.6
+  },
+  {
+   "id": "sabotage", "name": "Саботаж", "choice": "По чему ударить",
+   "text": "Взрывы и аварии на электростанциях, в портах, на дорогах или стройках. Кто это сделал, останется тайной — если агентов не поймают.",
+   "danger": "Санкции и повод к войне против нас на целый год.",
+   "scandal": "диверсии",
+   "network": 50, "months": 5, "cost": 0.03, "success": 0.55, "risk": 2.2, "relations": 40, "sanctions": "partial", "pretext": true, "popularity": -2,
+   "event": "foreign_saboteurs", "ai_relations": -35, "ai_weight": 1.5, "ai_democracy": false
+  },
+  {
+   "id": "coup", "name": "Подготовка переворота",
+   "text": "Найти недовольных генералов и чиновников и помочь им взять власть. Новая власть будет нам обязана. Возможно только там, где нет демократии.",
+   "danger": "Разрыв отношений и всех договоров, жёсткие санкции, осудит весь мир.",
+   "scandal": "подготовка переворота",
+   "network": 70, "months": 12, "cost": 0.08, "success": 0.2, "risk": 2.5, "relations": 60, "world_relations": 6, "sanctions": "full",
+   "break_treaties": true, "pretext": true, "popularity": -4,
+   "event": "foreign_saboteurs", "ai_relations": -40, "ai_weight": 1, "ai_democracy": false
+  }
+ ]
+}

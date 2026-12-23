@@ -325,6 +325,7 @@
   "legitimacy": {"name": "Легитимность власти", "unit": "пункты", "description": "к легитимности"},
   "research": {"name": "Отдача от науки", "unit": "доля", "description": "к очкам исследований"},
   "military_power": {"name": "Сила армии", "unit": "доля", "description": "к силе армии"},
+  "counterintelligence": {"name": "Сила контрразведки", "unit": "пункты", "description": "к силе контрразведки"},
   "war_morale": {"name": "Боевой дух", "unit": "пункты", "description": "к боевому духу армии"},
   "war_exhaustion": {"name": "Усталость от войны", "unit": "пункты в месяц", "description": "к росту усталости, пока страна воюет"},
   "disease_burden": {"name": "Потери от болезней", "unit": "доля", "description": "к потерям рабочего времени от болезней"},
