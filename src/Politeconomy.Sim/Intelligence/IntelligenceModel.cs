@@ -9,7 +9,7 @@ namespace Politeconomy.Sim.Intelligence;
 /// Разведка: у каждой страны есть служба (сила = деньги × технологии × талант директора), контрразведка и агентурные
 /// сети в приоритетных странах. Сети растут месяцами, чужая контрразведка их раскрывает. Случайность — от своего
 /// генератора по стране, цели и дате: общий генератор мира не трогается, и мир, где игрок разведкой не занимается, живёт
-/// как без неё. Операции игрока — <see cref="IntelligenceOps"/>. MODEL.md, «Разведка».
+/// как без неё. Операции игрока — <see cref="IntelligenceOps"/>, тайные операции всех стран — <see cref="CovertOps"/>. MODEL.md, «Разведка».
 /// </summary>
 public static class IntelligenceModel
 {
@@ -40,7 +40,7 @@ public static class IntelligenceModel
             var c = new CountryIntelligence();
             w.Countries[country.Id] = c;
             c.Service = Service(world, country, c);
-            c.Counter = CounterTarget(b, country, c);
+            c.Counter = CounterTarget(world, country, c);
         }
         var borders = Borders(world);
         foreach (var country in fresh)
@@ -85,9 +85,13 @@ public static class IntelligenceModel
         return Math.Clamp(100 * money * (b.TechBase + (1 - b.TechBase) * tech) * (1 + b.Director * (director - 50) / 50), 3, 100);
     }
 
-    static double CounterTarget(IntelligenceBalance b, Country country, CountryIntelligence c) =>
-        Math.Clamp(c.Service * b.FocusCounter[FocusIndex(c)]
-                   + country.Regime switch { Regime.Authoritarian => b.CounterAuthoritarian, Regime.Hybrid => b.CounterHybrid, _ => 0 }, 3, 100);
+    static double CounterTarget(World world, Country country, CountryIntelligence c)
+    {
+        var b = world.Data.IntelligenceBalance;
+        return Math.Clamp(c.Service * b.FocusCounter[FocusIndex(c)]
+                   + country.Regime switch { Regime.Authoritarian => b.CounterAuthoritarian, Regime.Hybrid => b.CounterHybrid, _ => 0 }
+                          + Laws.LawModel.Effect(world, country.Id, "counterintelligence"), 3, 100);
+    }
 
     static int FocusIndex(CountryIntelligence c) => c.Focus switch { Agents => 0, Counter => 2, _ => 1 };
 
@@ -146,10 +150,11 @@ public static class IntelligenceModel
             {
                 // Правительство ИИ ведёт службу как обычно; решения прежнего игрока не остаются навсегда.
                 (c.Funding, c.Focus) = (1, Balanced);
-                c.Operations.Clear();
+                c.Operations.RemoveAll(o => !CovertOps.IsCovert(o));
+                CovertAi.Consider(world, country.Id);
             }
             c.Service = Service(world, country, c);
-            c.Counter += (CounterTarget(b, country, c) - c.Counter) * b.CounterSpeed;
+            c.Counter += (CounterTarget(world, country, c) - c.Counter) * b.CounterSpeed;
             if (country.Id != world.PlayerCountry && world.Date.Month == 1)
                 c.Targets = Priorities(world, country, c, borders);
             else if (c.Targets.Count > Slots(world, c))
@@ -160,6 +165,7 @@ public static class IntelligenceModel
             Networks(world, country.Id, borders);
         ReportCaught(world);
         IntelligenceOps.Month(world);
+        CovertEffects.Month(world);
         Publish(world);
     }
 

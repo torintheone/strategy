@@ -7,7 +7,7 @@ using Politeconomy.Sim.Views;
 namespace Politeconomy.Game;
 
 /// <summary>
-/// Экран «Разведка» (часть 10.6, клавиша R): панель справа, карта — в режиме «Сети разведки»; щелчок по стране на карте
+/// Экран «Разведка» (части 10.6 и 10.7, клавиша R): панель справа, карта — в режиме «Сети разведки»; щелчок по стране на карте
 /// выбирает её на экране; решения игрока уходят в модель. Дымовая проверка.
 /// </summary>
 public partial class Main
@@ -84,6 +84,8 @@ public partial class Main
                 "priority" => IntelligenceModel.SetPriority(w, me, parts[1], parts[2] == "on"),
                 "collect" => IntelligenceOps.StartCollect(w, me, parts[1]),
                 "vet" => IntelligenceOps.StartVet(w, me, parts[1]),
+                "covert" => CovertOps.StartByPlayer(w, me, parts[1], parts[2], parts[3]),
+                "cancel" => CovertOps.Cancel(w, me, parts[1], parts[2]),
                 _ => false,
             };
         });
@@ -91,6 +93,8 @@ public partial class Main
         {
             "collect" => "Агенты начали собирать сведения.",
             "vet" => "Проверка министра началась.",
+            "covert" => $"Операция «{_data.Operations.Operation(parts[2])?.Name}» началась.",
+            "cancel" => "Операция свёрнута, агенты уходят.",
             _ => null,
         };
         if (toast != null)
@@ -115,6 +119,25 @@ public partial class Main
         w.Intelligence!["RUS"].Networks["POL"] = 60;
         IntelligenceOps.StartCollect(w, "RUS", "POL");
         IntelligenceOps.StartVet(w, "RUS", "finance");
+        // Тайные операции (10.7): саботаж идёт до конца теста, протесты начаты и сразу свёрнуты.
+        w.Intelligence["RUS"].Service = 80;
+        CovertOps.StartByPlayer(w, "RUS", "POL", CovertOps.Sabotage, "ports");
+        CovertOps.StartByPlayer(w, "RUS", "POL", CovertOps.Protests);
+        CovertOps.Cancel(w, "RUS", "POL", CovertOps.Protests);
+    }
+
+    /// <summary>Дымовой тест тайных операций: саботаж идёт, отменённая операция ушла, у страны с сетью видны все операции, экран их рисует.</summary>
+    bool SmokeCovert(WorldSnapshot snapshot)
+    {
+        OpenIntelligence("POL");
+        var drawn = _intelligence.ScrollTo("ТАЙНЫЕ ОПЕРАЦИИ") && _intelligence.ScrollTo("ИДУТ ОПЕРАЦИИ");
+        CloseScreens();
+        var s = snapshot.Intelligence;
+        var running = s?.Operations is [{ Kind: CovertOps.Sabotage, Target: "POL", Choice.Length: > 0 }];
+        var listed = s?.Targets["POL"].Covert.Count == CovertOps.Kinds.Count;
+        if (!(drawn && running && listed))
+            GD.Print($"SMOKE тайные операции: экран {drawn}, саботаж идёт {running}, список {listed}");
+        return drawn && running && listed;
     }
 
     /// <summary>

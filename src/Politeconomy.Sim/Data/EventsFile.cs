@@ -91,10 +91,11 @@ public sealed record EventCondition(
 /// Какую страну событие берёт в партнёры: сосед (Neighbor), отношения (RelationsMin/RelationsMax), доля в нашей
 /// торговле, % (TradeMin), место по мощи не ниже (RankMax), воюет ли она (War), было ли у неё за последние два месяца
 /// событие категории Recent (например, disaster), можно ли подписать с ней договор CanSign (id из diplomacy.json:
-/// его ещё нет, и ничто не мешает, кроме отношений — общий блок, союз, нейтралитет). Из подходящих — с самой большой долей в торговле.
+/// его ещё нет, и ничто не мешает, кроме отношений — общий блок, союз, нейтралитет), есть ли у неё у нас агентурная сеть (SpiesMin) или
+/// у нас — у неё (OurSpiesMin). Из подходящих — с самой большой долей в торговле.
 /// </summary>
 public sealed record EventPartner(bool? Neighbor = null, double? RelationsMin = null, double? RelationsMax = null, double? TradeMin = null, int? RankMax = null,
-    bool? War = null, string? Recent = null, string? CanSign = null);
+    bool? War = null, string? Recent = null, string? CanSign = null, double? SpiesMin = null, double? OurSpiesMin = null);
 
 /// <summary>Вес растёт с показателем: × 1 при значении From, × Factor при значении To (между ними — линейно, дальше — не меняется).</summary>
 public sealed record EventScale(string Stat, double From, double To, double Factor);

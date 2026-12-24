@@ -753,10 +753,10 @@
    "reporter": "intelligence",
    "weight": 0.12,
    "cooldown_months": 60,
-   "when": [{"partner": {"rank_max": 10, "relations_max": 10}}, {"stat": "technology_level_pct", "min": 35}],
+   "when": [{"partner": {"rank_max": 10, "relations_max": 10, "spies_min": 10}}, {"stat": "technology_level_pct", "min": 35}],
    "options": [
     {"id": "expel", "name": "Выслать дипломатов", "text": "Скандал на весь мир. Агентов не будет, зато отношения испортятся надолго.", "months": 12, "groups": {"security": 3}, "popularity": 2, "relations": {"with": "partner", "value": -8}, "ai": [0.0, 0.2, 0.4, 0.4]},
-    {"id": "counter", "name": "Усилить контрразведку", "text": "Новые отделы и проверки на предприятиях. Утечек станет меньше, но и открытости тоже.", "cost": 0.07, "months": 24, "effects": {"research": 0.03, "index.civil_liberties": -2}, "groups": {"security": 4, "intelligentsia": -2}, "ai": [0.2, 0.4, 0.2, 0.1], "default": true},
+    {"id": "counter", "name": "Усилить контрразведку", "text": "Новые отделы и проверки на предприятиях. Утечек станет меньше, но и открытости тоже.", "cost": 0.07, "months": 24, "effects": {"research": 0.03, "index.civil_liberties": -2, "counterintelligence": 8}, "groups": {"security": 4, "intelligentsia": -2}, "ai": [0.2, 0.4, 0.2, 0.1], "default": true},
     {"id": "note", "name": "Тихая нота и молчание", "text": "Не раздувать дело. Партнёр поймёт намёк, но секреты уже уплыли.", "months": 12, "effects": {"research": -0.04}, "groups": {"security": -3}, "relations": {"with": "partner", "value": -1}, "ai": [0.1, 0.3, -0.2, -0.2]}
    ]
   },
@@ -1762,7 +1762,7 @@
    "reporter": "foreign",
    "weight": 0.3,
    "cooldown_months": 48,
-   "when": [{"partner": {"relations_max": -10, "rank_max": 40}}],
+   "when": [{"partner": {"relations_max": -10, "rank_max": 40, "our_spies_min": 5}}],
    "options": [
     {"id": "mirror", "name": "Выслать их дипломатов в ответ", "text": "Зеркальный ответ. Отношения ещё ухудшатся, зато лицо сохранено.", "months": 18, "groups": {"security": 2}, "popularity": 2, "relations": {"with": "partner", "value": -6}, "ai": [0.0, -0.2, 0.3, 0.3]},
     {"id": "protest", "name": "Заявить протест и не отвечать", "text": "Нота и заявление. Достаточно, чтобы не выглядеть слабым.", "months": 12, "relations": {"with": "partner", "value": -1}, "ai": [0.1, 0.3, 0, 0.1], "default": true},
@@ -2290,6 +2290,55 @@
    "options": [
     {"id": "campaign", "name": "Сделать лицом кампании", "text": "Герой поедет по стране, и в армию пойдут добровольцы. Сам он об этом не просил.", "months": 12, "effects": {"war_morale": 4, "military_power": 0.02}, "popularity": 2, "ai": [0, 0.3, 0.4, 0.5]},
     {"id": "award", "name": "Наградить скромно", "text": "Орден и отпуск домой. Без шума.", "months": 6, "effects": {"war_morale": 2}, "popularity": 1, "ai": [0, 0.3, 0.2, 0.2], "default": true}
+   ]
+  },
+  {
+   "id": "foreign_spies_caught",
+   "category": "international",
+   "title": "Пойманы чужие агенты: {partner}",
+   "text": "Контрразведка взяла с поличным агентов чужой разведки. Следы ведут прямо в посольство: {partner}. Операция сорвана, доказательства на столе. {reporter} ждёт приказа.",
+   "reporter": "intelligence",
+   "weight": 0,
+   "cooldown_months": 12,
+   "chain": true,
+   "when": [],
+   "options": [
+    {"id": "expel", "name": "Показать всем и выслать дипломатов", "text": "Пресс-конференция с уликами и самолёт для чужих дипломатов. Отношения ещё хуже, зато все видят, что служба работает.", "months": 12, "effects": {"counterintelligence": 6}, "groups": {"security": 4}, "popularity": 2, "relations": {"with": "partner", "value": -8}, "ai": [0, 0.1, 0.5, 0.4]},
+    {"id": "swap", "name": "Тихо обменять", "text": "Агентов вернут домой в обмен на наших людей. Без шума, и отношения немного потеплеют.", "months": 6, "groups": {"security": -1}, "relations": {"with": "partner", "value": 6}, "ai": [0.3, 0.4, -0.1, 0]},
+    {"id": "tighten", "name": "Усилить контрразведку", "text": "Новые люди и новые проверки: следующим агентам будет труднее. Свобод станет чуть меньше.", "months": 24, "cost": 0.05, "effects": {"counterintelligence": 12, "index.civil_liberties": -2}, "groups": {"security": 3, "intelligentsia": -2}, "ai": [0.1, 0.4, 0.3, 0.1], "default": true}
+   ]
+  },
+  {
+   "id": "foreign_meddling",
+   "category": "international",
+   "title": "Чужая рука в нашей политике: {partner}",
+   "text": "Контрразведка нашла тайные счета: чужая разведка платила за то, чтобы раскачать нашу политику. {partner} всё отрицает, но документы настоящие. {reporter} предлагает, что делать.",
+   "reporter": "intelligence",
+   "weight": 0,
+   "cooldown_months": 12,
+   "chain": true,
+   "when": [],
+   "options": [
+    {"id": "publish", "name": "Опубликовать доказательства", "text": "Пусть граждане знают, кто за этим стоял. Люди сплотятся, а с этой страной станет ещё холоднее.", "months": 12, "effects": {"legitimacy": 2, "radicalism": -0.5}, "groups": {"security": 2}, "popularity": 3, "relations": {"with": "partner", "value": -8}, "ai": [0, 0.4, 0.3, 0.6], "default": true},
+    {"id": "crackdown", "name": "Проверить всех, кто берёт чужие деньги", "text": "Проверки партий, фондов и редакций. Влиять на нас станет труднее, но пострадают и невиновные.", "months": 24, "effects": {"counterintelligence": 10, "index.press_freedom": -3, "index.civil_liberties": -3}, "groups": {"security": 4, "intelligentsia": -4}, "ai": [0, 0.3, 0.5, 0]},
+    {"id": "quiet", "name": "Разобраться по-тихому", "text": "Счета закроют, послу всё скажут без свидетелей. Скандала не будет, но и урока тоже.", "months": 12, "groups": {"security": -2}, "relations": {"with": "partner", "value": 5}, "ai": [0.3, 0.2, -0.3, -0.1]}
+   ]
+  },
+  {
+   "id": "foreign_saboteurs",
+   "category": "international",
+   "urgent": true,
+   "title": "Диверсанты задержаны: {partner}",
+   "text": "Группу взяли в последнюю минуту — со взрывчаткой и планами. На допросе они назвали страну, которая их послала: {partner}. Целый год у нас будет повод к войне, который поймёт весь мир. {reporter} просит решения.",
+   "reporter": "intelligence",
+   "weight": 0,
+   "cooldown_months": 12,
+   "chain": true,
+   "when": [],
+   "options": [
+    {"id": "alert", "name": "Привести армию в готовность", "text": "Войска у границ, отпуска отменены. Сигнал поймут, отношения ещё хуже.", "months": 12, "cost": 0.1, "effects": {"military_power": 0.05, "counterintelligence": 6}, "groups": {"security": 5}, "popularity": 2, "relations": {"with": "partner", "value": -10}, "ai": [-0.1, 0, 0.8, 0.3]},
+    {"id": "protect", "name": "Усилить охрану важных объектов", "text": "Электростанции, порты и мосты под охраной, контрразведка получает людей и деньги.", "months": 24, "cost": 0.1, "effects": {"counterintelligence": 12}, "groups": {"security": 3}, "ai": [0.1, 0.6, 0.3, 0.2], "default": true},
+    {"id": "talks", "name": "Потребовать объяснений за закрытыми дверями", "text": "Разговор без камер. Возможно, до большего не дойдёт.", "months": 6, "groups": {"security": -4}, "popularity": -1, "relations": {"with": "partner", "value": 8}, "ai": [0.4, 0.3, -0.4, -0.2]}
    ]
   }
  ]

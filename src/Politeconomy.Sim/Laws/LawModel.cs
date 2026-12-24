@@ -79,7 +79,7 @@ public static class LawModel
         "exchange_volatility", "spread", "pension_replacement", "benefit_replacement", "unskilled_wage", "tax_progressivity",
         "unemployment_fear", "small_business", "tertiary", "vocational", "foreign_profit", "capitalist_take",
         "older_participation", "fertility", "migration", "life_expectancy", "radicalism", "legitimacy",
-        "protest_rate", "protest_escalation", "disperse", "health_access", "health_capacity", "disease_burden",
+        "counterintelligence", "protest_rate", "protest_escalation", "disperse", "health_access", "health_capacity", "disease_burden",
         "housing_build", "housing_price", "crime", "pollution", "power_demand", "power_investment", "power_access", "power_renewables",
         "power_intermittency", "power_nuclear", "infra_efficiency", "military_power", "research", "fuel_cost",
         "war_morale", "war_exhaustion",

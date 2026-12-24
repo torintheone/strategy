@@ -45,8 +45,10 @@ public class ElectionTests
         {
             Assert.InRange(r.Turnout, 0.3, 0.95);
             Assert.InRange(r.Votes.Values.Sum(), 0.99, 1.01);
-            // У парламентских выборов в демократии разгромов больше 70% не бывает; у президентских — сильный кандидат возможен.
-            Assert.InRange(r.Votes.Values.Max(), 0.12, r.Kind == "parliament" ? 0.7 : 0.85);
+            // У парламентских выборов в демократии разгромов больше 70% не бывает; у президентских — сильный кандидат возможен,
+            // как и в странах меньше миллиона человек с двумя-тремя партиями (D-329).
+            var small = sim.World.Economy!.Countries[country.Id].Population < 1e6;
+            Assert.InRange(r.Votes.Values.Max(), 0.12, r.Kind == "parliament" && !small ? 0.7 : 0.85);
             if (r.Kind == "parliament")
                 Assert.Equal(sim.World.Government![country.Id].Parliament.Seats, r.Seats.Values.Sum());
             if (r.Runoff != null)

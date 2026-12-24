@@ -269,7 +269,7 @@ public partial class Main : Node
         _rail.Setup([("government", "government", "Правительство и парламент (G)"), ("ministries", "ministries", "Ведомства и доклады министров (M)"),
             ("politics", "politics", "Партии и опросы (P)"), ("society", "society", "Общество и группы интересов (O)"), ("laws", "laws", "Законы (L)"),
             ("budget", "budget", "Бюджет и налоги (B)"), ("science", "science", "Наука и технологии (N)"),
-            ("diplomacy", "diplomacy", "Дипломатия (I)"), ("war", "war", "Война: армия, мобилизация, приказы на фронте (V)"), ("intelligence", "intelligence", "Разведка: агентурные сети, досье, проверка министров (R)"),
+            ("diplomacy", "diplomacy", "Дипломатия (I)"), ("war", "war", "Война: армия, мобилизация, приказы на фронте (V)"), ("intelligence", "intelligence", "Разведка: агентурные сети, досье, тайные операции (R)"),
             ("statistics", "statistics", "Статистика: рейтинги и сравнение стран (T)"),
             ("characters", "characters", "Персонажи: правительство, оппозиция, лидеры мира (C)")]);
         _rail.ScreenChosen += ToggleScreen;
@@ -1033,6 +1033,7 @@ public partial class Main : Node
                     ("экран войны", SmokeWar(snapshot)),
                     ("вокруг фронта", SmokeWarSupport(snapshot)),
                     ("разведка", SmokeIntelligence(snapshot)),
+                    ("тайные операции", SmokeCovert(snapshot)),
                     // Полировка (9.6): месячный шаг посчитан и не завис (в CI без видеокарты и с параллельной отрисовкой предел мягкий).
                     ("скорость", _host.LastMonthMs is > 0 and < 2000),
                     ("ИИ", snapshot.Countries.Values.Count(c => c.Ai is { Decisions.Count: > 0 }) > 50 && rus.Ai == null
@@ -1896,6 +1897,24 @@ public partial class Main : Node
                 });
                 _shotIntelligence = "BLR";
                 _shotIntelligenceSection = "НАШИ СЕТИ";
+            }),
+            // Тайные операции (10.7): сеть 75 в Беларуси — все операции с выбором и шансами; ниже — чужие агенты пойманы у нас.
+            ("115_covert_operations", () =>
+            {
+                _host!.Post(w =>
+                {
+                    var c = w.Intelligence!["POL"];
+                    (c.Service, c.Networks["BLR"]) = (70, 75);
+                    Politeconomy.Sim.Intelligence.CovertOps.StartByPlayer(w, "POL", "BLR", Politeconomy.Sim.Intelligence.CovertOps.Protests);
+                });
+                _shotIntelligence = "BLR";
+                _shotIntelligenceSection = "ТАЙНЫЕ ОПЕРАЦИИ";
+            }),
+            ("116_foreign_saboteurs", () =>
+            {
+                CloseScreens();
+                _host!.Post(w => Politeconomy.Sim.Events.EventModel.Fire(w, w["POL"], w.Data.Events.Event("foreign_saboteurs")!,
+                    new Politeconomy.Sim.Events.EventInstance { Event = "foreign_saboteurs", Date = w.Date, Partner = "BLR" }));
             }),
         };
         if (_shotStep > 0)

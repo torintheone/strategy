@@ -8,7 +8,7 @@ namespace Politeconomy.Game.UI;
 
 /// <summary>
 /// Экран «Разведка» (R): панель справа, карта слева — в режиме «Сети разведки». Служба и директор, деньги и упор, выбранная
-/// страна (сеть, приоритет, сбор сведений, досье), наши сети, проверка своих министров, раскрытые чужие агенты.
+/// страна (сеть, приоритет, сбор сведений, тайные операции, досье), наши сети, проверка своих министров, раскрытые чужие агенты.
 /// </summary>
 public partial class IntelligenceScreen : GlassPanel
 {
@@ -20,10 +20,12 @@ public partial class IntelligenceScreen : GlassPanel
     VBoxContainer _content = null!;
     ScrollContainer _scroll = null!;
     string? _shown;
+    /// <summary>Что игрок выбрал в списках операций (вид:страна → вариант): выбор не сбрасывается, когда экран перерисовывается.</summary>
+    readonly Dictionary<string, string> _choices = new(StringComparer.Ordinal);
 
     public event Action? Closed;
     /// <summary>
-    /// Решение: funding:уровень, focus:упор, priority:страна:on|off, collect:страна, vet:пост; director — открыть
+    /// Решение: funding:уровень, focus:упор, priority:страна:on|off, collect:страна, vet:пост, covert:страна:операция:вариант, cancel:страна:операция; director — открыть
     /// правительство; show:страна — показать на карте.
     /// </summary>
     public event Action<string>? Command;
@@ -114,6 +116,25 @@ public partial class IntelligenceScreen : GlassPanel
         state.Add(s.Director?.Id);
         state.Add(s.Director is { } d ? Math.Round(d.Loyalty) : 0);
         state.Add(s.Caught.Count);
+        state.Add(s.CovertSlots);
+        state.Add(s.Pretexts.Count);
+        foreach (var o in s.Operations)
+        {
+            state.Add(o.Kind);
+            state.Add(o.Target);
+            state.Add(o.Until);
+        }
+        if (Target != null && s.Targets.TryGetValue(Target, out var chosen))
+        {
+            state.Add(chosen.Mole?.Person);
+            foreach (var o in chosen.Covert)
+            {
+                state.Add(o.Can);
+                state.Add(Math.Round(o.Risk * 100));
+                state.Add(o.Choices.Count);
+                state.Add(o.Choices.Count > 0 ? Math.Round(o.Choices[0].Success * 100) : 0);
+            }
+        }
         foreach (var t in s.Targets.Values)
             if (t.Network > 0 || t.Priority || t.Id == Target)
             {
@@ -150,6 +171,7 @@ public partial class IntelligenceScreen : GlassPanel
         _subtitle.Text = "Карта слева показывает, где у нас есть агенты: чем светлее страна, тем больше сеть. Щёлкните страну на карте, чтобы увидеть сеть и досье.";
         if (Target != null && s.Targets.TryGetValue(Target, out var target))
             RenderTarget(s, target);
+        RenderRunning(s);
         RenderService(s);
         RenderNetworks(s);
         RenderMinisters(s);
@@ -175,6 +197,8 @@ public partial class IntelligenceScreen : GlassPanel
                       $"тогда отношения станут хуже на {Fmt.Number(b.ExposeRelations, 0)}, а сеть поредеет."
                     : t.Reason,
                 t.CanCollect ? "Начать" : null, "collect:" + t.Id);
+        RenderCovert(s, t);
+        _content.AddChild(UiTheme.Text("ДОСЬЕ", 11, UiTheme.MapCountryFont, UiTheme.Accent));
         if (t.Dossier is not { } dossier)
         {
             _content.AddChild(Wrapped("Досье ещё нет. Оно покажет, готовит ли страна войну и что скрывают её власти.", 12, UiTheme.TextMuted));
@@ -194,6 +218,100 @@ public partial class IntelligenceScreen : GlassPanel
                 ? $"С сетью от {Fmt.Number(next, 0)} агенты узнают и о будущих законах и слабых министрах."
                 : $"С сетью от {Fmt.Number(next, 0)} агенты узнают и о том, грозит ли власти переворот и за кем следит её разведка.", 12, UiTheme.TextMuted));
     }
+
+    /// <summary>Тайные операции в выбранной стране: что даёт, цена, удача и раскрытие; доступные — с выбором и кнопкой, остальные — почему нельзя.</summary>
+    void RenderCovert(IntelligenceSnapshot s, IntelTargetSnapshot t)
+    {
+        Section("ТАЙНЫЕ ОПЕРАЦИИ");
+        _content.AddChild(Wrapped($"Идёт операций: {s.CovertRunning} из {s.CovertSlots}. Чем больше сеть, тем выше удача и ниже риск. Если агентов поймают, операция сорвётся.", 12, UiTheme.TextMuted));
+        if (t.Mole is { } mole)
+            _content.AddChild(Wrapped($"На нас работает {mole.Name} — {PostName(mole.Post)}. Досье обновляется само, сеть растёт, другие операции удаются чаще.", 13, Good));
+        foreach (var p in s.Pretexts)
+            if (p.Culprit == t.Id)
+                _content.AddChild(Wrapped($"Её диверсантов поймали у нас: до {Fmt.Date(p.Until)} есть повод к войне, мир осудит нас вдвое слабее.", 13, UiTheme.Critical));
+            else if (p.Victim == t.Id)
+                _content.AddChild(Wrapped($"Там поймали наших диверсантов: до {Fmt.Date(p.Until)} у этой страны есть повод к войне против нас.", 13, UiTheme.Critical));
+        foreach (var record in _data.Operations.Operations)
+        {
+            var running = s.Operations.FirstOrDefault(o => o.Kind == record.Id && o.Target == t.Id);
+            if (running != null)
+            {
+                ActionRow(record.Name, "Идёт" + (running.Choice.Length > 0 ? $": {running.Choice}" : "") + $". Закончится к {Fmt.MonthYear(running.Until)}.", "Свернуть", $"cancel:{t.Id}:{record.Id}", good: true);
+                continue;
+            }
+            var state = t.Covert.FirstOrDefault(o => o.Id == record.Id);
+            if (state is not { Can: true })
+            {
+                var row = new VBoxContainer { TooltipText = record.Text };
+                row.AddThemeConstantOverride("separation", 0);
+                row.AddChild(UiTheme.Text(record.Name, 14, UiTheme.SemiBold, UiTheme.TextMuted));
+                row.AddChild(Wrapped(state?.Reason ?? $"Нужна сеть не меньше {Fmt.Number(record.Network, 0)}.", 12, UiTheme.TextMuted));
+                _content.AddChild(row);
+                continue;
+            }
+            CovertRow(t.Id, record, state);
+        }
+    }
+
+    void CovertRow(string target, OperationRecord record, OperationSnapshot state)
+    {
+        var key = $"{record.Id}:{target}";
+        var chosen = state.Choices.FirstOrDefault(c => c.Id == _choices.GetValueOrDefault(key)) ?? state.Choices[0];
+        var column = new VBoxContainer();
+        column.AddThemeConstantOverride("separation", 2);
+        column.AddChild(UiTheme.Text(record.Name, 14, UiTheme.SemiBold, UiTheme.TextPrimary));
+        column.AddChild(Wrapped(record.Text, 12, UiTheme.TextSecondary));
+        var odds = Wrapped("", 12, UiTheme.TextPrimary);
+        void Odds() => odds.Text = $"Удача {Fmt.Number(chosen.Success * (1 - state.Risk) * 100, 0)}% · поймают {Fmt.Number(state.Risk * 100, 0)}% · " +
+                                   $"{Fmt.Plural(record.Months, "месяц", "месяца", "месяцев")} · {Fmt.MoneyBig(state.CostUsd)}";
+        Odds();
+        column.AddChild(odds);
+        column.AddChild(Wrapped("Если поймают: " + char.ToLowerInvariant(record.Danger[0]) + record.Danger[1..], 12, UiTheme.TextMuted));
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 8);
+        if (record.Choice != null)
+        {
+            var list = new OptionButton
+            {
+                FocusMode = FocusModeEnum.None, FitToLongestItem = false, SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 28),
+                ClipText = true, TooltipText = record.Choice,
+            };
+            list.AddThemeFontSizeOverride("font_size", 13);
+            for (var k = 0; k < state.Choices.Count; k++)
+            {
+                list.AddItem($"{record.Choice}: {state.Choices[k].Name}");
+                if (state.Choices[k] == chosen)
+                    list.Selected = k;
+            }
+            list.ItemSelected += index =>
+            {
+                chosen = state.Choices[(int)index];
+                _choices[key] = chosen.Id;
+                Odds();
+            };
+            row.AddChild(list);
+        }
+        else
+            row.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        var start = new Button { Text = "Начать", FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(110, 28) };
+        start.AddThemeFontSizeOverride("font_size", 13);
+        start.Pressed += () => Command?.Invoke($"covert:{target}:{record.Id}:{chosen.Id}");
+        row.AddChild(start);
+        column.AddChild(row);
+        _content.AddChild(column);
+    }
+
+    /// <summary>Все идущие тайные операции — в любой стране.</summary>
+    void RenderRunning(IntelligenceSnapshot s)
+    {
+        if (s.Operations.Count == 0)
+            return;
+        Section("ИДУТ ОПЕРАЦИИ");
+        foreach (var o in s.Operations)
+            Row(CountryName(o.Target), $"{_data.Operations.Operation(o.Kind)?.Name} · до {Fmt.MonthYear(o.Until)}", "Открыть", "show:" + o.Target, UiTheme.TextPrimary);
+    }
+
+    string PostName(string post) => _data.Government.Posts.FirstOrDefault(p => p.Id == post)?.Name.ToLowerInvariant() ?? post;
 
     void RenderService(IntelligenceSnapshot s)
     {
@@ -286,7 +404,7 @@ public partial class IntelligenceScreen : GlassPanel
         if (s.Caught.Count == 0)
             _content.AddChild(Wrapped("Пока никого не поймали. Чем сильнее контрразведка, тем чаще она раскрывает чужие сети.", 12, UiTheme.TextMuted));
         foreach (var c in s.Caught)
-            _content.AddChild(Wrapped($"{Fmt.MonthYear(c.Date)} · {CountryName(c.Country)}", 13, UiTheme.TextSecondary));
+            _content.AddChild(Wrapped($"{Fmt.MonthYear(c.Date)} · {CountryName(c.Country)}{(c.Operation != null ? $" · {c.Operation}" : "")}", 13, UiTheme.TextSecondary));
     }
 
     void AddMeter(string label, double value, Color color)

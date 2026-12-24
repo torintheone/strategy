@@ -84,7 +84,7 @@ public static class IntelligenceOps
     {
         if (world.PlayerCountry is not { } me || Mine(world, me) is not { } c)
             return;
-        foreach (var op in c.Operations.Where(o => o.Until <= world.Date).ToList())
+        foreach (var op in c.Operations.Where(o => o.Kind is Collect or Vet && o.Until <= world.Date).ToList())
         {
             c.Operations.Remove(op);
             if (op.Kind == Collect)
