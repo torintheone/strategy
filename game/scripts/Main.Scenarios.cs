@@ -117,10 +117,10 @@ public partial class Main
         var world = Politeconomy.Sim.GameSetup.NewGame(_data).Simulation.World;
         var started = ScenarioModel.Start(world, "debt_crisis", "GRC") && world.Goal is { Active: true }
                       && world.Events!["GRC"].Pending.Any(p => p.Event == "scenario_debt_crisis");
-        // Часть 9.4: «разумный игрок» сразу отвечает на панику на рынке долга; в «удвоении» есть Кот-д'Ивуар.
+        // Часть 9.4: «разумный игрок» сразу отвечает на панику на рынке долга; в «удвоении» есть Бенин (10.8).
         ScenarioBot.Day(world);
         var bot = world.Events!["GRC"].Pending.Count == 0 && world.Goal is { Active: true }
-                  && _data.Scenarios.Scenario("double_gdp")!.Countries.Contains("CIV");
+                  && _data.Scenarios.Scenario("double_gdp")!.Countries.Contains("BEN");
         world.Defeat = new Politeconomy.Sim.Politics.Defeat(world.Date, "GRC", "А", "Б", "В");
         ScenarioModel.Day(world);
         var goal = ScenarioSnapshot.Capture(world)!;
