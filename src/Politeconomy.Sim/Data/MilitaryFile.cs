@@ -104,16 +104,17 @@ public sealed class WarBalance
     /// <summary>Нападение: отношения агрессора со всеми −Aggression (со спором за регионы — вполовину), с жертвой −2 × Aggression.</summary>
     public double Aggression { get; init; } = 15;
     /// <summary>
-    /// ИИ: нападает, если перевес сил (с учётом союзников и друзей цели — Deterrence их силы) не меньше WarRatio
+    /// ИИ: нападает, если перевес сил (с учётом союзников и друзей цели — Deterrence силы соседей и тех, у кого там база, DeterrenceFar силы далёких) не меньше WarRatio
     /// (демократии — DemocracyRatio), цель не ядерная держава, есть спор за регионы или отношения ниже Hostile; раз в
     /// WarMonths решает и нападает с вероятностью WarChance в месяц; перемирие — не раньше чем через CeasefireMonths.
     /// </summary>
-    public double WarRatio { get; init; } = 2;
+    public double WarRatio { get; init; } = 1.6;
     public double DemocracyRatio { get; init; } = 3;
     public double Deterrence { get; init; } = 0.8;
-    public double Hostile { get; init; } = -70;
+    public double DeterrenceFar { get; init; } = 0.2;
+    public double Hostile { get; init; } = -50;
     public int WarMonths { get; init; } = 12;
-    public double WarChance { get; init; } = 0.15;
+    public double WarChance { get; init; } = 0.25;
     public int CeasefireMonths { get; init; } = 36;
 }
 

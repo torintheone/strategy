@@ -36,6 +36,13 @@ public partial class WarScreen
                 state.Add(o.Allowed);
         }
         state.Add(room.ExerciseTarget);
+        foreach (var x in room.Threats)
+            state.Add(x.Country);
+        foreach (var x in room.ForeignBases)
+        {
+            state.Add(x.Country);
+            state.Add(x.Host);
+        }
         foreach (var n in room.Neighbors)
             state.Add(n.Allowed);
         foreach (var b in room.Bases)
@@ -142,6 +149,15 @@ public partial class WarScreen
                 }
                 _content.AddChild(line);
             }
+        }
+
+        if (room.Threats.Count + room.ForeignBases.Count > 0)
+        {
+            Section("РЯДОМ С НАМИ");
+            foreach (var x in room.Threats)
+                CountryRow(x.Country, $"проводит учения у нашей границы — до {Fmt.Date(x.Until)}", null, "", UiTheme.Accent);
+            foreach (var x in room.ForeignBases)
+                CountryRow(x.Country, x.Host == room.Country ? "военная база на нашей земле" : $"военная база у соседа: {CountryName(x.Host)}", null, "");
         }
 
         Section("УЧЕНИЯ У ГРАНИЦЫ");

@@ -41,6 +41,10 @@ public sealed record WarRoomSnapshot(
     public DateOnly? ExerciseUntil { get; init; }
     /// <summary>Союзники, где можно открыть базу, и наши открытые базы.</summary>
     public IReadOnlyList<BaseOptionSnapshot> Bases { get; init; } = [];
+    /// <summary>Чужие учения у нашей границы: кто и до какой даты.</summary>
+    public IReadOnlyList<ForeignExerciseSnapshot> Threats { get; init; } = [];
+    /// <summary>Чужие базы на нашей земле и у соседей.</summary>
+    public IReadOnlyList<ForeignBaseSnapshot> ForeignBases { get; init; } = [];
 
     public static WarRoomSnapshot? Capture(World world)
     {
@@ -56,6 +60,7 @@ public sealed record WarRoomSnapshot(
         var wars = w.Wars.Where(x => x.Involves(me)).OrderBy(x => x.IsMain(me) ? 0 : 1).ThenBy(x => x.Id)
             .Select(x => WarFrontSnapshot.Capture(world, x, me)).ToList();
         var exercise = WarSupport.ActiveExercise(world, me);
+        var neighbors = NeighborsOf(world, me);
         return new WarRoomSnapshot(me, wars.Count > 0, a.Soldiers, a.Base, level, a.Mobilization != null, a.Base * WarCommand.Target(data, level),
             share, Math.Min(0.5, c.Output * share) * 100, c.Mood * share * 100, a.Fled, a.Exhaustion, a.Morale,
             world.ById(me)?.Stats.GetValueOrDefault("military_strength")?.Value ?? 0,
@@ -66,10 +71,13 @@ public sealed record WarRoomSnapshot(
             CanReplace = CommanderModel.CanReplace(world, me),
             CanReward = CommanderModel.CanReward(world, me),
             ForeignWars = w.Wars.Where(x => !x.Involves(me)).OrderBy(x => x.Id).Select(x => ForeignWarSnapshot.Capture(world, x, me)).ToList(),
-            Neighbors = NeighborsOf(world, me),
+            Neighbors = neighbors,
             ExerciseTarget = exercise?.Target,
             ExerciseUntil = exercise?.Until,
             Bases = BasesOf(world, me),
+            Threats = w.Exercises.Where(x => x.Target == me && x.Until > world.Date).Select(x => new ForeignExerciseSnapshot(x.Country, x.Until)).ToList(),
+            ForeignBases = w.Bases.Where(x => x.Country != me && (x.Host == me || neighbors.Any(n => n.Id == x.Host)))
+                .Select(x => new ForeignBaseSnapshot(x.Country, x.Host, x.Since)).ToList(),
         };
     }
 
@@ -193,6 +201,12 @@ public sealed record ForeignWarSnapshot(int Id, string Attacker, string Defender
 
 /// <summary>Вид помощи стороне recipient: можно ли начать и почему нет.</summary>
 public sealed record AidOptionSnapshot(string Recipient, string Kind, bool Allowed, string Reason);
+
+/// <summary>Чужие учения у нашей границы: страна и до какой даты.</summary>
+public sealed record ForeignExerciseSnapshot(string Country, DateOnly Until);
+
+/// <summary>Чужая база: чья, на чьей земле и с какой даты.</summary>
+public sealed record ForeignBaseSnapshot(string Country, string Host, DateOnly Since);
 
 /// <summary>Сосед: можно ли провести учения у его границы, почему нет, отношения с ним.</summary>
 public sealed record ExerciseOptionSnapshot(string Id, bool Allowed, string Reason, double Relations);

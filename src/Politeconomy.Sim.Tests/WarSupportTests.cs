@@ -1,3 +1,4 @@
+using Politeconomy.Sim.Ai;
 using Politeconomy.Sim.Diplomacy;
 using Politeconomy.Sim.Engine;
 using Politeconomy.Sim.Events;
@@ -220,6 +221,65 @@ public class WarSupportTests
         Months(mine, 1);
         Assert.DoesNotContain(war2.Orders.Keys, k => k.StartsWith("UKR:", StringComparison.Ordinal));
         Assert.Null(mine.World.War!.Armies["UKR"].Mobilization);
+    }
+
+    static AiTurn Turn(World world, string country) => new(world, world[country], world.Ai![country]);
+
+    static World AiWorld(string? player)
+    {
+        var world = New(player).World;
+        AiModel.Ensure(world);
+        return world;
+    }
+
+    [Fact]
+    public void AiProclaimsMartialLawOnlyWhenTheWarGoesBadly()
+    {
+        var world = AiWorld("DEU");
+        AiDefense.Consider(Turn(world, "UKR"));
+        Assert.Null(world.Laws!["UKR"].BillFor(WarCommand.MartialLaw)); // войны нет
+        WarModel.Declare(world, "RUS", "UKR");
+        world.War!.Armies["RUS"].Exhaustion = 0;
+        AiDefense.Consider(Turn(world, "RUS"));
+        Assert.Null(world.Laws["RUS"].BillFor(WarCommand.MartialLaw)); // не устала, земли не заняты
+        world.War.Armies["UKR"].Exhaustion = 60;
+        AiDefense.Consider(Turn(world, "UKR"));
+        Assert.Equal(WarCommand.Martial, world.Laws["UKR"].BillFor(WarCommand.MartialLaw)!.Variant);
+        Assert.Contains(world.Ai!["UKR"].Decisions, d => d.Text.Contains("Военное положение") && d.Why.Length > 0);
+    }
+
+    [Fact]
+    public void AiHoldsExercisesNearAHostileNeighbour()
+    {
+        var world = AiWorld("UKR");
+        // Бросок — раз в месяц: перебираем месяцы, пока не выпадет.
+        for (var month = 0; month < 600 && world.War!.Exercises.Count == 0; month++)
+        {
+            AiDefense.Consider(Turn(world, "RUS"));
+            world.Date = world.Date.AddMonths(1);
+        }
+        var x = Assert.Single(world.War!.Exercises);
+        Assert.Equal("RUS", x.Country);
+        Assert.True(DiplomacyModel.Relations(world, "RUS", x.Target) < world.Data.WarSupportBalance.AiExerciseBelow);
+        // Учения у границы игрока — в его журнале.
+        if (x.Target == "UKR")
+            Assert.Contains(world.Journal, e => e.Text.Contains("учения у границы"));
+        // Мирный сосед без врагов учений не проводит.
+        Assert.DoesNotContain(world.War.Exercises, e => e.Country == "PRT");
+    }
+
+    [Fact]
+    public void AiPowerOpensABaseAtAThreatenedAlly()
+    {
+        var world = AiWorld("BRA");
+        AiDefense.Consider(Turn(world, "USA"));
+        var opened = Assert.Single(world.War!.Bases);
+        Assert.Equal("USA", opened.Country);
+        Assert.True(DiplomacyModel.Allies(world, "USA", opened.Host));
+        AiDefense.Consider(Turn(world, "USA")); // не чаще раза в пять лет
+        Assert.Single(world.War.Bases);
+        AiDefense.Consider(Turn(world, "PRT")); // не держава
+        Assert.Single(world.War.Bases);
     }
 
     [Fact]

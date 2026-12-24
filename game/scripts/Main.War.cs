@@ -185,6 +185,20 @@ public partial class Main
         if (WarModel.Declare(w, "VEN", "GUY") is { } war)
             WarSupport.Start(w, "RUS", war.Id, "VEN", WarSupport.Arms);
         WarSupport.StartExercise(w, "RUS", "FIN");
+        // Решения ИИ рядом с нами (10.8): учения Норвегии у нашей границы и база США у неё.
+        WarSupport.StartExercise(w, "NOR", "RUS", player: false);
+        WarSupport.OpenBase(w, "USA", "NOR", player: false);
+    }
+
+    /// <summary>Дымовой тест 10.8: экран войны показывает чужие учения у нашей границы и чужую базу у соседа.</summary>
+    bool SmokeWarNearby(WorldSnapshot snapshot)
+    {
+        var room = snapshot.WarRoom;
+        var threat = room?.Threats.Any(x => x.Country == "NOR") == true || snapshot.Date >= _data.Scenario.StartDate.AddMonths(2);
+        var foreign = room?.ForeignBases.Any(x => x.Country == "USA" && x.Host == "NOR") == true;
+        if (!(threat && foreign))
+            GD.Print($"SMOKE рядом с нами: учения {threat}, база {foreign}");
+        return threat && foreign;
     }
 
     /// <summary>

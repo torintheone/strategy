@@ -160,6 +160,19 @@ public static class WarModel
         return false;
     }
 
+    /// <summary>Соседи страны по землям, которые держат стороны (как Touch — но все сразу).</summary>
+    public static HashSet<string> Neighbors(World world, string country)
+    {
+        var map = world.War!.Map;
+        var found = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var r in world.Regions)
+            if (r.Controller == country)
+                foreach (var (n, _) in map.Neighbors(r.Id))
+                    if (world.RegionById(n)?.Controller is { } other && other != country)
+                        found.Add(other);
+        return found;
+    }
+
     /// <summary>Кто вступится за страну: члены её военных блоков и союзники по договору (кроме союзников нападающего).</summary>
     public static List<string> Defenders(World world, string attacker, string defender)
     {

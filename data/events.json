@@ -215,7 +215,7 @@
    "text": "Аналитики считают долг и дефицит страны опасными и дают правительству полгода. {reporter}: понижение сделает каждый новый заём дороже.",
    "reporter": "finance",
    "weight": 0.8,
-   "cooldown_months": 36,
+   "cooldown_months": 72,
    "when": [{"any": [{"stat": "gov_debt_pct_gdp", "min": 100}, {"stat": "budget_balance_pct_gdp", "max": -7}]}, {"stat": "credit_rating", "min": 5}],
    "options": [
     {"id": "plan", "name": "План сокращения дефицита", "text": "Урезать аппарат и пособия. Рынки поверят, избиратели — нет.", "months": 36, "effects": {"spending.administration": -0.2, "spending.social": -0.3, "spread": -0.3}, "moods": {"officials": -2, "pensioners": -2}, "groups": {"financiers": 5}, "popularity": -2, "ai": [0.5, 0.3, 0, -0.8]},
@@ -544,8 +544,8 @@
    "title": "{partner} просит помощи",
    "text": "В соседней стране ({partner}) стихийное бедствие: разрушены города, не хватает врачей и палаток. {reporter} спрашивает, чем мы ответим.",
    "reporter": "foreign",
-   "weight": 3,
-   "cooldown_months": 24,
+   "weight": 1.5,
+   "cooldown_months": 48,
    "when": [{"stat": "gdp_per_capita_usd", "min": 3000}, {"partner": {"neighbor": true, "relations_min": -20, "recent": "disaster"}}],
    "options": [
     {"id": "generous", "name": "Щедрая помощь", "text": "Самолёты со спасателями, госпиталь, деньги.", "cost": 0.05, "months": 0, "relations": {"with": "partner", "value": 8}, "popularity": 1, "ai": [0, 0.3, 0.6, 0.3]},
@@ -1776,7 +1776,7 @@
    "text": "Ведущая держава ({partner}) приглашает вас на закрытый саммит нескольких стран: обсуждают торговлю, безопасность и общие правила. Приглашение — признание, но и обязательство. {reporter} взвешивает.",
    "reporter": "foreign",
    "weight": 0.25,
-   "cooldown_months": 60,
+   "cooldown_months": 84,
    "when": [{"partner": {"rank_max": 8, "relations_min": 10}}],
    "options": [
     {"id": "attend", "name": "Принять участие", "text": "Выступить, познакомиться и подписать общую декларацию. Влияние вырастет, а обязательства — тоже.", "cost": 0.03, "months": 24, "effects": {"legitimacy": 0.5}, "groups": {"intelligentsia": 1.0}, "popularity": 1, "relations": {"with": "powers", "value": 3}, "ai": [0.2, 0.3, 0.4, 0.3]},
