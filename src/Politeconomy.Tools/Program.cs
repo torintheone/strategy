@@ -166,6 +166,8 @@ int Run(string mode)
     var unrest = (Months: 0, Any: 0, Mass: 0, Uprising: 0);
     // Перегрузка инфраструктуры по годам (1 января) — проверка смотрит на последние годы, а не на один день.
     var overload = new Dictionary<string, List<double>>(StringComparer.Ordinal);
+    // Войны, разведка и события собираются по дням: мир помнит только последние.
+    var conflicts = new ConflictChecks(world);
     var end = world.Date.AddYears(years);
     timer.Restart();
     var days = 0;
@@ -176,6 +178,8 @@ int Run(string mode)
         sim.StepDay();
         worstDayMs = Math.Max(worstDayMs, timer.Elapsed.TotalMilliseconds - t);
         days++;
+        if (mode == "check")
+            conflicts.Day();
         if (world.Date is { Month: 1, Day: 1 })
         {
             Record();
@@ -217,6 +221,7 @@ int Run(string mode)
     failures += ScienceCheck(world);
     failures += CollapseCheck(world);
     failures += AiCheck(world, years);
+    failures += conflicts.Report(years);
     Console.WriteLine(failures == 0 ? "Все проверки пройдены." : $"Нарушений: {failures}");
     return failures == 0 ? 0 : 1;
 }

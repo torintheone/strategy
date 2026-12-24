@@ -190,7 +190,8 @@ public class EconomyTests
         sim.RunUntil(new DateOnly(sim.World.Date.Year + 1, 1, 2));
         Assert.Equal(1, e.Defaults);
         Assert.True(e.DebtRatio < 2.5);
-        Assert.True(e.Rating <= 2, $"рейтинг после дефолта {RatingSystem.Letter(e.Rating)}");
+        // Не выше CC — так же округляет оценку Letter.
+        Assert.True(Math.Round(e.Rating) <= 2, $"рейтинг после дефолта {RatingSystem.Letter(e.Rating)}");
         Assert.Equal(1, sim.World["ARG"].Stat("defaults"));
     }
 

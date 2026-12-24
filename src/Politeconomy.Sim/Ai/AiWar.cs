@@ -9,7 +9,7 @@ namespace Politeconomy.Sim.Ai;
 /// Война в решениях ИИ: раз в WarMonths страна, которая ни с кем не воюет и не устала, смотрит на тех, с кем у неё спор
 /// за регионы (ещё не взятые) или заклятая вражда (отношения ниже Hostile), и с кем её земли соприкасаются. Нападает, если
 /// цель не ядерная держава, перемирие длится дольше CeasefireMonths, перевес сил — с учётом союзников цели и её сильных
-/// друзей (Deterrence их силы) — не меньше WarRatio (демократия — DemocracyRatio и только за спорные регионы), польза
+/// друзей (Deterrence силы соседей и хозяев баз, DeterrenceFar силы далёких) — не меньше WarRatio (демократия — DemocracyRatio и только за спорные регионы), польза
 /// (сила × перевес − потери торговли − риск) положительная, — и то с вероятностью WarChance. MODEL.md, «ИИ стран».
 /// </summary>
 public static class AiWar
@@ -78,10 +78,13 @@ public static class AiWar
         var ours = WarModel.Strength(world, id) * b.CommitMain;
         var defenders = WarModel.Defenders(world, id, target);
         var theirs = defenders.Sum(d => WarModel.Strength(world, d) * (d == target ? b.CommitMain : b.CommitAlly));
-        var friends = world.Countries.Where(f => f.Id != id && !defenders.Contains(f.Id) && !DiplomacyModel.Allies(world, f.Id, id)
-                                                 && DiplomacyModel.Relations(world, target, f.Id) > 40)
-            .Sum(f => WarModel.Strength(world, f.Id));
-        theirs += b.Deterrence * friends;
+        // Друзья цели, которые могут прийти на помощь (соседи цели или наши, гарнизон базы у цели), сдерживают сильно,
+        // далёкие — слабо: сочувствие с другого конца света войну не останавливает.
+        var near = WarModel.Neighbors(world, target);
+        near.UnionWith(WarModel.Neighbors(world, id));
+        theirs += world.Countries.Where(f => f.Id != id && !defenders.Contains(f.Id) && !DiplomacyModel.Allies(world, f.Id, id)
+                                             && DiplomacyModel.Relations(world, target, f.Id) > 40)
+            .Sum(f => WarModel.Strength(world, f.Id) * (near.Contains(f.Id) || WarSupport.HasBase(world, f.Id, target) ? b.Deterrence : b.DeterrenceFar));
         var need = country.Regime == Regime.Democracy ? b.DemocracyRatio : b.WarRatio;
         var ratio = theirs > 0 ? ours / theirs : 99;
         var trade = DiplomacyModel.TradeShare(world, id, target) * 10;

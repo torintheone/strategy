@@ -208,11 +208,11 @@ public static class WarSupport
 
     /// <summary>
     /// Учения у границы соседа: разово цена, у нас боевой дух и популярность главы выше, у соседа тревожатся инвесторы,
-    /// отношения с ним хуже.
+    /// отношения с ним хуже. player = false — решение ИИ.
     /// </summary>
-    public static bool StartExercise(World world, string country, string target)
+    public static bool StartExercise(World world, string country, string target, bool player = true)
     {
-        if (world.PlayerCountry != country || !CanExercise(world, country, target).Allowed)
+        if ((player && world.PlayerCountry != country) || !CanExercise(world, country, target).Allowed)
             return false;
         var b = world.Data.WarSupportBalance;
         var until = world.Date.AddMonths(b.ExerciseMonths);
@@ -241,10 +241,10 @@ public static class WarSupport
         return (true, "");
     }
 
-    /// <summary>Открыть базу у союзника: те, кто с хозяином не ладит, недовольны.</summary>
-    public static bool OpenBase(World world, string country, string host)
+    /// <summary>Открыть базу у союзника: те, кто с хозяином не ладит, недовольны. player = false — решение ИИ.</summary>
+    public static bool OpenBase(World world, string country, string host, bool player = true)
     {
-        if (world.PlayerCountry != country || !CanBase(world, country, host).Allowed)
+        if ((player && world.PlayerCountry != country) || !CanBase(world, country, host).Allowed)
             return false;
         var b = world.Data.WarSupportBalance;
         world.War!.Bases.Add(new MilitaryBase { Country = country, Host = host, Since = world.Date });
@@ -277,8 +277,9 @@ public static class WarSupport
 
     static void Report(World world, string country, string text, string partner)
     {
-        if (country == world.PlayerCountry)
-            world.Log(country, "war", text, Sim.News.NewsModel.None);
+        // Решение игрока и то, что сделали у его границ или на его земле, — в журнал его страны.
+        if (world.PlayerCountry is { } me && (country == me || partner == me))
+            world.Log(me, "war", text, Sim.News.NewsModel.None);
         Sim.News.NewsModel.Report(world, country, "war_support", text, partner);
     }
 }

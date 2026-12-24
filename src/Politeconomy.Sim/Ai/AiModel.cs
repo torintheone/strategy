@@ -63,6 +63,7 @@ public static class AiModel
                 AiLaws.Consider(turn);
                 AiDiplomacy.Consider(turn);
                 AiWar.Consider(turn);
+                AiDefense.Consider(turn);
             }
             finally
             {

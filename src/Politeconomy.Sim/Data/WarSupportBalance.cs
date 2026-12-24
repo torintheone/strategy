@@ -114,4 +114,20 @@ public sealed class WarSupportBalance
     public double AiReplaceDanger { get; init; } = 0.6;
     public double AiReplaceTalent { get; init; } = 35;
     public double AiReplaceFame { get; init; } = 20;
+
+    /// <summary>
+    /// Военное положение ИИ вводит, если занято больше AiMartialOccupied своей земли или усталость от AiMartialExhaustion.
+    /// Учения: раз в месяц с вероятностью AiExerciseChance × приоритет «сила» — у границы самого враждебного соседа с
+    /// отношениями ниже AiExerciseBelow. База: у союзника с отношениями от AiBaseRelations, у которого есть сосед с
+    /// отношениями ниже AiBaseThreat, — держава из первых AiBaseRank по мощи, не больше AiBases баз, решение раз в AiBaseMonths.
+    /// </summary>
+    public double AiMartialOccupied { get; init; } = 0.1;
+    public double AiMartialExhaustion { get; init; } = 45;
+    public double AiExerciseChance { get; init; } = 0.1;
+    public double AiExerciseBelow { get; init; } = -40;
+    public double AiBaseRelations { get; init; } = 45;
+    public double AiBaseThreat { get; init; } = -40;
+    public int AiBaseRank { get; init; } = 10;
+    public int AiBases { get; init; } = 2;
+    public int AiBaseMonths { get; init; } = 60;
 }

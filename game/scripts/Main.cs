@@ -1032,6 +1032,7 @@ public partial class Main : Node
                     ("повестка", SmokeAgenda(snapshot)),
                     ("экран войны", SmokeWar(snapshot)),
                     ("вокруг фронта", SmokeWarSupport(snapshot)),
+                    ("рядом с нами", SmokeWarNearby(snapshot)),
                     ("разведка", SmokeIntelligence(snapshot)),
                     ("тайные операции", SmokeCovert(snapshot)),
                     // Полировка (9.6): месячный шаг посчитан и не завис (в CI без видеокарты и с параллельной отрисовкой предел мягкий).
@@ -1909,6 +1910,19 @@ public partial class Main : Node
                 });
                 _shotIntelligence = "BLR";
                 _shotIntelligenceSection = "ТАЙНЫЕ ОПЕРАЦИИ";
+            }),
+            // Решения ИИ рядом с Польшей (10.8): учения Беларуси у границы, базы США в Польше и Литве.
+            ("117_war_nearby", () =>
+            {
+                CloseScreens();
+                _host!.Post(w =>
+                {
+                    Politeconomy.Sim.Military.WarSupport.StartExercise(w, "BLR", "POL", player: false);
+                    Politeconomy.Sim.Military.WarSupport.OpenBase(w, "USA", "POL", player: false);
+                    Politeconomy.Sim.Military.WarSupport.OpenBase(w, "USA", "LTU", player: false);
+                });
+                _shotWar = true;
+                _shotWarSection = "РЯДОМ С НАМИ";
             }),
             ("116_foreign_saboteurs", () =>
             {

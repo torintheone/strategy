@@ -23,7 +23,7 @@ public static class AiLaws
             return;
         var context = Context.Of(turn);
         var candidates = new List<(LawRecord Law, string Variant, Score Score)>();
-        // Законы военного времени ИИ пока не вводит (решения ИИ на войне — этап 10, D-302).
+        // Законы военного времени решает AiDefense: их вводят из-за войны, а не ради пользы в мирной оценке.
         foreach (var law in world.Data.Laws.Laws.Where(l => !l.Wartime))
         {
             var current = laws.Current[law.Id];
