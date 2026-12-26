@@ -102,6 +102,14 @@ public partial class Main
             View("177_intelligence_networks", () => { OpenIntelligence(null); _intelligence.ShowTab("networks"); }),
             View("178_intelligence_service", () => { OpenIntelligence(null); _intelligence.ShowTab("service"); }),
             View("179_intelligence_ministers", () => { OpenIntelligence(null); _intelligence.ShowTab("ministers"); }),
+            View("181_industry", () =>
+            {
+                // Поддержка — чтобы на кадре были приоритетные отрасли.
+                _host!.Post(w => Sim.Industry.IndustryModel.SetSupport(w, "BRA", "machinery", 2));
+                OpenIndustry("BRA");
+                _industry.Open(UI.IndustryScreen.Overview);
+            }),
+            View("182_industry_cars", () => { OpenIndustry("BRA"); _industry.Open("machinery"); }),
             View("180_scenarios", () => { _shotDrain = false; _scenarioDialog.Open(_host!.Snapshot); }),
         ];
     }

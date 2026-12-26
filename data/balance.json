@@ -1172,5 +1172,22 @@
   "pretext_months": 12,
   "ai_rate": 0.25,
   "ai_max": 1
+ },
+ "industry": {
+  "_comment": "Отрасли и цепочки поставок (MODEL.md, «Отрасли и цепочки поставок»); нормы расхода — в chains.json. industrial_use — какую часть мирового выпуска товара могут забрать отрасли. import_months и import_slack — как быстро налаживают новый импорт и сколько можно докупить сразу. bypass — сколько потерянного из-за санкций и блокады покупают в обход. world_adapt_years — за сколько мир привыкает к нехватке. shortage_cut и cut_max — сколько выпуска теряет отрасль без товара. shortage_price и cost_pass — как дорожают товары. support_* — приоритетные отрасли: сколько их, сколько денег в год на ступенях (доля выпуска отрасли), сколько мощностей даёт каждый рубль и сколько теряется при коррупции 100. alert_cut — с каких потерь об этом пишут в журнал.",
+  "industrial_use": 0.85,
+  "import_months": 9,
+  "import_slack": 0.05,
+  "bypass": 0.35,
+  "world_adapt_years": 3,
+  "shortage_cut": 1.6,
+  "cut_max": 0.6,
+  "shortage_price": 1.5,
+  "cost_pass": 0.8,
+  "support_limit": 3,
+  "support_rates": [0, 0.03, 0.06, 0.1],
+  "support_return": 1.4,
+  "support_corruption": 0.6,
+  "alert_cut": 0.03
  }
 }

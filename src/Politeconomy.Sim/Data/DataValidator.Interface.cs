@@ -4,7 +4,7 @@ public static partial class DataValidator
 {
     /// <summary>Экраны, которые умеет открывать игра из меню разделов.</summary>
     static readonly string[] MenuScreens =
-        ["government", "ministries", "politics", "characters", "budget", "laws", "society", "science", "diplomacy", "war", "intelligence"];
+        ["government", "ministries", "politics", "characters", "budget", "laws", "industry", "society", "science", "diplomacy", "war", "intelligence"];
 
     /// <summary>Главный экран (interface.json): каждый экран ровно в одном разделе, слова о показателях покрывают все значения.</summary>
     static void ValidateInterface(GameData data, IReadOnlySet<string> indicators, Action<string, string> add)

@@ -214,7 +214,7 @@ public partial class Main
 
     string? OpenScreenId() =>
         _government.Visible ? "government" : _ministries.Visible ? "ministries" : _politicsScreen.Visible ? "politics" : _society.Visible ? "society"
-        : _laws.Visible ? "laws" : _budget.Visible ? "budget" : _science.Visible ? "science" : _diplomacy.Visible ? "diplomacy" : null;
+        : _laws.Visible ? "laws" : _budget.Visible ? "budget" : _science.Visible ? "science" : _industry.Visible ? "industry" : _diplomacy.Visible ? "diplomacy" : null;
 
     /// <summary>
     /// Дымовой тест: меню открывается поверх партии и ставит время на паузу, окна настроек и титров открываются,

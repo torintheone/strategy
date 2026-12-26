@@ -48,7 +48,7 @@ public partial class BudgetScreen : CardPanel
     /// <summary>Игрок сменил валюту сумм.</summary>
     public event Action? CurrencyChosen;
     /// <summary>Нажата вкладка «Законы».</summary>
-    public event Action? LawsRequested;
+    public event Action<string>? ScreenRequested;
 
     public void Setup(GameData data)
     {
@@ -80,7 +80,7 @@ public partial class BudgetScreen : CardPanel
         var header = new HBoxContainer();
         header.AddThemeConstantOverride("separation", 20);
         var tabs = TabRow.Section(_data, "budget");
-        tabs.Chosen += _ => LawsRequested?.Invoke();
+        tabs.Chosen += id => ScreenRequested?.Invoke(id);
         header.AddChild(tabs);
         _title = UiTheme.Text("", 18);
         _title.SizeFlagsVertical = SizeFlags.ShrinkCenter;

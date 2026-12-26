@@ -57,6 +57,7 @@ public partial class Main : Node
     int _seenBroadcast;
     DiplomacyScreen _diplomacy = null!;
     ScienceScreen _science = null!;
+    IndustryScreen _industry = null!;
     StatisticsScreen _statistics = null!;
     CharactersScreen _characters = null!;
     ProjectDialog _projectDialog = null!;
@@ -303,6 +304,13 @@ public partial class Main : Node
             _host!.Post(w => Politeconomy.Sim.Science.ScienceModel.Allocate(w, country, branch, delta));
         _science.PriorityChosen += (country, tech) => _host!.Post(w => Politeconomy.Sim.Science.ScienceModel.Prioritize(w, country, tech));
 
+        _industry = new IndustryScreen { Visible = false };
+        _uiRoot.AddChild(_industry);
+        _industry.Setup(_data);
+        _industry.Closed += CloseScreens;
+        _industry.ScreenRequested += screen => OpenSibling(screen, _industry.CountryId);
+        _industry.SupportChosen += (country, industry, level) => _host!.Post(w => Politeconomy.Sim.Industry.IndustryModel.SetSupport(w, country, industry, level));
+
         _statistics = new StatisticsScreen { Visible = false };
         _uiRoot.AddChild(_statistics);
         _statistics.Setup(_data);
@@ -384,7 +392,7 @@ public partial class Main : Node
         _uiRoot.AddChild(_laws);
         _laws.Setup(_data);
         _laws.Closed += CloseScreens;
-        _laws.BudgetRequested += OpenBudget;
+        _laws.ScreenRequested += screen => OpenSibling(screen, _laws.CountryId);
         _laws.Proposed += (country, law, variant) =>
             _host!.Post(w => Politeconomy.Sim.Laws.LawActions.Propose(w, country, law, variant));
         _laws.Withdrawn += (country, law) =>
@@ -397,11 +405,7 @@ public partial class Main : Node
         _budget.Edited += (country, spending, taxes, payments) =>
             _host!.Post(w => Politeconomy.Sim.Budget.BudgetActions.Edit(w, country, spending, taxes, payments));
         _budget.CurrencyChosen += RefreshCurrency;
-        _budget.LawsRequested += () =>
-        {
-            if (_host?.Snapshot.PlayerCountry is { } country)
-                OpenLaws(country);
-        };
+        _budget.ScreenRequested += screen => OpenSibling(screen, _host?.Snapshot.PlayerCountry);
         _budget.AmendmentSubmitted += country => _host!.Post(w => Politeconomy.Sim.Budget.BudgetActions.SubmitAmendment(w, country));
         _budget.AmendmentDiscarded += country => _host!.Post(w => Politeconomy.Sim.Budget.BudgetActions.DiscardAmendment(w, country));
         _budget.RateChosen += (country, rate) => _host!.Post(w => Politeconomy.Sim.Budget.BudgetActions.SetRate(w, country, rate));
@@ -537,6 +541,8 @@ public partial class Main : Node
         WatchSmokePension(snapshot);
         if (_science.Visible)
             _science.Refresh(snapshot);
+        if (_industry.Visible)
+            _industry.Refresh(snapshot);
         if (_statistics.Visible)
             _statistics.Refresh(snapshot);
         if (_characters.Visible)
@@ -685,12 +691,12 @@ public partial class Main : Node
             ShowNewspaper();
             return;
         }
-        if (physical is Key.G or Key.M or Key.P or Key.O or Key.L or Key.B or Key.N or Key.I or Key.T or Key.C or Key.V or Key.R)
+        if (physical is Key.G or Key.M or Key.P or Key.O or Key.L or Key.B or Key.N or Key.I or Key.T or Key.C or Key.V or Key.R or Key.E)
         {
             ToggleScreen(physical switch
             {
                 Key.G => "government", Key.M => "ministries", Key.P => "politics", Key.O => "society", Key.L => "laws", Key.N => "science", Key.I => "diplomacy",
-                Key.T => "statistics", Key.C => "characters", Key.V => "war", Key.R => "intelligence", _ => "budget",
+                Key.T => "statistics", Key.C => "characters", Key.V => "war", Key.R => "intelligence", Key.E => "industry", _ => "budget",
             });
             return;
         }
@@ -919,6 +925,8 @@ public partial class Main : Node
                     // Программы ведомств: скрининги и льготная ипотека в России (на старте их нет).
                     Politeconomy.Sim.Health.ProgramModel.Toggle(w, "RUS", "screening");
                     Politeconomy.Sim.Health.ProgramModel.Toggle(w, "RUS", "mortgage_subsidy");
+                    // Приоритетная отрасль: машиностроение на большой поддержке.
+                    Politeconomy.Sim.Industry.IndustryModel.SetSupport(w, "RUS", "machinery", 3);
                     // Стройка: автомагистрали из бюджета.
                     Politeconomy.Sim.Infrastructure.InfrastructureModel.Start(w, "RUS", "highways", "budget");
                     // Дипломатия: визит в Китай и свободная торговля с Белоруссией.
@@ -1011,6 +1019,8 @@ public partial class Main : Node
                     ("жизнь", rus.Stat("crime_index") is { Factors.Count: > 0 } && rus.Stat("pollution_index") is { } pollution && double.IsFinite(pollution.Value)),
                     ("энергетика", rus.Energy is { Plants.Count: 6, Demand: > 0 } && rus.Stat("power_shortage_pct") is { Factors.Count: 3 }),
                     ("инфраструктура", rus.Infrastructure is { Projects.Count: 1, Offers.Count: > 0 } && _smokeJournal.Contains(("RUS", "project"))),
+                    ("отрасли", rus.Industry is { } ind && ind.Support.GetValueOrDefault("machinery") == 3 && ind.Offers?.Count == _data.Industries.Industries.Count
+                               && Math.Abs(ind.Share.Sum() - 1) < 0.01 && _smokeJournal.Contains(("RUS", "industry"))),
                     ("наука", rus.Science is { Researched.Count: > 20, Priority: not null, Progress.Count: > 0 } && snapshot.Adoption.Count > 0),
                     ("дипломатия", snapshot.Diplomacy is { Partners.Count: > 190 } dip && dip.Partners.Any(p => p.Id == "BLR" && p.Treaties.Contains("science"))
                                    && snapshot.Countries["CHN"].Stat("relations_player") is { Factors.Count: > 2 }),
@@ -1967,7 +1977,7 @@ public partial class Main : Node
 
     /// <summary>Открыть или закрыть экран: страны игрока, а если игрок ещё не выбрал страну — выбранной на карте.</summary>
     bool ScreenOpen => _government.Visible || _ministries.Visible || _politicsScreen.Visible || _society.Visible || _laws.Visible || _budget.Visible
-                       || _science.Visible || _diplomacy.Visible || _statistics.Visible || _characters.Visible || _warScreen.Visible || _intelligence.Visible;
+                       || _science.Visible || _industry.Visible || _diplomacy.Visible || _statistics.Visible || _characters.Visible || _warScreen.Visible || _intelligence.Visible;
 
     void ToggleScreen(string screen)
     {
@@ -1979,6 +1989,7 @@ public partial class Main : Node
             "society" => _society.Visible,
             "laws" => _laws.Visible,
             "science" => _science.Visible,
+            "industry" => _industry.Visible,
             "statistics" => _statistics.Visible,
             "characters" => _characters.Visible,
             "diplomacy" => _diplomacy.Visible,
@@ -2018,7 +2029,7 @@ public partial class Main : Node
                          (screen switch
                          {
                              "government" => "правительство.", "ministries" => "ведомства.", "politics" => "партии.", "society" => "общество.",
-                             "science" => "наука.", "statistics" => "статистика.", "characters" => "персонажи.", _ => "законодательство.",
+                             "science" => "наука.", "industry" => "отрасли.", "statistics" => "статистика.", "characters" => "персонажи.", _ => "законодательство.",
                          }));
             _dock.SetActive(null);
             return;
@@ -2033,6 +2044,8 @@ public partial class Main : Node
             OpenSociety(id);
         else if (screen == "science")
             OpenScience(id);
+        else if (screen == "industry")
+            OpenIndustry(id);
         else if (screen == "statistics")
             OpenStatistics(id);
         else if (screen == "characters")
@@ -2069,6 +2082,7 @@ public partial class Main : Node
         _laws.Visible = false;
         _budget.Visible = false;
         _science.Visible = false;
+        _industry.Visible = false;
         _diplomacy.Visible = false;
         _statistics.Visible = false;
         _characters.Visible = false;
@@ -2152,6 +2166,16 @@ public partial class Main : Node
         HideUnderScreens();
         _science.ShowCountry(countryId, _host.Snapshot);
         _dock.SetActive("science");
+        SetHovered(null, null);
+    }
+
+    void OpenIndustry(string countryId)
+    {
+        if (_host == null)
+            return;
+        HideUnderScreens();
+        _industry.ShowCountry(countryId, _host.Snapshot);
+        _dock.SetActive("industry");
         SetHovered(null, null);
     }
 
@@ -2521,6 +2545,7 @@ public partial class Main : Node
         _laws.Visible = false;
         _budget.Visible = false;
         _science.Visible = false;
+        _industry.Visible = false;
         _diplomacy.Visible = false;
         _statistics.Visible = false;
         _characters.Visible = false;

@@ -92,12 +92,13 @@ public sealed class WorldSnapshot
             var energy = world.Energy?.Countries.GetValueOrDefault(c.Id) is { } en ? EnergySnapshot.Capture(world, en) : null;
             var infrastructure = world.Infrastructure?.Countries.GetValueOrDefault(c.Id) is { } inf ? InfrastructureSnapshot.Capture(world, c, inf) : null;
             var science = world.Science?.Countries.GetValueOrDefault(c.Id) is { } sc ? ScienceSnapshot.Capture(world, c, sc) : null;
+            var industry = world.Industry?.Countries.GetValueOrDefault(c.Id) is { } ic ? IndustrySnapshot.Capture(world, c, ic) : null;
             countries[c.Id] = new CountrySnapshot(c.Id, c.System, c.Income, new Dictionary<string, StatValue>(c.Stats, StringComparer.Ordinal),
                 ages, classes, government, c.Regime, laws, history, spending, politics, programs, energy, infrastructure, science,
                 world.Diplomacy is null ? null : Sim.Diplomacy.DiplomacyModel.BlocsOf(world, c.Id).Select(b => b.Id).ToList(),
                 c.Id != world.PlayerCountry && world.Ai?.Countries.GetValueOrDefault(c.Id) is { } ai
                     ? new AiSnapshot(ai.Priorities.ToArray(), ai.Why.ToList(), ai.Decisions.AsEnumerable().Reverse().Take(8).ToList())
-                    : null);
+                    : null, industry);
         }
         var occupied = new Dictionary<string, string>(StringComparer.Ordinal);
         var controllers = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -407,7 +408,8 @@ public sealed record CountrySnapshot(
     InfrastructureSnapshot? Infrastructure = null,
     ScienceSnapshot? Science = null,
     IReadOnlyList<string>? Blocs = null,
-    AiSnapshot? Ai = null)
+    AiSnapshot? Ai = null,
+    IndustrySnapshot? Industry = null)
 {
     public StatValue? Stat(string id) => Stats.GetValueOrDefault(id);
 }
