@@ -30,16 +30,16 @@ public partial class ScenarioDialog : ModalDialog
     {
         _data = data;
         _countryName = countryName;
-        InitDialog(900);
+        InitDialog(1300);
         Title.Text = "Сценарии с целью";
-        Subtitle.Text = "Выберите задачу и страну. Если потеряете власть или не успеете к сроку — сценарий проигран, но партию можно продолжить без цели.";
+        Subtitle.Text = "Выберите задачу и страну. Не успеете к сроку или потеряете власть — партию можно продолжить без цели.";
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 20);
         Content.AddChild(row);
-        _list = new VBoxContainer { CustomMinimumSize = new Vector2(250, 0) };
+        _list = new VBoxContainer { CustomMinimumSize = new Vector2(290, 0) };
         _list.AddThemeConstantOverride("separation", 8);
         row.AddChild(_list);
-        _details = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 470) };
+        _details = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 600) };
         _details.AddThemeConstantOverride("separation", 8);
         row.AddChild(_details);
         AddButton("Отмена", false, () => Visible = false);
@@ -70,37 +70,34 @@ public partial class ScenarioDialog : ModalDialog
 
     void Rebuild(ScenarioRecord record)
     {
-        foreach (var child in _list.GetChildren())
-            child.QueueFree();
-        foreach (var child in _details.GetChildren())
-            child.QueueFree();
+        Kit.Clear(_list);
+        Kit.Clear(_details);
 
         foreach (var s in _data.Scenarios.Scenarios)
         {
             var id = s.Id;
-            var button = Choice(s.Name, ScenarioText.Goal(s), id == _scenario);
-            button.CustomMinimumSize = new Vector2(0, 64);
-            button.Pressed += () => Select(id, null);
+            var button = Choice(s.Name, ScenarioText.Goal(s), id == _scenario, () => Select(id, null));
             _list.AddChild(button);
         }
 
-        _details.AddChild(UiTheme.Text(record.Name, 20, UiTheme.SerifBold));
-        _details.AddChild(Line(record.Description, 14));
-        var goal = Line("Цель: " + ScenarioText.Goal(record) + ".", 14, UiTheme.Accent);
-        _details.AddChild(goal);
+        _details.AddChild(UiTheme.Text(record.Name, 22, UiTheme.SerifBold));
+        _details.AddChild(Kit.Wrapped(record.Description));
+        _details.AddChild(Kit.Wrapped("Цель: " + ScenarioText.Goal(record) + ".", 17, UiTheme.Readable(UiTheme.Accent), UiTheme.SemiBold));
         _details.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
-        _details.AddChild(UiTheme.Text("СТРАНА", 11, UiTheme.SemiBold, UiTheme.TextMuted));
-        var grid = new GridContainer { Columns = 2 };
+        _details.AddChild(Kit.Heading("За какую страну"));
+        var grid = new GridContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, Columns = 3 };
         grid.AddThemeConstantOverride("h_separation", 8);
         grid.AddThemeConstantOverride("v_separation", 8);
-        _details.AddChild(grid);
+        // Стран до десяти: на невысоком экране список прокручивается, а кнопки окна остаются на месте.
+        var scroll = Kit.Scroll(0, 0, out var box);
+        scroll.CustomMinimumSize = new Vector2(0, 420);
+        _details.AddChild(scroll);
+        box.AddChild(grid);
         foreach (var c in record.Countries)
         {
             var id = c;
-            var button = Choice(_countryName(c), Facts(record, c), id == _country, record.Hints?.GetValueOrDefault(c));
+            var button = Choice(_countryName(c), Facts(record, c), id == _country, () => Select(record.Id, id), record.Hints?.GetValueOrDefault(c));
             button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            button.CustomMinimumSize = new Vector2(290, 88);
-            button.Pressed += () => Select(record.Id, id);
             grid.AddChild(button);
         }
         _start.Disabled = _country == null;
@@ -127,33 +124,24 @@ public partial class ScenarioDialog : ModalDialog
         };
     }
 
-    /// <summary>Кнопка-карточка: заголовок, строка цифр и подсказка; выбранная — с цветной рамкой.</summary>
-    static Button Choice(string title, string line, bool selected, string? hint = null)
+    /// <summary>Кнопка-карточка: заголовок, строка цифр и подсказка; растёт под текст, выбранная — с цветной рамкой.</summary>
+    static CardButton Choice(string title, string line, bool selected, Action pressed, string? hint = null)
     {
-        var button = new Button { FocusMode = FocusModeEnum.None, TooltipText = hint ?? "" };
-        var border = selected ? UiTheme.Accent : (Color?)null;
-        button.AddThemeStyleboxOverride("normal", UiTheme.Box(selected ? UiTheme.Highlight : UiTheme.ButtonBg, border, 10, 12, 8));
-        button.AddThemeStyleboxOverride("hover", UiTheme.Box(UiTheme.ButtonHover, border, 10, 12, 8));
-        button.AddThemeStyleboxOverride("pressed", UiTheme.Box(UiTheme.Highlight, border, 10, 12, 8));
-        var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        column.AddThemeConstantOverride("separation", 2);
-        column.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, 10);
-        column.OffsetLeft = 12;
-        column.OffsetTop = 8;
-        button.AddChild(column);
-        column.AddChild(UiTheme.Text(title, 15, UiTheme.SemiBold, selected ? UiTheme.AccentStrong : UiTheme.TextPrimary));
-        var facts = UiTheme.Text(line, 12, null, UiTheme.TextSecondary);
-        facts.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        column.AddChild(facts);
+        var button = new CardButton { SizeFlagsVertical = SizeFlags.Fill };
+        button.Setup(14, 10, 12, flat: true);
+        var border = selected ? UiTheme.Accent : UiTheme.Hairline;
+        button.AddThemeStyleboxOverride("normal", UiTheme.Box(selected ? UiTheme.Highlight : UiTheme.Tint(0.03f), border, 12, 0, 0));
+        foreach (var state in new[] { "hover", "pressed", "hover_pressed" })
+            button.AddThemeStyleboxOverride(state, UiTheme.Box(selected ? UiTheme.Highlight : UiTheme.ButtonHover, border, 12, 0, 0));
+        // Щелчок перестраивает список вместе с самой кнопкой — после того, как она его обработает.
+        button.Pressed += () => Kit.Later(pressed);
+        var column = Kit.Column(3);
+        button.Body.AddChild(column);
+        column.AddChild(Kit.Wrapped(title, 17, selected ? UiTheme.Readable(UiTheme.AccentStrong) : null, UiTheme.SemiBold));
+        column.AddChild(Kit.Wrapped(line, Kit.Note, UiTheme.TextSecondary));
         if (hint != null)
-        {
-            var h = UiTheme.Text(hint, 12, null, UiTheme.TextMuted);
-            h.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            column.AddChild(h);
-        }
-        foreach (var child in column.GetChildren())
-            if (child is Control control)
-                control.MouseFilter = MouseFilterEnum.Ignore;
+            column.AddChild(Kit.Muted(hint));
+        button.PassMouse();
         return button;
     }
 }

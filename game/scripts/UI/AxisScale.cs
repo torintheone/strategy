@@ -14,12 +14,16 @@ public partial class AxisScale : Control
     double _value;
     double? _mean;
     Color _color = UiTheme.Accent;
-    const int FontSize = 10;
-    const float LabelWidth = 108;
+    const int FontSize = 15;
+    const float LabelWidth = 150;
 
-    public AxisScale()
+    readonly bool _bare;
+
+    /// <summary>Bare — без подписей краёв: они стоят в заголовке таблицы.</summary>
+    public AxisScale(bool bare = false)
     {
-        CustomMinimumSize = new Vector2(0, 16);
+        _bare = bare;
+        CustomMinimumSize = new Vector2(0, 28);
         MouseFilter = MouseFilterEnum.Ignore;
     }
 
@@ -33,18 +37,21 @@ public partial class AxisScale : Control
     {
         var font = UiTheme.Regular;
         var lowWidth = font.GetStringSize(_low, HorizontalAlignment.Left, -1, FontSize).X;
-        DrawString(font, new Vector2(LabelWidth - lowWidth, 12), _low, HorizontalAlignment.Left, -1, FontSize, UiTheme.TextMuted);
-        DrawString(font, new Vector2(Size.X - LabelWidth + 6, 12), _high, HorizontalAlignment.Left, LabelWidth - 6, FontSize, UiTheme.TextMuted);
-        var left = LabelWidth + 8;
-        var right = Size.X - LabelWidth;
-        const float y = 8;
-        DrawLine(new Vector2(left, y), new Vector2(right, y), UiTheme.Tint(0.12f), 2, true);
+        if (!_bare)
+        {
+            DrawString(font, new Vector2(LabelWidth - lowWidth, 19), _low, HorizontalAlignment.Left, -1, FontSize, UiTheme.TextMuted);
+            DrawString(font, new Vector2(Size.X - LabelWidth + 8, 19), _high, HorizontalAlignment.Left, LabelWidth - 6, FontSize, UiTheme.TextMuted);
+        }
+        var left = _bare ? 8 : LabelWidth + 10;
+        var right = Size.X - (_bare ? 8 : LabelWidth);
+        const float y = 14;
+        DrawLine(new Vector2(left, y), new Vector2(right, y), UiTheme.Track, 4, true);
         var middle = (left + right) / 2;
-        DrawLine(new Vector2(middle, y - 4), new Vector2(middle, y + 4), UiTheme.Tint(0.25f), 1);
+        DrawLine(new Vector2(middle, y - 7), new Vector2(middle, y + 7), UiTheme.Tint(0.25f), 1);
         float X(double v) => left + (right - left) * (float)((Math.Clamp(v, -100, 100) + 100) / 200);
         if (_mean is { } m)
-            DrawCircle(new Vector2(X(m), y), 4, UiTheme.Tint(0.22f));
-        DrawCircle(new Vector2(X(_value), y), 5.5f, UiTheme.Panel);
-        DrawCircle(new Vector2(X(_value), y), 4.5f, _color);
+            DrawCircle(new Vector2(X(m), y), 6, UiTheme.Tint(0.25f));
+        DrawCircle(new Vector2(X(_value), y), 8.5f, UiTheme.Panel);
+        DrawCircle(new Vector2(X(_value), y), 7, _color);
     }
 }

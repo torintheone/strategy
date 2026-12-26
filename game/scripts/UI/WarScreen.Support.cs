@@ -56,49 +56,39 @@ public partial class WarScreen
     void RenderCommander(WarRoomSnapshot room)
     {
         var s = _data.WarSupportBalance;
-        Section("КОМАНДУЮЩИЙ");
+        Section("Командующий");
         if (room.Commander is { } c)
         {
-            var row = new HBoxContainer();
-            row.AddThemeConstantOverride("separation", 12);
-            var portrait = new Portrait { CustomMinimumSize = new Vector2(64, 80), SizeFlagsVertical = SizeFlags.ShrinkBegin };
+            var row = Kit.Row(16);
+            Content.AddChild(row);
+            var portrait = new Portrait { CustomMinimumSize = new Vector2(84, 108), SizeFlagsVertical = SizeFlags.ShrinkBegin };
             portrait.Show(room.Country, PortraitRoles.Military, c.Female, c.Age, c.Id);
             row.AddChild(portrait);
-            var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            column.AddThemeConstantOverride("separation", 2);
-            column.AddChild(UiTheme.Text($"{c.Name}, {Fmt.Plural(c.Age, "год", "года", "лет")}", 15, UiTheme.SemiBold, UiTheme.TextPrimary));
-            column.AddChild(Wrapped($"{Capital(CommanderModel.TalentWord(c.Talent))} полководец: сила армии в боях {Fmt.Signed(s.Talent * (c.Talent - 50) / 50 * 100, 0)}%. " +
-                                    $"На посту с {Fmt.Date(c.Since)}; регионов взято — {c.Captured}, потеряно — {c.Lost}.", 12, UiTheme.TextMuted));
-            foreach (var (label, value, color) in new[]
-                     {
-                         ("Талант", c.Talent, UiTheme.Accent),
-                         ("Лояльность правительству", c.Loyalty, c.Loyalty < s.DangerLoyalty ? UiTheme.Critical : Good),
-                         ("Известность в стране", c.Fame, c.Fame > s.DangerFame ? UiTheme.Critical : UiTheme.TextSecondary),
-                         ("Амбиции", c.Ambition, UiTheme.TextSecondary),
-                     })
-            {
-                var meter = new Meter();
-                meter.Show(label, value, color);
-                column.AddChild(meter);
-            }
+            var column = Kit.Column(2);
+            column.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             row.AddChild(column);
-            _content.AddChild(row);
+            column.AddChild(Kit.Wrapped(c.Name, 19, null, UiTheme.SemiBold));
+            column.AddChild(Kit.Muted($"{Fmt.Plural(c.Age, "год", "года", "лет")}, на посту с {Fmt.Date(c.Since)}"));
+            column.AddChild(Kit.Wrapped($"{Capital(CommanderModel.TalentWord(c.Talent))} полководец: сила армии {Fmt.Signed(s.Talent * (c.Talent - 50) / 50 * 100, 0)}%"));
+            column.AddChild(Kit.Muted($"Регионов взято {c.Captured}, потеряно {c.Lost}"));
+            AddMeter("Талант", c.Talent, UiTheme.Accent);
+            AddMeter("Лояльность", c.Loyalty, c.Loyalty < s.DangerLoyalty ? UiTheme.Critical : Good);
+            AddMeter("Известность", c.Fame, c.Fame > s.DangerFame ? UiTheme.Critical : UiTheme.TextSecondary, "Отставка известного генерала обижает силовиков.");
+            AddMeter("Амбиции", c.Ambition, UiTheme.TextSecondary);
             if (c.Danger > 0.05)
-                _content.AddChild(Wrapped($"Опасен: знаменит и нелоялен — может взять власть сам (опасность {Fmt.Number(c.Danger * 100, 0)} из 100). " +
-                                          "Наградите его или смените, пока не поздно.", 13, UiTheme.Critical));
+                Content.AddChild(Kit.Wrapped($"Знаменит и нелоялен: может взять власть сам (опасность {Fmt.Number(c.Danger * 100, 0)} из 100). Наградите его или смените.", Kit.Body, UiTheme.Critical));
         }
-        var buttons = new HBoxContainer();
-        buttons.AddThemeConstantOverride("separation", 6);
+        var buttons = Kit.Row(8);
         buttons.AddChild(Action("Наградить", "reward", room.CanReward,
             $"Орден и премия: лояльность +{Fmt.Number(s.RewardLoyalty, 0)}, но и известность +{Fmt.Number(s.RewardFame, 0)}. " +
             $"Стоит {Fmt.Number(s.RewardCost, 2)}% ВВП, не чаще раза в {Fmt.Plural(s.RewardMonths, "месяц", "месяца", "месяцев")}."));
-        buttons.AddChild(Action("Сменить…", "candidates", room.CanReplace && room.Candidates.Count == 0,
+        buttons.AddChild(Action("Сменить", "candidates", room.CanReplace && room.Candidates.Count == 0,
             $"Выбрать нового командующего из трёх генералов. Отставка известного генерала (известность выше {Fmt.Number(s.ReplaceFame, 0)}) " +
             $"обижает силовиков и стоит популярности главы. Не чаще раза в {Fmt.Plural(s.ReplaceMonths, "месяц", "месяца", "месяцев")}."));
-        _content.AddChild(buttons);
+        Content.AddChild(buttons);
         if (room.Candidates.Count == 0)
             return;
-        _content.AddChild(UiTheme.Text("Кандидаты", 15, UiTheme.SemiBold, UiTheme.TextPrimary));
+        Section("Кандидаты");
         for (var i = 0; i < room.Candidates.Count; i++)
         {
             var x = room.Candidates[i];
@@ -107,34 +97,34 @@ public partial class WarScreen
                 $"известность {Fmt.Number(x.Fame, 0)}, амбиции {Fmt.Number(x.Ambition, 0)}.",
                 room.CanReplace ? "Назначить" : null, "appoint:" + i);
         }
-        ActionRow("Оставить прежнего", "Кандидаты уйдут, командующий останется на посту.", "Оставить", "appoint:none");
+        ActionRow("Оставить прежнего", "Кандидаты уйдут.", "Оставить", "appoint:none");
     }
 
     void RenderSupport(WarRoomSnapshot room)
     {
         var s = _data.WarSupportBalance;
-        Section("ЧУЖИЕ ВОЙНЫ");
+        if (room.Threats.Count + room.ForeignBases.Count > 0)
+        {
+            Section("Рядом с нами");
+            foreach (var x in room.Threats)
+                CountryRow(x.Country, $"учения у нашей границы до {Fmt.Date(x.Until)}", null, "", UiTheme.Accent);
+            foreach (var x in room.ForeignBases)
+                CountryRow(x.Country, x.Host == room.Country ? "военная база на нашей земле" : $"военная база у соседа: {CountryName(x.Host)}", null, "");
+        }
+
+        Section("Чужие войны");
         if (room.ForeignWars.Count == 0)
-            _content.AddChild(Wrapped("Сейчас в мире нет войн, в которых мы не участвуем.", 12, UiTheme.TextMuted));
+            Content.AddChild(Kit.Muted("Сейчас в мире нет войн, в которых мы не участвуем."));
         foreach (var f in room.ForeignWars)
         {
-            _content.AddChild(UiTheme.Text($"{CountryName(f.Attacker)} против страны {Fmt.Quote(CountryName(f.Defender))}", 14, UiTheme.SemiBold, UiTheme.TextPrimary));
-            var helping = f.Recipient != null
-                ? $" Мы помогаем стране {Fmt.Quote(CountryName(f.Recipient))}: {string.Join(", ", f.Aid.Select(WarSupport.KindName))}."
-                : "";
-            _content.AddChild(Wrapped($"С {Fmt.Date(f.Start)}. Соотношение сил {Fmt.Number(f.Ratio, 1)} : 1 в пользу " +
-                                      $"{(f.Ratio >= 1 ? "нападающих" : "обороняющихся")}.{helping}", 12, UiTheme.TextMuted));
+            Content.AddChild(Kit.Wrapped($"{CountryName(f.Attacker)} против страны {Fmt.Quote(CountryName(f.Defender))}", 17, null, UiTheme.SemiBold));
+            Content.AddChild(Kit.Muted($"С {Fmt.Date(f.Start)}, перевес у {(f.Ratio >= 1 ? "нападающих" : "обороняющихся")}: {Fmt.Number(f.Ratio, 1)} : 1"));
             foreach (var recipient in new[] { f.Attacker, f.Defender })
             {
                 if (f.Recipient != null && f.Recipient != recipient)
                     continue;
-                var line = new HBoxContainer();
-                line.AddThemeConstantOverride("separation", 6);
-                var name = UiTheme.Text("За " + Fmt.Quote(CountryName(recipient)) + ":", 12, null, UiTheme.TextSecondary);
-                name.CustomMinimumSize = new Vector2(130, 0);
-                name.ClipText = true;
-                name.VerticalAlignment = VerticalAlignment.Center;
-                line.AddChild(name);
+                Content.AddChild(Kit.Line((f.Recipient != null ? "Помогаем стране " : "Помочь стране ") + Fmt.Quote(CountryName(recipient)), Kit.Body, UiTheme.TextSecondary));
+                var line = Kit.Row(6);
                 foreach (var kind in WarSupport.Kinds)
                 {
                     var on = f.Aid.Contains(kind) && f.Recipient == recipient;
@@ -147,35 +137,25 @@ public partial class WarScreen
                         b.AddThemeColorOverride("font_color", Good);
                     line.AddChild(b);
                 }
-                _content.AddChild(line);
+                Content.AddChild(line);
             }
         }
 
-        if (room.Threats.Count + room.ForeignBases.Count > 0)
-        {
-            Section("РЯДОМ С НАМИ");
-            foreach (var x in room.Threats)
-                CountryRow(x.Country, $"проводит учения у нашей границы — до {Fmt.Date(x.Until)}", null, "", UiTheme.Accent);
-            foreach (var x in room.ForeignBases)
-                CountryRow(x.Country, x.Host == room.Country ? "военная база на нашей земле" : $"военная база у соседа: {CountryName(x.Host)}", null, "");
-        }
-
-        Section("УЧЕНИЯ У ГРАНИЦЫ");
-        _content.AddChild(Wrapped($"Давление на соседа без войны: {Fmt.Plural(s.ExerciseMonths, "месяц", "месяца", "месяцев")} учений, боевой дух +{Fmt.Number(s.ExerciseMorale, 0)}, " +
-                                  $"популярность главы +{Fmt.Number(s.ExercisePopularity, 0)}; у соседа тревожатся инвесторы (премия за риск +{Fmt.Number(s.ExerciseSpread, 1)} п. п.), " +
-                                  $"отношения −{Fmt.Number(s.ExerciseRelations, 0)}. Стоит {Fmt.Number(s.ExerciseCost, 2)}% ВВП.", 12, UiTheme.TextMuted));
+        Section("Учения у границы");
+        Content.AddChild(Kit.Hint(Kit.Muted($"Давление на соседа без войны: {Fmt.Plural(s.ExerciseMonths, "месяц", "месяца", "месяцев")}, отношения −{Fmt.Number(s.ExerciseRelations, 0)}, цена {Fmt.Number(s.ExerciseCost, 2)}% ВВП."),
+            $"Боевой дух +{Fmt.Number(s.ExerciseMorale, 0)}, популярность главы +{Fmt.Number(s.ExercisePopularity, 0)}; у соседа тревожатся инвесторы: премия за риск +{Fmt.Number(s.ExerciseSpread, 1)} п. п."));
         if (room.ExerciseTarget is { } target)
-            _content.AddChild(Wrapped($"Идут учения у границы страны {Fmt.Quote(CountryName(target))} — до {Fmt.Date(room.ExerciseUntil!.Value)}.", 13, Good));
-        foreach (var n in room.Neighbors.Where(n => n.Allowed || n.Id != room.ExerciseTarget).Take(8))
-            CountryRow(n.Id, $"отношения {Fmt.Signed(n.Relations, 0)}" + (n.Allowed ? "" : " · " + n.Reason), n.Allowed ? "Учения" : null, "exercise:" + n.Id);
+            Content.AddChild(Kit.Wrapped($"Идут у границы страны {Fmt.Quote(CountryName(target))} до {Fmt.Date(room.ExerciseUntil!.Value)}.", Kit.Body, Good));
+        foreach (var n in room.Neighbors.Where(_ => room.ExerciseTarget == null).Take(8))
+            CountryRow(n.Id, n.Allowed ? $"отношения {Fmt.Signed(n.Relations, 0)}" : n.Reason, n.Allowed ? "Учения" : null, "exercise:" + n.Id);
 
-        Section("БАЗЫ У СОЮЗНИКОВ");
-        _content.AddChild(Wrapped($"База стоит {Fmt.Number(s.BaseCost, 2)}% ВВП в год. С хозяином отношения крепнут, его недругам она не нравится; " +
-                                  "если на союзника нападут, наш гарнизон воюет за него в полную силу, как главная сторона.", 12, UiTheme.TextMuted));
+        Section("Базы у союзников");
+        Content.AddChild(Kit.Hint(Kit.Muted($"База стоит {Fmt.Number(s.BaseCost, 2)}% ВВП в год и защищает союзника нашей армией."),
+            "С хозяином отношения крепнут, его недругам база не нравится."));
         if (room.Bases.Count == 0)
-            _content.AddChild(Wrapped("Союзников нет: базу пускают только члены нашего военного блока или страны с военным союзом.", 12, UiTheme.TextMuted));
+            Content.AddChild(Kit.Muted("Союзников нет: базу пускают только члены нашего военного блока или страны с военным союзом."));
         foreach (var b in room.Bases.Take(12))
-            CountryRow(b.Host, b.Open ? "наша база открыта" : $"отношения {Fmt.Signed(b.Relations, 0)}" + (b.Allowed ? "" : " · " + b.Reason),
+            CountryRow(b.Host, b.Open ? "наша база открыта" : b.Allowed ? $"отношения {Fmt.Signed(b.Relations, 0)}" : b.Reason,
                 b.Open ? "Закрыть" : b.Allowed ? "Открыть" : null, (b.Open ? "unbase:" : "base:") + b.Host, b.Open ? Good : null);
     }
 
@@ -191,38 +171,13 @@ public partial class WarScreen
 
     Button Action(string text, string command, bool enabled, string tooltip)
     {
-        var b = new Button { Text = text, FocusMode = FocusModeEnum.None, TooltipText = tooltip, Disabled = !enabled, CustomMinimumSize = new Vector2(0, 28) };
-        b.AddThemeFontSizeOverride("font_size", 12);
-        b.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        b.Pressed += () => Command?.Invoke(command);
+        var b = Kit.Push(text, () => Command?.Invoke(command));
+        (b.Disabled, b.TooltipText, b.SizeFlagsHorizontal) = (!enabled, tooltip, SizeFlags.ExpandFill);
         return b;
     }
 
-    void CountryRow(string country, string text, string? button, string command, Color? color = null)
-    {
-        var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", 8);
-        var name = UiTheme.Text(CountryName(country), 13, UiTheme.SemiBold, color ?? UiTheme.TextPrimary);
-        name.CustomMinimumSize = new Vector2(150, 0);
-        name.ClipText = true;
-        name.VerticalAlignment = VerticalAlignment.Center;
-        row.AddChild(name);
-        var label = UiTheme.Text(text, 12, null, UiTheme.TextMuted);
-        label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        label.VerticalAlignment = VerticalAlignment.Center;
-        label.ClipText = true;
-        label.TooltipText = text;
-        label.MouseFilter = MouseFilterEnum.Pass;
-        row.AddChild(label);
-        if (button != null)
-        {
-            var b = new Button { Text = button, FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(90, 26) };
-            b.AddThemeFontSizeOverride("font_size", 12);
-            b.Pressed += () => Command?.Invoke(command);
-            row.AddChild(b);
-        }
-        _content.AddChild(row);
-    }
+    void CountryRow(string country, string text, string? button, string command, Color? color = null) =>
+        Content.AddChild(Kit.ActionRow(CountryName(country), text, button != null ? Kit.Push(button, () => Command?.Invoke(command), 110) : null, color));
 
     static string Capital(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 }

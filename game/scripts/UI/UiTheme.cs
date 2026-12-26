@@ -134,6 +134,7 @@ public static class UiTheme
         t.SetConstant("separation", "VSeparator", 16);
 
         Sliders(t);
+        Checks(t);
 
         t.SetStylebox("scroll", "VScrollBar", new StyleBoxEmpty { ContentMarginLeft = 4, ContentMarginRight = 0 });
         t.SetStylebox("grabber", "VScrollBar", Box(Tint(0.22f), null, 3, 2, 0));
@@ -227,6 +228,40 @@ public static class UiTheme
         t.SetIcon("grabber", "HSlider", Knob(Accent));
         t.SetIcon("grabber_highlight", "HSlider", Knob(Accent.Lerp(TextPrimary, 0.25f)));
         t.SetIcon("grabber_disabled", "HSlider", Knob(TextMuted));
+    }
+
+    /// <summary>Галочки и переключатели в цветах стиля: выключенное — контур, включённое — акцент.</summary>
+    static void Checks(Theme t)
+    {
+        foreach (var type in new[] { "CheckBox", "CheckButton" })
+        {
+            foreach (var state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled" })
+                t.SetStylebox(state, type, Box(Colors.Transparent, null, 8, 4, 4));
+            foreach (var state in new[] { "font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color" })
+                t.SetColor(state, type, TextPrimary);
+            t.SetConstant("h_separation", type, 10);
+        }
+        foreach (var (suffix, on, off) in new[] { ("", Accent, TextMuted), ("_disabled", Track.Lerp(TextMuted, 0.4f), Track) })
+        {
+            t.SetIcon("checked" + suffix, "CheckBox", Svg(24, 24, $"<rect x='2' y='2' width='20' height='20' rx='6' fill='{Hex(on)}'/>" +
+                $"<path d='M7 12.5 L10.7 16 L17 8.5' fill='none' stroke='{Hex(OnAccent)}' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/>"));
+            t.SetIcon("unchecked" + suffix, "CheckBox", Svg(24, 24, $"<rect x='3' y='3' width='18' height='18' rx='5' fill='none' stroke='{Hex(off)}' stroke-width='2'/>"));
+            t.SetIcon("checked" + suffix, "CheckButton", Svg(46, 26, $"<rect x='1' y='1' width='44' height='24' rx='12' fill='{Hex(on)}'/><circle cx='33' cy='13' r='9' fill='{Hex(OnAccent)}'/>"));
+            t.SetIcon("unchecked" + suffix, "CheckButton", Svg(46, 26, $"<rect x='2' y='2' width='42' height='22' rx='11' fill='{Hex(Track)}' stroke='{Hex(off)}' stroke-width='1.5'/>" +
+                $"<circle cx='13' cy='13' r='7' fill='{Hex(off)}'/>"));
+        }
+    }
+
+    static string Hex(Color color) => "#" + color.ToHtml(false);
+
+    /// <summary>Значок из SVG; растр вдвое крупнее показа, чтобы не мылился при увеличенном интерфейсе.</summary>
+    static ImageTexture Svg(int width, int height, string body)
+    {
+        var image = new Image();
+        image.LoadSvgFromString($"<svg xmlns='http://www.w3.org/2000/svg' width='{width}' height='{height}' viewBox='0 0 {width} {height}'>{body}</svg>", 2);
+        var texture = ImageTexture.CreateFromImage(image);
+        texture.SetSizeOverride(new Vector2I(width, height));
+        return texture;
     }
 
     /// <summary>Круглая ручка ползунка с каймой цвета панели.</summary>

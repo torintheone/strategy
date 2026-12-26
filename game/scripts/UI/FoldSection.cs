@@ -10,6 +10,9 @@ public partial class FoldSection : VBoxContainer
     readonly GlyphIcon _down = new("down", UiTheme.TextMuted);
     readonly GlyphIcon _up = new("up", UiTheme.TextMuted);
 
+    /// <summary>Раздел раскрыли или свернули щелчком.</summary>
+    public event Action<bool>? Toggled;
+
     public VBoxContainer Content { get; } = new();
 
     public FoldSection(string title)
@@ -26,7 +29,11 @@ public partial class FoldSection : VBoxContainer
         line.AddChild(_down);
         line.AddChild(_up);
         _header.PassMouse();
-        _header.Pressed += () => Open = !Open;
+        _header.Pressed += () =>
+        {
+            Open = !Open;
+            Toggled?.Invoke(Open);
+        };
         Content.AddThemeConstantOverride("separation", 6);
         AddChild(Content);
         Open = false;

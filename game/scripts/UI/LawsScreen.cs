@@ -67,7 +67,7 @@ public partial class LawsScreen : CardPanel
         var header = new HBoxContainer();
         header.AddThemeConstantOverride("separation", 28);
         column.AddChild(header);
-        var tabs = new MoneyTabs("laws");
+        var tabs = TabRow.Section(data, "laws");
         tabs.Chosen += _ => BudgetRequested?.Invoke();
         header.AddChild(tabs);
         _title = UiTheme.Text("", 18);

@@ -6,14 +6,14 @@ namespace Politeconomy.Game.UI;
 /// <summary>Отношение класса к перемене: название, полоса от середины (вправо — за, влево — против) и число.</summary>
 public partial class MoodRow : HBoxContainer
 {
-    public MoodRow(string name, double shift, double scale)
+    public MoodRow(string name, double shift, double scale, string? tooltip = null, float width = 290)
     {
         CustomMinimumSize = new Vector2(0, 28);
         AddThemeConstantOverride("separation", 12);
-        TooltipText = $"{name}: закон {(shift > 0 ? "понравится" : "не понравится")}";
+        TooltipText = tooltip ?? $"{name}: закон {(shift > 0 ? "понравится" : "не понравится")}";
         var color = shift > 0 ? UiTheme.Good : UiTheme.Critical;
         var label = UiTheme.Text(name, 16);
-        label.CustomMinimumSize = new Vector2(290, 0);
+        label.CustomMinimumSize = new Vector2(width, 0);
         label.ClipText = true;
         label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         AddChild(label);

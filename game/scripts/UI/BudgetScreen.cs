@@ -79,7 +79,7 @@ public partial class BudgetScreen : CardPanel
     {
         var header = new HBoxContainer();
         header.AddThemeConstantOverride("separation", 20);
-        var tabs = new MoneyTabs("budget");
+        var tabs = TabRow.Section(_data, "budget");
         tabs.Chosen += _ => LawsRequested?.Invoke();
         header.AddChild(tabs);
         _title = UiTheme.Text("", 18);

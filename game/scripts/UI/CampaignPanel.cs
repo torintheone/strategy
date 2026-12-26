@@ -10,7 +10,7 @@ namespace Politeconomy.Game.UI;
 /// поездки к классам, агитация в СМИ, обещания законов, дебаты лидеров и подсчёт голосов (честно или с фальсификациями).
 /// Рядом с каждым действием — оценка, сколько процентных пунктов оно прибавит партии.
 /// </summary>
-public partial class CampaignPanel : PanelContainer
+public partial class CampaignPanel : VBoxContainer
 {
     static Color Good => UiTheme.Good;
     static readonly string[] FraudNames = ["Честный подсчёт", "Вбросы", "Массовые фальсификации"];
@@ -36,34 +36,28 @@ public partial class CampaignPanel : PanelContainer
     {
         _data = data;
         SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        var box = UiTheme.Box(new Color(UiTheme.Accent, 0.05f), new Color(UiTheme.Accent, 0.35f), 12, 16, 14);
-        AddThemeStyleboxOverride("panel", box);
-        var column = new VBoxContainer();
-        column.AddThemeConstantOverride("separation", 8);
-        AddChild(column);
-
-        var header = new HBoxContainer();
+        AddThemeConstantOverride("separation", 14);
+        var column = this;
+        var header = Kit.Row(16);
         column.AddChild(header);
-        var caption = UiTheme.Text("ПРЕДВЫБОРНАЯ КАМПАНИЯ", 11, UiTheme.CaptionFont, UiTheme.Accent);
-        caption.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        header.AddChild(caption);
-        _points = UiTheme.Text("", 15, UiTheme.SemiBold, UiTheme.TextPrimary);
+        header.AddChild(Kit.Title("Предвыборная кампания"));
+        _points = Kit.Value("", UiTheme.Accent, 20);
         header.AddChild(_points);
-        _intro = Wrapped("", 13, UiTheme.TextSecondary);
+        _intro = Kit.Wrapped("", Kit.Body, UiTheme.TextSecondary);
         column.AddChild(_intro);
 
-        column.AddChild(Caption("ПОЕЗДКИ И ВСТРЕЧИ С КЛАССАМИ"));
+        column.AddChild(Kit.Heading("Поездки и встречи"));
         _trips = new GridContainer { Columns = 2, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        _trips.AddThemeConstantOverride("h_separation", 18);
-        _trips.AddThemeConstantOverride("v_separation", 4);
+        _trips.AddThemeConstantOverride("h_separation", 40);
+        _trips.AddThemeConstantOverride("v_separation", 6);
         column.AddChild(_trips);
         _media = new HBoxContainer();
         _media.AddThemeConstantOverride("separation", 10);
         column.AddChild(_media);
 
-        column.AddChild(Caption("ОБЕЩАНИЯ ИЗБИРАТЕЛЯМ"));
-        column.AddChild(Wrapped("Обещание привлекает тех, кому закон нравится, и отталкивает остальных. Если победите, закон нужно принять за два года — " +
-                                "иначе партия и вы потеряете доверие. Каждое следующее обещание дороже.", 12, UiTheme.TextMuted));
+        column.AddChild(Kit.Heading("Обещания избирателям"));
+        column.AddChild(Kit.Wrapped("Обещание привлекает тех, кому закон нравится, и отталкивает остальных. Если победите, закон нужно принять за два года — " +
+                                "иначе партия и вы потеряете доверие. Каждое следующее обещание дороже.", Kit.Body, UiTheme.TextMuted));
         _promises = new VBoxContainer();
         _promises.AddThemeConstantOverride("separation", 4);
         column.AddChild(_promises);
@@ -72,11 +66,11 @@ public partial class CampaignPanel : PanelContainer
         _debate.AddThemeConstantOverride("separation", 4);
         column.AddChild(_debate);
 
-        column.AddChild(Caption("ПОДСЧЁТ ГОЛОСОВ"));
+        column.AddChild(Kit.Heading("Подсчёт голосов"));
         _fraud = new HBoxContainer();
         _fraud.AddThemeConstantOverride("separation", 8);
         column.AddChild(_fraud);
-        _fraudNote = Wrapped("", 12, UiTheme.TextMuted);
+        _fraudNote = Kit.Wrapped("", Kit.Body, UiTheme.TextMuted);
         column.AddChild(_fraudNote);
     }
 
@@ -88,8 +82,7 @@ public partial class CampaignPanel : PanelContainer
         _points.TooltipText = $"Каждый месяц штаб получает {Fmt.Number(c.PointsPerMonth, 0)} (больше у организованных партий); копить можно не больше чем на три месяца.";
         _points.MouseFilter = MouseFilterEnum.Pass;
         _intro.Text = $"Выборы {Fmt.Date(c.Election)}. Каждый месяц штаб получает {Fmt.Plural((long)c.PointsPerMonth, "очко", "очка", "очков")}. " +
-                      "Симпатии, завоёванные кампанией, со временем остывают: поездки накануне выборов действуют сильнее. Справа — сколько, " +
-                      "по оценке штаба, действие прибавит вашей партии.";
+                      "Поездки накануне выборов действуют сильнее. Справа — сколько действие прибавит вашей партии.";
         RenderTrips(c);
         RenderPromises(c);
         RenderDebate(c);
@@ -98,22 +91,22 @@ public partial class CampaignPanel : PanelContainer
 
     void RenderTrips(CampaignSnapshot c)
     {
-        Clear(_trips);
+        Kit.Clear(_trips);
         var classes = _data.Classes.Classes;
         for (var k = 0; k < classes.Count && k < c.TripGain.Count; k++)
         {
             var index = k;
             var row = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
             row.AddThemeConstantOverride("separation", 8);
-            row.AddChild(Dot(classes[k].Color));
-            var name = UiTheme.Text(classes[k].ShortName ?? classes[k].Name, 13, null, UiTheme.TextSecondary);
+            row.AddChild(Kit.Dot(classes[k].Color));
+            var name = Kit.Line(classes[k].ShortName ?? classes[k].Name, 17);
             name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             name.ClipText = true;
             name.TooltipText = classes[k].Name;
             name.MouseFilter = MouseFilterEnum.Pass;
             row.AddChild(name);
-            var share = UiTheme.Text($"за вас {Fmt.Number(c.ClassShare[k] * 100, 0)}%", 12, UiTheme.Numbers, UiTheme.TextMuted);
-            share.CustomMinimumSize = new Vector2(74, 0);
+            var share = UiTheme.Text($"за вас {Fmt.Number(c.ClassShare[k] * 100, 0)}%", Kit.Note, UiTheme.Numbers, UiTheme.TextMuted);
+            share.CustomMinimumSize = new Vector2(94, 0);
             share.HorizontalAlignment = HorizontalAlignment.Right;
             row.AddChild(share);
             row.AddChild(Gain(c.TripGain[k]));
@@ -123,11 +116,10 @@ public partial class CampaignPanel : PanelContainer
             row.AddChild(go);
             _trips.AddChild(row);
         }
-        Clear(_media);
-        var text = UiTheme.Text($"Агитация в СМИ — ролики, интервью, выступления: всем классам понемногу · {Fmt.Plural((long)c.MediaCost, "очко", "очка", "очков")}",
-            13, null, UiTheme.TextSecondary);
+        Kit.Clear(_media);
+        var text = Kit.Wrapped($"Агитация в СМИ — ролики, интервью, выступления: всем классам понемногу · {Fmt.Plural((long)c.MediaCost, "очко", "очка", "очков")}",
+            Kit.Body);
         text.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        text.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _media.AddChild(text);
         _media.AddChild(Gain(c.MediaGain));
         var media = SmallButton("Запустить", c.Points >= c.MediaCost - 1e-9 && c.MediaGain > 0.0001);
@@ -137,10 +129,10 @@ public partial class CampaignPanel : PanelContainer
 
     void RenderPromises(CampaignSnapshot c)
     {
-        Clear(_promises);
+        Kit.Clear(_promises);
         if (c.Options.Count == 0)
         {
-            _promises.AddChild(Wrapped("Обещать больше нечего: всё, что могло бы привлечь избирателей, уже обещано или принято.", 13, UiTheme.TextMuted));
+            _promises.AddChild(Kit.Wrapped("Обещать больше нечего: всё, что могло бы привлечь избирателей, уже обещано или принято.", Kit.Body, UiTheme.TextMuted));
             return;
         }
         foreach (var option in c.Options)
@@ -148,9 +140,8 @@ public partial class CampaignPanel : PanelContainer
             var law = _data.Law(option.Law);
             var row = new HBoxContainer();
             row.AddThemeConstantOverride("separation", 10);
-            var text = UiTheme.Text($"«{law.Name}: {law.Variant(option.Variant).Name.ToLowerInvariant()}»", 13, null, UiTheme.TextPrimary);
+            var text = Kit.Wrapped($"«{law.Name}: {law.Variant(option.Variant).Name.ToLowerInvariant()}»", 17);
             text.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            text.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             text.TooltipText = law.Variant(option.Variant).Description;
             text.MouseFilter = MouseFilterEnum.Pass;
             row.AddChild(text);
@@ -164,18 +155,18 @@ public partial class CampaignPanel : PanelContainer
 
     void RenderDebate(CampaignSnapshot c)
     {
-        Clear(_debate);
+        Kit.Clear(_debate);
         _debate.Visible = c.Debate != null;
         if (c.Debate is not { } d)
             return;
-        _debate.AddChild(Caption("ДЕБАТЫ ЛИДЕРОВ"));
+        _debate.AddChild(Kit.Heading("Дебаты лидеров"));
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 10);
         _debate.AddChild(row);
         var text = d.Answer is { } answer
             ? $"Дебаты прошли. Тема — {d.Topic.ToLowerInvariant()}; ваш ответ: «{d.Answers[answer + 1]}»."
             : $"Тема — {d.Topic.ToLowerInvariant()}: {d.Question}";
-        var label = Wrapped(text, 13, d.Answer == null ? UiTheme.TextPrimary : UiTheme.TextSecondary);
+        var label = Kit.Wrapped(text, Kit.Body, d.Answer == null ? UiTheme.TextPrimary : UiTheme.TextSecondary);
         label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         row.AddChild(label);
         if (d.Answer == null)
@@ -189,13 +180,13 @@ public partial class CampaignPanel : PanelContainer
 
     void RenderFraud(CampaignSnapshot c)
     {
-        Clear(_fraud);
+        Kit.Clear(_fraud);
         for (var level = 0; level < c.FraudShare.Count && level < FraudNames.Length; level++)
         {
             var index = level;
             var text = level == 0 ? FraudNames[0] : $"{FraudNames[level]}: +{Fmt.Number(c.FraudShare[level] * 100, 0)}%, риск {Fmt.Number(c.FraudRisk[level] * 100, 0)}%";
-            var button = new Button { Text = text, ToggleMode = true, ButtonPressed = c.Fraud == level, FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 30) };
-            button.AddThemeFontSizeOverride("font_size", 13);
+            var button = new Button { Text = text, ToggleMode = true, ButtonPressed = c.Fraud == level, FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 38) };
+            button.AddThemeFontSizeOverride("font_size", 16);
             button.TooltipText = level == 0
                 ? "Голоса считают честно"
                 : $"К доле вашей партии прибавится около {Fmt.Number(c.FraudShare[level] * 100, 0)}% голосов. Вероятность разоблачения — " +
@@ -217,9 +208,9 @@ public partial class CampaignPanel : PanelContainer
 
     static Label Gain(double gain)
     {
-        var label = UiTheme.Text(Math.Abs(gain) < 0.0005 ? "—" : $"≈{Fmt.Signed(gain * 100, 1)} п. п.", 12, UiTheme.Numbers,
+        var label = UiTheme.Text(Math.Abs(gain) < 0.0005 ? "—" : $"≈{Fmt.Signed(gain * 100, 1)} п. п.", Kit.Body, UiTheme.Numbers,
             gain > 0.0005 ? Good : gain < -0.0005 ? UiTheme.Critical : UiTheme.TextMuted);
-        label.CustomMinimumSize = new Vector2(84, 0);
+        label.CustomMinimumSize = new Vector2(110, 0);
         label.HorizontalAlignment = HorizontalAlignment.Right;
         label.TooltipText = "Оценка штаба: на сколько процентных пунктов вырастет доля партии в опросах";
         label.MouseFilter = MouseFilterEnum.Pass;
@@ -228,30 +219,8 @@ public partial class CampaignPanel : PanelContainer
 
     static Button SmallButton(string text, bool enabled)
     {
-        var button = new Button { Text = text, Disabled = !enabled, FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(96, 28) };
-        button.AddThemeFontSizeOverride("font_size", 13);
+        var button = new Button { Text = text, Disabled = !enabled, FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(120, 38) };
+        button.AddThemeFontSizeOverride("font_size", 16);
         return button;
-    }
-
-    static Label Caption(string text) => UiTheme.Text(text, 10, UiTheme.CaptionFont, UiTheme.TextMuted);
-
-    static Label Wrapped(string text, int size, Color color)
-    {
-        var label = UiTheme.Text(text, size, null, color);
-        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        return label;
-    }
-
-    static Control Dot(string color)
-    {
-        var dot = new Panel { CustomMinimumSize = new Vector2(10, 10), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore };
-        dot.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.Hex(color), null, 5, 0, 0));
-        return dot;
-    }
-
-    static void Clear(Node node)
-    {
-        foreach (var child in node.GetChildren())
-            child.QueueFree();
     }
 }

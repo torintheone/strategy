@@ -6,38 +6,39 @@ using Politeconomy.Sim.Text;
 namespace Politeconomy.Game.UI;
 
 /// <summary>
-/// Экран «Политика»: парламент в цветах партий, опросы по месяцам, выборы, штаб кампании (в стране игрока перед
-/// выборами), карточки партий (позиция на трёх осях, лидер, кто за неё голосует) и взгляды классов — за кого каждый
-/// класс голосует чаще всего.
+/// Экран «Партии и выборы»: слева список — обзор, штаб кампании (в стране игрока перед выборами), партии у власти и
+/// в оппозиции, взгляды людей; справа — выбранное. Обзор: парламент, опросы по месяцам и ближайшие выборы.
 /// </summary>
-public partial class PoliticsScreen : CardPanel
+public partial class PoliticsScreen : SheetScreen
 {
+    public const string Overview = "overview";
+    public const string CampaignPage = "campaign";
+    public const string Views = "views";
+
     static readonly Dictionary<string, string> ElectoralNames = new()
     {
-        ["majoritarian"] = "мажоритарная система: побеждает первый в округе",
-        ["proportional"] = "пропорциональная система",
-        ["mixed"] = "смешанная система: половина мест по округам, половина по спискам",
-        ["none"] = "выборов нет",
+        ["majoritarian"] = "Мажоритарная система: побеждает первый в округе",
+        ["proportional"] = "Пропорциональная система",
+        ["mixed"] = "Смешанная система: половина мест по округам, половина по спискам",
+        ["none"] = "Выборов нет",
     };
 
     GameData _data = null!;
-    Label _title = null!;
-    Label _subtitle = null!;
-    Label _parliamentName = null!;
-    ParliamentChart _chart = null!;
-    VBoxContainer _factions = null!;
-    Label _rating = null!;
-    PollChart _polls = null!;
-    GridContainer _parties = null!;
-    VBoxContainer _views = null!;
+    HBoxContainer _split = null!;
     Label _empty = null!;
-    ScrollContainer _content = null!;
+    VBoxContainer _list = null!;
+    VBoxContainer _page = null!;
+    ScrollContainer _pageScroll = null!;
+    ScrollContainer _campaignScroll = null!;
     string? _countryId;
+    /// <summary>Что открыто справа: overview, campaign, views или id партии.</summary>
+    string _open = Overview;
     bool _focusCampaign;
+    bool _player;
+    CountrySnapshot? _country;
     PoliticsSnapshot? _shown;
     GovernmentSnapshot? _shownGovernment;
 
-    public event Action? Closed;
     public event Action<string>? ResultsRequested;
     public event Action<string>? TalksRequested;
     public event Action<string>? EarlyElectionRequested;
@@ -50,427 +51,302 @@ public partial class PoliticsScreen : CardPanel
     public void Setup(GameData data)
     {
         _data = data;
-        Hud.PlaceScreen(this);
-        MouseFilter = MouseFilterEnum.Stop;
-        InitCard(radius: 18, padH: 22, padV: 18);
-
-        var column = new VBoxContainer();
-        column.AddThemeConstantOverride("separation", 12);
-        Body.AddChild(column);
-
-        var header = new HBoxContainer();
-        column.AddChild(header);
-        var titles = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        titles.AddThemeConstantOverride("separation", 0);
-        header.AddChild(titles);
-        _title = UiTheme.Text("", 26, UiTheme.SerifBold);
-        titles.AddChild(_title);
-        _subtitle = UiTheme.Text("", 13, null, UiTheme.TextMuted);
-        titles.AddChild(_subtitle);
-        var close = new Button { Text = "×", Flat = true, TooltipText = "Закрыть (Esc)", FocusMode = FocusModeEnum.None };
-        close.AddThemeFontSizeOverride("font_size", 22);
-        close.SizeFlagsVertical = SizeFlags.ShrinkBegin;
-        close.Pressed += () => Closed?.Invoke();
-        header.AddChild(close);
-
-        _empty = UiTheme.Text("", 15, null, UiTheme.TextSecondary);
-        _empty.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        column.AddChild(_empty);
-
-        var scroll = new ScrollContainer
-        {
-            SizeFlagsVertical = SizeFlags.ExpandFill,
-            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
-        };
-        column.AddChild(scroll);
-        var content = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        content.AddThemeConstantOverride("separation", 12);
-        scroll.AddChild(content);
-        _content = scroll;
-
-        var top = new HBoxContainer();
-        top.AddThemeConstantOverride("separation", 14);
-        content.AddChild(top);
-        top.AddChild(BuildParliament());
-        top.AddChild(BuildPolls());
-        content.AddChild(BuildElections());
-        Campaign = new CampaignPanel { Visible = false };
+        InitSheet(data, "politics");
+        _empty = Kit.Wrapped("В стране нет легальных партий и выборов: власть не зависит от голосования. Недовольство классов здесь выливается не в опросы, а в протесты.", 18);
+        Page.AddChild(_empty);
+        _split = Split();
+        _split.AddChild(Kit.Scroll(330, 1, out _list));
+        _split.AddChild(new VSeparator());
+        _pageScroll = Kit.Scroll(0, 14, out _page);
+        _split.AddChild(_pageScroll);
+        _campaignScroll = Kit.Scroll(0, 0, out var campaign);
+        _split.AddChild(_campaignScroll);
+        Campaign = new CampaignPanel();
         Campaign.Setup(data);
-        content.AddChild(Campaign);
-
-        content.AddChild(UiTheme.Text("ПАРТИИ", 11, UiTheme.CaptionFont, UiTheme.Accent));
-        _parties = new GridContainer { Columns = 3, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        _parties.AddThemeConstantOverride("h_separation", 10);
-        _parties.AddThemeConstantOverride("v_separation", 10);
-        content.AddChild(_parties);
-
-        content.AddChild(UiTheme.Text("ВЗГЛЯДЫ КЛАССОВ", 11, UiTheme.CaptionFont, UiTheme.Accent));
-        var hint = UiTheme.Text("Где на трёх осях стоит каждый класс (светлая точка — средние взгляды страны) и за какую партию он чаще голосует. " +
-                                "Кризис и недовольство сдвигают взгляды к перераспределению, порядку и суверенитету, радикализм — к краям.",
-            12, null, UiTheme.TextMuted);
-        hint.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        content.AddChild(hint);
-        _views = new VBoxContainer();
-        _views.AddThemeConstantOverride("separation", 6);
-        content.AddChild(_views);
-    }
-
-    static PanelContainer Card(float width = 0)
-    {
-        var card = new PanelContainer { CustomMinimumSize = new Vector2(width, 0) };
-        card.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.Tint(0.035f), UiTheme.Hairline, 12, 14, 12));
-        return card;
-    }
-
-    Control BuildParliament()
-    {
-        var card = Card(380);
-        var column = new VBoxContainer();
-        column.AddThemeConstantOverride("separation", 6);
-        card.AddChild(column);
-        _parliamentName = UiTheme.Text("", 11, UiTheme.CaptionFont, UiTheme.Accent);
-        column.AddChild(_parliamentName);
-        _chart = new ParliamentChart { CustomMinimumSize = new Vector2(350, 150) };
-        column.AddChild(_chart);
-        _factions = new VBoxContainer();
-        _factions.AddThemeConstantOverride("separation", 2);
-        column.AddChild(_factions);
-        return card;
-    }
-
-    VBoxContainer _elections = null!;
-    Label _electionsText = null!;
-    Button _results = null!;
-    Button _talks = null!;
-    Button _early = null!;
-    VBoxContainer _promises = null!;
-
-    Control BuildElections()
-    {
-        var card = Card();
-        card.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", 16);
-        card.AddChild(row);
-        _elections = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        _elections.AddThemeConstantOverride("separation", 4);
-        row.AddChild(_elections);
-        _elections.AddChild(UiTheme.Text("ВЫБОРЫ", 11, UiTheme.CaptionFont, UiTheme.Accent));
-        _electionsText = UiTheme.Text("", 14, null, UiTheme.TextSecondary);
-        _electionsText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _elections.AddChild(_electionsText);
-        _promises = new VBoxContainer();
-        _promises.AddThemeConstantOverride("separation", 2);
-        _elections.AddChild(_promises);
-        var buttons = new VBoxContainer { SizeFlagsVertical = SizeFlags.ShrinkCenter };
-        buttons.AddThemeConstantOverride("separation", 6);
-        row.AddChild(buttons);
-        Button Action(string text, Action<string>? handler)
-        {
-            var button = new Button { Text = text, FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(230, 34) };
-            button.Pressed += () =>
-            {
-                if (_countryId != null)
-                    handler?.Invoke(_countryId);
-            };
-            buttons.AddChild(button);
-            return button;
-        }
-        _results = Action("Итоги последних выборов", id => ResultsRequested?.Invoke(id));
-        _talks = Action("Переговоры о коалиции", id => TalksRequested?.Invoke(id));
-        _talks.AddThemeColorOverride("font_color", UiTheme.Accent);
-        _early = Action("Досрочные выборы", id => EarlyElectionRequested?.Invoke(id));
-        _early.TooltipText = "Распустить парламент: выборы пройдут через два месяца";
-        return card;
-    }
-
-    void RenderElections(CountrySnapshot country, PoliticsSnapshot p, bool player)
-    {
-        var lines = new List<string>();
-        if (p.NextElection is { } parliament)
-            lines.Add($"Выборы парламента — {Fmt.Date(parliament)}.");
-        if (p.NextPresident is { } president)
-            lines.Add($"Президентские выборы — {Fmt.Date(president)}" + (p.TwoRounds ? ", если никто не наберёт больше половины, будет второй тур." : ", в один тур."));
-        if (p.LastElection is { } last && p.Party(last.Winner) is { } winner)
-            lines.Add(last.Kind == "president"
-                ? $"Прошлые выборы ({Fmt.Date(last.Date)}): президентом избран {last.Candidates.GetValueOrDefault(winner.Id, "")} ({winner.Short})."
-                : $"Прошлые выборы ({Fmt.Date(last.Date)}): больше всех мест у {winner.Short}, явка {Fmt.Value("percent", last.Turnout * 100)}.");
-        _electionsText.Text = string.Join(" ", lines);
-        foreach (var child in _promises.GetChildren())
-            child.QueueFree();
-        foreach (var pledge in p.Pledges ?? [])
-        {
-            var law = _data.Law(pledge.Law);
-            var title = $"«{law.Name}: {law.Variant(pledge.Variant).Name.ToLowerInvariant()}»";
-            var label = UiTheme.Text(pledge.Deadline is { } deadline
-                    ? $"Обещано избирателям: {title} до {Fmt.Date(deadline)} — иначе партия и глава потеряют доверие."
-                    : $"Обещано в кампании: {title}. Если победите, закон нужно будет принять за два года.",
-                13, null, UiTheme.Accent);
-            label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            _promises.AddChild(label);
-        }
-        if (p.Scandal > 0.05)
-        {
-            var label = UiTheme.Text("Скандал с фальсификациями: доверие к власти подорвано, правящие партии теряют голоса, люди радикализуются. " +
-                                     "Со временем это забудется.", 13, null, UiTheme.Critical);
-            label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            _promises.AddChild(label);
-        }
-        foreach (var promise in p.Promises ?? [])
-        {
-            var law = _data.Law(promise.Law);
-            var label = UiTheme.Text($"Обещано {p.Party(promise.Party)?.Short}: «{law.Name}: {law.Variant(promise.Variant).Name.ToLowerInvariant()}» до {Fmt.Date(promise.Deadline)} — " +
-                                     "иначе партия выйдет из коалиции.", 13, null, UiTheme.Accent);
-            label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            _promises.AddChild(label);
-        }
-        _results.Visible = p.LastElection != null;
-        _talks.Visible = player && p.Talks != null;
-        _early.Visible = player && p.CanCallEarlyElection;
-        Campaign.Visible = player && p.Campaign != null;
-        if (player && p.Campaign is { } campaign)
-            Campaign.Show(country.Id, p, campaign);
-    }
-
-    Control BuildPolls()
-    {
-        var card = Card();
-        card.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        var column = new VBoxContainer();
-        column.AddThemeConstantOverride("separation", 6);
-        card.AddChild(column);
-        var header = new HBoxContainer();
-        column.AddChild(header);
-        var caption = UiTheme.Text("ОПРОСЫ ПО МЕСЯЦАМ", 11, UiTheme.CaptionFont, UiTheme.Accent);
-        caption.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        header.AddChild(caption);
-        _rating = UiTheme.Text("", 13, UiTheme.Medium, UiTheme.TextSecondary);
-        header.AddChild(_rating);
-        _polls = new PollChart { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
-        column.AddChild(_polls);
-        return card;
+        campaign.AddChild(Campaign);
     }
 
     public void ShowCountry(string countryId, WorldSnapshot snapshot)
     {
+        if (countryId != _countryId)
+            _open = Overview;
         _countryId = countryId;
         _shown = null;
-        var appearing = !Visible;
-        Visible = true;
-        Refresh(snapshot);
-        if (appearing)
-            AnimateIn(new Vector2(0, 0.1f), 0.2f, 0.985f);
+        Appear(() => Refresh(snapshot));
     }
 
     public void Refresh(WorldSnapshot snapshot)
     {
         if (_countryId == null || !snapshot.Countries.TryGetValue(_countryId, out var country))
             return;
-        if (_shown != null && ReferenceEquals(country.Politics, _shown) && ReferenceEquals(country.Government, _shownGovernment))
-            return;
-        _shown = country.Politics;
-        _shownGovernment = country.Government;
-        var record = _data.Countries.Countries.First(c => c.Id == _countryId);
-        _title.Text = "Политика: " + record.Name;
         var player = snapshot.PlayerCountry == _countryId;
-        if (country.Politics is not { Parties.Count: > 0 } p)
+        if (_shown != null && player == _player && ReferenceEquals(country.Politics, _shown) && ReferenceEquals(country.Government, _shownGovernment))
+            return;
+        (_country, _shown, _shownGovernment, _player) = (country, country.Politics, country.Government, player);
+        var name = _data.Countries.Countries.First(c => c.Id == _countryId).ShortName;
+        var foreign = player ? "" : name + ". Это не ваша страна, можно только смотреть";
+        var parties = country.Politics is { Parties.Count: > 0 };
+        _empty.Visible = !parties;
+        _split.Visible = parties;
+        if (country.Politics is not { } p || !parties)
         {
-            _subtitle.Text = player ? "" : "вы можете только смотреть: это не ваша страна";
-            _empty.Text = "В стране нет легальных партий и выборов: власть не зависит от голосования. Недовольство классов здесь выливается " +
-                          "не в опросы, а в протесты.";
-            _empty.Visible = true;
-            _content.Visible = false;
+            Info = foreign;
             return;
         }
-        _empty.Visible = false;
-        _content.Visible = true;
         var electoral = ElectoralNames.GetValueOrDefault(p.Electoral, p.Electoral);
         if (p.Electoral is "proportional" or "mixed")
             electoral += $", барьер {Fmt.Number(p.Threshold, p.Threshold == Math.Round(p.Threshold) ? 0 : 1)}%";
-        _subtitle.Text = char.ToUpperInvariant(electoral[0]) + electoral[1..] +
-                         (country.Regime == Sim.Model.Regime.Democracy ? "" : " · выборы проходят с перекосом в пользу власти") +
-                         (player ? "" : " · вы можете только смотреть: это не ваша страна");
-        RenderParliament(country, p);
-        RenderPolls(country, p);
-        RenderParties(country, p);
-        RenderViews(country, p);
-        RenderElections(country, p, player);
-        if (_focusCampaign && Campaign.Visible)
-            ScrollToCampaign();
+        if (country.Regime != Sim.Model.Regime.Democracy)
+            electoral += ", выборы проходят с перекосом в пользу власти";
+        Info = player ? electoral : foreign;
+        var campaign = player && p.Campaign != null;
+        if (player && p.Campaign is { } c)
+            Campaign.Show(country.Id, p, c);
+        if (_focusCampaign && campaign)
+        {
+            _focusCampaign = false;
+            _open = CampaignPage;
+        }
+        if ((_open == CampaignPage && !campaign) || (_open is not (Overview or CampaignPage or Views) && p.Party(_open) == null))
+            _open = Overview;
+        Render();
     }
 
-    /// <summary>Прокрутить к штабу кампании — сейчас или, если его ещё нет, как только он появится.</summary>
+    /// <summary>Открыть штаб кампании — сейчас или, если его ещё нет, как только он появится.</summary>
     public void FocusCampaign()
     {
-        if (Visible && Campaign.Visible)
-            ScrollToCampaign();
+        if (Visible && _player && _shown?.Campaign != null)
+            Open(CampaignPage);
         else
             _focusCampaign = true;
     }
 
-    void ScrollToCampaign()
+    /// <summary>Открыть страницу: overview, campaign, views или партию по id.</summary>
+    public void Open(string page)
     {
-        _focusCampaign = false;
-        // После раскладки: верх штаба — к верху прокрутки.
-        Callable.From(() => _content.ScrollVertical = Math.Max(0, (int)Campaign.Position.Y - 4)).CallDeferred();
+        _open = page;
+        _pageScroll.ScrollVertical = 0;
+        Render();
     }
 
-    void RenderParliament(CountrySnapshot country, PoliticsSnapshot p)
+    void Render()
     {
-        foreach (var child in _factions.GetChildren())
-            child.QueueFree();
-        if (country.Government?.Parliament is not { Seats: > 0 } parliament)
-        {
-            _parliamentName.Text = "ПАРЛАМЕНТА НЕТ";
-            _chart.Visible = false;
+        if (_country is not { Politics: { Parties.Count: > 0 } p } country)
             return;
-        }
-        _chart.Visible = true;
-        _parliamentName.Text = $"{parliament.Name.ToUpperInvariant()} · {Fmt.Number(parliament.Seats, 0)} МЕСТ";
-        _chart.Show(parliament, p);
-        foreach (var party in p.Parties.OrderByDescending(x => x.Seats))
-        {
-            var row = new HBoxContainer();
-            row.AddThemeConstantOverride("separation", 8);
-            row.AddChild(Dot(party.Color));
-            var name = UiTheme.Text(party.Short, 13, null, UiTheme.TextSecondary);
-            name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            name.TooltipText = party.Name;
-            name.MouseFilter = MouseFilterEnum.Pass;
-            row.AddChild(name);
-            if (party.Ruling)
-                row.AddChild(UiTheme.Text(party.Head ? "глава" : "в коалиции", 11, UiTheme.Medium, UiTheme.Accent));
-            var seats = UiTheme.Text(Fmt.Number(party.Seats, 0), 13, UiTheme.Numbers, UiTheme.TextPrimary);
-            seats.HorizontalAlignment = HorizontalAlignment.Right;
-            seats.CustomMinimumSize = new Vector2(48, 0);
-            row.AddChild(seats);
-            _factions.AddChild(row);
-        }
-        var majority = parliament.Ruling * 2 > parliament.Seats;
-        var note = UiTheme.Text(majority
-                ? $"У правящих {Fmt.Number(parliament.Ruling, 0)} мест из {Fmt.Number(parliament.Seats, 0)} — большинство."
-                : $"У правящих {Fmt.Number(parliament.Ruling, 0)} мест из {Fmt.Number(parliament.Seats, 0)} — правительство меньшинства: " +
-                  "законы пройдут, только если их поддержит часть оппозиции.",
-            12, null, UiTheme.TextMuted);
-        note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _factions.AddChild(note);
+        RenderList(p);
+        _campaignScroll.Visible = _open == CampaignPage;
+        _pageScroll.Visible = _open != CampaignPage;
+        Kit.Clear(_page);
+        if (_open == Overview)
+            RenderOverview(country, p);
+        else if (_open == Views)
+            RenderViews(p);
+        else if (p.Party(_open) is { } party)
+            RenderParty(country, p, party);
     }
 
-    void RenderPolls(CountrySnapshot country, PoliticsSnapshot p)
+    void RenderList(PoliticsSnapshot p)
     {
-        var dates = p.Polls.Select(x => Fmt.MonthYear(x.Date)).ToList();
-        var series = p.Parties
+        Kit.Clear(_list);
+        void Item(string id, string name, string right = "", string? dot = null, Color? color = null) =>
+            _list.AddChild(Kit.ListRow(name, () => Open(id), _open == id, right, dot: dot, color: color));
+        Item(Overview, "Парламент и опросы");
+        if (_player && p.Campaign != null)
+            Item(CampaignPage, "Предвыборная кампания", color: UiTheme.Accent);
+        Item(Views, "Взгляды людей");
+        foreach (var ruling in new[] { true, false })
+        {
+            var parties = p.Parties.Where(x => x.Ruling == ruling).OrderByDescending(Published).ToList();
+            if (parties.Count == 0)
+                continue;
+            _list.AddChild(new HSeparator());
+            var caption = Kit.Row(0);
+            caption.AddChild(new Control { CustomMinimumSize = new Vector2(12, 0) });
+            caption.AddChild(Kit.Line(ruling ? "У власти" : "В оппозиции", Kit.Note, UiTheme.TextMuted));
+            caption.AddChild(Kit.Value("в опросах", UiTheme.TextMuted, Kit.Note));
+            caption.AddChild(new Control { CustomMinimumSize = new Vector2(12, 0) });
+            _list.AddChild(caption);
+            foreach (var party in parties)
+                Item(party.Id, party.Name, Fmt.Value("percent", Published(party) * 100), party.Color);
+        }
+    }
+
+    void RenderOverview(CountrySnapshot country, PoliticsSnapshot p)
+    {
+        var top = Kit.Row(36);
+        _page.AddChild(top);
+        var left = Kit.Column(10, 2);
+        top.AddChild(left);
+        if (country.Government?.Parliament is { Seats: > 0 } parliament)
+        {
+            left.AddChild(Kit.Heading($"{parliament.Name}, {Fmt.Plural(parliament.Seats, "место", "места", "мест")}"));
+            var chart = new ParliamentChart { CustomMinimumSize = new Vector2(320, 190) };
+            chart.Show(parliament, p);
+            left.AddChild(chart);
+            var majority = parliament.Ruling * 2 > parliament.Seats;
+            left.AddChild(Kit.Wrapped($"У власти {Fmt.Number(parliament.Ruling, 0)} мест. " + (majority
+                ? "Это большинство."
+                : "Большинства нет: законы пройдут, только если их поддержит часть оппозиции."), 17));
+        }
+        else
+            left.AddChild(Kit.Heading("Парламента нет"));
+
+        var right = Kit.Column(10, 3);
+        top.AddChild(right);
+        var header = Kit.Row();
+        right.AddChild(header);
+        var caption = Kit.Heading("Опросы по месяцам");
+        caption.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        header.AddChild(caption);
+        if (country.Stat("ruling_poll_pct") is { } rating && double.IsFinite(rating.Value))
+            header.AddChild(Kit.Hint(Kit.Value($"за власть {Fmt.Value("percent", rating.Value)}", UiTheme.TextSecondary, 17), _data.Indicator("ruling_poll_pct").Description));
+        var polls = new PollChart { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 280) };
+        polls.Show(p.Polls.Select(x => Fmt.MonthYear(x.Date)).ToList(), p.Parties
             .Select(party => new PollChart.Series(party.Short, UiTheme.Hex(party.Color),
-                p.Polls.Select(x => x.Shares.TryGetValue(party.Id, out var v) ? v : double.NaN).ToList()))
-            .ToList();
-        _polls.Show(dates, series);
-        var rating = country.Stat("ruling_poll_pct")?.Value ?? double.NaN;
-        _rating.Text = double.IsFinite(rating) ? $"правящие партии: {Fmt.Value("percent", rating)}" : "";
-        _rating.TooltipText = _data.Indicator("ruling_poll_pct").Description;
-        _rating.MouseFilter = MouseFilterEnum.Pass;
+                p.Polls.Select(x => x.Shares.TryGetValue(party.Id, out var v) ? v : double.NaN).ToList())).ToList());
+        right.AddChild(polls);
+        _page.AddChild(new HSeparator());
+        RenderElections(country, p);
     }
 
-    void RenderParties(CountrySnapshot country, PoliticsSnapshot p)
+    void RenderElections(CountrySnapshot country, PoliticsSnapshot p)
     {
-        foreach (var child in _parties.GetChildren())
-            child.QueueFree();
-        var mean = Mean(country, p);
-        foreach (var party in p.Parties)
-            _parties.AddChild(PartyCard(country, party, mean));
-    }
-
-    Control PartyCard(CountrySnapshot country, PartySnapshot party, double[] mean)
-    {
-        var card = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(320, 0), MouseFilter = MouseFilterEnum.Pass };
-        var box = UiTheme.Box(UiTheme.Tint(0.035f), UiTheme.Hairline, 12, 14, 10);
-        box.BorderColor = UiTheme.Hex(party.Color);
-        (box.BorderWidthLeft, box.BorderWidthTop, box.BorderWidthRight, box.BorderWidthBottom) = (4, 0, 0, 0);
-        card.AddThemeStyleboxOverride("panel", box);
-        var column = new VBoxContainer();
-        column.AddThemeConstantOverride("separation", 3);
-        card.AddChild(column);
-
-        var top = new HBoxContainer();
-        top.AddThemeConstantOverride("separation", 8);
-        column.AddChild(top);
-        var name = UiTheme.Text(party.Name, 15, UiTheme.SemiBold);
-        name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        name.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        top.AddChild(name);
-        var poll = UiTheme.Text(Fmt.Value("percent", Published(party) * 100), 20, UiTheme.Numbers, UiTheme.TextPrimary);
-        poll.SizeFlagsVertical = SizeFlags.ShrinkBegin;
-        poll.TooltipText = "Доля в опросах среди определившихся избирателей";
-        poll.MouseFilter = MouseFilterEnum.Pass;
-        top.AddChild(poll);
-
-        var status = party.Head ? "партия главы" : party.Ruling ? "в правящей коалиции" : party.Loyal ? "лояльная оппозиция" : "оппозиция";
-        var meta = UiTheme.Text($"{_data.Family(party.Family).Name} · {party.Short} · с {party.Founded} года · мест: {Fmt.Number(party.Seats, 0)}",
-            12, null, UiTheme.TextMuted);
-        meta.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        column.AddChild(meta);
-        column.AddChild(UiTheme.Text(status + (party.Power ? " · партия власти" : ""), 12, UiTheme.Medium,
-            party.Ruling ? UiTheme.Accent : UiTheme.TextSecondary));
-
-        var leader = party.Leader ?? country.Government?.Leader;
-        if (leader != null)
+        var row = Kit.Row(24);
+        _page.AddChild(row);
+        var text = Kit.Column(6);
+        row.AddChild(text);
+        text.AddChild(Kit.Heading("Выборы"));
+        if (p.NextElection is { } parliament)
+            text.AddChild(Kit.Wrapped($"Парламент — {Fmt.Date(parliament)}.", 17));
+        if (p.NextPresident is { } president)
+            text.AddChild(Kit.Hint(Kit.Wrapped($"Президент — {Fmt.Date(president)}.", 17),
+                p.TwoRounds ? "Если никто не наберёт больше половины, будет второй тур." : "Выборы в один тур."));
+        if (p.LastElection is { } last && p.Party(last.Winner) is { } winner)
+            text.AddChild(Kit.Muted(last.Kind == "president"
+                ? $"Прошлые, {Fmt.Date(last.Date)}: президентом избран {last.Candidates.GetValueOrDefault(winner.Id, "")} ({winner.Short})."
+                : $"Прошлые, {Fmt.Date(last.Date)}: больше всех мест у партии {winner.Short}, явка {Fmt.Value("percent", last.Turnout * 100)}."));
+        foreach (var pledge in p.Pledges ?? [])
         {
-            var row = new HBoxContainer();
-            row.AddThemeConstantOverride("separation", 8);
-            var portrait = new Portrait { CustomMinimumSize = new Vector2(30, 38) };
+            var law = _data.Law(pledge.Law);
+            var title = $"«{law.Name}: {law.Variant(pledge.Variant).Name.ToLowerInvariant()}»";
+            text.AddChild(Kit.Wrapped(pledge.Deadline is { } deadline
+                ? $"Обещано избирателям: {title} до {Fmt.Date(deadline)}, иначе партия и глава потеряют доверие."
+                : $"Обещано в кампании: {title}. Если победите, закон нужно будет принять за два года.", Kit.Body, UiTheme.Accent));
+        }
+        foreach (var promise in p.Promises ?? [])
+        {
+            var law = _data.Law(promise.Law);
+            text.AddChild(Kit.Wrapped($"Обещано партии {p.Party(promise.Party)?.Short}: «{law.Name}: {law.Variant(promise.Variant).Name.ToLowerInvariant()}» до {Fmt.Date(promise.Deadline)}, " +
+                                      "иначе она выйдет из коалиции.", Kit.Body, UiTheme.Accent));
+        }
+        if (p.Scandal > 0.05)
+            text.AddChild(Kit.Wrapped("Скандал с фальсификациями: правящие партии теряют голоса. Со временем это забудется.", Kit.Body, UiTheme.Critical));
+        var buttons = Kit.Column(8);
+        buttons.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+        row.AddChild(buttons);
+        var id = country.Id;
+        if (_player && p.Talks != null)
+            buttons.AddChild(Kit.Push("Переговоры о коалиции", () => TalksRequested?.Invoke(id), 260, primary: true));
+        if (p.LastElection != null)
+            buttons.AddChild(Kit.Push("Итоги последних выборов", () => ResultsRequested?.Invoke(id), 260));
+        if (_player && p.CanCallEarlyElection)
+        {
+            var early = Kit.Push("Досрочные выборы", () => EarlyElectionRequested?.Invoke(id), 260);
+            early.TooltipText = "Распустить парламент: выборы пройдут через два месяца";
+            buttons.AddChild(early);
+        }
+    }
+
+    void RenderParty(CountrySnapshot country, PoliticsSnapshot p, PartySnapshot party)
+    {
+        var titles = Kit.Column(2);
+        _page.AddChild(titles);
+        titles.AddChild(Kit.Title(party.Name));
+        var status = party.Head ? "партия главы" : party.Ruling ? "в правящей коалиции" : party.Loyal ? "лояльная оппозиция" : "оппозиция";
+        titles.AddChild(Kit.Muted($"{_data.Family(party.Family).Name}, {status}{(party.Power ? ", партия власти" : "")}. Основана в {party.Founded} году."));
+
+        var top = Kit.Row(36);
+        _page.AddChild(top);
+        if ((party.Leader ?? country.Government?.Leader) is { } leader)
+        {
+            var row = Kit.Row(16);
+            row.SizeFlagsStretchRatio = 2;
+            var portrait = new Portrait { CustomMinimumSize = new Vector2(84, 108) };
             portrait.Show(country.Id, country.System, leader.Id == country.Government?.Leader.Id ? null : "", leader);
             row.AddChild(portrait);
-            var text = UiTheme.Text($"{leader.Name}, {Fmt.Age(leader.Age)}\n" + (party.Head ? "лидер партии и глава исполнительной власти" : "лидер партии") +
-                                    $" · популярность {Fmt.Number(leader.Popularity, 0)}", 12, null, UiTheme.TextSecondary);
+            var text = Kit.Column(2);
             text.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+            text.AddChild(Kit.Wrapped(leader.Name, 19, null, UiTheme.SemiBold));
+            text.AddChild(Kit.Muted((party.Head ? "Лидер партии и глава власти" : "Лидер партии") + ", " + Fmt.Age(leader.Age)));
+            text.AddChild(Kit.Muted($"Популярность {Fmt.Number(leader.Popularity, 0)}"));
             row.AddChild(text);
-            column.AddChild(row);
+            top.AddChild(row);
         }
+        top.AddChild(Kit.Fact("В опросах", Fmt.Value("percent", Published(party) * 100), tooltip: "Доля среди тех, кто уже решил, за кого голосовать"));
+        top.AddChild(Kit.Fact("Мест в парламенте", Fmt.Number(party.Seats, 0)));
 
+        var columns = Kit.Row(44);
+        _page.AddChild(columns);
+        var views = Kit.Column(8, 3);
+        columns.AddChild(views);
+        views.AddChild(Kit.Heading("Взгляды"));
+        var mean = Mean(p);
         for (var a = 0; a < _data.Parties.Axes.Count; a++)
         {
             var scale = new AxisScale { SizeFlagsHorizontal = SizeFlags.ExpandFill };
             scale.Show(_data.Parties.Axes[a], party.Position[a], UiTheme.Hex(party.Color), mean[a]);
-            column.AddChild(scale);
+            views.AddChild(scale);
         }
+        views.AddChild(Kit.Muted("Бледная точка — средние взгляды страны. Чем ближе к ней партия, тем больше у неё возможных избирателей."));
+        var voters = Kit.Column(6, 3);
+        columns.AddChild(voters);
+        voters.AddChild(Kit.Heading("Из кого её избиратели, %"));
         var classes = _data.Classes.Classes;
-        var voters = Enumerable.Range(0, Math.Min(classes.Count, party.Voters.Count)).OrderByDescending(k => party.Voters[k]).Take(3)
-            .Select(k => $"{(classes[k].ShortName ?? classes[k].Name).ToLowerInvariant()} {Fmt.Number(party.Voters[k] * 100, 0)}%");
-        var who = UiTheme.Text("Голосуют: " + string.Join(", ", voters), 12, null, UiTheme.TextMuted);
-        who.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        column.AddChild(who);
-        return card;
+        foreach (var k in Enumerable.Range(0, Math.Min(classes.Count, party.Voters.Count)).OrderByDescending(k => party.Voters[k]).Take(5))
+        {
+            var meter = new Meter();
+            meter.Show(classes[k].ShortName ?? classes[k].Name, party.Voters[k] * 100, UiTheme.Hex(classes[k].Color));
+            voters.AddChild(meter);
+        }
     }
 
-    void RenderViews(CountrySnapshot country, PoliticsSnapshot p)
+    void RenderViews(PoliticsSnapshot p)
     {
-        foreach (var child in _views.GetChildren())
-            child.QueueFree();
         var classes = _data.Classes.Classes;
-        var mean = Mean(country, p);
-        var header = new HBoxContainer();
-        header.AddThemeConstantOverride("separation", 10);
-        var spacer = new Control { CustomMinimumSize = new Vector2(190, 0) };
-        header.AddChild(spacer);
+        var mean = Mean(p);
+        _page.AddChild(Kit.Title("Взгляды людей"));
+        _page.AddChild(Kit.Wrapped("Бледная точка — средние взгляды страны. Кризис сдвигает людей к перераспределению, порядку и суверенитету.", Kit.Body, UiTheme.TextSecondary));
+        var table = Kit.Column(10);
+        _page.AddChild(table);
+        const float first = 210, last = 170;
+        var header = Kit.Row(18);
+        header.AddChild(new Control { CustomMinimumSize = new Vector2(first, 0) });
         foreach (var axis in _data.Parties.Axes)
         {
-            var label = UiTheme.Text(axis.Name.ToUpperInvariant(), 10, UiTheme.CaptionFont, UiTheme.TextMuted);
-            label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            label.HorizontalAlignment = HorizontalAlignment.Center;
-            header.AddChild(label);
+            var ends = Kit.Row(4);
+            ends.AddChild(Kit.Line(axis.Low, Kit.Note, UiTheme.TextMuted));
+            var high = Kit.Line(axis.High, Kit.Note, UiTheme.TextMuted);
+            high.HorizontalAlignment = HorizontalAlignment.Right;
+            ends.AddChild(high);
+            header.AddChild(ends);
         }
-        header.AddChild(new Control { CustomMinimumSize = new Vector2(150, 0) });
-        _views.AddChild(header);
+        var votes = Kit.Line("Чаще голосуют за", Kit.Note, UiTheme.TextMuted);
+        votes.SizeFlagsHorizontal = SizeFlags.Fill;
+        votes.CustomMinimumSize = new Vector2(last, 0);
+        header.AddChild(votes);
+        table.AddChild(header);
         for (var k = 0; k < classes.Count && k < p.Views.Count; k++)
         {
-            var row = new HBoxContainer();
-            row.AddThemeConstantOverride("separation", 10);
-            var name = UiTheme.Text(classes[k].ShortName ?? classes[k].Name, 13, null, UiTheme.TextSecondary);
-            name.CustomMinimumSize = new Vector2(190, 0);
-            name.ClipText = true;
+            var row = Kit.Row(18);
+            table.AddChild(row);
+            var name = Kit.Line(classes[k].ShortName ?? classes[k].Name, 17);
+            name.TooltipText = classes[k].Name;
+            name.SizeFlagsHorizontal = SizeFlags.Fill;
+            name.CustomMinimumSize = new Vector2(first, 0);
             row.AddChild(name);
             for (var a = 0; a < _data.Parties.Axes.Count; a++)
             {
-                var scale = new AxisScale { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+                var scale = new AxisScale(bare: true) { SizeFlagsHorizontal = SizeFlags.ExpandFill };
                 scale.Show(_data.Parties.Axes[a], p.Views[k][a], UiTheme.Hex(classes[k].Color), mean[a]);
                 row.AddChild(scale);
             }
@@ -478,18 +354,13 @@ public partial class PoliticsScreen : CardPanel
             var best = p.Parties.OrderByDescending(x => x.Poll * (k < x.Voters.Count ? x.Voters[k] : 0)).First();
             var total = p.Parties.Sum(x => x.Poll * (k < x.Voters.Count ? x.Voters[k] : 0));
             var share = total > 0 ? best.Poll * best.Voters[k] / total * 100 : 0;
-            var vote = new HBoxContainer { CustomMinimumSize = new Vector2(150, 0) };
-            vote.AddThemeConstantOverride("separation", 6);
-            vote.AddChild(Dot(best.Color));
-            var text = UiTheme.Text($"{best.Short} {Fmt.Number(share, 0)}%", 12, UiTheme.Medium, UiTheme.TextSecondary);
-            text.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            text.ClipText = true;
-            text.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+            var vote = new HBoxContainer { CustomMinimumSize = new Vector2(last, 0) };
+            vote.AddThemeConstantOverride("separation", 8);
+            vote.AddChild(Kit.Dot(best.Color));
+            var text = Kit.Line($"{best.Short} {Fmt.Number(share, 0)}%", Kit.Body);
             text.TooltipText = $"{classes[k].Name}: чаще всего голосуют за «{best.Name}»";
-            text.MouseFilter = MouseFilterEnum.Pass;
             vote.AddChild(text);
             row.AddChild(vote);
-            _views.AddChild(row);
         }
     }
 
@@ -498,7 +369,7 @@ public partial class PoliticsScreen : CardPanel
         _shown?.Polls.LastOrDefault()?.Shares.TryGetValue(party.Id, out var v) == true ? v : party.Poll;
 
     /// <summary>Средние взгляды взрослых: классы взвешены их долей среди избирателей (по опросам).</summary>
-    static double[] Mean(CountrySnapshot country, PoliticsSnapshot p)
+    static double[] Mean(PoliticsSnapshot p)
     {
         var mean = new double[3];
         var weights = Enumerable.Range(0, p.Views.Count).Select(k => p.Parties.Sum(x => x.Poll * (k < x.Voters.Count ? x.Voters[k] : 0))).ToArray();
@@ -509,12 +380,5 @@ public partial class PoliticsScreen : CardPanel
             for (var a = 0; a < 3; a++)
                 mean[a] += p.Views[k][a] * weights[k] / total;
         return mean;
-    }
-
-    static Control Dot(string color)
-    {
-        var dot = new Panel { CustomMinimumSize = new Vector2(10, 10), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore };
-        dot.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.Hex(color), null, 5, 0, 0));
-        return dot;
     }
 }

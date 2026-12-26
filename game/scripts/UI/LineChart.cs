@@ -17,15 +17,15 @@ public partial class LineChart : Control
     bool _lastIsNow;
     int _hover = -1;
 
-    const float Top = 18;
-    const float Bottom = 18;
-    const float Left = 52;
+    const float Top = 22;
+    const float Bottom = 24;
+    const float Left = 66;
     const float Right = 8;
-    const int FontSize = 11;
+    const int FontSize = 14;
 
     public LineChart()
     {
-        CustomMinimumSize = new Vector2(0, 120);
+        CustomMinimumSize = new Vector2(0, 130);
         // Pass, а не Stop: колесо мыши над графиком должно прокручивать экран.
         MouseFilter = MouseFilterEnum.Pass;
     }
@@ -63,7 +63,7 @@ public partial class LineChart : Control
     {
         if (_points.Count == 0)
         {
-            DrawString(UiTheme.Regular, new Vector2(Left, Size.Y / 2), "Нет данных", HorizontalAlignment.Left, -1, 13, UiTheme.TextMuted);
+            DrawString(UiTheme.Regular, new Vector2(Left, Size.Y / 2), "Нет данных", HorizontalAlignment.Left, -1, 16, UiTheme.TextMuted);
             return;
         }
         var (min, max) = Range();
@@ -76,7 +76,7 @@ public partial class LineChart : Control
             DrawLine(new Vector2(Left, y), new Vector2(Size.X - Right, y), grid, 1);
             var text = Fmt.Compact(_format, value);
             var w = UiTheme.Numbers.GetStringSize(text, HorizontalAlignment.Left, -1, FontSize).X;
-            DrawString(UiTheme.Numbers, new Vector2(Left - 8 - w, y + 4), text, HorizontalAlignment.Left, -1, FontSize, UiTheme.TextMuted);
+            DrawString(UiTheme.Numbers, new Vector2(Left - 8 - w, y + 5), text, HorizontalAlignment.Left, -1, FontSize, UiTheme.TextMuted);
         }
 
         var points = Enumerable.Range(0, _points.Count).Select(i => At(i, min, max)).ToArray();
@@ -101,8 +101,8 @@ public partial class LineChart : Control
         {
             var text = _points[i].Label;
             var w = UiTheme.Numbers.GetStringSize(text, HorizontalAlignment.Left, -1, FontSize).X;
-            var x = Math.Clamp(points[i].X - w / 2, Left - 4, Size.X - w);
-            DrawString(UiTheme.Numbers, new Vector2(x, Size.Y - 3), text, HorizontalAlignment.Left, -1, FontSize, UiTheme.TextMuted);
+            var x = Math.Clamp(points[i].X - w / 2, Left - 4, Math.Max(Left - 4, Size.X - w));
+            DrawString(UiTheme.Numbers, new Vector2(x, Size.Y - 4), text, HorizontalAlignment.Left, -1, FontSize, UiTheme.TextMuted);
         }
 
         // Последняя точка выделена всегда: это то, что сейчас.
@@ -116,9 +116,9 @@ public partial class LineChart : Control
             DrawCircle(p, 6, UiTheme.Panel);
             DrawCircle(p, 4.5f, _color);
             var text = $"{_points[_hover].Label}: {Fmt.Value(_format, _points[_hover].Value, _unit)}";
-            var w = UiTheme.Medium.GetStringSize(text, HorizontalAlignment.Left, -1, 12).X;
+            var w = UiTheme.Medium.GetStringSize(text, HorizontalAlignment.Left, -1, 15).X;
             var x = Math.Clamp(p.X - w / 2, Left, Size.X - Right - w);
-            DrawString(UiTheme.Medium, new Vector2(x, 12), text, HorizontalAlignment.Left, -1, 12, UiTheme.TextPrimary);
+            DrawString(UiTheme.Medium, new Vector2(x, 15), text, HorizontalAlignment.Left, -1, 15, UiTheme.TextPrimary);
         }
     }
 

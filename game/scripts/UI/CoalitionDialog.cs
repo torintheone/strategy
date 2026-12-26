@@ -67,16 +67,16 @@ public partial class CoalitionDialog : ModalDialog
             var top = new HBoxContainer();
             top.AddThemeConstantOverride("separation", 8);
             top.AddChild(Dot(party.Color));
-            var name = UiTheme.Text(party.Name, 15, UiTheme.SemiBold, offer.Refuses ? UiTheme.TextMuted : UiTheme.TextPrimary);
+            var name = UiTheme.Text(party.Name, 17, UiTheme.SemiBold, offer.Refuses ? UiTheme.TextMuted : UiTheme.TextPrimary);
             name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             top.AddChild(name);
-            top.AddChild(UiTheme.Text($"{Fmt.Number(offer.Seats, 0)} мест", 14, UiTheme.Numbers, UiTheme.TextPrimary));
+            top.AddChild(UiTheme.Text($"{Fmt.Number(offer.Seats, 0)} мест", 16, UiTheme.Numbers, UiTheme.TextPrimary));
             column.AddChild(top);
-            column.AddChild(Line(Terms(offer), 13, offer.Refuses ? UiTheme.Critical : UiTheme.TextSecondary));
+            column.AddChild(Line(Terms(offer), 15, offer.Refuses ? UiTheme.Critical : UiTheme.TextSecondary));
             Content.AddChild(card);
             _rows.Add((box, offer));
         }
-        _total = Line("", 14, UiTheme.TextPrimary, UiTheme.Medium);
+        _total = Line("", 16, UiTheme.TextPrimary, UiTheme.Medium);
         Content.AddChild(_total);
         UpdateTotal();
         Visible = true;

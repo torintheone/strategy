@@ -21,10 +21,10 @@ public partial class CompareChart : Control
     int _hover = -1;
 
     const float Top = 12;
-    const float Bottom = 20;
-    const float Left = 56;
-    const float Right = 150;
-    const int FontSize = 11;
+    const float Bottom = 26;
+    const float Left = 72;
+    const float Right = 210;
+    const int FontSize = 15;
 
     public CompareChart()
     {
@@ -60,7 +60,7 @@ public partial class CompareChart : Control
     {
         if (_columns.Count == 0 || !_series.Any(s => s.Values.Any(double.IsFinite)))
         {
-            DrawString(UiTheme.Regular, new Vector2(Left, Size.Y / 2), "Нет данных", HorizontalAlignment.Left, -1, 13, UiTheme.TextMuted);
+            DrawString(UiTheme.Regular, new Vector2(Left, Size.Y / 2), "Нет данных", HorizontalAlignment.Left, -1, 16, UiTheme.TextMuted);
             return;
         }
         var (min, max) = Range();
@@ -88,12 +88,12 @@ public partial class CompareChart : Control
         foreach (var (s, value) in labels)
         {
             var y0 = Y(value, min, max);
-            var y = placed.Count > 0 ? Math.Max(y0, placed[^1] + 14) : y0;
+            var y = placed.Count > 0 ? Math.Max(y0, placed[^1] + 20) : y0;
             placed.Add(y);
             var x = Size.X - Right + 14;
-            DrawCircle(new Vector2(x, y), 3.5f, s.Color);
-            DrawString(UiTheme.Medium, new Vector2(x + 8, y + 4), $"{Short(s.Label)} {Fmt.Compact(_format, value)}", HorizontalAlignment.Left,
-                Right - 26, FontSize, s.Dashed ? UiTheme.TextMuted : UiTheme.TextSecondary);
+            DrawCircle(new Vector2(x, y), 4.5f, s.Color);
+            DrawString(UiTheme.Medium, new Vector2(x + 12, y + 5), $"{Short(s.Label)} {Fmt.Compact(_format, value)}", HorizontalAlignment.Left,
+                Right - 30, FontSize, s.Dashed ? UiTheme.TextMuted : UiTheme.TextSecondary);
         }
 
         var marks = new SortedSet<int> { 0, _columns.Count - 1 };
@@ -103,7 +103,7 @@ public partial class CompareChart : Control
         {
             var text = _columns[i];
             var w = UiTheme.Numbers.GetStringSize(text, HorizontalAlignment.Left, -1, FontSize).X;
-            var x = Math.Clamp(X(i) - w / 2, Left - 4, Size.X - Right - w);
+            var x = Math.Clamp(X(i) - w / 2, Left - 4, Math.Max(Left - 4, Size.X - Right - w));
             DrawString(UiTheme.Numbers, new Vector2(x, Size.Y - 4), text, HorizontalAlignment.Left, -1, FontSize, UiTheme.TextMuted);
         }
 
@@ -148,20 +148,20 @@ public partial class CompareChart : Control
             DrawCircle(new Vector2(x, y), 5, UiTheme.Panel);
             DrawCircle(new Vector2(x, y), 3.5f, s.Dashed ? UiTheme.TextMuted : s.Color);
         }
-        const float lineHeight = 16;
-        const float width = 210f;
-        var height = 10 + lineHeight * (rows.Count + 1);
+        const float lineHeight = 22;
+        const float width = 290f;
+        var height = 14 + lineHeight * (rows.Count + 1);
         var left = x + 12 + width > Size.X ? x - 12 - width : x + 12;
         DrawStyleBox(UiTheme.Box(UiTheme.Panel, UiTheme.PanelBorder, 8, 0, 0), new Rect2(left, Top, width, height));
-        DrawString(UiTheme.Medium, new Vector2(left + 10, Top + 16), _columns[i], HorizontalAlignment.Left, -1, 12, UiTheme.TextPrimary);
+        DrawString(UiTheme.Medium, new Vector2(left + 10, Top + 20), _columns[i], HorizontalAlignment.Left, -1, 15, UiTheme.TextPrimary);
         for (var r = 0; r < rows.Count; r++)
         {
-            var y = Top + 16 + lineHeight * (r + 1);
-            DrawCircle(new Vector2(left + 14, y - 4), 3.5f, rows[r].Dashed ? UiTheme.TextMuted : rows[r].Color);
-            DrawString(UiTheme.Regular, new Vector2(left + 24, y), Short(rows[r].Label), HorizontalAlignment.Left, 100, 12, UiTheme.TextSecondary);
+            var y = Top + 20 + lineHeight * (r + 1);
+            DrawCircle(new Vector2(left + 14, y - 5), 4.5f, rows[r].Dashed ? UiTheme.TextMuted : rows[r].Color);
+            DrawString(UiTheme.Regular, new Vector2(left + 24, y), Short(rows[r].Label), HorizontalAlignment.Left, 140, 15, UiTheme.TextSecondary);
             var value = Fmt.Value(_format, rows[r].Values[i], _unit);
-            var w = UiTheme.Numbers.GetStringSize(value, HorizontalAlignment.Left, -1, 12).X;
-            DrawString(UiTheme.Numbers, new Vector2(left + width - 10 - w, y), value, HorizontalAlignment.Left, -1, 12, UiTheme.TextPrimary);
+            var w = UiTheme.Numbers.GetStringSize(value, HorizontalAlignment.Left, -1, 15).X;
+            DrawString(UiTheme.Numbers, new Vector2(left + width - 10 - w, y), value, HorizontalAlignment.Left, -1, 15, UiTheme.TextPrimary);
         }
     }
 

@@ -2,7 +2,7 @@ using Politeconomy.Sim.Events;
 
 namespace Politeconomy.Game;
 
-/// <summary>Кадры главного экрана (часть 11.1), законов и карточки страны (11.2): Бразилия, два решения ждут, меню и карточки. Снимаются в обоих стилях (<c>--style dark</c>).</summary>
+/// <summary>Кадры главного экрана (часть 11.1), законов и карточки страны (11.2), остальных экранов (11.3): Бразилия, два решения ждут, меню и карточки. Снимаются в обоих стилях (<c>--style dark</c>).</summary>
 public partial class Main
 {
     /// <summary>Какие кадры снимать: начала имён через запятую (<c>--only 120,121</c>); пусто — все.</summary>
@@ -16,6 +16,8 @@ public partial class Main
         (string, Action) View(string name, Action setup) => (name + suffix, () =>
         {
             ready = _host!.Snapshot.PlayerCountry == "BRA";
+            CloseMenu();
+            _settings.Visible = _scenarioDialog.Visible = false;
             CloseDialogs();
             CloseScreens();
             CloseMenus();
@@ -70,6 +72,37 @@ public partial class Main
             View("142_laws_work", () => { OpenLaws("BRA"); _laws.SelectGroup(UI.LawsScreen.Work); }),
             View("143_country_foreign", () => SelectCountry(_map.Country("BOL"))),
             View("144_country_full", () => { SelectCountry(_map.Country("BOL")); _countryPanel.Full = true; }),
+            View("150_government", () => { OpenGovernment("BRA"); _government.Select("finance"); }),
+            View("151_ministry", () => { OpenMinistries("BRA"); _ministries.SelectPost("health"); }),
+            View("152_ministry_money", () => { OpenMinistries("BRA"); _ministries.SelectPost("health"); _ministries.ShowPage("money"); }),
+            View("153_ministry_works", () => { OpenMinistries("BRA"); _ministries.SelectPost("transport"); _ministries.ShowPage("works"); }),
+            View("154_ministry_laws", () => { OpenMinistries("BRA"); _ministries.SelectPost("labor"); _ministries.ShowPage("laws"); }),
+            View("155_politics", () => { OpenPolitics("BRA"); _politicsScreen.Open(UI.PoliticsScreen.Overview); }),
+            View("156_politics_party", () => { OpenPolitics("BRA"); _politicsScreen.Open(_host!.Snapshot.Countries["BRA"].Politics!.Parties[0].Id); }),
+            View("157_politics_views", () => { OpenPolitics("BRA"); _politicsScreen.Open(UI.PoliticsScreen.Views); }),
+            View("158_characters", () => OpenCharacters("BRA")),
+            View("159_society", () => { OpenSociety("BRA"); _society.Open(UI.SocietyScreen.Order); }),
+            View("160_society_classes", () => { OpenSociety("BRA"); _society.Open(UI.SocietyScreen.Classes); }),
+            View("161_society_group", () => { OpenSociety("BRA"); _society.Open(_host!.Snapshot.Countries["BRA"].Politics!.Groups![0].Id); }),
+            View("162_science", () => { OpenScience("BRA"); _science.Open(UI.ScienceScreen.Overview); }),
+            View("163_science_branch", () => { OpenScience("BRA"); _science.Open(_data.Science.Branches[0].Id); }),
+            View("164_statistics", () => OpenStatistics("BRA", "gdp_growth_trend_pct", "stats")),
+            View("165_statistics_places", () => OpenStatistics("BRA", null, "places")),
+            View("166_diplomacy", () => { OpenDiplomacy("ARG"); _diplomacy.ShowSection("relations"); }),
+            View("167_diplomacy_treaties", () => { OpenDiplomacy("ARG"); _diplomacy.ShowSection("treaties"); }),
+            View("168_diplomacy_sanctions", () => { OpenDiplomacy("ARG"); _diplomacy.ShowSection("sanctions"); }),
+            View("169_diplomacy_war", () => { OpenDiplomacy("ARG"); _diplomacy.ShowSection("war"); }),
+            View("170_diplomacy_blocs", () => OpenDiplomacy(null, "blocs")),
+            View("171_diplomacy_council", () => OpenDiplomacy(null, "council")),
+            View("172_diplomacy_fund", () => OpenDiplomacy(null, "fund")),
+            View("173_war_army", () => { OpenWar(); _warScreen.ShowTab("army"); }),
+            View("174_war_commander", () => { OpenWar(); _warScreen.ShowTab("commander"); }),
+            View("175_war_abroad", () => { OpenWar(); _warScreen.ShowTab("abroad"); }),
+            View("176_intelligence", () => OpenIntelligence("ARG")),
+            View("177_intelligence_networks", () => { OpenIntelligence(null); _intelligence.ShowTab("networks"); }),
+            View("178_intelligence_service", () => { OpenIntelligence(null); _intelligence.ShowTab("service"); }),
+            View("179_intelligence_ministers", () => { OpenIntelligence(null); _intelligence.ShowTab("ministers"); }),
+            View("180_scenarios", () => { _shotDrain = false; _scenarioDialog.Open(_host!.Snapshot); }),
         ];
     }
 }

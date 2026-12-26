@@ -11,6 +11,8 @@ namespace Politeconomy.Game.UI;
 /// </summary>
 public partial class SettingsDialog : ModalDialog
 {
+    /// <summary>Столбец, в который сейчас складываются строки настроек.</summary>
+    VBoxContainer _column = null!;
     CheckButton _broadcast = null!;
     OptionButton _pause = null!;
     CurrencyPicker _currency = null!;
@@ -28,9 +30,18 @@ public partial class SettingsDialog : ModalDialog
 
     public void Setup(GameData data, Narrator narrator)
     {
-        InitDialog(600);
+        InitDialog(1080);
         Title.Text = "Настройки";
         Subtitle.Text = "Изменения применяются сразу и сохраняются для всех партий.";
+
+        // Два столбца: одним списком окно не помещалось по высоте при крупном масштабе.
+        var columns = Kit.Row(40);
+        Content.AddChild(columns);
+        var left = Kit.Column(8);
+        var right = Kit.Column(8);
+        columns.AddChild(left);
+        columns.AddChild(right);
+        _column = left;
 
         Section("Интерфейс");
         var styles = new HBoxContainer();
@@ -107,9 +118,6 @@ public partial class SettingsDialog : ModalDialog
             Row(name, box);
         }
 
-        Section("Озвучка");
-        BuildVoice(data, narrator);
-
         Section("Темп");
         _pause = new OptionButton { FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(280, 32), FitToLongestItem = false };
         _pause.AddItem("Только на срочных событиях");
@@ -131,6 +139,10 @@ public partial class SettingsDialog : ModalDialog
             TutorialRestarted?.Invoke();
         };
         Row("Подсказки первых шагов", tutorial);
+
+        _column = right;
+        Section("Озвучка");
+        BuildVoice(data, narrator);
 
         AddButton("Готово", true, () => Visible = false);
     }
@@ -208,11 +220,11 @@ public partial class SettingsDialog : ModalDialog
         Row("Проверить голос", listen);
 
         VoiceHint = russian.Count == 0
-            ? Line(narrator.Hint, 13, UiTheme.AccentStrong)
+            ? Line(narrator.Hint, 15, UiTheme.AccentStrong)
             : Line(builtin > 0
                 ? $"Встроенных голосов: {builtin}, русских голосов системы: {russian.Count - builtin}. Голос работает без интернета."
-                : $"Русских голосов в системе: {russian.Count}. Голос работает без интернета.", 13, UiTheme.TextMuted);
-        Content.AddChild(VoiceHint);
+                : $"Русских голосов в системе: {russian.Count}. Голос работает без интернета.", 15, UiTheme.TextMuted);
+        _column.AddChild(VoiceHint);
     }
 
     /// <summary>Переключатель озвучки и строка под ней (подсказка, если русского голоса нет) — для дымового теста.</summary>
@@ -230,16 +242,16 @@ public partial class SettingsDialog : ModalDialog
 
     void Section(string title)
     {
-        if (Content.GetChildCount() > 0)
-            Content.AddChild(new Control { CustomMinimumSize = new Vector2(0, 8) });
-        Content.AddChild(UiTheme.Text(title.ToUpperInvariant(), 11, UiTheme.SemiBold, UiTheme.TextMuted));
+        if (_column.GetChildCount() > 0)
+            _column.AddChild(new Control { CustomMinimumSize = new Vector2(0, 10) });
+        _column.AddChild(Kit.Heading(title));
     }
 
     void Row(string caption, Control control, string? tooltip = null)
     {
         var row = new HBoxContainer { TooltipText = tooltip ?? "", MouseFilter = MouseFilterEnum.Pass };
         row.AddThemeConstantOverride("separation", 12);
-        var label = Line(caption, 15, UiTheme.TextPrimary);
+        var label = Line(caption, 16, UiTheme.TextPrimary);
         label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         label.VerticalAlignment = VerticalAlignment.Center;
         label.MouseFilter = MouseFilterEnum.Pass;
@@ -247,7 +259,7 @@ public partial class SettingsDialog : ModalDialog
         row.AddChild(label);
         control.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         row.AddChild(control);
-        Content.AddChild(row);
+        _column.AddChild(row);
     }
 
     static CheckButton Toggle(bool on, Action<bool> toggled)

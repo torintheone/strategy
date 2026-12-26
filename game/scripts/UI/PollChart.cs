@@ -17,10 +17,10 @@ public partial class PollChart : Control
     int _hover = -1;
 
     const float Top = 10;
-    const float Bottom = 20;
-    const float Left = 40;
-    const float Right = 128;
-    const int FontSize = 11;
+    const float Bottom = 26;
+    const float Left = 50;
+    const float Right = 178;
+    const int FontSize = 15;
 
     public PollChart()
     {
@@ -50,7 +50,7 @@ public partial class PollChart : Control
     {
         if (_dates.Count == 0 || _series.Count == 0)
         {
-            DrawString(UiTheme.Regular, new Vector2(Left, Size.Y / 2), "Опросов пока нет", HorizontalAlignment.Left, -1, 13, UiTheme.TextMuted);
+            DrawString(UiTheme.Regular, new Vector2(Left, Size.Y / 2), "Опросов пока нет", HorizontalAlignment.Left, -1, 16, UiTheme.TextMuted);
             return;
         }
         var max = Max();
@@ -71,12 +71,12 @@ public partial class PollChart : Control
                 .Select(i => new Vector2(X(i), Y(s.Values[i], max)))
                 .ToArray();
             if (points.Length > 1)
-                DrawPolyline(points, s.Color, 2, true);
+                DrawPolyline(points, s.Color, 2.5f, true);
             if (points.Length > 0)
                 DrawCircle(points[^1], 3.5f, s.Color);
         }
 
-        // Подписи справа: по последнему значению, раздвинутые по вертикали не меньше чем на 14 px.
+        // Подписи справа: по последнему значению, раздвинутые по вертикали не меньше чем на 20 px.
         var labels = _series
             .Select(s => (s, Value: s.Values.LastOrDefault(double.IsFinite, double.NaN)))
             .Where(x => double.IsFinite(x.Value))
@@ -86,12 +86,12 @@ public partial class PollChart : Control
         var placed = new List<float>();
         foreach (var (s, value, y0) in labels)
         {
-            var y = placed.Count > 0 ? Math.Max(y0, placed[^1] + 14) : y0;
+            var y = placed.Count > 0 ? Math.Max(y0, placed[^1] + 20) : y0;
             placed.Add(y);
             var x = Size.X - Right + 14;
-            DrawCircle(new Vector2(x, y), 3.5f, s.Color);
-            DrawString(UiTheme.Medium, new Vector2(x + 8, y + 4), $"{Short(s.Label)} {Fmt.Number(value * 100, 0)}%", HorizontalAlignment.Left,
-                Right - 26, FontSize, UiTheme.TextSecondary);
+            DrawCircle(new Vector2(x, y), 4.5f, s.Color);
+            DrawString(UiTheme.Medium, new Vector2(x + 12, y + 5), $"{Short(s.Label)} {Fmt.Number(value * 100, 0)}%", HorizontalAlignment.Left,
+                Right - 30, FontSize, UiTheme.TextSecondary);
         }
 
         var marks = new SortedSet<int> { 0, _dates.Count - 1 };
@@ -120,23 +120,23 @@ public partial class PollChart : Control
         {
             var y = Y(s.Values[i], max);
             DrawCircle(new Vector2(x, y), 5, UiTheme.Panel);
-            DrawCircle(new Vector2(x, y), 3.5f, s.Color);
+            DrawCircle(new Vector2(x, y), 4.5f, s.Color);
         }
-        const float lineHeight = 16;
-        var width = 170f;
-        var height = 10 + lineHeight * (rows.Count + 1);
+        const float lineHeight = 22;
+        var width = 230f;
+        var height = 14 + lineHeight * (rows.Count + 1);
         var left = x + 12 + width > Size.X ? x - 12 - width : x + 12;
         var box = new Rect2(left, Top, width, height);
         DrawStyleBox(UiTheme.Box(UiTheme.Panel, UiTheme.PanelBorder, 8, 0, 0), box);
-        DrawString(UiTheme.Medium, new Vector2(left + 10, Top + 16), _dates[i], HorizontalAlignment.Left, -1, 12, UiTheme.TextPrimary);
+        DrawString(UiTheme.Medium, new Vector2(left + 10, Top + 20), _dates[i], HorizontalAlignment.Left, -1, 15, UiTheme.TextPrimary);
         for (var r = 0; r < rows.Count; r++)
         {
-            var y = Top + 16 + lineHeight * (r + 1);
-            DrawCircle(new Vector2(left + 14, y - 4), 3.5f, rows[r].Color);
-            DrawString(UiTheme.Regular, new Vector2(left + 24, y), Short(rows[r].Label), HorizontalAlignment.Left, 100, 12, UiTheme.TextSecondary);
+            var y = Top + 20 + lineHeight * (r + 1);
+            DrawCircle(new Vector2(left + 14, y - 5), 4.5f, rows[r].Color);
+            DrawString(UiTheme.Regular, new Vector2(left + 24, y), Short(rows[r].Label), HorizontalAlignment.Left, 140, 15, UiTheme.TextSecondary);
             var value = Fmt.Number(rows[r].Values[i] * 100, 1) + "%";
-            var w = UiTheme.Numbers.GetStringSize(value, HorizontalAlignment.Left, -1, 12).X;
-            DrawString(UiTheme.Numbers, new Vector2(left + width - 10 - w, y), value, HorizontalAlignment.Left, -1, 12, UiTheme.TextPrimary);
+            var w = UiTheme.Numbers.GetStringSize(value, HorizontalAlignment.Left, -1, 15).X;
+            DrawString(UiTheme.Numbers, new Vector2(left + width - 10 - w, y), value, HorizontalAlignment.Left, -1, 15, UiTheme.TextPrimary);
         }
     }
 

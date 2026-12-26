@@ -11,7 +11,7 @@ public partial class Meter : Control
 
     public Meter()
     {
-        CustomMinimumSize = new Vector2(0, 16);
+        CustomMinimumSize = new Vector2(0, 26);
         MouseFilter = MouseFilterEnum.Ignore;
     }
 
@@ -24,16 +24,16 @@ public partial class Meter : Control
     public override void _Draw()
     {
         var font = UiTheme.Regular;
-        const int fontSize = 11;
-        DrawString(font, new Vector2(0, 11), _label, HorizontalAlignment.Left, -1, fontSize, UiTheme.TextMuted);
+        const int fontSize = 16;
+        DrawString(font, new Vector2(0, 19), _label, HorizontalAlignment.Left, -1, fontSize, UiTheme.TextPrimary);
         var number = Math.Round(_value).ToString(System.Globalization.CultureInfo.InvariantCulture);
         var w = font.GetStringSize(number, HorizontalAlignment.Left, -1, fontSize).X;
-        DrawString(UiTheme.Numbers, new Vector2(Size.X - w, 11), number, HorizontalAlignment.Left, -1, fontSize, UiTheme.TextSecondary);
-        var left = Size.X * 0.48f;
-        var right = Size.X - 26;
-        var y = 7f;
-        DrawLine(new Vector2(left, y), new Vector2(right, y), UiTheme.Tint(0.08f), 4, true);
+        DrawString(UiTheme.Numbers, new Vector2(Size.X - w, 19), number, HorizontalAlignment.Left, -1, fontSize, UiTheme.TextPrimary);
+        var left = Size.X * 0.54f;
+        var right = Size.X - 42;
+        var y = 13f;
+        DrawLine(new Vector2(left, y), new Vector2(right, y), UiTheme.Track, 6, true);
         var x = left + (right - left) * (float)Math.Clamp(_value / 100, 0, 1);
-        DrawLine(new Vector2(left, y), new Vector2(x, y), _color, 4, true);
+        DrawLine(new Vector2(left, y), new Vector2(x, y), _color, 6, true);
     }
 }

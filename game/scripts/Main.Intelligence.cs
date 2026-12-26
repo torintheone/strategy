@@ -129,7 +129,7 @@ public partial class Main
     bool SmokeCovert(WorldSnapshot snapshot)
     {
         OpenIntelligence("POL");
-        var drawn = _intelligence.ScrollTo("ТАЙНЫЕ ОПЕРАЦИИ") && _intelligence.ScrollTo("ИДУТ ОПЕРАЦИИ");
+        var drawn = _intelligence.ScrollTo("Тайные операции") && _intelligence.ScrollTo("Идут операции");
         CloseScreens();
         var s = snapshot.Intelligence;
         var running = s?.Operations is [{ Kind: CovertOps.Sabotage, Target: "POL", Choice.Length: > 0 }];

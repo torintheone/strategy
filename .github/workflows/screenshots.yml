@@ -93,7 +93,7 @@ jobs:
           # Новый интерфейс — ещё и в тёмном стиле (кадры 120–133 и 140–144, имена с «_dark»).
           xvfb-run -a -s "-screen 0 1920x1080x24" \
             "$GODOT" --path game --rendering-driver opengl3 --resolution 1920x1080 --position 0,0 \
-            -- --screenshots "$RUNNER_TEMP/shots" --style dark --only 120,121,122,123,124,125,126,127,128,129,130,131,132,133,140,141,142,143,144 2>&1 | tee shots-dark.log
+            -- --screenshots "$RUNNER_TEMP/shots" --style dark --only 120,121,122,123,124,125,126,127,128,129,130,131,132,133,140,141,142,143,144,15,16,17,180 2>&1 | tee shots-dark.log
           ls -la "$RUNNER_TEMP/shots"
           test "$(ls "$RUNNER_TEMP/shots" | wc -l)" -ge 8
 
