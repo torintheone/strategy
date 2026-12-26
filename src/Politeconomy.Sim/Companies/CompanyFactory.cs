@@ -52,11 +52,18 @@ public static class CompanyFactory
     public static double Efficiency(World world, Country country, Company company, DeterministicRandom r, double memory)
     {
         var b = world.Data.CompaniesBalance;
-        var corruption = country.Stat("corruption_index") is var v && double.IsFinite(v) ? Math.Clamp(v / 100, 0, 1) : 0.5;
-        var mean = company.Ownership == Company.State ? b.StateEfficiency + b.CorruptionEfficiency * corruption : 0;
+        var mean = company.Ownership == Company.State ? StateEfficiency(world, country) : 0;
         var noise = b.EfficiencySpread * Math.Sqrt(1 - memory * memory) * r.NextGaussian();
         return Math.Clamp(mean + memory * (company.Efficiency - mean) + noise, -b.EfficiencyMax, b.EfficiencyMax);
     }
+
+    /// <summary>Насколько государственные компании в среднем управляются хуже частных (меньше нуля): тем сильнее, чем выше коррупция.</summary>
+    public static double StateEfficiency(World world, Country country) =>
+        world.Data.CompaniesBalance.StateEfficiency + world.Data.CompaniesBalance.CorruptionEfficiency * Corruption(country);
+
+    /// <summary>Коррупция страны, 0–1.</summary>
+    public static double Corruption(Country country) =>
+        country.Stat("corruption_index") is var v && double.IsFinite(v) ? Math.Clamp(v / 100, 0, 1) : 0.5;
 
     static void SetOwner(World world, Country country, Company company, CompanyIndustryRecord record, bool canBeState, DeterministicRandom r)
     {
@@ -74,7 +81,7 @@ public static class CompanyFactory
     }
 
     /// <summary>Из какой страны иностранный хозяин: из богатых торговых партнёров, с которыми нет вражды и санкций.</summary>
-    static string? Investor(World world, string country, DeterministicRandom r)
+    public static string? Investor(World world, string country, DeterministicRandom r)
     {
         var options = world.Countries
             .Where(p => p.Id != country && p.Income is IncomeGroup.High or IncomeGroup.UpperMiddle

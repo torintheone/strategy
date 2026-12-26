@@ -85,7 +85,7 @@ public class CompanyTests
     }
 
     [Fact]
-    public void TheWorldEconomyDoesNotDependOnCompanies()
+    public void WithoutPlayerDecisionsTheWorldEconomyDoesNotDependOnCompanies()
     {
         var with = TestData.WithoutAi(3);
         var without = TestData.WithoutAi(3);
