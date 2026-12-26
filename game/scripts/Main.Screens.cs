@@ -1,0 +1,91 @@
+using Godot;
+using Politeconomy.Sim.Engine;
+
+namespace Politeconomy.Game;
+
+/// <summary>Экраны в стиле «Живой атлас» (часть 11.3): переходы между соседними вкладками и дымовая проверка всех страниц.</summary>
+public partial class Main
+{
+    bool _smokeScreens;
+
+    /// <summary>Соседняя вкладка раздела — для той же страны.</summary>
+    void OpenSibling(string screen, string? country)
+    {
+        if (country == null)
+            return;
+        switch (screen)
+        {
+            case "government": OpenGovernment(country); break;
+            case "ministries": OpenMinistries(country); break;
+            case "politics": OpenPolitics(country); break;
+            case "characters": OpenCharacters(country); break;
+            case "society": OpenSociety(country); break;
+            case "science": OpenScience(country); break;
+        }
+    }
+
+    /// <summary>
+    /// Дымовой тест: каждая страница каждого экрана открывается и не пуста, а вкладки соседних экранов показывают ту же страну.
+    /// </summary>
+    bool SmokeScreens(WorldSnapshot snapshot)
+    {
+        CloseDialogs();
+        CloseScreens();
+        var player = snapshot.PlayerCountry!;
+        var politics = snapshot.Countries[player].Politics!;
+        var empty = new List<string>();
+        void Page(string name, Control screen, Action open)
+        {
+            open();
+            if (!screen.Visible || Labels(screen) < 6)
+                empty.Add(name);
+        }
+
+        foreach (var post in _data.Government.Posts)
+            Page("правительство " + post.Id, _government, () => { OpenGovernment(player); _government.Select(post.Id); });
+        OpenMinistries(player);
+        foreach (var post in _data.Government.Posts)
+            foreach (var page in new[] { "report", "money", "works", "laws" })
+                Page($"ведомство {post.Id} {page}", _ministries, () => { _ministries.SelectPost(post.Id); _ministries.ShowPage(page); });
+        OpenPolitics(player);
+        foreach (var page in politics.Parties.Select(p => p.Id).Prepend(UI.PoliticsScreen.Views).Prepend(UI.PoliticsScreen.Overview))
+            Page("партии " + page, _politicsScreen, () => _politicsScreen.Open(page));
+        foreach (var tab in new[] { "government", "opposition", "world" })
+            Page("персонажи " + tab, _characters, () => OpenCharacters(player, tab));
+        OpenSociety(player);
+        foreach (var page in (politics.Groups ?? []).Select(g => g.Id).Prepend(UI.SocietyScreen.Classes).Prepend(UI.SocietyScreen.Order))
+            Page("общество " + page, _society, () => _society.Open(page));
+        OpenScience(player);
+        foreach (var page in _data.Science.Branches.Select(b => b.Id).Prepend(UI.ScienceScreen.Overview))
+            Page("наука " + page, _science, () => _science.Open(page));
+        foreach (var tab in new[] { "stats", "places" })
+            Page("статистика " + tab, _statistics, () => OpenStatistics(player, null, tab));
+        var partner = player == "DEU" ? "FRA" : "DEU";
+        OpenDiplomacy(partner);
+        foreach (var section in new[] { "relations", "treaties", "sanctions", "council", "war" })
+            Page("дипломатия " + section, _diplomacy, () => _diplomacy.ShowSection(section));
+        foreach (var tab in new[] { "blocs", "council", "fund", "wars" })
+            Page("дипломатия " + tab, _diplomacy, () => OpenDiplomacy(null, tab));
+        CloseScreens();
+        OpenWar();
+        foreach (var tab in new[] { "army", "commander", "abroad" })
+            Page("война " + tab, _warScreen, () => _warScreen.ShowTab(tab));
+        CloseScreens();
+        OpenIntelligence(partner);
+        foreach (var tab in new[] { "target", "networks", "service", "ministers" })
+            Page("разведка " + tab, _intelligence, () => _intelligence.ShowTab(tab));
+        CloseScreens();
+
+        OpenGovernment(partner);
+        OpenSibling("politics", _government.CountryId);
+        var sibling = _politicsScreen.Visible && !_government.Visible && _politicsScreen.CountryId == partner;
+        CloseScreens();
+        SetMode(_data.MapModes.Modes[0]);
+        if (empty.Count > 0 || !sibling)
+            GD.PrintErr($"SMOKE экраны: пустые страницы: {string.Join(", ", empty)}; соседняя вкладка {sibling}");
+        return empty.Count == 0 && sibling;
+    }
+
+    static int Labels(Node node) =>
+        node.GetChildren().Sum(child => child is CanvasItem { Visible: false } ? 0 : (child is Label { Text.Length: > 0 } ? 1 : 0) + Labels(child));
+}

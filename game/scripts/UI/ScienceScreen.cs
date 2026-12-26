@@ -6,25 +6,25 @@ using Politeconomy.Sim.Text;
 namespace Politeconomy.Game.UI;
 
 /// <summary>
-/// Экран «Наука»: очки исследований и из чего они, распределение очков по восьми ветвям (в своей стране — кнопками),
-/// приоритетная технология и дерево технологий: что освоено, что изучается, что можно взять в приоритет, что пока не
-/// открыл никто в мире.
+/// Экран «Наука»: слева общая картина и восемь ветвей с долей очков, справа — выбранная ветвь: её доля (в своей стране —
+/// кнопками) и семь технологий по порядку: что освоено, что изучается, что можно взять в приоритет.
 /// </summary>
-public partial class ScienceScreen : CardPanel
+public partial class ScienceScreen : SheetScreen
 {
-    static Color Done => UiTheme.Good;
+    public const string Overview = "overview";
 
     GameData _data = null!;
-    Label _title = null!;
-    Label _subtitle = null!;
-    Label _summary = null!;
-    VBoxContainer _branches = null!;
-    HBoxContainer _priority = null!;
-    GridContainer _tree = null!;
+    VBoxContainer _list = null!;
+    VBoxContainer _page = null!;
+    ScrollContainer _pageScroll = null!;
     string? _countryId;
+    /// <summary>Что открыто справа: overview или id ветви.</summary>
+    string _open = Overview;
     string? _shown;
+    ScienceSnapshot? _science;
+    WorldSnapshot? _snapshot;
+    bool _player;
 
-    public event Action? Closed;
     /// <summary>Страна, ветвь, на сколько изменить её долю.</summary>
     public event Action<string, string, double>? AllocationChanged;
     /// <summary>Страна, технология (null — снять приоритет).</summary>
@@ -35,63 +35,27 @@ public partial class ScienceScreen : CardPanel
     public void Setup(GameData data)
     {
         _data = data;
-        Hud.PlaceScreen(this);
-        MouseFilter = MouseFilterEnum.Stop;
-        InitCard(radius: 18, padH: 22, padV: 18);
-
-        var column = new VBoxContainer();
-        column.AddThemeConstantOverride("separation", 12);
-        Body.AddChild(column);
-        var header = new HBoxContainer();
-        column.AddChild(header);
-        var titles = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        titles.AddThemeConstantOverride("separation", 0);
-        header.AddChild(titles);
-        _title = UiTheme.Text("", 26, UiTheme.SerifBold);
-        titles.AddChild(_title);
-        _subtitle = UiTheme.Text("", 13, null, UiTheme.TextMuted);
-        titles.AddChild(_subtitle);
-        var close = new Button { Text = "×", Flat = true, TooltipText = "Закрыть (Esc)", FocusMode = FocusModeEnum.None };
-        close.AddThemeFontSizeOverride("font_size", 22);
-        close.SizeFlagsVertical = SizeFlags.ShrinkBegin;
-        close.Pressed += () => Closed?.Invoke();
-        header.AddChild(close);
-
-        var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        column.AddChild(scroll);
-        var content = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        content.AddThemeConstantOverride("separation", 10);
-        scroll.AddChild(content);
-
-        _summary = Wrapped("", 14, UiTheme.TextSecondary);
-        content.AddChild(_summary);
-        content.AddChild(UiTheme.Text("РАСПРЕДЕЛЕНИЕ ОЧКОВ", 11, UiTheme.CaptionFont, UiTheme.Accent));
-        _branches = new VBoxContainer();
-        _branches.AddThemeConstantOverride("separation", 4);
-        content.AddChild(_branches);
-        _priority = new HBoxContainer();
-        _priority.AddThemeConstantOverride("separation", 10);
-        content.AddChild(_priority);
-
-        content.AddChild(UiTheme.Text("ДЕРЕВО ТЕХНОЛОГИЙ", 11, UiTheme.CaptionFont, UiTheme.Accent));
-        content.AddChild(Wrapped("Технологию, которую уже освоила большая часть мира, осваивать дешевле; открыть новое — дорого, это под силу " +
-                                 "только странам с большими деньгами на науку. Производительность и продолжительность жизни растут в сравнении " +
-                                 "с миром: преимущество тает, когда технологию осваивают другие.", 12, UiTheme.TextMuted));
-        _tree = new GridContainer { Columns = _data.Science.Branches.Count, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        _tree.AddThemeConstantOverride("h_separation", 8);
-        _tree.AddThemeConstantOverride("v_separation", 8);
-        content.AddChild(_tree);
+        InitSheet(data, "science");
+        var split = Split();
+        split.AddChild(Kit.Scroll(380, 1, out _list));
+        split.AddChild(new VSeparator());
+        _pageScroll = Kit.Scroll(0, 14, out _page);
+        split.AddChild(_pageScroll);
     }
 
     public void ShowCountry(string countryId, WorldSnapshot snapshot)
     {
         _countryId = countryId;
         _shown = null;
-        var appearing = !Visible;
-        Visible = true;
-        Refresh(snapshot);
-        if (appearing)
-            AnimateIn(new Vector2(0, 0.1f), 0.2f, 0.985f);
+        Appear(() => Refresh(snapshot));
+    }
+
+    /// <summary>Открыть страницу: overview или ветвь по id.</summary>
+    public void Open(string page)
+    {
+        _open = page;
+        _pageScroll.ScrollVertical = 0;
+        Render();
     }
 
     public void Refresh(WorldSnapshot snapshot)
@@ -103,173 +67,148 @@ public partial class ScienceScreen : CardPanel
         var signature = $"{snapshot.Date:yyyy-MM}|{player}|{science.Priority}|{string.Join(",", science.Allocation.Select(a => a.ToString("F3")))}|{science.Researched.Count}";
         if (signature == _shown)
             return;
-        _shown = signature;
-        var record = _data.Countries.Countries.First(c => c.Id == _countryId);
-        _title.Text = "Наука: " + record.Name;
-        _subtitle.Text = player
-            ? "Распределяйте очки по ветвям кнопками − и +; нажмите на технологию в дереве, чтобы учёные занялись ею в первую очередь"
-            : "вы можете только смотреть: это не ваша страна";
-        var total = _data.Science.Technologies.Count;
-        _summary.Text = $"Очки исследований — {Fmt.Number(science.Points, 2)}% ВВП в год: государство тратит на науку {Fmt.Number(science.Government, 2)}% ВВП, " +
-                        $"бизнес — {Fmt.Number(science.Private, 2)}%, исследователи работают на {Fmt.Value("percent", science.Efficiency * 100)} от прежнего " +
-                        $"(специалисты, качество образования, свободы). Утечка мозгов — {Fmt.Value("percent", science.Drain * 100)} в год. " +
-                        $"Освоено {science.Researched.Count} технологий из {total}.";
-        RenderBranches(science, player);
-        RenderPriority(science, player);
-        RenderTree(science, snapshot, player);
+        (_shown, _science, _snapshot, _player) = (signature, science, snapshot, player);
+        Info = (player ? "" : _data.Countries.Countries.First(c => c.Id == _countryId).ShortName + ". ") +
+               $"Освоено {science.Researched.Count} технологий из {_data.Science.Technologies.Count}" + (player ? "" : ". Это не ваша страна, можно только смотреть");
+        Render();
     }
 
-    void RenderBranches(ScienceSnapshot science, bool player)
+    List<TechnologyRecord> Techs(string branch) => _data.Science.Technologies.Where(t => t.Branch == branch).OrderBy(t => t.Tier).ToList();
+
+    void Render()
     {
-        Clear(_branches);
+        if (_science is not { } science || _snapshot is not { } snapshot)
+            return;
+        Kit.Clear(_list);
+        _list.AddChild(Kit.ListRow("Общая картина", () => Open(Overview), _open == Overview));
+        _list.AddChild(new HSeparator());
         var branches = _data.Science.Branches;
         for (var k = 0; k < branches.Count; k++)
         {
-            var branch = branches[k];
-            var row = new HBoxContainer();
-            row.AddThemeConstantOverride("separation", 8);
-            var name = UiTheme.Text(branch.Name, 14, null, UiTheme.TextPrimary);
-            name.CustomMinimumSize = new Vector2(320, 0);
-            row.AddChild(name);
-            if (player)
-                row.AddChild(Step("−", _countryId!, branch.Id, -0.05));
-            var share = UiTheme.Text(Fmt.Value("percent", science.Allocation[k] * 100), 14, UiTheme.Numbers, UiTheme.TextPrimary);
-            share.CustomMinimumSize = new Vector2(64, 0);
-            share.HorizontalAlignment = HorizontalAlignment.Center;
-            row.AddChild(share);
-            if (player)
-                row.AddChild(Step("+", _countryId!, branch.Id, 0.05));
-            var techs = _data.Science.Technologies.Where(t => t.Branch == branch.Id).OrderBy(t => t.Tier).ToList();
-            var done = techs.Count(t => science.Researched.Contains(t.Id));
-            var target = techs.FirstOrDefault(t => !science.Researched.Contains(t.Id) && science.Progress?.ContainsKey(t.Id) == true
-                                                   && science.YearsLeft?.ContainsKey(t.Id) == true);
-            var text = $"освоено {done} из {techs.Count}";
-            if (target != null && science.Progress![target.Id] is var progress && science.YearsLeft![target.Id] is var years)
-                text += $" · изучается «{target.Name}»: {Fmt.Value("percent", progress * 100)}, {Years(years)}";
-            else if (done == techs.Count)
-                text += " · всё освоено";
-            else if (techs.FirstOrDefault(t => !science.Researched.Contains(t.Id)) is { } next
-                     && (next.Requires ?? []).Where(r => !science.Researched.Contains(r)).ToList() is { Count: > 0 } missing)
-                text += " · «" + next.Name + "» ждёт технологии " + string.Join(", ", missing.Select(r => "«" + _data.Science.Technologies.First(t => t.Id == r).Name + "»"))
-                        + " — очки ветви идут в другие";
-            var info = UiTheme.Text(text, 13, null, UiTheme.TextSecondary);
-            info.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            row.AddChild(info);
-            _branches.AddChild(row);
+            var id = branches[k].Id;
+            var techs = Techs(id);
+            var row = Kit.ListRow(() => Open(id), _open == id, 7);
+            var line = Kit.Row(10);
+            row.Body.AddChild(line);
+            var text = Kit.Column(0);
+            line.AddChild(text);
+            text.AddChild(Kit.Line(branches[k].Name, 17, null, UiTheme.Medium));
+            text.AddChild(Kit.Line(techs.Any(t => t.Id == science.Priority) ? "приоритет" : $"освоено {techs.Count(t => science.Researched.Contains(t.Id))} из {techs.Count}", Kit.Note,
+                techs.Any(t => t.Id == science.Priority) ? UiTheme.Accent : UiTheme.TextMuted));
+            line.AddChild(Kit.Value(Fmt.Value("percent", science.Allocation[k] * 100), null, 17));
+            row.TooltipText = branches[k].Name;
+            row.PassMouse();
+            _list.AddChild(row);
         }
+        Kit.Clear(_page);
+        if (branches.FirstOrDefault(b => b.Id == _open) is { } branch)
+            RenderBranch(branch, science, snapshot);
+        else
+            RenderOverview(science);
     }
 
-    void RenderPriority(ScienceSnapshot science, bool player)
+    void RenderOverview(ScienceSnapshot science)
     {
-        Clear(_priority);
-        if (science.Priority is { } id && _data.Science.Technologies.FirstOrDefault(t => t.Id == id) is { } tech)
-        {
-            var progress = science.Progress?.GetValueOrDefault(id) ?? 0;
-            var years = science.YearsLeft?.GetValueOrDefault(id);
-            var label = Wrapped($"Приоритет — «{tech.Name}»: на неё идёт половина всех очков. Готово {Fmt.Value("percent", progress * 100)}" +
-                                (years is { } y ? $", {Years(y)}." : "."), 14, UiTheme.Accent);
-            label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            _priority.AddChild(label);
-            if (player)
-            {
-                var clear = new Button { Text = "Снять приоритет", FocusMode = FocusModeEnum.None };
-                clear.AddThemeFontSizeOverride("font_size", 13);
-                clear.Pressed += () => PriorityChosen?.Invoke(_countryId!, null);
-                _priority.AddChild(clear);
-            }
-            return;
-        }
-        if (player)
-            _priority.AddChild(Wrapped("Приоритета нет: нажмите на доступную технологию в дереве, и учёные займутся ею в первую очередь.", 13, UiTheme.TextMuted));
-    }
+        _page.AddChild(Kit.Title("Общая картина"));
+        var facts = Kit.Row(28);
+        _page.AddChild(facts);
+        facts.AddChild(Kit.Fact("Очки исследований", Fmt.Number(science.Points, 2) + "% ВВП", "в год"));
+        facts.AddChild(Kit.Fact("Тратит государство", Fmt.Number(science.Government, 2) + "% ВВП", "статья бюджета «Наука»"));
+        facts.AddChild(Kit.Fact("Тратит бизнес", Fmt.Number(science.Private, 2) + "% ВВП"));
+        facts.AddChild(Kit.Fact("Отдача учёных", Fmt.Value("percent", science.Efficiency * 100), "от начала игры", tooltip: "Зависит от числа специалистов, качества образования и свобод."));
+        facts.AddChild(Kit.Fact("Утечка мозгов", Fmt.Value("percent", science.Drain * 100), "в год", science.Drain > 0.005 ? UiTheme.Critical : null));
+        _page.AddChild(new HSeparator());
+        RenderPriority(science);
 
-    void RenderTree(ScienceSnapshot science, WorldSnapshot snapshot, bool player)
-    {
-        Clear(_tree);
+        _page.AddChild(Kit.Heading("Что изучают сейчас"));
+        var grid = new GridContainer { Columns = 2, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        grid.AddThemeConstantOverride("h_separation", 44);
+        grid.AddThemeConstantOverride("v_separation", 10);
+        _page.AddChild(grid);
         foreach (var branch in _data.Science.Branches)
         {
-            var head = Wrapped(branch.Name, 12, UiTheme.TextSecondary);
-            head.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            head.CustomMinimumSize = new Vector2(150, 34);
-            _tree.AddChild(head);
+            var techs = Techs(branch.Id);
+            if (techs.FirstOrDefault(t => !science.Researched.Contains(t.Id)) is not { } next)
+                continue;
+            var target = techs.FirstOrDefault(t => !science.Researched.Contains(t.Id) && science.Progress?.ContainsKey(t.Id) == true && science.YearsLeft?.ContainsKey(t.Id) == true);
+            grid.AddChild(Kit.ActionRow((target ?? next).Name, branch.Name,
+                Kit.Value(target != null ? Years(science.YearsLeft![target.Id]) : "ждёт", target != null ? UiTheme.TextSecondary : UiTheme.TextMuted)));
         }
-        var tiers = _data.Science.Technologies.Max(t => t.Tier);
-        for (var tier = 1; tier <= tiers; tier++)
-            foreach (var branch in _data.Science.Branches)
-            {
-                var tech = _data.Science.Technologies.FirstOrDefault(t => t.Branch == branch.Id && t.Tier == tier);
-                _tree.AddChild(tech != null ? Cell(tech, science, snapshot, player) : new Control());
-            }
+        _page.AddChild(Kit.Muted("Освоить то, что уже есть у многих стран, дешевле. Открыть новое дорого, зато даёт преимущество, пока технологию не освоят другие."));
     }
 
-    Control Cell(TechnologyRecord tech, ScienceSnapshot science, WorldSnapshot snapshot, bool player)
+    void RenderPriority(ScienceSnapshot science)
+    {
+        if (science.Priority is not { } id || _data.Science.Technologies.FirstOrDefault(t => t.Id == id) is not { } tech)
+        {
+            _page.AddChild(Kit.ActionRow("Приоритета нет", _player ? "Откройте ветвь слева и выберите технологию: на неё пойдёт половина всех очков." : "Очки делятся по ветвям.", null));
+            return;
+        }
+        var years = science.YearsLeft?.GetValueOrDefault(id);
+        _page.AddChild(Kit.ActionRow($"Приоритет: {tech.Name}", $"На неё идёт половина всех очков. Готово {Fmt.Value("percent", (science.Progress?.GetValueOrDefault(id) ?? 0) * 100)}" +
+                                     (years is { } y ? $", осталось {Years(y)}." : "."),
+            _player ? Kit.Push("Снять приоритет", () => PriorityChosen?.Invoke(_countryId!, null)) : null, UiTheme.Accent));
+    }
+
+    void RenderBranch(BranchRecord branch, ScienceSnapshot science, WorldSnapshot snapshot)
+    {
+        var index = _data.Science.Branches.ToList().IndexOf(branch);
+        var top = Kit.Row(12);
+        _page.AddChild(top);
+        top.AddChild(Kit.Title(branch.Name));
+        top.AddChild(Kit.Value("Доля очков", UiTheme.TextSecondary, 17));
+        if (_player)
+            top.AddChild(Kit.Push("−", () => AllocationChanged?.Invoke(_countryId!, branch.Id, -0.05), 44));
+        var share = Kit.Value(Fmt.Value("percent", science.Allocation[index] * 100), null, 20, 78);
+        share.HorizontalAlignment = HorizontalAlignment.Center;
+        top.AddChild(share);
+        if (_player)
+            top.AddChild(Kit.Push("+", () => AllocationChanged?.Invoke(_countryId!, branch.Id, 0.05), 44));
+        var grid = new GridContainer { Columns = 4, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        grid.AddThemeConstantOverride("h_separation", 12);
+        grid.AddThemeConstantOverride("v_separation", 12);
+        _page.AddChild(grid);
+        foreach (var tech in Techs(branch.Id))
+            grid.AddChild(Card(tech, science, snapshot.Adoption.GetValueOrDefault(tech.Id)));
+    }
+
+    Control Card(TechnologyRecord tech, ScienceSnapshot science, double adoption)
     {
         var done = science.Researched.Contains(tech.Id);
         var open = !done && science.Progress?.ContainsKey(tech.Id) == true;
-        var adoption = snapshot.Adoption.GetValueOrDefault(tech.Id);
-        string status;
-        Color fill, border, text;
+        var priority = tech.Id == science.Priority;
+        var progress = science.Progress?.GetValueOrDefault(tech.Id) ?? 0;
+        var card = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.Fill };
+        var box = Kit.CardBox(16, 14);
         if (done)
+            box.BgColor = new Color(UiTheme.Good, 0.12f);
+        if (priority)
         {
-            status = "освоена";
-            (fill, border, text) = (new Color(UiTheme.Good, 0.12f), new Color(UiTheme.Good, 0.45f), UiTheme.TextPrimary);
+            box.BorderColor = UiTheme.Accent;
+            box.SetBorderWidthAll(2);
         }
-        else if (open)
-        {
-            var progress = science.Progress![tech.Id];
-            status = (tech.Id == science.Priority ? "приоритет · " : "") + (progress > 0.005 ? $"готово {Fmt.Value("percent", progress * 100)}" : "можно изучать")
-                     + (adoption > 0 ? $" · у {Fmt.Value("percent", adoption * 100)} мира" : " · новое для мира");
-            (fill, border, text) = (UiTheme.Tint(0.05f), tech.Id == science.Priority ? UiTheme.Accent : UiTheme.Hairline, UiTheme.TextPrimary);
-        }
-        else
-        {
-            status = adoption > 0 ? $"у {Fmt.Value("percent", adoption * 100)} мира" : "не открыта никем";
-            (fill, border, text) = (UiTheme.Tint(0.015f), UiTheme.Tint(0.05f), UiTheme.TextMuted);
-        }
-        var card = new PanelContainer { MouseFilter = MouseFilterEnum.Stop, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        card.AddThemeStyleboxOverride("panel", UiTheme.Box(fill, border, 8, 10, 6));
-        card.TooltipText = tech.Description + (player && open && tech.Id != science.Priority ? "\nНажмите, чтобы сделать приоритетом." : "");
-        var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        column.AddThemeConstantOverride("separation", 2);
+        card.AddThemeStyleboxOverride("panel", box);
+        var column = Kit.Column(4);
         card.AddChild(column);
-        var name = Wrapped(tech.Name, 13, text);
-        name.MouseFilter = MouseFilterEnum.Ignore;
-        column.AddChild(name);
-        var line = Wrapped(status, 11, done ? Done : UiTheme.TextMuted);
-        line.MouseFilter = MouseFilterEnum.Ignore;
-        column.AddChild(line);
-        if (player && open && tech.Id != science.Priority)
+        column.AddChild(Kit.Wrapped(tech.Name, 17, done || open ? null : UiTheme.TextSecondary, UiTheme.SemiBold));
+        column.AddChild(done ? Kit.Wrapped("освоена", Kit.Note, UiTheme.Good)
+            : open ? Kit.Wrapped((progress > 0.005 ? $"готово {Fmt.Value("percent", progress * 100)}" : "можно изучать") +
+                                 (science.YearsLeft?.TryGetValue(tech.Id, out var years) == true ? ", " + Years(years) : ""), Kit.Note, UiTheme.Accent)
+            : Kit.Muted("сначала " + string.Join(", ", (tech.Requires ?? []).Where(r => !science.Researched.Contains(r))
+                .Select(r => "«" + _data.Science.Technologies.First(t => t.Id == r).Name + "»").DefaultIfEmpty("предыдущая"))));
+        var text = Kit.Muted(tech.Description);
+        text.SizeFlagsVertical = SizeFlags.ExpandFill;
+        text.TooltipText = adoption > 0 ? $"Освоена у {Fmt.Value("percent", adoption * 100)} мира" : "Пока не открыта никем";
+        text.MouseFilter = MouseFilterEnum.Pass;
+        column.AddChild(text);
+        if (_player && open)
         {
-            card.MouseDefaultCursorShape = CursorShape.PointingHand;
-            card.GuiInput += e =>
-            {
-                if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
-                    PriorityChosen?.Invoke(_countryId!, tech.Id);
-            };
+            var button = Kit.Push(priority ? "Снять приоритет" : "В приоритет", () => PriorityChosen?.Invoke(_countryId!, priority ? null : tech.Id));
+            button.SizeFlagsHorizontal = SizeFlags.Fill;
+            column.AddChild(button);
         }
         return card;
     }
 
-    Button Step(string text, string country, string branch, double delta)
-    {
-        var button = new Button { Text = text, FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(30, 26) };
-        button.AddThemeFontSizeOverride("font_size", 14);
-        button.Pressed += () => AllocationChanged?.Invoke(country, branch, delta);
-        return button;
-    }
-
     static string Years(double years) => years < 1 ? "меньше года" : years > 60 ? "больше 60 лет" : "≈ " + Fmt.Plural((long)Math.Round(years), "год", "года", "лет");
-
-    static Label Wrapped(string text, int size, Color color)
-    {
-        var label = UiTheme.Text(text, size, null, color);
-        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        return label;
-    }
-
-    static void Clear(Node node)
-    {
-        foreach (var child in node.GetChildren())
-            child.QueueFree();
-    }
 }

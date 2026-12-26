@@ -266,6 +266,12 @@ public partial class Main : Node
         _uiRoot.AddChild(_government);
         _government.Setup(_data);
         _government.Closed += CloseScreens;
+        _government.ScreenRequested += screen => OpenSibling(screen, _government.CountryId);
+        _government.MinistryRequested += (country, post) =>
+        {
+            OpenMinistries(country);
+            _ministries.SelectPost(post);
+        };
         _government.CandidatesRequested += (country, post) =>
             _host!.Post(w => Politeconomy.Sim.Government.GovernmentActions.RequestCandidates(w, country, post));
         _government.Appointed += (country, post, index) =>
@@ -292,6 +298,7 @@ public partial class Main : Node
         _uiRoot.AddChild(_science);
         _science.Setup(_data);
         _science.Closed += CloseScreens;
+        _science.ScreenRequested += screen => OpenSibling(screen, _science.CountryId);
         _science.AllocationChanged += (country, branch, delta) =>
             _host!.Post(w => Politeconomy.Sim.Science.ScienceModel.Allocate(w, country, branch, delta));
         _science.PriorityChosen += (country, tech) => _host!.Post(w => Politeconomy.Sim.Science.ScienceModel.Prioritize(w, country, tech));
@@ -305,6 +312,7 @@ public partial class Main : Node
         _uiRoot.AddChild(_characters);
         _characters.Setup(_data);
         _characters.Closed += CloseScreens;
+        _characters.ScreenRequested += screen => OpenSibling(screen, _characters.CountryId);
         _characters.GovernmentRequested += OpenGovernment;
 
         _ministries = new MinistryScreen { Visible = false };
@@ -312,6 +320,7 @@ public partial class Main : Node
         _ministries.Setup(_data);
         _ministries.Narrator = _narrator;
         _ministries.Closed += CloseScreens;
+        _ministries.ScreenRequested += screen => OpenSibling(screen, _ministries.CountryId);
         _ministries.ReplaceRequested += (country, post) =>
         {
             OpenGovernment(country);
@@ -330,6 +339,7 @@ public partial class Main : Node
         _uiRoot.AddChild(_politicsScreen);
         _politicsScreen.Setup(_data);
         _politicsScreen.Closed += CloseScreens;
+        _politicsScreen.ScreenRequested += screen => OpenSibling(screen, _politicsScreen.CountryId);
         _politicsScreen.ResultsRequested += id => ShowLastElection(id);
         _politicsScreen.TalksRequested += id =>
         {
@@ -351,6 +361,7 @@ public partial class Main : Node
         _uiRoot.AddChild(_society);
         _society.Setup(_data);
         _society.Closed += CloseScreens;
+        _society.ScreenRequested += screen => OpenSibling(screen, _society.CountryId);
         _society.LawRequested += (country, law, variant) =>
         {
             OpenLaws(country);
@@ -744,7 +755,7 @@ public partial class Main : Node
         if (WarClick(region) || IntelligenceClick(country?.Id))
             return;
         // Карта видна и над широкой панелью снизу: щелчок по ней закрывает экран и открывает карточку страны.
-        if (_laws.Visible || _budget.Visible)
+        if (ScreenOpen)
             CloseScreens();
         if (region != null)
             SelectRegion(region.IsNeutral ? null : region);
@@ -856,7 +867,11 @@ public partial class Main : Node
                 _host.Post(w => w.TransferControl(occupied, "DEU"));
                 _smokeStep++;
                 break;
-            case 1:
+            case 1 when _host!.Snapshot.PlayerCountry == "RUS":
+                // Обход всех страниц идёт секунды — до начала остальных проверок, на стоящем времени.
+                _host.SetPaused(true);
+                _smokeScreens = SmokeScreens(_host.Snapshot);
+                _host.SetPaused(false);
                 foreach (var mode in _data.MapModes.Modes)
                     SetMode(mode);
                 foreach (var factor in new[] { 2f, 4f, 8f, 0.1f })
@@ -956,7 +971,7 @@ public partial class Main : Node
                     new Dictionary<string, double> { ["gdp_per_capita_usd"] = 10000 }, new Dictionary<string, double> { ["gdp_per_capita_usd"] = 12000 }, 1, 0, 3),
                     "Россия");
                 CloseDialogs();
-                // Экраны «Статистика» и «Персонажи» строят сотни строк — проверяем их здесь, до замера двух месяцев.
+                // Экраны строят сотни строк — проверяем их здесь, до замера двух месяцев.
                 _smokeStatistics = SmokeStatistics(_host!.Snapshot);
                 StartSmokeBuiltinVoice();
                 OpenLaws("RUS");
@@ -1027,6 +1042,7 @@ public partial class Main : Node
                     ("повестка", SmokeAgenda(snapshot)),
                     ("главный экран", SmokeHud(snapshot)),
                     ("законы и карточка страны", SmokeDossier(snapshot)),
+                    ("остальные экраны", _smokeScreens),
                     ("экран войны", SmokeWar(snapshot)),
                     ("вокруг фронта", SmokeWarSupport(snapshot)),
                     ("рядом с нами", SmokeWarNearby(snapshot)),
@@ -1850,7 +1866,7 @@ public partial class Main : Node
                     Politeconomy.Sim.Military.CommanderModel.Candidates(w, "IND");
                 });
                 _shotWar = true;
-                _shotWarSection = "КОМАНДУЮЩИЙ";
+                _shotWarSection = "Командующий";
             }),
             // Чужая война (Россия против Украины): Индия поставляет оружие; учения у границы, базы у союзников.
             ("112_war_support", () =>
@@ -1865,7 +1881,7 @@ public partial class Main : Node
                     new Politeconomy.Sim.Military.Systems.WarSystem().Run(w);
                 });
                 _shotWar = true;
-                _shotWarSection = "ЧУЖИЕ ВОЙНЫ";
+                _shotWarSection = "Чужие войны";
             }),
             // Разведка (10.6): Польша следит за Беларусью — досье с сетью 60, карта сетей; ниже — служба и проверенные министры.
             ("113_intelligence_dossier", () =>
@@ -1894,7 +1910,7 @@ public partial class Main : Node
                         }
                 });
                 _shotIntelligence = "BLR";
-                _shotIntelligenceSection = "НАШИ СЕТИ";
+                _shotIntelligenceSection = "Наши сети";
             }),
             // Тайные операции (10.7): сеть 75 в Беларуси — все операции с выбором и шансами; ниже — чужие агенты пойманы у нас.
             ("115_covert_operations", () =>
@@ -1906,7 +1922,7 @@ public partial class Main : Node
                     Politeconomy.Sim.Intelligence.CovertOps.StartByPlayer(w, "POL", "BLR", Politeconomy.Sim.Intelligence.CovertOps.Protests);
                 });
                 _shotIntelligence = "BLR";
-                _shotIntelligenceSection = "ТАЙНЫЕ ОПЕРАЦИИ";
+                _shotIntelligenceSection = "Тайные операции";
             }),
             // Решения ИИ рядом с Польшей (10.8): учения Беларуси у границы, базы США в Польше и Литве.
             ("117_war_nearby", () =>
@@ -1919,7 +1935,7 @@ public partial class Main : Node
                     Politeconomy.Sim.Military.WarSupport.OpenBase(w, "USA", "LTU", player: false);
                 });
                 _shotWar = true;
-                _shotWarSection = "РЯДОМ С НАМИ";
+                _shotWarSection = "Рядом с нами";
             }),
             ("116_foreign_saboteurs", () =>
             {

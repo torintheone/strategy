@@ -11,7 +11,7 @@ namespace Politeconomy.Game.UI;
 /// по годам с медианой мира, справа — рейтинг всех стран (щелчок добавляет страну на график или убирает).
 /// Вкладка «Место в мире»: место страны по главным показателям и насколько это хорошо.
 /// </summary>
-public partial class StatisticsScreen : CardPanel
+public partial class StatisticsScreen : SheetScreen
 {
     static Color Good => UiTheme.Good;
     static Color Middle => UiTheme.Palette.Middle;
@@ -21,13 +21,10 @@ public partial class StatisticsScreen : CardPanel
 
     GameData _data = null!;
     Dictionary<string, CountryRecord> _countries = null!;
-    Label _title = null!;
-    Label _subtitle = null!;
-    HBoxContainer _tabs = null!;
     Control _statsPage = null!;
     ScrollContainer _placesPage = null!;
     GridContainer _places = null!;
-    readonly Dictionary<string, Button> _statButtons = new(StringComparer.Ordinal);
+    readonly Dictionary<string, (Button Row, FoldSection Group)> _statButtons = new(StringComparer.Ordinal);
     Label _statName = null!;
     Label _statInfo = null!;
     CompareChart _chart = null!;
@@ -44,8 +41,6 @@ public partial class StatisticsScreen : CardPanel
     readonly List<(string Country, Button Row, Label Dot)> _rows = [];
     string? _rankingKey;
 
-    public event Action? Closed;
-
     public string? CountryId => _countryId;
     public string Stat => _stat;
     public IReadOnlyList<string> Compared => _compare;
@@ -54,126 +49,78 @@ public partial class StatisticsScreen : CardPanel
     {
         _data = data;
         _countries = data.Countries.Countries.ToDictionary(c => c.Id, StringComparer.Ordinal);
-        Hud.PlaceScreen(this);
-        MouseFilter = MouseFilterEnum.Stop;
-        InitCard(radius: 18, padH: 22, padV: 18);
-
-        var column = new VBoxContainer();
-        column.AddThemeConstantOverride("separation", 12);
-        Body.AddChild(column);
-        var header = new HBoxContainer();
-        column.AddChild(header);
-        var titles = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        titles.AddThemeConstantOverride("separation", 0);
-        header.AddChild(titles);
-        _title = UiTheme.Text("", 26, UiTheme.SerifBold);
-        titles.AddChild(_title);
-        _subtitle = UiTheme.Text("", 13, null, UiTheme.TextMuted);
-        titles.AddChild(_subtitle);
-        var close = new Button { Text = "×", Flat = true, TooltipText = "Закрыть (Esc)", FocusMode = FocusModeEnum.None };
-        close.AddThemeFontSizeOverride("font_size", 22);
-        close.SizeFlagsVertical = SizeFlags.ShrinkBegin;
-        close.Pressed += () => Closed?.Invoke();
-        header.AddChild(close);
-
-        _tabs = new HBoxContainer();
-        _tabs.AddThemeConstantOverride("separation", 6);
-        column.AddChild(_tabs);
-        foreach (var (id, text) in new[] { ("stats", "Показатели и сравнение"), ("places", "Место в мире") })
-        {
-            var tab = new Button { Text = text, FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 30) };
-            tab.AddThemeFontSizeOverride("font_size", 14);
-            tab.SetMeta("tab", id);
-            tab.Pressed += () => ShowTab(id);
-            _tabs.AddChild(tab);
-        }
-
-        var body = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
-        body.AddThemeConstantOverride("separation", 20);
-        column.AddChild(body);
+        InitSheet(new TabRow([("stats", "Показатели и сравнение"), ("places", "Место в мире")], _tab));
+        Tabs.Chosen += ShowTab;
+        var body = Split();
         _statsPage = body;
         BuildStatList(body);
+        body.AddChild(new VSeparator());
         BuildMiddle(body);
+        body.AddChild(new VSeparator());
         BuildRanking(body);
 
-        _placesPage = new ScrollContainer
-        {
-            SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill,
-            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, Visible = false,
-        };
-        column.AddChild(_placesPage);
-        var places = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        places.AddThemeConstantOverride("separation", 10);
-        _placesPage.AddChild(places);
-        places.AddChild(Wrapped("Место страны среди всех стран мира по главным показателям. Полоса — насколько это хорошо: длинная зелёная — " +
-                                "среди лучших, короткая красная — среди худших. Щёлкните карточку, чтобы открыть рейтинг и график.", 13, UiTheme.TextMuted));
+        _placesPage = Kit.Scroll(0, 14, out var places);
+        _placesPage.Visible = false;
+        Page.AddChild(_placesPage);
         _places = new GridContainer { Columns = 4, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        _places.AddThemeConstantOverride("h_separation", 10);
-        _places.AddThemeConstantOverride("v_separation", 10);
+        _places.AddThemeConstantOverride("h_separation", 12);
+        _places.AddThemeConstantOverride("v_separation", 12);
         places.AddChild(_places);
     }
 
+    /// <summary>Показатели по группам: группа раскрывается щелчком, при открытии экрана раскрыта только та, где выбранный показатель.</summary>
     void BuildStatList(HBoxContainer body)
     {
-        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(250, 0), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        body.AddChild(scroll);
-        var list = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        list.AddThemeConstantOverride("separation", 1);
-        scroll.AddChild(list);
+        body.AddChild(Kit.Scroll(290, 0, out var list));
         foreach (var group in _data.Statistics.Groups)
         {
-            var title = UiTheme.Text(group.Name.ToUpperInvariant(), 11, UiTheme.CaptionFont, UiTheme.Accent);
-            title.CustomMinimumSize = new Vector2(0, 26);
-            title.VerticalAlignment = VerticalAlignment.Bottom;
-            list.AddChild(title);
+            var fold = new FoldSection(group.Name);
+            fold.Content.AddThemeConstantOverride("separation", 0);
+            list.AddChild(fold);
             foreach (var stat in group.Stats)
             {
                 var def = _data.Indicator(stat);
                 var button = new Button
                 {
                     Text = def.Name, FocusMode = FocusModeEnum.None, ToggleMode = true, Alignment = HorizontalAlignment.Left,
-                    TooltipText = def.Description, ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
+                    TooltipText = def.Name + "\n" + def.Description, ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
                 };
-                button.AddThemeFontSizeOverride("font_size", 13);
-                UiTheme.Row(button, padH: 11, padV: 6);
-                var id = stat;
-                button.Pressed += () => ChooseStat(id);
-                list.AddChild(button);
-                _statButtons[stat] = button;
+                button.AddThemeFontSizeOverride("font_size", Kit.Body);
+                button.AddThemeFontOverride("font", UiTheme.Regular);
+                UiTheme.Row(button, padH: 12, padV: 5);
+                button.Pressed += () => ChooseStat(stat);
+                fold.Content.AddChild(button);
+                _statButtons[stat] = (button, fold);
             }
         }
     }
 
     void BuildMiddle(HBoxContainer body)
     {
-        var middle = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        middle.AddThemeConstantOverride("separation", 8);
+        var middle = Kit.Column(8);
         body.AddChild(middle);
-        _statName = UiTheme.Text("", 22, UiTheme.SerifBold);
+        _statName = Kit.Title("");
         middle.AddChild(_statName);
-        _statInfo = Wrapped("", 13, UiTheme.TextSecondary);
+        _statInfo = Kit.Wrapped("", Kit.Body, UiTheme.TextSecondary);
         middle.AddChild(_statInfo);
-        _chart = new CompareChart { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 300) };
+        _chart = new CompareChart { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 240) };
         middle.AddChild(_chart);
         _legend = new HFlowContainer();
-        _legend.AddThemeConstantOverride("h_separation", 6);
-        _legend.AddThemeConstantOverride("v_separation", 6);
+        _legend.AddThemeConstantOverride("h_separation", 8);
+        _legend.AddThemeConstantOverride("v_separation", 8);
         middle.AddChild(_legend);
-        middle.AddChild(Wrapped("Щёлкните страну в рейтинге справа, чтобы добавить её на график или убрать. Серый пунктир — медиана мира: " +
-                                "у половины стран больше, у половины меньше.", 12, UiTheme.TextMuted));
     }
 
     void BuildRanking(HBoxContainer body)
     {
-        var right = new VBoxContainer { CustomMinimumSize = new Vector2(340, 0) };
-        right.AddThemeConstantOverride("separation", 6);
+        var right = Kit.Column(6);
+        right.SizeFlagsHorizontal = SizeFlags.Fill;
+        right.CustomMinimumSize = new Vector2(370, 0);
         body.AddChild(right);
-        right.AddChild(UiTheme.Text("РЕЙТИНГ СТРАН", 11, UiTheme.CaptionFont, UiTheme.Accent));
-        _rankingScroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        right.AddChild(Kit.Heading("Рейтинг стран"));
+        right.AddChild(Kit.Muted("Щёлкните страну, чтобы сравнить её на графике."));
+        _rankingScroll = Kit.Scroll(370, 0, out _ranking);
         right.AddChild(_rankingScroll);
-        _ranking = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        _ranking.AddThemeConstantOverride("separation", 0);
-        _rankingScroll.AddChild(_ranking);
     }
 
     /// <summary>Открыть экран для страны; stat — какой показатель показать сразу, tab — вкладку (stats или places).</summary>
@@ -191,11 +138,14 @@ public partial class StatisticsScreen : CardPanel
         if (tab is "stats" or "places")
             _tab = tab;
         _shown = null;
-        var appearing = !Visible;
-        Visible = true;
-        Refresh(snapshot);
-        if (appearing)
-            AnimateIn(new Vector2(0, 0.1f), 0.2f, 0.985f);
+        FoldAllBut(_stat);
+        Appear(() => Refresh(snapshot));
+    }
+
+    void FoldAllBut(string stat)
+    {
+        foreach (var (_, group) in _statButtons.Values)
+            group.Open = group == _statButtons[stat].Group;
     }
 
     /// <summary>Добавить страну на график или убрать её (страну экрана убрать нельзя).</summary>
@@ -217,6 +167,7 @@ public partial class StatisticsScreen : CardPanel
     {
         _stat = stat;
         _tab = "stats";
+        _statButtons[stat].Group.Open = true;
         _shown = null;
         Render();
         _rankingScroll.ScrollVertical = 0;
@@ -245,14 +196,8 @@ public partial class StatisticsScreen : CardPanel
         if (_snapshot is not { } snapshot || _countryId == null || !snapshot.Countries.ContainsKey(_countryId))
             return;
         _shown = $"{snapshot.Date:yyyy-MM}|{_countryId}|{_stat}|{_tab}|{string.Join(",", _compare)}";
-        _title.Text = "Статистика: " + CountryLabel(_countryId);
-        _subtitle.Text = $"{_data.Statistics.Groups.Sum(g => g.Stats.Count)} показателей по всем странам мира · данные на {Fmt.Date(snapshot.Date)}";
-        foreach (var child in _tabs.GetChildren().OfType<Button>())
-        {
-            var active = (string)child.GetMeta("tab") == _tab;
-            child.AddThemeColorOverride("font_color", active ? UiTheme.Accent : UiTheme.TextSecondary);
-            child.AddThemeColorOverride("font_hover_color", active ? UiTheme.AccentStrong : UiTheme.TextPrimary);
-        }
+        Info = $"{ShortName(_countryId)}, данные на {Fmt.Date(snapshot.Date)}";
+        Tabs.Active = _tab;
         _statsPage.Visible = _tab == "stats";
         _placesPage.Visible = _tab == "places";
         if (_tab == "places")
@@ -260,16 +205,16 @@ public partial class StatisticsScreen : CardPanel
             RenderPlaces(snapshot);
             return;
         }
-        foreach (var (id, button) in _statButtons)
+        foreach (var (id, (button, _)) in _statButtons)
             button.SetPressedNoSignal(id == _stat);
         var def = _data.Indicator(_stat);
         var ranking = StatisticsModel.Ranking(_data, snapshot, _stat);
-        _statName.Text = def.Name;
+        Kit.SetLine(_statName, def.Name);
         var place = ranking.FirstOrDefault(r => r.Country == _countryId);
         var direction = StatisticsModel.Direction(_data, _stat);
         var better = direction > 0 ? " Чем больше, тем лучше." : direction < 0 ? " Чем меньше, тем лучше." : "";
         _statInfo.Text = def.Description + better + (place != null
-            ? $" {CountryLabel(_countryId)}: {Fmt.Value(def.Format, place.Value, def.Unit)} — {place.Place}-е место из {ranking.Count}."
+            ? $" {CountryLabel(_countryId)}: {Fmt.Value(def.Format, place.Value, def.Unit)}, {place.Place}-е место из {ranking.Count}."
             : $" У страны «{CountryLabel(_countryId)}» нет данных.");
         RenderChart(snapshot, def);
         RenderLegend();
@@ -321,19 +266,20 @@ public partial class StatisticsScreen : CardPanel
 
     void RenderLegend()
     {
-        Clear(_legend);
+        Kit.Clear(_legend);
         foreach (var id in _compare)
         {
             var chip = new Button
             {
+                CustomMinimumSize = new Vector2(0, 36),
                 Text = id == _countryId ? "● " + ShortName(id) : "● " + ShortName(id) + "  ×", FocusMode = FocusModeEnum.None,
                 TooltipText = id == _countryId ? "Страна экрана" : "Убрать с графика",
             };
-            chip.AddThemeFontSizeOverride("font_size", 13);
+            chip.AddThemeFontSizeOverride("font_size", 16);
             chip.AddThemeColorOverride("font_color", ColorOf(id));
             chip.AddThemeColorOverride("font_hover_color", ColorOf(id).Lightened(0.25f));
             var cid = id;
-            chip.Pressed += () => ToggleCompare(cid);
+            chip.Pressed += () => Kit.Later(() => ToggleCompare(cid));
             chip.Disabled = id == _countryId;
             chip.AddThemeColorOverride("font_disabled_color", ColorOf(id));
             _legend.AddChild(chip);
@@ -342,17 +288,18 @@ public partial class StatisticsScreen : CardPanel
 
     void RenderRanking(IReadOnlyList<RankRow> ranking, IndicatorDef def)
     {
-        Clear(_ranking);
+        Kit.Clear(_ranking);
         _rows.Clear();
         if (ranking.Count == 0)
         {
-            _ranking.AddChild(UiTheme.Text("Нет данных ни по одной стране", 13, null, UiTheme.TextMuted));
+            _ranking.AddChild(UiTheme.Text("Нет данных ни по одной стране", Kit.Body, null, UiTheme.TextMuted));
             return;
         }
         foreach (var r in ranking)
         {
             var mine = r.Country == _countryId;
-            var row = new Button { Flat = true, FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 26) };
+            var row = new Button { FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 34) };
+            UiTheme.Row(row);
             if (mine)
                 row.AddThemeStyleboxOverride("normal", UiTheme.Box(UiTheme.Highlight, null, 6, 0, 0));
             var line = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -361,22 +308,22 @@ public partial class StatisticsScreen : CardPanel
             line.OffsetRight = -8;
             line.AddThemeConstantOverride("separation", 8);
             row.AddChild(line);
-            var place = UiTheme.Text(r.Place.ToString(), 12, UiTheme.Numbers, UiTheme.TextMuted);
-            place.CustomMinimumSize = new Vector2(30, 0);
+            var place = UiTheme.Text(r.Place.ToString(), Kit.Note, UiTheme.Numbers, UiTheme.TextMuted);
+            place.CustomMinimumSize = new Vector2(34, 0);
             place.HorizontalAlignment = HorizontalAlignment.Right;
             place.VerticalAlignment = VerticalAlignment.Center;
             line.AddChild(place);
-            var dot = UiTheme.Text("", 11, null, UiTheme.TextMuted);
-            dot.CustomMinimumSize = new Vector2(10, 0);
+            var dot = UiTheme.Text("", 14, null, UiTheme.TextMuted);
+            dot.CustomMinimumSize = new Vector2(14, 0);
             dot.VerticalAlignment = VerticalAlignment.Center;
             line.AddChild(dot);
-            var name = UiTheme.Text(CountryLabel(r.Country), 13, mine ? UiTheme.SemiBold : null, mine ? UiTheme.Accent : UiTheme.TextPrimary);
+            var name = UiTheme.Text(CountryLabel(r.Country), 16, mine ? UiTheme.SemiBold : null, mine ? UiTheme.Accent : UiTheme.TextPrimary);
             name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             name.VerticalAlignment = VerticalAlignment.Center;
             name.ClipText = true;
             name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
             line.AddChild(name);
-            var value = UiTheme.Text(Fmt.Value(def.Format, r.Value, def.Unit), 13, UiTheme.Numbers, mine ? UiTheme.Accent : UiTheme.TextSecondary);
+            var value = UiTheme.Text(Fmt.Value(def.Format, r.Value, def.Unit), 16, UiTheme.Numbers, mine ? UiTheme.Accent : UiTheme.TextSecondary);
             value.VerticalAlignment = VerticalAlignment.Center;
             line.AddChild(value);
             foreach (var label in new[] { place, dot, name, value })
@@ -390,42 +337,42 @@ public partial class StatisticsScreen : CardPanel
 
     void RenderPlaces(WorldSnapshot snapshot)
     {
-        Clear(_places);
+        Kit.Clear(_places);
         foreach (var row in StatisticsModel.Overview(_data, snapshot, _countryId!))
         {
             var def = _data.Indicator(row.Stat);
-            var card = new Button { FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 96), SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            card.AddThemeStyleboxOverride("normal", UiTheme.Box(UiTheme.ButtonBg, UiTheme.PanelBorder, 10, 0, 0));
-            card.AddThemeStyleboxOverride("hover", UiTheme.Box(UiTheme.ButtonHover, UiTheme.PanelBorder, 10, 0, 0));
-            card.AddThemeStyleboxOverride("pressed", UiTheme.Box(UiTheme.Highlight, UiTheme.PanelBorder, 10, 0, 0));
+            var card = new Button { FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 124), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            card.AddThemeStyleboxOverride("normal", UiTheme.Box(UiTheme.Tint(0.04f), null, 12, 0, 0));
+            card.AddThemeStyleboxOverride("hover", UiTheme.Box(UiTheme.ButtonHover, null, 12, 0, 0));
+            card.AddThemeStyleboxOverride("pressed", UiTheme.Box(UiTheme.Highlight, null, 12, 0, 0));
             card.TooltipText = def.Description;
             var box = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
             box.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-            box.OffsetLeft = 12;
-            box.OffsetRight = -12;
-            box.OffsetTop = 10;
-            box.OffsetBottom = -10;
+            box.OffsetLeft = 16;
+            box.OffsetRight = -16;
+            box.OffsetTop = 12;
+            box.OffsetBottom = -14;
             box.AddThemeConstantOverride("separation", 4);
             card.AddChild(box);
-            var name = UiTheme.Text(def.Name, 13, null, UiTheme.TextSecondary);
+            var name = UiTheme.Text(def.Name, 16, null, UiTheme.TextSecondary);
             name.ClipText = true;
             name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
             box.AddChild(name);
             var line = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
             box.AddChild(line);
-            var value = UiTheme.Text(Fmt.Value(def.Format, row.Value, def.Unit), 20, UiTheme.Numbers, UiTheme.TextPrimary);
+            var value = UiTheme.Text(Fmt.Value(def.Format, row.Value, def.Unit), 24, UiTheme.SemiBold, UiTheme.TextPrimary);
             value.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             line.AddChild(value);
             var color = Tone(row.Score ?? 0.5);
-            var place = UiTheme.Text($"{row.Place}-е из {row.Of}", 14, UiTheme.Medium, color);
+            var place = UiTheme.Text($"{row.Place}-е из {row.Of}", 16, UiTheme.Medium, color);
             place.VerticalAlignment = VerticalAlignment.Center;
             line.AddChild(place);
-            var bar = new ScoreBar { Score = (float)(row.Score ?? 0.5), Color = color, CustomMinimumSize = new Vector2(0, 6) };
+            var bar = new ScoreBar { Score = (float)(row.Score ?? 0.5), Color = color, CustomMinimumSize = new Vector2(0, 8) };
             box.AddChild(bar);
             foreach (var c in new Control[] { name, value, place, bar, line })
                 c.MouseFilter = MouseFilterEnum.Ignore;
             var stat = row.Stat;
-            card.Pressed += () => ChooseStat(stat);
+            card.Pressed += () => Kit.Later(() => ChooseStat(stat));
             _places.AddChild(card);
         }
     }
@@ -443,19 +390,6 @@ public partial class StatisticsScreen : CardPanel
 
     string ShortName(string id) => _countries.TryGetValue(id, out var c) ? c.ShortName : id;
 
-    static Label Wrapped(string text, int size, Color color)
-    {
-        var label = UiTheme.Text(text, size, null, color);
-        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        return label;
-    }
-
-    static void Clear(Node node)
-    {
-        foreach (var child in node.GetChildren())
-            child.QueueFree();
-    }
-
     /// <summary>Полоса оценки: тёмная дорожка и цветная часть длиной Score (0–1).</summary>
     sealed partial class ScoreBar : Control
     {
@@ -465,7 +399,7 @@ public partial class StatisticsScreen : CardPanel
         public override void _Draw()
         {
             var h = Size.Y;
-            DrawRect(new Rect2(0, 0, Size.X, h), UiTheme.Tint(0.07f));
+            DrawRect(new Rect2(0, 0, Size.X, h), UiTheme.Track);
             DrawRect(new Rect2(0, 0, Math.Max(h, Size.X * Math.Clamp(Score, 0, 1)), h), Color);
         }
     }

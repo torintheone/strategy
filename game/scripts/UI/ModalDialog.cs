@@ -34,7 +34,7 @@ public partial class ModalDialog : Control
         Title = UiTheme.Text("", 22, UiTheme.SerifBold);
         Title.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         titles.AddChild(Title);
-        Subtitle = UiTheme.Text("", 13, null, UiTheme.TextMuted);
+        Subtitle = UiTheme.Text("", 15, null, UiTheme.TextMuted);
         Subtitle.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         titles.AddChild(Subtitle);
         Content = new VBoxContainer();

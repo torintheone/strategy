@@ -10,16 +10,14 @@ namespace Politeconomy.Game.UI;
 /// Экран «Персонажи»: правительство страны, лидеры оппозиции и главы других стран. Слева — список, справа — досье
 /// выбранного человека: должность и срок, партия, качества, черты и взгляды.
 /// </summary>
-public partial class CharactersScreen : CardPanel
+public partial class CharactersScreen : SheetScreen
 {
-    static readonly string[] Tabs = ["government", "opposition", "world"];
+    static readonly string[] Lists = ["government", "opposition", "world"];
 
     GameData _data = null!;
     Dictionary<string, CountryRecord> _countries = null!;
     Dictionary<string, TraitRecord> _traits = null!;
-    Label _title = null!;
-    Label _subtitle = null!;
-    HBoxContainer _tabs = null!;
+    TabRow _tabs = null!;
     LineEdit _search = null!;
     VBoxContainer _list = null!;
     ScrollContainer _listScroll = null!;
@@ -30,7 +28,6 @@ public partial class CharactersScreen : CardPanel
     int? _person;
     string? _shown;
 
-    public event Action? Closed;
     /// <summary>Открыть правительство страны (щелчок «Правительство страны» в досье главы другой страны).</summary>
     public event Action<string>? GovernmentRequested;
 
@@ -42,69 +39,23 @@ public partial class CharactersScreen : CardPanel
         _data = data;
         _countries = data.Countries.Countries.ToDictionary(c => c.Id, StringComparer.Ordinal);
         _traits = data.Government.Traits.ToDictionary(t => t.Id, StringComparer.Ordinal);
-        Hud.PlaceScreen(this);
-        MouseFilter = MouseFilterEnum.Stop;
-        InitCard(radius: 18, padH: 22, padV: 18);
-
-        var column = new VBoxContainer();
-        column.AddThemeConstantOverride("separation", 12);
-        Body.AddChild(column);
-        var header = new HBoxContainer();
-        column.AddChild(header);
-        var titles = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        titles.AddThemeConstantOverride("separation", 0);
-        header.AddChild(titles);
-        _title = UiTheme.Text("", 26, UiTheme.SerifBold);
-        titles.AddChild(_title);
-        _subtitle = UiTheme.Text("", 13, null, UiTheme.TextMuted);
-        titles.AddChild(_subtitle);
-        var close = new Button { Text = "×", Flat = true, TooltipText = "Закрыть (Esc)", FocusMode = FocusModeEnum.None };
-        close.AddThemeFontSizeOverride("font_size", 22);
-        close.SizeFlagsVertical = SizeFlags.ShrinkBegin;
-        close.Pressed += () => Closed?.Invoke();
-        header.AddChild(close);
-
-        _tabs = new HBoxContainer();
-        _tabs.AddThemeConstantOverride("separation", 6);
-        column.AddChild(_tabs);
-        foreach (var (id, text) in new[] { ("government", "Правительство"), ("opposition", "Оппозиция"), ("world", "Лидеры мира") })
-        {
-            var tab = new Button { Text = text, FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 30) };
-            tab.AddThemeFontSizeOverride("font_size", 14);
-            tab.SetMeta("tab", id);
-            tab.Pressed += () => ShowTab(id);
-            _tabs.AddChild(tab);
-        }
-
-        var body = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
-        body.AddThemeConstantOverride("separation", 20);
-        column.AddChild(body);
-        var left = new VBoxContainer { CustomMinimumSize = new Vector2(440, 0) };
-        left.AddThemeConstantOverride("separation", 8);
-        body.AddChild(left);
-        _search = new LineEdit { PlaceholderText = "Найти страну или имя", ClearButtonEnabled = true, Visible = false };
-        _search.AddThemeFontSizeOverride("font_size", 13);
-        _search.TextChanged += _ =>
-        {
-            _shown = null;
-            Render();
-        };
+        InitSheet(data, "characters");
+        var split = Split();
+        var left = Kit.Column(10);
+        left.SizeFlagsHorizontal = SizeFlags.Fill;
+        left.CustomMinimumSize = new Vector2(430, 0);
+        split.AddChild(left);
+        _tabs = new TabRow([("government", "Правительство"), ("opposition", "Оппозиция"), ("world", "Лидеры мира")], _tab, small: true);
+        _tabs.Chosen += ShowTab;
+        left.AddChild(_tabs);
+        _search = new LineEdit { PlaceholderText = "Найти страну или имя", ClearButtonEnabled = true, Visible = false, CustomMinimumSize = new Vector2(0, 40) };
+        _search.AddThemeFontSizeOverride("font_size", 16);
+        _search.TextChanged += _ => Render();
         left.AddChild(_search);
-        _listScroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        _listScroll = Kit.Scroll(430, 2, out _list);
         left.AddChild(_listScroll);
-        _list = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        _list.AddThemeConstantOverride("separation", 2);
-        _listScroll.AddChild(_list);
-
-        var detailScroll = new ScrollContainer
-        {
-            SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill,
-            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
-        };
-        body.AddChild(detailScroll);
-        _detail = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        _detail.AddThemeConstantOverride("separation", 10);
-        detailScroll.AddChild(_detail);
+        split.AddChild(new VSeparator());
+        split.AddChild(Kit.Scroll(0, 14, out _detail));
     }
 
     /// <summary>Открыть экран для страны; tab — government, opposition или world.</summary>
@@ -115,15 +66,11 @@ public partial class CharactersScreen : CardPanel
             _countryId = countryId;
             _person = null;
         }
-        if (tab != null && Tabs.Contains(tab))
+        if (tab != null && Lists.Contains(tab))
             ShowTabQuiet(tab);
         _shown = null;
         _snapshot = snapshot;
-        var appearing = !Visible;
-        Visible = true;
-        Refresh(snapshot);
-        if (appearing)
-            AnimateIn(new Vector2(0, 0.1f), 0.2f, 0.985f);
+        Appear(() => Refresh(snapshot));
     }
 
     void ShowTabQuiet(string tab)
@@ -157,21 +104,15 @@ public partial class CharactersScreen : CardPanel
         if (_snapshot is not { } snapshot || _countryId == null || !snapshot.Countries.ContainsKey(_countryId))
             return;
         _shown = $"{snapshot.Date:yyyy-MM}|{_countryId}|{_tab}|{_person}|{_search.Text}";
-        _title.Text = "Персонажи: " + CountryLabel(_countryId);
-        foreach (var child in _tabs.GetChildren().OfType<Button>())
-        {
-            var active = (string)child.GetMeta("tab") == _tab;
-            child.AddThemeColorOverride("font_color", active ? UiTheme.Accent : UiTheme.TextSecondary);
-            child.AddThemeColorOverride("font_hover_color", active ? UiTheme.AccentStrong : UiTheme.TextPrimary);
-        }
+        _tabs.Active = _tab;
         var rows = Rows(snapshot);
-        _subtitle.Text = _tab switch
+        Info = (_countryId == snapshot.PlayerCountry || _tab == "world" ? "" : CountryLabel(_countryId) + ". ") + _tab switch
         {
-            "government" => "Глава власти и министры. Сменить министра можно на экране «Правительство» (G).",
+            "government" => "Глава власти и министры",
             "opposition" => rows.Count == 0
-                ? "Оппозиции нет: в стране не действуют партии вне власти."
-                : "Лидеры партий, которые не входят в правящий блок, — от самой популярной.",
-            _ => "Главы всех стран мира — от самой мощной державы.",
+                ? "Оппозиции нет"
+                : "Лидеры партий вне власти, от самой популярной",
+            _ => "Главы всех стран, от самой мощной",
         };
         if (_person == null || rows.All(r => r.Person.Id != _person))
             _person = rows.FirstOrDefault()?.Person.Id;
@@ -199,140 +140,104 @@ public partial class CharactersScreen : CardPanel
 
     void RenderList(IReadOnlyList<PersonRow> rows, WorldSnapshot snapshot)
     {
-        Clear(_list);
+        Kit.Clear(_list);
         if (rows.Count == 0)
         {
-            _list.AddChild(Wrapped(_tab == "world" ? "Никого не нашли." : "Здесь пока никого нет.", 13, UiTheme.TextMuted));
+            _list.AddChild(Kit.Wrapped(_tab == "world" ? "Никого не нашли." : "Здесь пока никого нет.", Kit.Body, UiTheme.TextMuted));
             return;
         }
         foreach (var r in rows)
         {
-            var row = new Button { FocusMode = FocusModeEnum.None, ToggleMode = true, ButtonPressed = r.Person.Id == _person };
-            row.CustomMinimumSize = new Vector2(0, 48);
-            UiTheme.Row(row);
-            var line = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-            line.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-            line.OffsetLeft = 6;
-            line.OffsetRight = -8;
-            line.AddThemeConstantOverride("separation", 10);
-            row.AddChild(line);
-            var portrait = new Portrait { CustomMinimumSize = new Vector2(32, 42), SizeFlagsVertical = SizeFlags.ShrinkCenter };
-            portrait.Show(snapshot, r.Country, r.Person);
-            line.AddChild(portrait);
-            var text = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
-            text.AddThemeConstantOverride("separation", 0);
-            text.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-            line.AddChild(text);
-            var name = UiTheme.Text(r.Person.Name, 14, UiTheme.Medium, UiTheme.TextPrimary);
-            name.ClipText = true;
-            name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-            text.AddChild(name);
-            var role = _tab == "world" ? $"{CountryLabel(r.Country)} · {r.Role}" : r.Role;
-            var sub = UiTheme.Text(role, 12, null, UiTheme.TextMuted);
-            sub.ClipText = true;
-            sub.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-            text.AddChild(sub);
-            var right = _tab == "opposition" && r.Poll is { } poll ? Fmt.Value("percent", poll * 100) : r.Party?.Short ?? "";
-            var tag = UiTheme.Text(right, 12, UiTheme.Numbers, r.Party != null ? UiTheme.Readable(UiTheme.Hex(r.Party.Color)) : UiTheme.TextMuted);
-            tag.VerticalAlignment = VerticalAlignment.Center;
-            line.AddChild(tag);
-            foreach (var c in new Control[] { name, sub, tag, text })
-                c.MouseFilter = MouseFilterEnum.Ignore;
             var id = r.Person.Id;
-            row.Pressed += () =>
+            var row = Kit.ListRow(() =>
             {
                 _person = id;
-                _shown = null;
                 Render();
-            };
+            }, id == _person, 5);
+            var line = Kit.Row(12);
+            row.Body.AddChild(line);
+            var portrait = new Portrait { CustomMinimumSize = new Vector2(40, 52), SizeFlagsVertical = SizeFlags.ShrinkCenter };
+            portrait.Show(snapshot, r.Country, r.Person);
+            line.AddChild(portrait);
+            var text = Kit.Column(0);
+            text.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+            line.AddChild(text);
+            text.AddChild(Kit.Line(r.Person.Name, 17, null, UiTheme.Medium));
+            text.AddChild(Kit.Line(_tab == "world" ? $"{CountryLabel(r.Country)}, {r.Role.ToLowerInvariant()}" : r.Role, Kit.Note, UiTheme.TextMuted));
+            if (_tab == "opposition" && r.Poll is { } poll)
+                line.AddChild(Kit.Value(Fmt.Value("percent", poll * 100), null, 17));
+            row.TooltipText = r.Person.Name;
+            row.PassMouse();
             _list.AddChild(row);
         }
     }
 
     void RenderDetail(PersonRow? row, WorldSnapshot snapshot)
     {
-        Clear(_detail);
+        Kit.Clear(_detail);
         if (row == null)
             return;
         var p = row.Person;
-        var top = new HBoxContainer();
-        top.AddThemeConstantOverride("separation", 18);
+        var top = Kit.Row(24);
         _detail.AddChild(top);
-        var portrait = new Portrait { CustomMinimumSize = new Vector2(120, 160) };
+        var portrait = new Portrait { CustomMinimumSize = new Vector2(140, 184) };
         portrait.Show(snapshot, row.Country, p);
         top.AddChild(portrait);
-        var head = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        head.AddThemeConstantOverride("separation", 4);
+        var head = Kit.Column(4);
+        head.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         top.AddChild(head);
-        head.AddChild(UiTheme.Text(p.Name, 24, UiTheme.SerifBold));
-        head.AddChild(Wrapped(row.Role + (row.Country != _countryId || _tab == "world" ? " · " + CountryLabel(row.Country) : ""), 15, UiTheme.Accent));
+        head.AddChild(Kit.Title(p.Name));
+        head.AddChild(Kit.Wrapped(row.Role + (row.Country != _countryId || _tab == "world" ? ", " + CountryLabel(row.Country) : ""), 17, UiTheme.Accent));
         var post = _tab == "opposition" ? "во главе партии" : "на посту";
-        head.AddChild(Wrapped($"{Fmt.Age(p.Age)} · {post} {CharactersModel.Tenure(p.Since, snapshot.Date)}, с {Fmt.Date(p.Since)}", 13, UiTheme.TextSecondary));
-        var partyLine = row.Party is { } party
-            ? "Партия: " + party.Name
-            : snapshot.Countries[row.Country].Politics is { Parties.Count: > 0 } ? (p.Female ? "Беспартийная" : "Беспартийный") : "Партий в стране нет";
-        head.AddChild(Wrapped(partyLine, 13, UiTheme.TextSecondary));
+        head.AddChild(Kit.Wrapped($"{Fmt.Age(p.Age)}, {post} {CharactersModel.Tenure(p.Since, snapshot.Date)}", Kit.Body, UiTheme.TextSecondary));
+        head.AddChild(Kit.Wrapped(row.Party is { } party ? "Партия: " + party.Name
+            : snapshot.Countries[row.Country].Politics is { Parties.Count: > 0 } ? (p.Female ? "Беспартийная" : "Беспартийный") : "Партий в стране нет", Kit.Body, UiTheme.TextSecondary));
         if (_tab == "opposition" && row.Poll is { } poll)
-            head.AddChild(Wrapped($"В опросах — {Fmt.Value("percent", poll * 100)}, мест в парламенте — {row.Seats ?? 0}.", 13, UiTheme.TextSecondary));
+            head.AddChild(Kit.Wrapped($"В опросах {Fmt.Value("percent", poll * 100)}, мест в парламенте {row.Seats ?? 0}", Kit.Body, UiTheme.TextSecondary));
         if (_tab == "world")
         {
             var country = snapshot.Countries[row.Country];
-            var rank = StatisticsModel.Value(country, "power_rank") is { } r ? $"{r:0}-е место по мощи · " : "";
-            var approval = StatisticsModel.Value(country, "approval_pct") is { } a ? $"одобрение власти {Fmt.Value("percent", a)}" : "";
-            head.AddChild(Wrapped(rank + approval, 13, UiTheme.TextSecondary));
-            var open = new Button { Text = "Правительство страны", FocusMode = FocusModeEnum.None, SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
-            open.AddThemeFontSizeOverride("font_size", 13);
+            var parts = new List<string>();
+            if (StatisticsModel.Value(country, "power_rank") is { } r)
+                parts.Add($"{r:0}-е место по мощи");
+            if (StatisticsModel.Value(country, "approval_pct") is { } a)
+                parts.Add($"одобрение власти {Fmt.Value("percent", a)}");
+            head.AddChild(Kit.Wrapped(string.Join(", ", parts), Kit.Body, UiTheme.TextSecondary));
             var cid = row.Country;
-            open.Pressed += () => GovernmentRequested?.Invoke(cid);
+            var open = Kit.Push("Правительство страны", () => GovernmentRequested?.Invoke(cid));
+            open.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
             head.AddChild(open);
         }
+        _detail.AddChild(new HSeparator());
 
-        _detail.AddChild(UiTheme.Text("КАЧЕСТВА", 11, UiTheme.CaptionFont, UiTheme.Accent));
-        var meters = new VBoxContainer { CustomMinimumSize = new Vector2(0, 0) };
-        meters.AddThemeConstantOverride("separation", 4);
-        _detail.AddChild(meters);
+        var columns = Kit.Row(44);
+        _detail.AddChild(columns);
+        var left = Kit.Column(6);
+        columns.AddChild(left);
+        left.AddChild(Kit.Heading("Качества"));
         foreach (var (label, value, color) in GovernmentScreen.Qualities(p).Append(("Популярность", p.Popularity, UiTheme.Palette.Series[2])))
         {
-            var meter = new Meter { CustomMinimumSize = new Vector2(420, 16), SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
+            var meter = new Meter();
             meter.Show(label, value, color);
-            meters.AddChild(meter);
+            left.AddChild(meter);
         }
-        _detail.AddChild(Wrapped("Компетентность — как быстро и хорошо работает ведомство; лояльность — насколько человек верен главе; " +
-                                 "честность — как мало ворует; популярность — как к нему относятся люди.", 12, UiTheme.TextMuted));
+        foreach (var t in p.Traits)
+            if (_traits.TryGetValue(t, out var trait))
+                left.AddChild(Kit.ActionRow(trait.Name, trait.Description, null));
 
-        if (p.Traits.Count > 0)
-        {
-            _detail.AddChild(UiTheme.Text("ЧЕРТЫ", 11, UiTheme.CaptionFont, UiTheme.Accent));
-            foreach (var t in p.Traits)
-                if (_traits.TryGetValue(t, out var trait))
-                    _detail.AddChild(Wrapped($"{trait.Name} — {trait.Description}", 13, UiTheme.TextSecondary));
-        }
-
-        _detail.AddChild(UiTheme.Text("ВЗГЛЯДЫ", 11, UiTheme.CaptionFont, UiTheme.Accent));
+        var right = Kit.Column(6);
+        columns.AddChild(right);
+        right.AddChild(Kit.Heading("Взгляды"));
         var words = CharactersModel.ViewWords(p.Views);
-        _detail.AddChild(Wrapped(words.Count == 0 ? "Умеренные взгляды по всем вопросам." : "Выступает " + string.Join(", ", words) + ".", 13,
-            UiTheme.TextSecondary));
-        var color2 = row.Party != null ? UiTheme.Hex(row.Party.Color) : UiTheme.Accent;
+        right.AddChild(Kit.Wrapped(words.Count == 0 ? "Умеренные по всем вопросам." : "Выступает " + string.Join(", ", words) + ".", Kit.Body, UiTheme.TextSecondary));
+        var tone = row.Party != null ? UiTheme.Hex(row.Party.Color) : UiTheme.Accent;
         for (var a = 0; a < _data.Parties.Axes.Count && a < p.Views.Count; a++)
         {
-            var scale = new AxisScale { CustomMinimumSize = new Vector2(420, 16), SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
-            scale.Show(_data.Parties.Axes[a], p.Views[a], color2);
-            _detail.AddChild(scale);
+            var scale = new AxisScale { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            scale.Show(_data.Parties.Axes[a], p.Views[a], tone);
+            right.AddChild(scale);
         }
     }
 
     string CountryLabel(string id) => _countries.TryGetValue(id, out var c) ? c.Name : id;
-
-    static Label Wrapped(string text, int size, Color color)
-    {
-        var label = UiTheme.Text(text, size, null, color);
-        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        return label;
-    }
-
-    static void Clear(Node node)
-    {
-        foreach (var child in node.GetChildren())
-            child.QueueFree();
-    }
 }

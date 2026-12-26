@@ -8,26 +8,32 @@ using Politeconomy.Sim.Text;
 namespace Politeconomy.Game.UI;
 
 /// <summary>
-/// Экран «Дипломатия» (страна игрока), четыре вкладки. «Страны»: слева — все страны с отношениями и долей в нашей
-/// торговле, справа — выбранная: из чего сложились отношения, мощь, действия, договоры, санкции, резолюции Совета Наций
-/// с прогнозом голосования. «Блоки»: торговые и военные блоки — вступить или выйти. «Совет Наций»: Совет безопасности,
-/// санкции Совета, последние резолюции. «Валютный совет»: кредит и программа.
+/// Экран «Дипломатия» (страна игрока), пять вкладок. «Страны»: слева — все страны с отношениями или долей в нашей
+/// торговле, справа — выбранная на страницах: отношения и действия, договоры, санкции, резолюции Совета Наций с прогнозом
+/// голосования, война. «Блоки»: слева торговые и военные блоки, справа выбранный — вступить или выйти. «Совет Наций»: Совет безопасности,
+/// санкции Совета, последние резолюции. «Валютный совет»: кредит и программа. «Войны»: идущие войны, перемирия и условия мира.
 /// </summary>
-public partial class DiplomacyScreen : CardPanel
+public partial class DiplomacyScreen : SheetScreen
 {
     static Color Good => UiTheme.Good;
-    static readonly string[] Tabs = ["countries", "blocs", "council", "fund", "wars"];
+    static readonly string[] Pages = ["countries", "blocs", "council", "fund", "wars"];
 
     GameData _data = null!;
-    Label _title = null!;
-    Label _subtitle = null!;
-    HBoxContainer _tabs = null!;
-    Control _countries = null!;
-    ScrollContainer _page = null!;
-    VBoxContainer _pageContent = null!;
+    HBoxContainer _split = null!;
+    ScrollContainer _wide = null!;
+    VBoxContainer _wideContent = null!;
+    LineEdit _search = null!;
+    TabRow _sort = null!;
+    ScrollContainer _listScroll = null!;
     VBoxContainer _list = null!;
+    Label _name = null!;
+    Label _relations = null!;
+    TabRow _sections = null!;
+    ScrollContainer _detailScroll = null!;
     VBoxContainer _detail = null!;
+    /// <summary>Куда сейчас добавляются разделы и действия.</summary>
     VBoxContainer _target = null!;
+    string? _bloc;
     string? _partner;
     string _tab = "countries";
     bool _byTrade;
@@ -48,7 +54,6 @@ public partial class DiplomacyScreen : CardPanel
 
     readonly Dictionary<string, PeaceDraft> _drafts = new(StringComparer.Ordinal);
 
-    public event Action? Closed;
     /// <summary>
     /// Действие: цель (партнёр или блок) и что сделать: visit, aid, expel, propose:тип, cancel:тип, sanction:уровень,
     /// lift, resolution:вид, join, leave, loan.
@@ -58,92 +63,55 @@ public partial class DiplomacyScreen : CardPanel
     public void Setup(GameData data)
     {
         _data = data;
-        Hud.PlaceScreen(this);
-        MouseFilter = MouseFilterEnum.Stop;
-        InitCard(radius: 18, padH: 22, padV: 18);
-
-        var column = new VBoxContainer();
-        column.AddThemeConstantOverride("separation", 12);
-        Body.AddChild(column);
-        var header = new HBoxContainer();
-        column.AddChild(header);
-        var titles = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        titles.AddThemeConstantOverride("separation", 0);
-        header.AddChild(titles);
-        _title = UiTheme.Text("", 26, UiTheme.SerifBold);
-        titles.AddChild(_title);
-        _subtitle = UiTheme.Text("", 13, null, UiTheme.TextMuted);
-        titles.AddChild(_subtitle);
-        var close = new Button { Text = "×", Flat = true, TooltipText = "Закрыть (Esc)", FocusMode = FocusModeEnum.None };
-        close.AddThemeFontSizeOverride("font_size", 22);
-        close.SizeFlagsVertical = SizeFlags.ShrinkBegin;
-        close.Pressed += () => Closed?.Invoke();
-        header.AddChild(close);
-
-        _tabs = new HBoxContainer();
-        _tabs.AddThemeConstantOverride("separation", 6);
-        column.AddChild(_tabs);
-        foreach (var (id, text) in new[] { ("countries", "Страны"), ("blocs", "Блоки"), ("council", _data.Diplomacy.Council.Name), ("fund", _data.Diplomacy.Fund.Name), ("wars", "Войны") })
+        InitSheet(new TabRow([("countries", "Страны"), ("blocs", "Блоки"), ("council", data.Diplomacy.Council.Name), ("fund", data.Diplomacy.Fund.Name), ("wars", "Войны")], _tab));
+        Tabs.Chosen += ShowTab;
+        _split = Split();
+        var left = Kit.Column(10);
+        left.SizeFlagsHorizontal = SizeFlags.Fill;
+        left.CustomMinimumSize = new Vector2(360, 0);
+        _split.AddChild(left);
+        _search = new LineEdit { PlaceholderText = "Найти страну", ClearButtonEnabled = true, CustomMinimumSize = new Vector2(0, 40) };
+        _search.AddThemeFontSizeOverride("font_size", Kit.Body);
+        _search.TextChanged += _ => Render();
+        left.AddChild(_search);
+        _sort = new TabRow([("relations", "По отношениям"), ("trade", "По торговле")], "relations", small: true);
+        _sort.Chosen += id =>
         {
-            var tab = new Button { Text = text, FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 30) };
-            tab.AddThemeFontSizeOverride("font_size", 14);
-            tab.SetMeta("tab", id);
-            tab.Pressed += () => ShowTab(id);
-            _tabs.AddChild(tab);
-        }
-
-        var body = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
-        body.AddThemeConstantOverride("separation", 20);
-        column.AddChild(body);
-        _countries = body;
-
-        var left = new VBoxContainer { CustomMinimumSize = new Vector2(430, 0) };
-        left.AddThemeConstantOverride("separation", 8);
-        body.AddChild(left);
-        var sort = new HBoxContainer();
-        sort.AddThemeConstantOverride("separation", 6);
-        left.AddChild(sort);
-        sort.AddChild(SortButton("По отношениям", false));
-        sort.AddChild(SortButton("По торговле", true));
-        var listScroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        left.AddChild(listScroll);
-        _list = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        _list.AddThemeConstantOverride("separation", 1);
-        listScroll.AddChild(_list);
-
-        var detailScroll = new ScrollContainer
-        {
-            SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill,
-            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+            _byTrade = id == "trade";
+            _listScroll.ScrollVertical = 0;
+            Render();
         };
-        body.AddChild(detailScroll);
-        _detail = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        _detail.AddThemeConstantOverride("separation", 10);
-        detailScroll.AddChild(_detail);
+        left.AddChild(_sort);
+        _listScroll = Kit.Scroll(360, 1, out _list);
+        left.AddChild(_listScroll);
+        _split.AddChild(new VSeparator());
 
-        _page = new ScrollContainer
-        {
-            SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill,
-            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, Visible = false,
-        };
-        column.AddChild(_page);
-        _pageContent = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        _pageContent.AddThemeConstantOverride("separation", 10);
-        _page.AddChild(_pageContent);
+        var right = Kit.Column(12);
+        _split.AddChild(right);
+        var head = Kit.Row(16);
+        right.AddChild(head);
+        _name = Kit.Title("");
+        head.AddChild(_name);
+        _relations = Kit.Value("", null, 20);
+        head.AddChild(_relations);
+        _sections = new TabRow([("relations", "Отношения"), ("treaties", "Договоры"), ("sanctions", "Санкции"), ("council", "Резолюции"), ("war", "Война")], "relations", small: true);
+        _sections.Chosen += id => ShowSection(id);
+        right.AddChild(_sections);
+        _detailScroll = Kit.Scroll(0, 14, out _detail);
+        right.AddChild(_detailScroll);
+
+        _wide = Kit.Scroll(0, 14, out _wideContent);
+        _wide.Visible = false;
+        Page.AddChild(_wide);
         _target = _detail;
     }
 
-    Button SortButton(string text, bool byTrade)
+    /// <summary>Открыть страницу о стране: relations, treaties, sanctions, council, war.</summary>
+    public void ShowSection(string section)
     {
-        var button = new Button { Text = text, FocusMode = FocusModeEnum.None };
-        button.AddThemeFontSizeOverride("font_size", 13);
-        button.Pressed += () =>
-        {
-            _byTrade = byTrade;
-            _shown = null;
-            Render();
-        };
-        return button;
+        _sections.Active = section;
+        _detailScroll.ScrollVertical = 0;
+        Render();
     }
 
     /// <summary>Открыть экран; partner — страна, которую показать сразу (например, выбранная на карте).</summary>
@@ -151,22 +119,18 @@ public partial class DiplomacyScreen : CardPanel
     {
         if (partner != null && partner != snapshot.PlayerCountry)
             _partner = partner;
-        if (tab != null && Tabs.Contains(tab))
+        if (tab != null && Pages.Contains(tab))
             _tab = tab;
         else if (partner != null)
             _tab = "countries";
         _shown = null;
-        var appearing = !Visible;
-        Visible = true;
-        Refresh(snapshot);
-        if (appearing)
-            AnimateIn(new Vector2(0, 0.1f), 0.2f, 0.985f);
+        Appear(() => Refresh(snapshot));
     }
 
     void ShowTab(string tab)
     {
         _tab = tab;
-        _shown = null;
+        _listScroll.ScrollVertical = _wide.ScrollVertical = 0;
         Render();
     }
 
@@ -233,25 +197,21 @@ public partial class DiplomacyScreen : CardPanel
     {
         if (_snapshot is not { } diplomacy)
             return;
-        var name = CountryName(diplomacy.Country);
-        _title.Text = "Дипломатия: " + name;
         var friends = diplomacy.Partners.Count(p => p.Relations > 30);
         var enemies = diplomacy.Partners.Count(p => p.Relations < -30);
-        var treaties = diplomacy.Partners.Sum(p => p.Treaties.Count);
-        var power = _world.GetValueOrDefault(diplomacy.Country)?.Stat("power_rank") is { } rank ? $" · мощь: {rank.Value:0}-е место в мире" : "";
-        _subtitle.Text = $"Друзей (отношения выше +30): {friends} · недругов (ниже −30): {enemies} · договоров: {treaties}{power}.";
-        foreach (var child in _tabs.GetChildren().OfType<Button>())
-        {
-            var active = (string)child.GetMeta("tab") == _tab;
-            child.AddThemeColorOverride("font_color", active ? UiTheme.Accent : UiTheme.TextSecondary);
-            child.AddThemeColorOverride("font_hover_color", active ? UiTheme.AccentStrong : UiTheme.TextPrimary);
-        }
-        _countries.Visible = _tab == "countries";
-        _page.Visible = _tab != "countries";
+        var power = _world.GetValueOrDefault(diplomacy.Country)?.Stat("power_rank") is { } rank ? $", мы {rank.Value:0}-е в мире по мощи" : "";
+        Info = $"Друзей {friends}, недругов {enemies}{power}";
+        Tabs.Active = _tab;
+        _split.Visible = _tab is "countries" or "blocs";
+        _wide.Visible = !_split.Visible;
+        _search.Visible = _sort.Visible = _sections.Visible = _tab == "countries";
+        Kit.Clear(_split.Visible ? _detail : _wideContent);
+        _target = _split.Visible ? _detail : _wideContent;
         switch (_tab)
         {
             case "countries":
                 _partner ??= diplomacy.Partners.MaxBy(p => p.TradeShare)?.Id;
+                _sort.Active = _byTrade ? "trade" : "relations";
                 RenderList(diplomacy);
                 RenderDetail(diplomacy);
                 break;
@@ -272,195 +232,213 @@ public partial class DiplomacyScreen : CardPanel
 
     void RenderList(DiplomacySnapshot diplomacy)
     {
-        Clear(_list);
+        Kit.Clear(_list);
+        var query = _search.Text.Trim();
         var ordered = _byTrade ? diplomacy.Partners.OrderByDescending(p => p.TradeShare) : diplomacy.Partners.OrderByDescending(p => p.Relations);
-        foreach (var p in ordered)
+        foreach (var p in ordered.Where(p => query.Length == 0 || CountryName(p.Id).Contains(query, StringComparison.OrdinalIgnoreCase)))
         {
-            var row = new Button { FocusMode = FocusModeEnum.None, ToggleMode = true, ButtonPressed = p.Id == _partner };
-            row.CustomMinimumSize = new Vector2(0, 28);
-            UiTheme.Row(row);
-            var line = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-            line.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-            line.OffsetLeft = 8;
-            line.OffsetRight = -8;
-            line.AddThemeConstantOverride("separation", 8);
-            row.AddChild(line);
-            var label = UiTheme.Text(CountryName(p.Id) + (p.OurSanction != null || p.TheirSanction != null ? "  ⊘" : ""), 14, null, UiTheme.TextPrimary);
-            label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            label.VerticalAlignment = VerticalAlignment.Center;
-            label.MouseFilter = MouseFilterEnum.Ignore;
-            line.AddChild(label);
-            var trade = UiTheme.Text(p.TradeShare >= 0.001 ? Fmt.Value("percent", p.TradeShare * 100) : "", 12, UiTheme.Numbers, UiTheme.TextMuted);
-            trade.VerticalAlignment = VerticalAlignment.Center;
-            trade.MouseFilter = MouseFilterEnum.Ignore;
-            line.AddChild(trade);
-            var value = UiTheme.Text(Fmt.Signed(p.Relations, 0), 14, UiTheme.Numbers, Tone(p.Relations));
-            value.CustomMinimumSize = new Vector2(48, 0);
-            value.HorizontalAlignment = HorizontalAlignment.Right;
-            value.VerticalAlignment = VerticalAlignment.Center;
-            value.MouseFilter = MouseFilterEnum.Ignore;
-            line.AddChild(value);
             var id = p.Id;
-            row.Pressed += () =>
+            var sanctions = p.OurSanction != null || p.TheirSanction != null;
+            var row = Kit.ListRow(CountryName(id), () =>
             {
                 _partner = id;
-                _shown = null;
                 Render();
-            };
+            }, id == _partner, _byTrade ? Fmt.Value("percent", p.TradeShare * 100) : Fmt.Signed(p.Relations, 0), _byTrade ? UiTheme.TextSecondary : Tone(p.Relations),
+                color: sanctions ? UiTheme.Critical : null);
+            row.TooltipText = CountryName(id) + (sanctions ? "\nМежду нами санкции" : "");
             _list.AddChild(row);
         }
+        if (_list.GetChildCount() == 0)
+            _list.AddChild(Kit.Wrapped("Никого не нашли.", Kit.Body, UiTheme.TextMuted));
     }
 
     void RenderDetail(DiplomacySnapshot diplomacy)
     {
-        Clear(_detail);
-        _target = _detail;
         if (diplomacy.Partners.FirstOrDefault(p => p.Id == _partner) is not { } p)
             return;
-        var head = new HBoxContainer();
-        head.AddThemeConstantOverride("separation", 16);
-        var name = UiTheme.Text(CountryName(p.Id), 24, UiTheme.SerifBold);
-        name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        head.AddChild(name);
-        head.AddChild(UiTheme.Text("отношения " + Fmt.Signed(p.Relations, 0), 22, UiTheme.SemiBold, Tone(p.Relations)));
-        _detail.AddChild(head);
+        Kit.SetLine(_name, CountryName(p.Id));
+        _relations.Text = $"{Fmt.Signed(p.Relations, 0)}, {_data.Interface.Dossier.RelationsLevel(p.Relations).Text}";
+        _relations.AddThemeColorOverride("font_color", Tone(p.Relations));
+        _sections.SetVisible("war", p.War != null);
+        if (!_sections.Has(_sections.Active))
+            _sections.Active = "relations";
+        switch (_sections.Active)
+        {
+            case "relations":
+                RenderRelations(diplomacy, p);
+                break;
+            case "treaties":
+                foreach (var t in _data.Diplomacy.Treaties.OrderByDescending(t => p.Treaties.Contains(t.Id)))
+                    if (p.Treaties.Contains(t.Id))
+                        Action(t.Name + ": действует", t.Description, "Расторгнуть", null, "cancel:" + t.Id, active: true);
+                    else
+                    {
+                        var (accepts, reason) = p.Offers.TryGetValue(t.Id, out var offer) ? offer : (false, "Не согласятся.");
+                        Action(t.Name, t.Description, accepts ? "Предложить" : null, reason, "propose:" + t.Id);
+                    }
+                break;
+            case "sanctions":
+                RenderSanctions(p);
+                break;
+            case "council":
+                RenderResolutions(diplomacy, p);
+                break;
+            case "war":
+                RenderWarOption(diplomacy, p);
+                break;
+        }
+    }
+
+    /// <summary>Главное о стране, что можно сделать сейчас и из чего сложились отношения.</summary>
+    void RenderRelations(DiplomacySnapshot diplomacy, PartnerSnapshot p)
+    {
         var partner = _world.GetValueOrDefault(p.Id);
+        var facts = Kit.Row(28);
+        _detail.AddChild(facts);
+        facts.AddChild(Kit.Fact("Доля в нашей торговле", Fmt.Value("percent", p.TradeShare * 100)));
+        if (partner?.Stat("power_rank") is { } rank)
+            facts.AddChild(Kit.Fact("Мощь", $"{rank.Value:0}-е место", "в мире"));
+        facts.AddChild(Kit.Fact("Договоров с нами", p.Treaties.Count.ToString()));
         var common = _data.Diplomacy.Blocs.Where(b => partner?.Blocs?.Contains(b.Id) == true
                                                        && _world.GetValueOrDefault(diplomacy.Country)?.Blocs?.Contains(b.Id) == true).Select(b => b.Name).ToList();
-        var power = partner?.Stat("power_index") is { } index && partner.Stat("power_rank") is { } rank
-            ? $"Индекс мощи {index.Value:0} ({rank.Value:0}-е место в мире). "
-            : "";
-        _detail.AddChild(Wrapped(power + $"Доля в нашей торговле — {Fmt.Value("percent", p.TradeShare * 100)}. " +
-                                 (common.Count > 0 ? $"Мы вместе в {string.Join(", ", common.Select(Fmt.Quote))}. " : "") +
-                                 "Отношения складываются из торговли, сходства строя и взглядов правящих партий, соседства, истории, блоков, санкций, договоров и событий; " +
-                                 "события забываются за несколько лет.", 13, UiTheme.TextSecondary));
-        var factors = new GridContainer { Columns = 2 };
-        factors.AddThemeConstantOverride("h_separation", 24);
-        factors.AddThemeConstantOverride("v_separation", 2);
-        foreach (var f in p.Factors)
-        {
-            factors.AddChild(UiTheme.Text(f.Label, 13, null, UiTheme.TextSecondary));
-            var v = UiTheme.Text(Fmt.Signed(f.Value, 0), 13, UiTheme.Numbers, Tone(f.Value));
-            v.HorizontalAlignment = HorizontalAlignment.Right;
-            factors.AddChild(v);
-        }
-        _detail.AddChild(factors);
+        if (common.Count > 0)
+            facts.AddChild(Kit.Fact("Вместе в блоках", string.Join(", ", common)));
+        _detail.AddChild(new HSeparator());
 
-        Section("ДЕЙСТВИЯ");
+        var columns = Kit.Row(44);
+        _detail.AddChild(columns);
+        var actions = Kit.Column(14, 3);
+        columns.AddChild(actions);
+        actions.AddChild(Kit.Heading("Что можно сделать"));
+        _target = actions;
         var b = _data.DiplomacyBalance;
-        Action("Визит главы", $"Отношения +{b.VisitRelations:0}. К одной стране — не чаще раза в {b.VisitMonths} месяцев; визит к недругу (ниже {b.VisitCriticismBelow:0}) критикуют дома.",
-            p.CanVisit ? "Поехать" : null, p.CanVisit ? null : "Вы недавно были там с визитом.", "visit");
-        Action("Помощь", $"Подарить {Fmt.Number(b.AidShare, 2)}% нашего ВВП: наш долг растёт, их — уменьшается. Чем заметнее помощь для их экономики, тем сильнее растут отношения.",
-            "Помочь", null, "aid");
+        Action("Визит главы", $"Отношения +{b.VisitRelations:0}. Не чаще раза в {b.VisitMonths} месяцев; визит к недругу критикуют дома.",
+            p.CanVisit ? "Поехать" : null, "Вы недавно там были", "visit");
+        Action("Помощь", $"Подарить {Fmt.Number(b.AidShare, 2)}% нашего ВВП: чем заметнее это для них, тем теплее отношения.", "Помочь", null, "aid");
         Action("Выслать дипломатов", $"Сигнал недовольства: отношения −{b.ExpelRelations:0}.", "Выслать", null, "expel", critical: true);
+        _target = _detail;
 
-        Section("ДОГОВОРЫ");
-        foreach (var t in _data.Diplomacy.Treaties)
-        {
-            if (p.Treaties.Contains(t.Id))
-                Action(t.Name, t.Description + " Действует.", "Расторгнуть", null, "cancel:" + t.Id, active: true);
-            else
-            {
-                var (accepts, reason) = p.Offers.TryGetValue(t.Id, out var offer) ? offer : (false, "");
-                Action(t.Name, t.Description + " " + reason, accepts ? "Предложить" : null, accepts ? null : "Не согласятся.", "propose:" + t.Id);
-            }
-        }
+        var factors = Kit.Column(4, 2);
+        columns.AddChild(factors);
+        factors.AddChild(Kit.Heading("Из чего отношения"));
+        foreach (var f in p.Factors)
+            factors.AddChild(new MoodRow(f.Label, f.Value, 40, "События забываются за несколько лет, остальное держится, пока не изменится причина.", 190));
+        if (p.Factors.Count == 0)
+            factors.AddChild(Kit.Wrapped("Нас почти ничего не связывает.", Kit.Body, UiTheme.TextMuted));
+    }
 
-        Section("САНКЦИИ");
+    void RenderSanctions(PartnerSnapshot p)
+    {
+        var b = _data.DiplomacyBalance;
         var ours = p.OurSanction is { } our ? $"Наши санкции: {DiplomacyModel.SanctionName(our)}." : "Наших санкций нет.";
         var theirs = p.TheirSanction is { } their ? $" Их санкции против нас: {DiplomacyModel.SanctionName(their)}." : " Их санкций против нас нет.";
-        _detail.AddChild(Wrapped(ours + theirs, 13, p.TheirSanction != null ? UiTheme.Critical : UiTheme.TextSecondary));
-        if (p.OurSanction != "partial")
-            Action("Частичные санкции", $"Торговля с ними × {Fmt.Number(1 - b.SanctionPartial, 1)} (и у нас тоже), им дороже занимать; отношения −{b.SanctionRelations / 2:0}. " +
-                                        "Если своих санкций у них нет, они ответят частичными.", "Ввести", null, "sanction:partial");
-        if (p.OurSanction != "full")
-            Action("Жёсткие санкции", $"Торговля с ними × {Fmt.Number(1 - b.SanctionFull, 1)} (и у нас тоже), им труднее занимать и расти; отношения −{b.SanctionRelations:0}.",
-                "Ввести", null, "sanction:full", critical: true);
+        _detail.AddChild(Kit.Wrapped(ours + theirs, 17, p.TheirSanction != null ? UiTheme.Critical : null));
         if (p.OurSanction != null)
             Action("Снять санкции", "Торговля восстановится; ответные санкции они снимут.", "Снять", null, "lift", active: true);
+        if (p.OurSanction != "partial")
+            Action("Частичные санкции", $"Торговля между нами × {Fmt.Number(1 - b.SanctionPartial, 1)}, им дороже занимать, отношения −{b.SanctionRelations / 2:0}. " +
+                                        "Скорее всего, они ответят тем же.", "Ввести", null, "sanction:partial");
+        if (p.OurSanction != "full")
+            Action("Жёсткие санкции", $"Торговля между нами × {Fmt.Number(1 - b.SanctionFull, 1)}, им труднее занимать и расти, отношения −{b.SanctionRelations:0}.",
+                "Ввести", null, "sanction:full", critical: true);
+    }
 
-        RenderWarOption(diplomacy, p);
-
-        Section(_data.Diplomacy.Council.Name.ToUpperInvariant());
+    void RenderResolutions(DiplomacySnapshot diplomacy, PartnerSnapshot p)
+    {
         foreach (var r in _data.Diplomacy.Council.Resolutions)
         {
-            var (allowed, why) = p.Resolutions?.GetValueOrDefault(r.Id) ?? (false, "");
+            var (allowed, why) = p.Resolutions?.GetValueOrDefault(r.Id) ?? (false, "Нельзя.");
             var text = r.Description;
             if (allowed)
             {
-                var vote = CouncilVoting.Count(diplomacy.Council.Votes, b, r, diplomacy.Country, p.Id);
-                var chamber = r.Chamber == "security" ? "Совет безопасности" : "Общее собрание";
-                text += $" Голосует {chamber}. Прогноз: за {vote.Yes}, против {vote.No}, воздержатся {vote.Abstain}" +
+                var vote = CouncilVoting.Count(diplomacy.Council.Votes, _data.DiplomacyBalance, r, diplomacy.Country, p.Id);
+                text += $" {(vote.Passed ? "Скорее всего, пройдёт" : "Скорее всего, не пройдёт")}: за {vote.Yes}, против {vote.No}, воздержатся {vote.Abstain}" +
                         (vote.Vetoes.Count > 0 ? $"; вето — {string.Join(", ", vote.Vetoes.Select(CountryName))}" : "") +
-                        (vote.Passed ? " — пройдёт." : " — не пройдёт.");
+                        $". Голосует {(r.Chamber == "security" ? "Совет безопасности" : "Общее собрание")}.";
             }
-            else
-                text += " " + why;
-            Action(r.Name, text, allowed ? "Вынести" : null, allowed ? null : "Нельзя.", "resolution:" + r.Id);
+            Action(r.Name, text, allowed ? "Вынести" : null, why, "resolution:" + r.Id);
         }
     }
 
     void RenderBlocs(DiplomacySnapshot diplomacy)
     {
-        Clear(_pageContent);
-        _target = _pageContent;
         var b = _data.DiplomacyBalance;
-        _pageContent.AddChild(Wrapped("Блоки — с реальным составом на 1 января 2026 года. Члены торгового блока торгуют друг с другом свободнее, " +
-                                      "военного — защищают друг друга; соперничающие военные блоки враждуют. Вступить можно, если члены «за»: " +
-                                      $"отношения не ниже +{b.JoinRelations:0} (с военным блоком — +{b.JoinMilitaryRelations:0}) и никаких санкций. " +
-                                      $"Выход портит отношения с каждым членом на {b.LeaveRelations:0}.", 13, UiTheme.TextSecondary));
+        var blocs = _data.Diplomacy.Blocs.Select(x => (Record: x, State: diplomacy.Blocs.FirstOrDefault(s => s.Id == x.Id))).Where(x => x.State != null).ToList();
+        if (blocs.Count == 0)
+            return;
+        if (blocs.All(x => x.Record.Id != _bloc))
+            _bloc = (blocs.Any(x => x.State!.Member) ? blocs.First(x => x.State!.Member) : blocs[0]).Record.Id;
+        Kit.Clear(_list);
         foreach (var military in new[] { true, false })
         {
-            Section(military ? "ВОЕННЫЕ БЛОКИ" : "ТОРГОВЫЕ БЛОКИ");
-            foreach (var bloc in _data.Diplomacy.Blocs.Where(x => x.Military == military))
-            {
-                if (diplomacy.Blocs.FirstOrDefault(x => x.Id == bloc.Id) is not { } state)
-                    continue;
-                var members = string.Join(", ", state.Members.Select(CountryName));
-                var title = $"{bloc.Name} — {Fmt.Plural(state.Members.Count, "страна", "страны", "стран")}";
-                var text = bloc.Description + (state.Members.Count > 0 ? $" Члены: {members}." : "") + (state.Member ? "" : " " + state.Reason);
-                if (state.Member)
-                    Action(title + " · мы в блоке", text, "Выйти", null, "leave", critical: true, active: true, target: bloc.Id, color: bloc.Color);
-                else
-                    Action(title, text, state.Accepts ? "Вступить" : null, state.Accepts ? null : "Не примут.", "join", target: bloc.Id, color: bloc.Color);
-            }
+            if (_list.GetChildCount() > 0)
+                _list.AddChild(new HSeparator());
+            var caption = Kit.Row(0);
+            caption.AddChild(new Control { CustomMinimumSize = new Vector2(12, 0) });
+            caption.AddChild(Kit.Line(military ? "Военные" : "Торговые", Kit.Note, UiTheme.TextMuted));
+            _list.AddChild(caption);
+            foreach (var (record, state) in blocs.Where(x => x.Record.Military == military))
+                _list.AddChild(Kit.ListRow(record.Name, () =>
+                {
+                    _bloc = record.Id;
+                    _detailScroll.ScrollVertical = 0;
+                    Render();
+                }, record.Id == _bloc, state!.Member ? "мы в блоке" : "", Good, record.Color));
         }
+
+        var (bloc, chosen) = blocs.First(x => x.Record.Id == _bloc);
+        Kit.SetLine(_name, bloc.Name);
+        _relations.Text = Fmt.Plural(chosen!.Members.Count, "страна", "страны", "стран");
+        _relations.AddThemeColorOverride("font_color", UiTheme.TextSecondary);
+        _detail.AddChild(Kit.Wrapped(bloc.Description, 17));
+        if (chosen.Member)
+            Action("Мы в блоке", $"Выход испортит отношения с каждым членом на {b.LeaveRelations:0}.", "Выйти", null, "leave", critical: true, active: true, target: bloc.Id);
+        else
+            Action(chosen.Accepts ? "Нас готовы принять" : "Нас не примут", chosen.Reason, chosen.Accepts ? "Вступить" : null, null, "join", target: bloc.Id);
+        Section("Члены");
+        _detail.AddChild(Kit.Wrapped(chosen.Members.Count > 0 ? string.Join(", ", chosen.Members.Select(CountryName)) + "." : "Никого.", Kit.Body, UiTheme.TextSecondary));
+        _detail.AddChild(Kit.Muted((bloc.Military ? "Члены военного блока защищают друг друга, соперничающие блоки враждуют. " : "Члены торгового блока торгуют друг с другом свободнее. ") +
+                                   $"Чтобы вступить, нужны отношения с членами не ниже +{(bloc.Military ? b.JoinMilitaryRelations : b.JoinRelations):0} и никаких санкций."));
     }
 
     void RenderCouncil(DiplomacySnapshot diplomacy)
     {
-        Clear(_pageContent);
-        _target = _pageContent;
         var council = diplomacy.Council;
         var me = diplomacy.Country;
-        var status = council.Permanent.Contains(me) ? "Мы — постоянный член Совета безопасности с правом вето."
-            : council.Seats.FirstOrDefault(s => s.Country == me) is { } seat ? $"Мы — выборный член Совета безопасности до конца {seat.Until} года."
-            : "Мы не в Совете безопасности: голосуем в Общем собрании.";
-        _pageContent.AddChild(Wrapped($"Все признанные страны входят в «{_data.Diplomacy.Council.Name}». Общее собрание осуждает и помогает простым большинством; " +
-                                      $"Совет безопасности вводит и снимает санкции: нужно {_data.DiplomacyBalance.SecurityVotes} голосов из 15 и ни одного «против» у постоянных членов. " +
-                                      "Каждый голосует по своим отношениям с автором и со страной; союзники своих не сдают. " + status, 13, UiTheme.TextSecondary));
-        _pageContent.AddChild(Wrapped(council.NextProposal is { } next
+        var status = council.Permanent.Contains(me) ? "Мы — постоянный член Совета безопасности с правом вето"
+            : council.Seats.FirstOrDefault(s => s.Country == me) is { } seat ? $"Мы — член Совета безопасности до конца {seat.Until} года"
+            : "Мы голосуем в Общем собрании, в Совете безопасности нас нет";
+        _wideContent.AddChild(Kit.ActionRow(status, council.NextProposal is { } next
             ? $"Следующую резолюцию можно вынести с {Fmt.Date(next)}."
-            : "Резолюцию выносят на вкладке «Страны»: выберите страну — там же прогноз голосования.", 13, UiTheme.TextPrimary));
-        Section("СОВЕТ БЕЗОПАСНОСТИ");
-        _pageContent.AddChild(Wrapped("Постоянные члены (с правом вето): " + string.Join(", ", council.Permanent.Select(CountryName)) + ".", 13, UiTheme.TextPrimary));
-        _pageContent.AddChild(Wrapped("Выборные: " + string.Join(", ", council.Seats.OrderBy(s => s.Until).Select(s => $"{CountryName(s.Country)} (до {s.Until})")) +
-                                      ". Каждый год пятеро уступают места странам своих регионов.", 13, UiTheme.TextPrimary));
-        Section("САНКЦИИ СОВЕТА");
-        _pageContent.AddChild(Wrapped(council.Sanctioned.Count > 0
-            ? string.Join(", ", council.Sanctioned.Select(CountryName)) + ": все члены ограничивают торговлю с ними и кредиты им."
-            : "Санкций Совета нет.", 13, UiTheme.TextPrimary));
-        Section("РЕЗОЛЮЦИИ");
+            : "Чтобы вынести резолюцию, выберите страну на вкладке «Страны» и откройте «Резолюции»: там есть прогноз голосования.", Kit.Push("К странам", () =>
+            {
+                _sections.Active = "council";
+                ShowTab("countries");
+            }, 140)));
+        _wideContent.AddChild(new HSeparator());
+        var columns = Kit.Row(44);
+        _wideContent.AddChild(columns);
+        var left = Kit.Column(10, 2);
+        var right = Kit.Column(10, 3);
+        columns.AddChild(left);
+        columns.AddChild(right);
+        _target = left;
+        Section("Совет безопасности");
+        left.AddChild(Kit.Wrapped("С правом вето: " + string.Join(", ", council.Permanent.Select(CountryName)) + "."));
+        left.AddChild(Kit.Wrapped("Выборные: " + string.Join(", ", council.Seats.OrderBy(s => s.Until).Select(s => $"{CountryName(s.Country)} (до {s.Until})")) + "."));
+        left.AddChild(Kit.Muted($"Вводит и снимает санкции: нужно {_data.DiplomacyBalance.SecurityVotes} голосов из 15 и ни одного вето. Общее собрание осуждает и помогает простым большинством."));
+        Section("Под санкциями Совета");
+        left.AddChild(Kit.Wrapped(council.Sanctioned.Count > 0 ? string.Join(", ", council.Sanctioned.Select(CountryName)) + "." : "Никого."));
+        _target = right;
+        Section("Последние резолюции");
         if (council.Resolutions.Count == 0)
-            _pageContent.AddChild(Wrapped("Резолюций ещё не было.", 13, UiTheme.TextMuted));
+            right.AddChild(Kit.Wrapped("Резолюций ещё не было.", Kit.Body, UiTheme.TextMuted));
         foreach (var r in council.Resolutions)
         {
             var record = _data.Diplomacy.Council.Resolution(r.Type);
-            var result = r.Passed ? "принята" : r.Vetoes.Count > 0 ? $"не принята: вето — {string.Join(", ", r.Vetoes.Select(CountryName))}" : "не принята";
-            var line = UiTheme.Text($"{Fmt.Date(r.Date)} · {CountryName(r.Proposer)}: «{record?.Name}: {CountryName(r.Target)}» — {result} (за {r.Yes}, против {r.No}, воздержались {r.Abstain})",
-                13, null, r.Passed ? Good : UiTheme.TextSecondary);
-            line.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            _pageContent.AddChild(line);
+            var result = r.Passed ? "принята" : r.Vetoes.Count > 0 ? $"вето: {string.Join(", ", r.Vetoes.Select(CountryName))}" : "не принята";
+            right.AddChild(Kit.ActionRow($"{record?.Name}: {CountryName(r.Target)}", $"{Fmt.Date(r.Date)}, предложила страна {Fmt.Quote(CountryName(r.Proposer))}. За {r.Yes}, против {r.No}, воздержались {r.Abstain}.",
+                Kit.Value(result, r.Passed ? Good : UiTheme.TextSecondary)));
         }
     }
 
@@ -469,15 +447,14 @@ public partial class DiplomacyScreen : CardPanel
     {
         if (p.War is not { } w)
             return;
-        Section("ВОЙНА");
         var wb = _data.WarBalance;
         if (w.WarId is { } id && _wars.Active.FirstOrDefault(x => x.Id == id) is { } war)
         {
             var offered = war.Offer == p.Id;
             var ours = war.Side(diplomacy.Country) == 1 ? war.AttackerExhaustion : war.DefenderExhaustion;
             var theirs = war.Side(diplomacy.Country) == 1 ? war.DefenderExhaustion : war.AttackerExhaustion;
-            _detail.AddChild(Wrapped($"Мы воюем со страной {Fmt.Quote(CountryName(p.Id))} с {Fmt.Date(war.Start)}. Усталость: наша {Fmt.Number(ours, 0)}, их {Fmt.Number(theirs, 0)}. " +
-                                     "Подробности — на вкладке «Войны».", 13, UiTheme.Critical));
+            _detail.AddChild(Kit.Wrapped($"Мы воюем со страной {Fmt.Quote(CountryName(p.Id))} с {Fmt.Date(war.Start)}. Усталость: наша {Fmt.Number(ours, 0)}, их {Fmt.Number(theirs, 0)}. " +
+                                     "Подробности — на вкладке «Войны».", Kit.Body, UiTheme.Critical));
             Action(offered ? "Принять перемирие" : "Предложить перемирие",
                 offered ? "Они предлагают прекратить огонь по линии фронта: занятые регионы останутся у тех, кто их держит."
                         : $"Прекратить огонь по линии фронта. Они согласятся, если устали (усталость выше {wb.AcceptExhaustion:0}) или заметно слабее нас, или если уже взяли то, за что воевали.",
@@ -485,45 +462,45 @@ public partial class DiplomacyScreen : CardPanel
             return;
         }
         var ratio = w.Theirs > 0 ? w.Ours / w.Theirs : 99;
-        var defenders = w.Defenders.Count > 1 ? $" За них вступятся: {string.Join(", ", w.Defenders.Skip(1).Select(CountryName))}." : "";
-        var claims = w.Claims.Count > 0 ? $" Спорные регионы: {string.Join(", ", w.Claims)}." : "";
-        var truce = w.Ceasefire is { } since ? $" С {Fmt.Date(since)} действует перемирие — нападение его нарушит." : "";
-        var nuclear = w.Nuclear ? " У них ядерное оружие." : "";
-        var text = $"Соотношение сил {Fmt.Number(ratio, 1)} : 1 (без перевеса примерно 2 : 1 фронт стоит).{defenders}{claims}{truce}{nuclear} " +
-                   $"Цена: отношения со всеми −{wb.Aggression:0} (при споре за регионы — вдвое меньше), расходы на оборону +{Fmt.Number(wb.WarSpending, 0)}% ВВП, " +
-                   "потери, разрушения, усталость; сначала народ сплотится, потом устанет.";
-        Action("Объявить войну", w.CanDeclare ? text : w.Reason, w.CanDeclare ? "Объявить" : null, w.CanDeclare ? null : "Нельзя.", "declare", critical: true);
+        var facts = Kit.Row(28);
+        _detail.AddChild(facts);
+        facts.AddChild(Kit.Fact("Соотношение сил", $"{Fmt.Number(ratio, 1)} : 1", ratio >= 2 ? "перевес у нас" : "перевеса нет: фронт встанет", ratio >= 2 ? Good : UiTheme.Critical,
+            "Чтобы продвигаться, нужен перевес примерно 2 : 1."));
+        facts.AddChild(Kit.Fact("За них вступятся", w.Defenders.Count > 1 ? string.Join(", ", w.Defenders.Skip(1).Select(CountryName)) : "никто"));
+        facts.AddChild(Kit.Fact("Спорные регионы", w.Claims.Count > 0 ? string.Join(", ", w.Claims) : "нет"));
+        if (w.Nuclear)
+            facts.AddChild(Kit.Fact("Ядерное оружие", "есть", color: UiTheme.Critical));
+        if (w.Ceasefire is { } since)
+            _detail.AddChild(Kit.Wrapped($"С {Fmt.Date(since)} действует перемирие, нападение его нарушит.", Kit.Body, UiTheme.Critical));
+        _detail.AddChild(new HSeparator());
+        Action("Объявить войну", w.CanDeclare
+            ? $"Отношения со всеми −{wb.Aggression:0} (при споре за регионы — вдвое меньше), расходы на оборону +{Fmt.Number(wb.WarSpending, 0)}% ВВП, потери и разрушения. " +
+              "Сначала народ сплотится, потом устанет."
+            : w.Reason, w.CanDeclare ? "Объявить" : null, null, "declare", critical: true);
     }
 
     /// <summary>Вкладка «Войны»: идущие войны (наши — первыми) с фронтом, потерями и новостями; перемирия; законченные войны.</summary>
     void RenderWars(DiplomacySnapshot diplomacy)
     {
-        Clear(_pageContent);
-        _target = _pageContent;
         _regionNames ??= _data.Regions.Regions.ToDictionary(r => r.Id, r => r.Name, StringComparer.Ordinal);
         var me = diplomacy.Country;
-        _pageContent.AddChild(Wrapped("Войны идут помесячно по регионам на линии соприкосновения: каждая сторона делит силы по фронту, наступление на регион " +
-                                      "продвигается, если сил там заметно больше, чем у обороны (горы, города, столица и своя земля помогают обороне). " +
-                                      "Взятый регион переходит под контроль наступающих, но принадлежит прежнему владельцу, пока это не решит мирный договор. " +
-                                      "Война кончается перемирием по линии фронта (стороны устали, цель взята или одна из сторон капитулировала) или миром: " +
-                                      "кто ведёт по счёту войны, тот ставит условия, а уставший противник их принимает.", 13, UiTheme.TextSecondary));
-        Section("ИДУТ");
+        Section("Идут сейчас");
         if (_wars.Active.Count == 0)
-            _pageContent.AddChild(Wrapped("Войн нет.", 13, UiTheme.TextMuted));
+            _wideContent.AddChild(Kit.Wrapped("Войн нет.", Kit.Body, UiTheme.TextMuted));
         foreach (var war in _wars.Active.OrderBy(x => x.Side(me) == 0 ? 1 : 0).ThenBy(x => x.Start))
         {
             var title = $"{string.Join(", ", war.Attackers.Select(CountryName))} против {string.Join(", ", war.Defenders.Select(CountryName))}";
-            _pageContent.AddChild(UiTheme.Text(title, 15, UiTheme.SemiBold, war.Side(me) != 0 ? UiTheme.Critical : UiTheme.TextPrimary));
+            _wideContent.AddChild(Kit.Wrapped(title, 17, war.Side(me) != 0 ? UiTheme.Critical : null, UiTheme.SemiBold));
             var front = war.Front.OrderByDescending(kv => kv.Value).Take(6)
                 .Select(kv => $"{_regionNames.GetValueOrDefault(kv.Key, kv.Key)} — {Fmt.Number(kv.Value, 0)}%").ToList();
-            _pageContent.AddChild(Wrapped($"С {Fmt.Date(war.Start)}. Силы {Fmt.Number(war.AttackerStrength / Math.Max(1e-9, war.DefenderStrength), 1)} : 1. " +
+            _wideContent.AddChild(Kit.Wrapped($"С {Fmt.Date(war.Start)}. Силы {Fmt.Number(war.AttackerStrength / Math.Max(1e-9, war.DefenderStrength), 1)} : 1. " +
                                           $"Усталость: {Fmt.Number(war.AttackerExhaustion, 0)} и {Fmt.Number(war.DefenderExhaustion, 0)}; " +
                                           $"погибли солдаты: {Fmt.People(war.AttackerLosses)} и {Fmt.People(war.DefenderLosses)}" +
                                           (Fmt.People(war.DefenderLosses).EndsWith('.') ? "" : ".") +
                                           (war.Goal.Count > 0 ? $" Цель нападения: {string.Join(", ", war.Goal.Select(r => _regionNames.GetValueOrDefault(r, r)))}." : "") +
-                                          (front.Count > 0 ? $" Наступление: {string.Join("; ", front)}." : " Фронт стоит."), 12, UiTheme.TextSecondary));
+                                          (front.Count > 0 ? $" Наступление: {string.Join("; ", front)}." : " Фронт стоит."), Kit.Body, UiTheme.TextSecondary));
             foreach (var n in war.News.Take(4))
-                _pageContent.AddChild(Wrapped($"{Fmt.Date(n.Date)} · {n.Text}", 12, UiTheme.TextMuted));
+                _wideContent.AddChild(Kit.Wrapped($"{Fmt.Date(n.Date)} · {n.Text}", Kit.Body, UiTheme.TextMuted));
             if (war.Side(me) != 0)
             {
                 var offered = war.Offer != null && war.Offer != me;
@@ -534,24 +511,24 @@ public partial class DiplomacyScreen : CardPanel
         }
         foreach (var peace in _wars.Peace)
             RenderPeace(peace);
-        Section("ПЕРЕМИРИЯ");
-        _pageContent.AddChild(Wrapped(_wars.Ceasefires.Count == 0 ? "Перемирий нет."
+        Section("Перемирия");
+        _wideContent.AddChild(Kit.Wrapped(_wars.Ceasefires.Count == 0 ? "Перемирий нет."
             : string.Join("; ", _wars.Ceasefires.Select(c => $"{CountryName(c.A)} и {CountryName(c.B)} — с {Fmt.Date(c.Since)}" +
                                                          (c.Capitulated is { } k ? $" (капитулировала {CountryName(k)})" : ""))) +
-              ". Линия соприкосновения заморожена; война может возобновиться, пока не подписан мир.", 13, UiTheme.TextPrimary));
+              ". Линия соприкосновения заморожена; война может возобновиться, пока не подписан мир.", Kit.Body, UiTheme.TextPrimary));
         if (_wars.Treaties.Count > 0)
         {
-            Section("МИРНЫЕ ДОГОВОРЫ");
+            Section("Мирные договоры");
             foreach (var t in _wars.Treaties)
-                _pageContent.AddChild(Wrapped($"{Fmt.Date(t.Date)} · {t.Text}. Мир до {Fmt.Date(t.Until)}" +
+                _wideContent.AddChild(Kit.Wrapped($"{Fmt.Date(t.Date)} · {t.Text}. Мир до {Fmt.Date(t.Until)}" +
                                               (t.ReparationsUntil is { } until ? $"; репарации до {Fmt.Date(until)}, выплачено {Fmt.MoneyBig(t.Paid)}" : "") + ".",
-                    12, UiTheme.TextSecondary));
+                    Kit.Body, UiTheme.TextSecondary));
         }
         if (_wars.History.Count > 0)
         {
-            Section("ЗАКОНЧЕННЫЕ");
+            Section("Законченные войны");
             foreach (var h in _wars.History)
-                _pageContent.AddChild(Wrapped($"{Fmt.MonthYear(h.Start)} — {Fmt.MonthYear(h.End)} · {CountryName(h.Attacker)} против {CountryName(h.Defender)}: {h.Result}", 12, UiTheme.TextSecondary));
+                _wideContent.AddChild(Kit.Wrapped($"{Fmt.MonthYear(h.Start)} — {Fmt.MonthYear(h.End)} · {CountryName(h.Attacker)} против {CountryName(h.Defender)}: {h.Result}", Kit.Body, UiTheme.TextSecondary));
         }
     }
 
@@ -562,11 +539,11 @@ public partial class DiplomacyScreen : CardPanel
     void RenderPeace(PeaceOption peace)
     {
         var name = CountryName(peace.Partner);
-        Section($"МИР СО СТРАНОЙ «{name.ToUpperInvariant()}»");
-        _pageContent.AddChild(Wrapped(char.ToUpperInvariant(peace.Why[0]) + peace.Why[1..] + ". " +
+        Section($"Мир со страной {Fmt.Quote(name)}");
+        _wideContent.AddChild(Kit.Wrapped(char.ToUpperInvariant(peace.Why[0]) + peace.Why[1..] + ". " +
                                       (peace.Winner
                                           ? "Мы ведём по счёту и ставим условия; без условий — белый мир: каждый возвращает занятое."
-                                          : "Противник ведёт по счёту: мир возможен на его условиях или если мы уступим сами."), 13, UiTheme.TextSecondary));
+                                          : "Противник ведёт по счёту: мир возможен на его условиях или если мы уступим сами."), Kit.Body, UiTheme.TextSecondary));
         if (peace.Offer is { } offer)
         {
             Action($"{name} предлагает мир", offer + ".", "Подписать", null, "peace_accept", active: true, target: peace.Partner);
@@ -576,39 +553,39 @@ public partial class DiplomacyScreen : CardPanel
         if (!_drafts.TryGetValue(peace.Partner, out var draft))
             _drafts[peace.Partner] = draft = new PeaceDraft();
         draft.Regions.IntersectWith(peace.Regions.Select(r => r.Id));
-        _pageContent.AddChild(UiTheme.Text(peace.Winner ? "Мы требуем" : "Мы уступаем", 14, UiTheme.SemiBold, UiTheme.TextPrimary));
+        _wideContent.AddChild(UiTheme.Text(peace.Winner ? "Мы требуем" : "Мы уступаем", 17, UiTheme.SemiBold, UiTheme.TextPrimary));
         void Toggle(string text, bool on, Action<bool> set)
         {
             var box = new CheckBox { Text = text, ButtonPressed = on, FocusMode = FocusModeEnum.None };
-            box.AddThemeFontSizeOverride("font_size", 13);
+            box.AddThemeFontSizeOverride("font_size", 17);
             box.Toggled += value =>
             {
                 set(value);
-                Render();
+                Kit.Later(Render);
             };
-            _pageContent.AddChild(box);
+            _wideContent.AddChild(box);
         }
         if (peace.Regions.Count == 0)
-            _pageContent.AddChild(Wrapped(peace.Winner ? "Их регионов, которые мы держим, нет (столицу передать нельзя)." : "Наших регионов, которые держит противник, нет.",
-                12, UiTheme.TextMuted));
+            _wideContent.AddChild(Kit.Wrapped(peace.Winner ? "Их регионов, которые мы держим, нет (столицу передать нельзя)." : "Наших регионов, которые держит противник, нет.",
+                Kit.Body, UiTheme.TextMuted));
         foreach (var r in peace.Regions)
             Toggle($"{r.Name} — {Fmt.Number(r.Cost, 1)}" + (r.Claimed ? " (спорный)" : ""), draft.Regions.Contains(r.Id),
                 on => { if (on) draft.Regions.Add(r.Id); else draft.Regions.Remove(r.Id); });
         var levels = new HBoxContainer();
         levels.AddThemeConstantOverride("separation", 6);
-        levels.AddChild(UiTheme.Text("Репарации, % ВВП в год:", 13, null, UiTheme.TextSecondary));
+        levels.AddChild(UiTheme.Text("Репарации, % ВВП в год:", 17, null, UiTheme.TextSecondary));
         foreach (var level in new[] { 0.0 }.Concat(peace.ReparationLevels))
         {
             var button = new Button { Text = level == 0 ? "нет" : Fmt.Number(level, 1), FocusMode = FocusModeEnum.None, ToggleMode = true, ButtonPressed = draft.Reparations == level };
-            button.AddThemeFontSizeOverride("font_size", 13);
+            button.AddThemeFontSizeOverride("font_size", 16);
             button.Pressed += () =>
             {
                 draft.Reparations = level;
-                Render();
+                Kit.Later(Render);
             };
             levels.AddChild(button);
         }
-        _pageContent.AddChild(levels);
+        _wideContent.AddChild(levels);
         Toggle($"Торговые уступки: снять санкции, свободная торговля — {Fmt.Number(peace.TradeCost, 0)}", draft.Trade, on => draft.Trade = on);
         Toggle($"Нейтралитет: выйти из военных блоков и союзов на {_data.PeaceBalance.PeaceYears} лет — {Fmt.Number(peace.NeutralityCost, 0)}", draft.Neutrality, on => draft.Neutrality = on);
         var cost = peace.Regions.Where(r => draft.Regions.Contains(r.Id)).Sum(r => r.Cost) + draft.Reparations * peace.ReparationUnit
@@ -639,18 +616,15 @@ public partial class DiplomacyScreen : CardPanel
 
     void RenderFund(DiplomacySnapshot diplomacy)
     {
-        Clear(_pageContent);
-        _target = _pageContent;
         var fund = diplomacy.Fund;
         var b = _data.DiplomacyBalance;
-        _pageContent.AddChild(Wrapped($"«{_data.Diplomacy.Fund.Name}» даёт дешёвые кредиты странам, которым рынок даёт деньги дорого (рейтинг BB+ и ниже). " +
-                                      "Члены голосуют весом своих экономик и против тех, с кем отношения плохие. " +
-                                      $"Взамен — условия: через {b.FundTargetYears} года и до конца программы дефицит не больше {Fmt.Number(b.FundDeficit, 0)}% ВВП, без национализации.",
-            13, UiTheme.TextSecondary));
-        _pageContent.AddChild(Wrapped($"Наш рейтинг — {RatingSystem.Letter(fund.Rating)}, дефицит бюджета — {Fmt.Number(fund.Deficit, 1)}% ВВП.", 14, UiTheme.TextPrimary));
+        var facts = Kit.Row(28);
+        _wideContent.AddChild(facts);
+        facts.AddChild(Kit.Fact("Наш рейтинг", RatingSystem.Letter(fund.Rating), "кредит дают при BB+ и ниже"));
+        facts.AddChild(Kit.Fact("Дефицит бюджета", Fmt.Number(fund.Deficit, 1) + "% ВВП", $"условие: не больше {Fmt.Number(b.FundDeficit, 0)}%"));
         if (fund.Program is { } p)
         {
-            Section("ПРОГРАММА");
+            Section("Программа");
             var text = p.Status switch
             {
                 "active" => $"Идёт с {Fmt.Date(p.Since)} по {Fmt.Date(p.Until)}: кредит {Fmt.Number(p.Amount * 100, 1)}% ВВП под {Fmt.Number(p.Rate * 100, 1)}%, " +
@@ -660,69 +634,39 @@ public partial class DiplomacyScreen : CardPanel
                 _ => $"Программу прекратили за нарушение условий; занимать дороже на {Fmt.Number(b.FundPenalty, 1)} п. п." +
                      (p.PenaltyUntil is { } until ? $" до {Fmt.Date(until)}." : "."),
             };
-            _pageContent.AddChild(Wrapped(text, 13, p.Status == "failed" ? UiTheme.Critical : p.Status == "active" ? Good : UiTheme.TextPrimary));
+            _wideContent.AddChild(Kit.Wrapped(text, Kit.Body, p.Status == "failed" ? UiTheme.Critical : p.Status == "active" ? Good : UiTheme.TextPrimary));
         }
-        Section("КРЕДИТ");
+        Section("Кредит");
         Action("Попросить кредит", fund.Offer.Reason, fund.Offer.Accepts ? "Попросить" : null, fund.Offer.Accepts ? null : "Не дадут.", "loan",
             target: diplomacy.Country);
+        _wideContent.AddChild(Kit.Muted($"Фонд даёт дешёвые деньги тем, кому рынок даёт их дорого. Взамен через {b.FundTargetYears} года и до конца программы дефицит должен быть " +
+                                        $"не больше {Fmt.Number(b.FundDeficit, 0)}% ВВП, национализация запрещена. Члены голосуют весом своих экономик."));
     }
 
-    void Section(string text) => _target.AddChild(UiTheme.Text(text, 11, UiTheme.CaptionFont, UiTheme.Accent));
-
-    void Action(string title, string text, string? button, string? disabled, string action, bool critical = false, bool active = false,
-        string? target = null, string? color = null)
+    void Section(string text)
     {
-        var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", 12);
-        if (color != null)
+        if (_target.GetChildCount() > 0)
+            _target.AddChild(new HSeparator());
+        _target.AddChild(Kit.Heading(text));
+    }
+
+    /// <summary>Строка действия; если его нет (button — null), справа тихо написано, почему.</summary>
+    void Action(string title, string text, string? button, string? disabled, string action, bool critical = false, bool active = false, string? target = null)
+    {
+        Control? right = button == null ? null : Kit.Push(button, () =>
         {
-            var swatch = new ColorRect { Color = Color.FromHtml(color), CustomMinimumSize = new Vector2(6, 0) };
-            row.AddChild(swatch);
-        }
-        var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        column.AddThemeConstantOverride("separation", 0);
-        column.AddChild(UiTheme.Text(title, 14, UiTheme.SemiBold, active ? Good : UiTheme.TextPrimary));
-        column.AddChild(Wrapped(text, 12, UiTheme.TextMuted));
-        row.AddChild(column);
-        if (button != null)
-        {
-            var b = new Button { Text = button, FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(130, 30) };
-            b.AddThemeFontSizeOverride("font_size", 13);
-            if (critical)
-                b.AddThemeColorOverride("font_color", UiTheme.Critical);
-            b.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-            b.Pressed += () =>
-            {
-                if ((target ?? _partner) is { } who)
-                    ActionChosen?.Invoke(who, action);
-            };
-            row.AddChild(b);
-        }
-        else if (disabled != null)
-        {
-            var note = UiTheme.Text(disabled, 12, null, UiTheme.TextMuted);
-            note.CustomMinimumSize = new Vector2(130, 0);
-            note.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-            note.HorizontalAlignment = HorizontalAlignment.Center;
-            row.AddChild(note);
-        }
+            if ((target ?? _partner) is { } who)
+                ActionChosen?.Invoke(who, action);
+        }, 140, critical: critical);
+        // Действие, которое сейчас недоступно, — без кнопки, серым; почему нельзя — под описанием.
+        var blocked = button == null && disabled != null;
+        var row = Kit.ActionRow(title, text, right, active ? Good : blocked ? UiTheme.TextSecondary : null);
+        if (blocked && disabled != text)
+            row.GetChild(0).AddChild(Kit.Wrapped(disabled!, Kit.Note, UiTheme.TextSecondary, UiTheme.Medium));
         _target.AddChild(row);
     }
 
     string CountryName(string id) => _data.Countries.Countries.FirstOrDefault(c => c.Id == id)?.Name ?? id;
 
     static Color Tone(double value) => value >= 15 ? Good : value <= -15 ? UiTheme.Critical : UiTheme.TextPrimary;
-
-    static Label Wrapped(string text, int size, Color color)
-    {
-        var label = UiTheme.Text(text, size, null, color);
-        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        return label;
-    }
-
-    static void Clear(Node node)
-    {
-        foreach (var child in node.GetChildren())
-            child.QueueFree();
-    }
 }
