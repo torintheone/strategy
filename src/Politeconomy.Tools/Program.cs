@@ -23,6 +23,7 @@ using static Politeconomy.Tools.Checks;
 //   politics [--country ISO] [--years N] — партии, опросы, места в парламенте и взгляды классов
 //   intelligence [--years N] [--country ISO] — разведка: силы служб, сети, досье и проверки министров (IntelligenceReport.cs)
 //   industry [--years N] [--country ISO] — отрасли и цепочки поставок: где не хватает сырья и деталей (IndustryReport.cs)
+//   companies [--years N] [--country ISO] — крупные компании: рентабельность, убыточные, разорения (CompanyReport.cs)
 //   perf [--years N]    — замер шага (по умолчанию 3 года): типичный месяц ≤ 200 мс, средний день ≤ 10 мс (Perf.cs)
 //   scenarios [--scenario ID] [--country ISO] [--years N] [--candidates] [--player [--yearly]] — сценарии с целями: прогон
 //                         без действий игрока (на события — ответ по умолчанию) до итога или срока; ошибка, если какой-то
@@ -37,7 +38,7 @@ var years = int.TryParse(Option("--years"), out var y) ? y : 50;
 
 if (command is "help" or "--help" or "-h")
 {
-    Console.WriteLine("Politeconomy.Tools validate | run [--years N] | check [--years N] | report [--years N] [--country ISO] | classes [--years N] [--country ISO] | government [--country ISO] | ministry [--country ISO] [--years N] | politics [--country ISO] [--years N] | campaign [--country ISO] [--count N] | groups | protests | education | living [--years N] [--country ISO] | energy [--years N] [--country ISO] | infrastructure [--years N] [--country ISO] | industry [--years N] [--country ISO] | science [--years N] [--country ISO] | diplomacy [--country ISO] | ai [--years N] | war [--attacker ISO --defender ISO] | events [--years N] [--country ISO] | news [--years N] [--country ISO|none] [--broadcasts N] [--papers N] | perf [--years N] | agenda [--years N] [--country ISO[,ISO]] | intelligence [--years N] [--country ISO] | scenarios [--scenario ID] [--country ISO] [--years N] [--candidates] [--player [--yearly]] [--data <папка>]");
+    Console.WriteLine("Politeconomy.Tools validate | run [--years N] | check [--years N] | report [--years N] [--country ISO] | classes [--years N] [--country ISO] | government [--country ISO] | ministry [--country ISO] [--years N] | politics [--country ISO] [--years N] | campaign [--country ISO] [--count N] | groups | protests | education | living [--years N] [--country ISO] | energy [--years N] [--country ISO] | infrastructure [--years N] [--country ISO] | industry [--years N] [--country ISO] | companies [--years N] [--country ISO] | science [--years N] [--country ISO] | diplomacy [--country ISO] | ai [--years N] | war [--attacker ISO --defender ISO] | events [--years N] [--country ISO] | news [--years N] [--country ISO|none] [--broadcasts N] [--papers N] | perf [--years N] | agenda [--years N] [--country ISO[,ISO]] | intelligence [--years N] [--country ISO] | scenarios [--scenario ID] [--country ISO] [--years N] [--candidates] [--player [--yearly]] [--data <папка>]");
     return 0;
 }
 if (dataDir is null)
@@ -97,6 +98,8 @@ switch (command)
         return EnergyReport();
     case "infrastructure":
         return InfrastructureReport();
+    case "companies":
+        return CompanyReport.Run(data, Option("--country") ?? "BRA", Option("--years") is null ? 5 : years);
     case "industry":
         return IndustryReport.Run(data, Option("--country") ?? "BRA", Option("--years") is null ? 5 : years);
     case "science":

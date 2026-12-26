@@ -1021,6 +1021,8 @@ public partial class Main : Node
                     ("инфраструктура", rus.Infrastructure is { Projects.Count: 1, Offers.Count: > 0 } && _smokeJournal.Contains(("RUS", "project"))),
                     ("отрасли", rus.Industry is { } ind && ind.Support.GetValueOrDefault("machinery") == 3 && ind.Offers?.Count == _data.Industries.Industries.Count
                                && Math.Abs(ind.Share.Sum() - 1) < 0.01 && _smokeJournal.Contains(("RUS", "industry"))),
+                    ("компании", rus.Companies is { Count: > 30 } companies && companies.Any(c => c.Branch == "cars" && c.Accounts.Sales > 0)
+                                 && _data.Companies.Industries.All(i => companies.Where(c => c.Industry == i.Industry).Sum(c => c.Share) < 1)),
                     ("наука", rus.Science is { Researched.Count: > 20, Priority: not null, Progress.Count: > 0 } && snapshot.Adoption.Count > 0),
                     ("дипломатия", snapshot.Diplomacy is { Partners.Count: > 190 } dip && dip.Partners.Any(p => p.Id == "BLR" && p.Treaties.Contains("science"))
                                    && snapshot.Countries["CHN"].Stat("relations_player") is { Factors.Count: > 2 }),

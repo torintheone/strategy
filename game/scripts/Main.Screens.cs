@@ -63,7 +63,11 @@ public partial class Main
             Page("наука " + page, _science, () => _science.Open(page));
         OpenIndustry(player);
         foreach (var page in _data.Industries.Industries.Select(i => i.Id).Prepend(UI.IndustryScreen.Overview))
-            Page("отрасли " + page, _industry, () => _industry.Open(page));
+            foreach (var tab in new[] { UI.IndustryScreen.CompanyTab, UI.IndustryScreen.Supplies })
+                Page($"отрасли {page} {tab}", _industry, () => { _industry.Open(page); _industry.ShowTab(tab); });
+        foreach (var company in (_host!.Snapshot.Countries[player].Companies ?? []).DistinctBy(c => c.Industry))
+            Page("компания " + company.Name, _industry, () => _industry.OpenCompany(company.Id));
+        _industry.ShowTab(UI.IndustryScreen.Supplies);
         foreach (var tab in new[] { "stats", "places" })
             Page("статистика " + tab, _statistics, () => OpenStatistics(player, null, tab));
         var partner = player == "DEU" ? "FRA" : "DEU";

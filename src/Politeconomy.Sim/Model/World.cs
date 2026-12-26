@@ -127,6 +127,9 @@ public sealed class World
     /// <summary>Отрасли и цепочки поставок; создаётся <see cref="Industry.IndustryModel.Setup"/>.</summary>
     public Industry.WorldIndustry? Industry { get; set; }
 
+    /// <summary>Крупные компании отраслей; создаются <see cref="Companies.CompanyModel.Setup"/>.</summary>
+    public Companies.WorldCompanies? Companies { get; set; }
+
     /// <summary>Наука и технологии; создаётся <see cref="Science.ScienceModel.Setup"/>.</summary>
     public Science.WorldScience? Science { get; set; }
 
