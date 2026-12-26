@@ -1,5 +1,5 @@
 {
-  "_comment": "Главный экран (MODEL.md, «Интерфейс»). sections — разделы нижней панели: id, name, icon (значок) и screens — экраны раздела: id, name, hint (одна строка в меню), key (клавиша). status — показатели справа вверху: indicator (из indicators.json), name, short (подпись в строке; есть только у трёх главных) и levels — слова о значении по порядку: below — верхняя граница (у последнего её нет), text, tone (good, bad, neutral).",
+  "_comment": "Главный экран (MODEL.md, «Интерфейс»). sections — разделы нижней панели: id, name, icon (значок) и screens — экраны раздела: id, name, hint (одна строка в меню), key (клавиша). status — показатели справа вверху: indicator (из indicators.json), name, short (подпись в строке; есть только у трёх главных) и levels — слова о значении по порядку: below — верхняя граница (у последнего её нет), text, tone (good, bad, neutral). dossier — карточка страны: stats — четыре показателя наверху (слова берутся из status), relations — слова об отношениях с нами, levels как в status.",
   "sections": [
     {
       "id": "power", "name": "Власть", "icon": "government",
@@ -88,5 +88,17 @@
         { "text": "опасный", "tone": "bad" }
       ]
     }
-  ]
+  ],
+  "dossier": {
+    "stats": ["gdp_per_capita_usd", "gdp_growth_pct", "inflation_pct", "gov_debt_pct_gdp"],
+    "relations": [
+      { "below": -60, "text": "враждебные", "tone": "bad" },
+      { "below": -30, "text": "плохие", "tone": "bad" },
+      { "below": -10, "text": "прохладные", "tone": "neutral" },
+      { "below": 10, "text": "ровные", "tone": "neutral" },
+      { "below": 30, "text": "хорошие", "tone": "good" },
+      { "below": 60, "text": "дружеские", "tone": "good" },
+      { "text": "очень близкие", "tone": "good" }
+    ]
+  }
 }

@@ -234,4 +234,31 @@ public class LawTests
         loaded.RunUntil(loaded.World.Date.AddMonths(2));
         Assert.Equal(0, loaded.World.Laws!["DEU"].Effect("revenue.customs"));
     }
+
+    [Fact]
+    public void ListNotesTellWhatIsHappening()
+    {
+        var law = TestData.Game.Law("minimum_wage");
+        var date = new DateOnly(2026, 6, 1);
+        var bill = new Engine.BillSnapshot(law.Id, "high", "drafting", date, date, null, 0.5, null);
+        var current = new Dictionary<string, string> { [law.Id] = "low" };
+        Engine.LawsSnapshot Laws(Engine.BillSnapshot[] bills, Dictionary<string, double> transitions) => new(current, current, bills, [], transitions);
+
+        Assert.Equal("низкая", Text.LawText.RowNote(law, Laws([], [])));
+        Assert.Equal("готовится: высокая", Text.LawText.RowNote(law, Laws([bill], [])));
+        Assert.Equal("низкая, введён на 40%", Text.LawText.RowNote(law, Laws([], new() { [law.Id] = 0.4 })));
+        Assert.False(Text.LawText.InWork(law, Laws([], [])));
+        Assert.True(Text.LawText.InWork(law, Laws([bill], [])));
+        Assert.StartsWith("высокая: готовится к 1", Text.LawText.BillNote(law, bill));
+    }
+
+    [Fact]
+    public void VerdictSaysWhetherTheLawPasses()
+    {
+        var passed = new Government.VoteResult(240, 6, 42, 200, 0, 246, true);
+        Assert.StartsWith("Скорее всего пройдёт: за 282, нужно 246.", Text.LawText.Verdict(passed, 3));
+        Assert.StartsWith("Скорее всего не пройдёт", Text.LawText.Verdict(passed with { Passed = false }, 3));
+        Assert.StartsWith("Парламента нет", Text.LawText.Verdict(passed with { Decree = true }, 3));
+        Assert.StartsWith("Подготовка", Text.LawText.Verdict(null, 3));
+    }
 }

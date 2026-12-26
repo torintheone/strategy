@@ -235,6 +235,7 @@ dotnet run --project src/Politeconomy.Tools -- validate
 
 - `sections[]` — разделы нижней панели: `id`, `name`, `icon` и `screens[]` — экраны: `id`, `name`, `hint` (строка в меню), `key` (клавиша). Новый экран попадёт в игру, только если его `id` знает `Main.ToggleScreen`.
 - `status[]` — показатели страны справа вверху: `indicator`, `name`, `short` (подпись в строке; есть ровно у трёх) и `levels[]` — слово о значении: `below` (верхняя граница, у последнего нет), `text`, `tone` (`good`, `bad`, `neutral`; `bad` красит число красным).
+- `dossier` — карточка страны: `stats` — четыре показателя наверху (слово берётся из `status`, если показатель там есть), `relations[]` — слова об отношениях с нами, устроены как `levels`.
 
 ## map/world.json
 

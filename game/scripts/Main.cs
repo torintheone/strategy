@@ -259,8 +259,8 @@ public partial class Main : Node
         };
         _countryPanel.RegionChosen += id => SelectRegion(_map.Region(id), center: true);
 
-        _countryPanel.GovernmentRequested += id => OpenGovernment(id);
-        _countryPanel.PoliticsRequested += id => OpenPolitics(id);
+        _countryPanel.ScreenRequested += OpenFromDossier;
+        _countryPanel.ActionChosen += (id, action) => PostDiplomacy(id, action);
 
         _government = new GovernmentScreen { Visible = false };
         _uiRoot.AddChild(_government);
@@ -373,6 +373,7 @@ public partial class Main : Node
         _uiRoot.AddChild(_laws);
         _laws.Setup(_data);
         _laws.Closed += CloseScreens;
+        _laws.BudgetRequested += OpenBudget;
         _laws.Proposed += (country, law, variant) =>
             _host!.Post(w => Politeconomy.Sim.Laws.LawActions.Propose(w, country, law, variant));
         _laws.Withdrawn += (country, law) =>
@@ -735,6 +736,9 @@ public partial class Main : Node
         var (region, country) = Pick(screen);
         if (WarClick(region) || IntelligenceClick(country?.Id))
             return;
+        // Карта видна и над широкой панелью снизу: щелчок по ней закрывает экран и открывает карточку страны.
+        if (_laws.Visible)
+            CloseScreens();
         if (region != null)
             SelectRegion(region.IsNeutral ? null : region);
         else
@@ -1013,6 +1017,7 @@ public partial class Main : Node
                     ("портреты", SmokePortraits(snapshot)),
                     ("повестка", SmokeAgenda(snapshot)),
                     ("главный экран", SmokeHud(snapshot)),
+                    ("законы и карточка страны", SmokeDossier(snapshot)),
                     ("экран войны", SmokeWar(snapshot)),
                     ("вокруг фронта", SmokeWarSupport(snapshot)),
                     ("рядом с нами", SmokeWarNearby(snapshot)),
