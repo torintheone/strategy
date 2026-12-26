@@ -67,10 +67,10 @@ public class MapTests
 
         var data = TestData.Game;
         var growth = new MapModeView(data, Map, data.MapModes.Modes.First(m => m.Id == "growth"));
-        Assert.Equal(data.MapModes.Palettes.DivergingNeutral, growth.ValueColor(0));
-        Assert.Equal(data.MapModes.Palettes.DivergingNegative[0], growth.ValueColor(-20));
-        Assert.Equal(data.MapModes.Palettes.DivergingPositive[^1], growth.ValueColor(20));
-        Assert.Equal(data.MapModes.Palettes.NoData, growth.ValueColor(double.NaN));
+        Assert.Equal(data.MapModes.Palettes.Light.DivergingNeutral, growth.ValueColor(0));
+        Assert.Equal(data.MapModes.Palettes.Light.DivergingNegative[0], growth.ValueColor(-20));
+        Assert.Equal(data.MapModes.Palettes.Light.DivergingPositive[^1], growth.ValueColor(20));
+        Assert.Equal(data.MapModes.Palettes.Light.NoData, growth.ValueColor(double.NaN));
         Assert.Equal(8, growth.Legend().Count); // 7 классов и «нет данных»
     }
 
@@ -81,10 +81,36 @@ public class MapTests
         var snapshot = WorldSnapshot.Capture(WorldFactory.Create(data), 1, true, 0);
         foreach (var mode in data.MapModes.Modes)
         {
-            var view = new MapModeView(data, Map, mode);
-            foreach (var region in Map.Regions)
-                Assert.Matches("^#[0-9a-f]{6}$", view.ColorOf(region, snapshot));
+            foreach (var palettes in new[] { data.MapModes.Palettes.Light, data.MapModes.Palettes.Dark })
+            {
+                var view = new MapModeView(data, Map, mode, palettes);
+                foreach (var region in Map.Regions)
+                    Assert.Matches("^#[0-9a-f]{6}$", view.ColorOf(region, snapshot));
+            }
         }
+    }
+
+    [Fact]
+    public void PlayerCountryStandsOutOnThePoliticalMap()
+    {
+        var data = TestData.Game;
+        var world = WorldFactory.Create(data);
+        world.PlayerCountry = "BRA";
+        var snapshot = WorldSnapshot.Capture(world, 1, true, 0);
+        foreach (var palettes in new[] { data.MapModes.Palettes.Light, data.MapModes.Palettes.Dark })
+        {
+            var view = new MapModeView(data, Map, data.MapModes.Modes.First(m => m.Kind == "political"), palettes);
+            Assert.Equal(palettes.Own, view.ColorOf(Map.Regions.First(r => r.Country == "BRA"), snapshot));
+            Assert.NotEqual(palettes.Own, view.ColorOf(Map.Regions.First(r => r.Country == "ARG"), snapshot));
+        }
+    }
+
+    [Fact]
+    public void EveryMapModeIsInAMenuGroup()
+    {
+        var modes = TestData.Game.MapModes;
+        Assert.All(modes.Groups, g => Assert.Contains(modes.Modes, m => m.Group == g.Id));
+        Assert.All(modes.Modes, m => Assert.Contains(modes.Groups, g => g.Id == m.Group));
     }
 
     [Fact]

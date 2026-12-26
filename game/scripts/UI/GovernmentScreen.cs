@@ -10,7 +10,7 @@ namespace Politeconomy.Game.UI;
 /// Экран «Правительство»: глава исполнительной власти, парламент полукругом и 18 министров. В своей стране игрок
 /// может сменить министра: игра предлагает трёх кандидатов, из них выбирается один.
 /// </summary>
-public partial class GovernmentScreen : GlassPanel
+public partial class GovernmentScreen : CardPanel
 {
     GameData _data = null!;
     Dictionary<string, PostRecord> _posts = null!;
@@ -51,13 +51,9 @@ public partial class GovernmentScreen : GlassPanel
         _data = data;
         _posts = data.Government.Posts.ToDictionary(p => p.Id);
         _traits = data.Government.Traits.ToDictionary(t => t.Id);
-        SetAnchorsPreset(LayoutPreset.FullRect);
-        OffsetLeft = 76;
-        OffsetRight = -12;
-        OffsetTop = 78;
-        OffsetBottom = -12;
+        Hud.PlaceScreen(this);
         MouseFilter = MouseFilterEnum.Stop;
-        InitGlass(radius: 16, padH: 22, padV: 18, tint: 0.9f);
+        InitCard(radius: 18, padH: 22, padV: 18);
 
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 12);
@@ -84,7 +80,7 @@ public partial class GovernmentScreen : GlassPanel
         top.AddChild(BuildLeader());
         top.AddChild(BuildParliament());
 
-        column.AddChild(UiTheme.Text("МИНИСТРЫ И РУКОВОДИТЕЛИ ВЕДОМСТВ", 12, UiTheme.MapCountryFont, UiTheme.Accent));
+        column.AddChild(UiTheme.Text("МИНИСТРЫ И РУКОВОДИТЕЛИ ВЕДОМСТВ", 12, UiTheme.CaptionFont, UiTheme.Accent));
         var scroll = new ScrollContainer
         {
             SizeFlagsVertical = SizeFlags.ExpandFill,
@@ -111,7 +107,7 @@ public partial class GovernmentScreen : GlassPanel
     Control BuildLeader()
     {
         var card = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Stop };
-        card.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(1, 1, 1, 0.04f), UiTheme.PanelBorder, 12, 14, 12));
+        card.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.Tint(0.04f), UiTheme.PanelBorder, 12, 14, 12));
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 16);
         card.AddChild(row);
@@ -120,7 +116,7 @@ public partial class GovernmentScreen : GlassPanel
         var info = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         info.AddThemeConstantOverride("separation", 4);
         row.AddChild(info);
-        _leaderRole = UiTheme.Text("", 12, UiTheme.MapCountryFont, UiTheme.Accent);
+        _leaderRole = UiTheme.Text("", 12, UiTheme.CaptionFont, UiTheme.Accent);
         info.AddChild(_leaderRole);
         _leaderName = UiTheme.Text("", 22, UiTheme.SemiBold);
         info.AddChild(_leaderName);
@@ -138,11 +134,11 @@ public partial class GovernmentScreen : GlassPanel
     Control BuildParliament()
     {
         var card = new PanelContainer { CustomMinimumSize = new Vector2(380, 0) };
-        card.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(1, 1, 1, 0.04f), UiTheme.PanelBorder, 12, 14, 12));
+        card.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.Tint(0.04f), UiTheme.PanelBorder, 12, 14, 12));
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 4);
         card.AddChild(column);
-        _parliamentName = UiTheme.Text("", 12, UiTheme.MapCountryFont, UiTheme.Accent);
+        _parliamentName = UiTheme.Text("", 12, UiTheme.CaptionFont, UiTheme.Accent);
         column.AddChild(_parliamentName);
         _chart = new ParliamentChart { CustomMinimumSize = new Vector2(340, 120) };
         column.AddChild(_chart);
@@ -159,13 +155,13 @@ public partial class GovernmentScreen : GlassPanel
     Control BuildPicker()
     {
         // Выбор замены: затемнение поверх экрана и панель с тремя кандидатами.
-        var dim = new ColorRect { Color = new Color(0.02f, 0.03f, 0.04f, 0.72f), Visible = false, MouseFilter = MouseFilterEnum.Stop };
+        var dim = new ColorRect { Color = UiTheme.Dim, Visible = false, MouseFilter = MouseFilterEnum.Stop };
         dim.SetAnchorsPreset(LayoutPreset.FullRect);
         var center = new CenterContainer();
         center.SetAnchorsPreset(LayoutPreset.FullRect);
         dim.AddChild(center);
         var panel = new PanelContainer();
-        panel.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.PanelRaised, UiTheme.PanelBorder, 14, 20, 18));
+        panel.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.Panel, UiTheme.PanelBorder, 14, 20, 18));
         center.AddChild(panel);
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 12);
@@ -230,7 +226,7 @@ public partial class GovernmentScreen : GlassPanel
         _leaderName.Text = leader.Name;
         _leaderInfo.Text = $"{Fmt.Age(leader.Age)}{PartyText(leader)}{TraitsText(leader)}";
         _leaderCompetence.Show("Компетентность", leader.Competence, UiTheme.Accent);
-        _leaderPopularity.Show("Популярность", leader.Popularity, Color.FromHtml("#7fc49a"));
+        _leaderPopularity.Show("Популярность", leader.Popularity, UiTheme.Good);
         _leaderCard.TooltipText = PersonTooltip(g.LeaderTitle, leader);
 
         var p = g.Parliament;
@@ -279,7 +275,7 @@ public partial class GovernmentScreen : GlassPanel
             var index = i;
             var c = candidates[i];
             var card = new PanelContainer { CustomMinimumSize = new Vector2(250, 0), MouseFilter = MouseFilterEnum.Stop };
-            card.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(1, 1, 1, 0.05f), UiTheme.PanelBorder, 12, 12, 12));
+            card.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.Tint(0.05f), UiTheme.PanelBorder, 12, 12, 12));
             card.TooltipText = PersonTooltip(_posts[post].Name, c);
             var column = new VBoxContainer();
             column.AddThemeConstantOverride("separation", 5);
@@ -298,10 +294,7 @@ public partial class GovernmentScreen : GlassPanel
                 column.AddChild(meter);
             }
             var appoint = new Button { Text = "Назначить", FocusMode = FocusModeEnum.None };
-            appoint.AddThemeColorOverride("font_color", UiTheme.Ocean);
-            appoint.AddThemeColorOverride("font_hover_color", UiTheme.Ocean);
-            appoint.AddThemeStyleboxOverride("normal", UiTheme.Box(UiTheme.Accent, null, 8, 12, 6));
-            appoint.AddThemeStyleboxOverride("hover", UiTheme.Box(UiTheme.AccentLight, null, 8, 12, 6));
+            UiTheme.Primary(appoint, 10, 12, 6);
             appoint.Pressed += () =>
             {
                 if (_countryId == null)
@@ -318,8 +311,8 @@ public partial class GovernmentScreen : GlassPanel
     public static (string Label, double Value, Color Color)[] Qualities(CharacterSnapshot c) =>
     [
         ("Компетентность", c.Competence, UiTheme.Accent),
-        ("Лояльность", c.Loyalty, Color.FromHtml("#6f8fb8")),
-        ("Честность", 100 - c.Corruption, Color.FromHtml("#7fc49a")),
+        ("Лояльность", c.Loyalty, UiTheme.Info),
+        ("Честность", 100 - c.Corruption, UiTheme.Good),
     ];
 
     /// <summary>Партия персонажа коротким названием («· СДП» или «· беспартийный»); пусто, если партий в стране нет.</summary>

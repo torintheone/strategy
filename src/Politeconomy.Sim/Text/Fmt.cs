@@ -110,6 +110,9 @@ public static class Fmt
 
     public static string Date(DateOnly d) => $"{d.Day}{Nbsp}{Months[d.Month - 1]} {d.Year}";
 
+    /// <summary>День и месяц без года: «31 января».</summary>
+    public static string DayMonth(DateOnly d) => $"{d.Day}{Nbsp}{Months[d.Month - 1]}";
+
     /// <summary>Число с существительным в нужной форме: Plural(5, "год", "года", "лет") → «5 лет».</summary>
     public static string Plural(long n, string one, string few, string many)
     {

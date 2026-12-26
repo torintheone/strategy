@@ -65,6 +65,7 @@ public partial class Main
         root.AddChild(_settings);
         _settings.Setup(_data, _narrator);
         _settings.Changed += () => GameSettings.Apply(GetWindow());
+        _settings.StyleChosen += ChangeStyle;
         _settings.BroadcastWindowToggled += on =>
         {
             GameSettings.BroadcastWindow = on;
@@ -100,6 +101,11 @@ public partial class Main
     /// <summary>В конце _Ready: меню при запуске; после «Новой игры» из меню — сразу партия и обучение.</summary>
     void ShowStartMenu()
     {
+        if (RestoreAfterStyle())
+        {
+            SkipMenu = false;
+            return;
+        }
         var automated = _smoke || _shotsDir != null;
         if (!automated && !SkipMenu)
             OpenMenu(inGame: false);
@@ -193,7 +199,6 @@ public partial class Main
             return;
         }
         _guide.Update(TutorialFacts(snapshot));
-        _coach.Place(_newsPanel.Visible);
         _coach.Show(_guide, !DialogOpen && !MenuOpen);
     }
 

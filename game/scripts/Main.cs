@@ -32,11 +32,9 @@ public partial class Main : Node
     MapView _mapView = null!;
     MapCamera _camera = null!;
     MapOverlay _overlay = null!;
-    TopBar _topBar = null!;
     ModePanel _modePanel = null!;
     CountryPanel _countryPanel = null!;
     HoverCard _hoverCard = null!;
-    ScreenRail _rail = null!;
     GovernmentScreen _government = null!;
     MinistryScreen _ministries = null!;
     PoliticsScreen _politicsScreen = null!;
@@ -49,7 +47,6 @@ public partial class Main : Node
     DebateDialog _debateDialog = null!;
     ProtestDialog _protestDialog = null!;
     EventDialog _eventDialog = null!;
-    EventsTray _eventsTray = null!;
     NewsTicker _newsTicker = null!;
     NewsPanel _newsPanel = null!;
     BroadcastDialog _broadcastDialog = null!;
@@ -130,13 +127,22 @@ public partial class Main : Node
         var shots = Array.IndexOf(userArgs, "--screenshots");
         if (shots >= 0 && shots + 1 < userArgs.Length)
             _shotsDir = userArgs[shots + 1];
+        var only = Array.IndexOf(userArgs, "--only");
+        if (only >= 0 && only + 1 < userArgs.Length)
+            _shotOnly = userArgs[only + 1].Split(',');
         var window = GetWindow();
         window.Title = "Politeconomy";
         window.MinSize = new Vector2I(1280, 720);
         GameSettings.ReadOnly = _smoke || _shotsDir != null;
+        var style = Array.IndexOf(userArgs, "--style");
+        if (GameSettings.ReadOnly && _smokeLoadDate == null && style >= 0 && style + 1 < userArgs.Length)
+            GameSettings.Style = userArgs[style + 1];
+        var scale = Array.IndexOf(userArgs, "--scale");
+        if (_shotsDir != null && scale >= 0 && scale + 1 < userArgs.Length)
+            GameSettings.UiScale = float.Parse(userArgs[scale + 1], System.Globalization.CultureInfo.InvariantCulture);
         GameSettings.Apply(window);
 
-        var theme = UiTheme.Build();
+        var theme = UiTheme.Build(GameSettings.Style);
         ThemeDB.GetDefaultTheme().MergeWith(theme);
         var dir = DataDirectory.Find(OS.GetExecutablePath().GetBaseDir(), ProjectSettings.GlobalizePath("res://"));
         if (dir == null)
@@ -183,7 +189,10 @@ public partial class Main : Node
         AddChild(backdrop);
         var back = new ColorRect { MouseFilter = Control.MouseFilterEnum.Ignore };
         back.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-        back.Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/backdrop.gdshader") };
+        var backMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/backdrop.gdshader") };
+        backMaterial.SetShaderParameter("inner", UiTheme.Palette.Backdrop);
+        backMaterial.SetShaderParameter("outer", UiTheme.Palette.BackdropEdge);
+        back.Material = backMaterial;
         backdrop.AddChild(back);
 
         _mapView = new MapView { Name = "Map" };
@@ -214,33 +223,22 @@ public partial class Main : Node
         _uiRoot.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         layer.AddChild(_uiRoot);
 
-        _topBar = new TopBar();
-        _uiRoot.AddChild(_topBar);
-        _topBar.Setup(_data);
-        _topBar.PauseToggled += () => _host!.TogglePause();
-        _topBar.SpeedChosen += speed => _host!.SetSpeed(speed);
-        _topBar.MenuRequested += () => OpenMenu(inGame: true);
-        _topBar.PlayerClicked += () =>
-        {
-            if (_host!.Snapshot.PlayerCountry is { } id)
-                SelectCountry(_map.Country(id), center: true);
-        };
-
         _modePanel = new ModePanel();
         _uiRoot.AddChild(_modePanel);
         _modePanel.Setup(_data);
         _modePanel.ModeChosen += SetMode;
+        BuildHud();
 
         _newsTicker = new NewsTicker();
         _uiRoot.AddChild(_newsTicker);
         _newsTicker.Setup(_data);
-        _newsTicker.Toggled += ToggleNews;
+        _newsTicker.ListRequested += ToggleNews;
         _newsTicker.BroadcastRequested += ShowBroadcast;
-        _newsTicker.PaperRequested += () => ShowNewspaper();
         _newsPanel = new NewsPanel { Visible = false };
         _uiRoot.AddChild(_newsPanel);
         _newsPanel.Setup(_data);
         _newsPanel.Closed += ToggleNews;
+        _newsPanel.PaperRequested += () => ShowNewspaper();
         _newsPanel.CountryChosen += id =>
         {
             if (_map.Country(id) is { } country)
@@ -263,16 +261,6 @@ public partial class Main : Node
 
         _countryPanel.GovernmentRequested += id => OpenGovernment(id);
         _countryPanel.PoliticsRequested += id => OpenPolitics(id);
-
-        _rail = new ScreenRail();
-        _uiRoot.AddChild(_rail);
-        _rail.Setup([("government", "government", "Правительство и парламент (G)"), ("ministries", "ministries", "Ведомства и доклады министров (M)"),
-            ("politics", "politics", "Партии и опросы (P)"), ("society", "society", "Общество и группы интересов (O)"), ("laws", "laws", "Законы (L)"),
-            ("budget", "budget", "Бюджет и налоги (B)"), ("science", "science", "Наука и технологии (N)"),
-            ("diplomacy", "diplomacy", "Дипломатия (I)"), ("war", "war", "Война: армия, мобилизация, приказы на фронте (V)"), ("intelligence", "intelligence", "Разведка: агентурные сети, досье, тайные операции (R)"),
-            ("statistics", "statistics", "Статистика: рейтинги и сравнение стран (T)"),
-            ("characters", "characters", "Персонажи: правительство, оппозиция, лидеры мира (C)")]);
-        _rail.ScreenChosen += ToggleScreen;
 
         _government = new GovernmentScreen { Visible = false };
         _uiRoot.AddChild(_government);
@@ -462,21 +450,10 @@ public partial class Main : Node
         _newspaper = new NewspaperDialog();
         _uiRoot.AddChild(_newspaper);
         _newspaper.Setup(_data);
-        _eventsTray = new EventsTray();
-        _uiRoot.AddChild(_eventsTray);
-        _eventsTray.Setup();
-        _eventsTray.Chosen += id =>
-        {
-            if (!DialogOpen && _host?.Snapshot.Events?.Pending.FirstOrDefault(p => p.Id == id) is { } pending)
-            {
-                _eventDialog.Show(pending);
-                PauseForDialog();
-            }
-        };
-
         BuildAgenda();
         BuildWar();
         BuildIntelligence();
+        BuildSectionMenu();
 
         _toasts = new Toasts();
         _uiRoot.AddChild(_toasts);
@@ -487,7 +464,7 @@ public partial class Main : Node
         _hoverCard.Setup();
 
         // Когда курсор уходит на панель, карта не должна подсвечивать регион под ней.
-        foreach (var panel in new Control[] { _topBar, _modePanel, _countryPanel, _rail, _government, _ministries, _politicsScreen, _laws, _budget, _newsTicker, _newsPanel })
+        foreach (var panel in new Control[] { _countryPanel, _government, _ministries, _politicsScreen, _laws, _budget, _newsTicker, _newsPanel })
             panel.MouseEntered += () => SetHovered(null, null);
     }
 
@@ -509,7 +486,7 @@ public partial class Main : Node
             return;
         }
         var snapshot = _host.Snapshot;
-        LayoutNews();
+        LayoutHud();
         UpdateTutorial(snapshot);
         // Окно закрыли — следующее (например, дебаты после начала кампании) показываем сразу: на паузе нового снимка не будет.
         if (_dialogWasOpen && !DialogOpen)
@@ -520,12 +497,12 @@ public partial class Main : Node
         UpdateAgenda(snapshot);
         if (snapshot.Version == _shownVersion)
             return;
-        _toasts.Feed(snapshot.Journal, snapshot.PlayerCountry, silent: _shownVersion < 0);
+        _toasts.Feed(snapshot, silent: _shownVersion < 0);
         if (_smoke)
             foreach (var entry in snapshot.Journal)
                 _smokeJournal.Add((entry.Country, entry.Kind));
         _shownVersion = snapshot.Version;
-        _topBar.Show(snapshot);
+        UpdateHud(snapshot);
         UpdateScenario(snapshot);
         if (_government.Visible)
             _government.Refresh(snapshot);
@@ -551,11 +528,11 @@ public partial class Main : Node
             _warScreen.Refresh(snapshot);
         if (_intelligence.Visible)
             _intelligence.Refresh(snapshot);
-        _eventsTray.Show(snapshot.Events?.Pending);
         _newsTicker.Show(snapshot.News, snapshot.PlayerCountry);
-        _newsTicker.SetLatest(snapshot.News.LastBroadcast(snapshot.PlayerCountry));
         var papers = snapshot.News.PapersOf(snapshot.PlayerCountry);
-        _newsTicker.SetPaper(papers.Count > 0, papers.Count > 0 && papers[^1].Id > _readPaper);
+        var unread = papers.Count > 0 && papers[^1].Id > _readPaper;
+        _newsTicker.SetPaper(unread);
+        _newsPanel.SetPaper(papers.Count > 0, unread);
         if (_newsPanel.Visible)
             _newsPanel.Refresh(snapshot.News, snapshot.PlayerCountry);
         Recolor(snapshot);
@@ -569,7 +546,7 @@ public partial class Main : Node
     {
         if (mode != _data.MapModes.Modes[0])
             _modeChanged = true;
-        _mode = new MapModeView(_data, _map, mode);
+        _mode = new MapModeView(_data, _map, mode, UiTheme.Palette.Id == "dark" ? _data.MapModes.Palettes.Dark : _data.MapModes.Palettes.Light);
         _modePanel.Show(_mode);
         if (_host != null)
             Recolor(_host.Snapshot);
@@ -595,6 +572,7 @@ public partial class Main : Node
         foreach (var country in _map.Countries)
             _countryColors[country.Id] = _regionColors[country.Regions.MaxBy(r => r.Area)!.Id];
         _overlay.CountryColors = _countryColors;
+        _overlay.Own = _mode.Mode.Kind == "political" ? snapshot.PlayerCountry : null;
         _overlay.QueueRedraw();
     }
 
@@ -630,6 +608,7 @@ public partial class Main : Node
             case InputEventMouseButton { ButtonIndex: MouseButton.Left or MouseButton.Middle or MouseButton.Right } button:
                 if (button.Pressed)
                 {
+                    CloseMenus();
                     _dragging = true;
                     _dragMoved = false;
                     _dragStart = button.Position;
@@ -710,10 +689,12 @@ public partial class Main : Node
                 _host!.SetSpeed((int)(key - Key.Key1) + 1);
                 return;
             case Key.Escape:
-                if (ScreenOpen)
+                if (MenusOpen)
+                    CloseMenus();
+                else if (ScreenOpen)
                     CloseScreens();
-                else if (_newsPanel.Visible)
-                    ToggleNews();
+                else if (SideCardOpen)
+                    HideSideCards();
                 else if (_countryPanel.Visible)
                     SelectRegion(null);
                 else
@@ -834,6 +815,7 @@ public partial class Main : Node
             _countryPanel.Visible = false;
             return;
         }
+        HideSideCards();
         _countryPanel.ShowCountry(_selectedCountry.Id, _selectedRegion?.Id, _host.Snapshot);
         if (centerOn is { } point)
             _camera.CenterOn(point);
@@ -1030,6 +1012,7 @@ public partial class Main : Node
                     ("статистика и персонажи", _smokeStatistics),
                     ("портреты", SmokePortraits(snapshot)),
                     ("повестка", SmokeAgenda(snapshot)),
+                    ("главный экран", SmokeHud(snapshot)),
                     ("экран войны", SmokeWar(snapshot)),
                     ("вокруг фронта", SmokeWarSupport(snapshot)),
                     ("рядом с нами", SmokeWarNearby(snapshot)),
@@ -1931,6 +1914,9 @@ public partial class Main : Node
                     new Politeconomy.Sim.Events.EventInstance { Event = "foreign_saboteurs", Date = w.Date, Partner = "BLR" }));
             }),
         };
+        views = [.. views, .. HudViews()];
+        if (_shotOnly.Length > 0)
+            views = views.Where(v => _shotOnly.Any(v.Name.StartsWith)).ToArray();
         if (_shotStep > 0)
         {
             var image = GetViewport().GetTexture().GetImage();
@@ -2004,7 +1990,7 @@ public partial class Main : Node
                              "government" => "правительство.", "ministries" => "ведомства.", "politics" => "партии.", "society" => "общество.",
                              "science" => "наука.", "statistics" => "статистика.", "characters" => "персонажи.", _ => "законодательство.",
                          }));
-            _rail.SetActive(null);
+            _dock.SetActive(null);
             return;
         }
         if (screen == "government")
@@ -2025,42 +2011,25 @@ public partial class Main : Node
             OpenLaws(id);
     }
 
-    /// <summary>Раскрыть или свернуть список новостей над лентой (клавиша J, щелчок по ленте).</summary>
+    /// <summary>Раскрыть или свернуть список новостей (клавиша J, щелчок по новости внизу).</summary>
     void ToggleNews()
     {
-        if (ScreenOpen)
-            CloseScreens();
-        _newsPanel.Visible = !_newsPanel.Visible;
-        _newsTicker.SetOpen(_newsPanel.Visible);
-        if (_newsPanel.Visible && _host != null)
-            _newsPanel.Refresh(_host.Snapshot.News, _host.Snapshot.PlayerCountry);
+        var open = _newsPanel.Visible;
+        HideSideCards();
+        if (open || _host == null)
+            return;
+        ClearRightSide();
+        _newsPanel.Visible = true;
+        _newsPanel.Refresh(_host.Snapshot.News, _host.Snapshot.PlayerCountry);
     }
 
-    /// <summary>
-    /// Лента занимает низ экрана между легендой карты и досье; под открытым экраном (правительство, бюджет…) её не видно.
-    /// </summary>
-    void LayoutNews()
-    {
-        var screen = ScreenOpen;
-        if (screen && _newsPanel.Visible)
-        {
-            _newsPanel.Visible = false;
-            _newsTicker.SetOpen(false);
-        }
-        _newsTicker.Visible = !screen;
-        var right = _countryPanel.Visible ? -444 : -12;
-        if (_newsTicker.OffsetRight != right)
-        {
-            _newsTicker.OffsetRight = right;
-            _newsPanel.OffsetRight = right;
-        }
-    }
-
-    /// <summary>Перед открытием экрана прячем досье и легенду карты: экран закрывает их, а сквозь стекло они бы просвечивали.</summary>
+    /// <summary>Перед открытием экрана прячем досье, карточки справа и выбор карты: экран занимает их место.</summary>
     void HideUnderScreens()
     {
         if (!ScreenOpen)
             _dossierBeforeScreen = _countryPanel.Visible;
+        CloseMenus();
+        HideSideCards();
         _countryPanel.Visible = false;
         _modePanel.Visible = false;
         _government.Visible = false;
@@ -2087,7 +2056,7 @@ public partial class Main : Node
             return;
         HideUnderScreens();
         _budget.Open(_host.Snapshot);
-        _rail.SetActive("budget");
+        _dock.SetActive("budget");
         SetHovered(null, null);
     }
 
@@ -2097,7 +2066,7 @@ public partial class Main : Node
             return;
         HideUnderScreens();
         _government.ShowCountry(countryId, _host.Snapshot);
-        _rail.SetActive("government");
+        _dock.SetActive("government");
         SetHovered(null, null);
     }
 
@@ -2107,7 +2076,7 @@ public partial class Main : Node
             return;
         HideUnderScreens();
         _ministries.ShowCountry(countryId, _host.Snapshot);
-        _rail.SetActive("ministries");
+        _dock.SetActive("ministries");
         SetHovered(null, null);
     }
 
@@ -2117,7 +2086,7 @@ public partial class Main : Node
             return;
         HideUnderScreens();
         _politicsScreen.ShowCountry(countryId, _host.Snapshot);
-        _rail.SetActive("politics");
+        _dock.SetActive("politics");
         SetHovered(null, null);
     }
 
@@ -2127,7 +2096,7 @@ public partial class Main : Node
             return;
         HideUnderScreens();
         _society.ShowCountry(countryId, _host.Snapshot);
-        _rail.SetActive("society");
+        _dock.SetActive("society");
         SetHovered(null, null);
     }
 
@@ -2137,12 +2106,12 @@ public partial class Main : Node
         if (_host?.Snapshot is not { Diplomacy: not null } snapshot)
         {
             _toasts.Push("Начните игру за страну — тогда откроется её дипломатия.");
-            _rail.SetActive(null);
+            _dock.SetActive(null);
             return;
         }
         HideUnderScreens();
         _diplomacy.Open(snapshot, partner, tab);
-        _rail.SetActive("diplomacy");
+        _dock.SetActive("diplomacy");
         SetHovered(null, null);
     }
 
@@ -2152,7 +2121,7 @@ public partial class Main : Node
             return;
         HideUnderScreens();
         _science.ShowCountry(countryId, _host.Snapshot);
-        _rail.SetActive("science");
+        _dock.SetActive("science");
         SetHovered(null, null);
     }
 
@@ -2162,7 +2131,7 @@ public partial class Main : Node
             return;
         HideUnderScreens();
         _statistics.ShowCountry(countryId, _host.Snapshot, stat, tab);
-        _rail.SetActive("statistics");
+        _dock.SetActive("statistics");
         SetHovered(null, null);
     }
 
@@ -2172,7 +2141,7 @@ public partial class Main : Node
             return;
         HideUnderScreens();
         _characters.ShowCountry(countryId, _host.Snapshot, tab);
-        _rail.SetActive("characters");
+        _dock.SetActive("characters");
         SetHovered(null, null);
     }
 
@@ -2182,7 +2151,7 @@ public partial class Main : Node
             return;
         HideUnderScreens();
         _laws.ShowCountry(countryId, _host.Snapshot);
-        _rail.SetActive("laws");
+        _dock.SetActive("laws");
         SetHovered(null, null);
     }
 
@@ -2362,7 +2331,7 @@ public partial class Main : Node
 
     /// <summary>
     /// Новое событие страны игрока: срочное (или любое — по настройке «Останавливать игру») открывает окно и ставит
-    /// паузу; обычное ждёт в лотке слева вверху, игра идёт, о нём говорит всплывающая строка (D-291). true — окно открыто.
+    /// паузу; обычное ждёт карточкой слева вверху, игра идёт (D-291). true — окно открыто.
     /// </summary>
     bool OfferEvent(PendingEventSnapshot pending)
     {
@@ -2372,7 +2341,6 @@ public partial class Main : Node
             PauseForDialog();
             return true;
         }
-        _toasts.Push($"Новое событие: {pending.Title}. Решить до {Fmt.Date(pending.Deadline)} — кнопка слева вверху.");
         _sounds.Play(Sounds.Open, -8);
         return false;
     }
@@ -2456,7 +2424,8 @@ public partial class Main : Node
             return;
         }
         _readPaper = Math.Max(_readPaper, papers[^1].Id);
-        _newsTicker.SetPaper(true, false);
+        _newsTicker.SetPaper(false);
+        _newsPanel.SetPaper(true, false);
         _newspaper.Show(papers, _host.Snapshot.PlayerCountry!);
         _narrator.SayLine(_newspaper, VoiceLines.Newspaper);
         _sounds.Play(Sounds.Typewriter);
@@ -2531,7 +2500,7 @@ public partial class Main : Node
             RestoreModeAfterWar();
         }
         HideIntelligence();
-        _rail.SetActive(null);
+        _dock.SetActive(null);
     }
 
     /// <summary>Показать страну в центре экрана с масштабом «во столько-то раз ближе, чем весь мир».</summary>

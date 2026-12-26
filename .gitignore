@@ -20,3 +20,6 @@ __pycache__/
 
 # Встроенные голоса Piper (tools/fetch_voices.py)
 /voices/
+
+# Настройки импорта: Godot создаёт их сам при первом открытии
+*.import

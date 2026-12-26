@@ -3,7 +3,7 @@ using Godot;
 namespace Politeconomy.Game.UI;
 
 /// <summary>Карточка у курсора: страна под мышью и её значение в текущем режиме карты.</summary>
-public partial class HoverCard : GlassPanel
+public partial class HoverCard : CardPanel
 {
     Label _title = null!;
     Label _line = null!;
@@ -12,7 +12,7 @@ public partial class HoverCard : GlassPanel
     {
         MouseFilter = MouseFilterEnum.Ignore;
         Visible = false;
-        InitGlass(radius: 10, padH: 12, padV: 8, tint: 0.86f);
+        InitCard(radius: 10, padH: 12, padV: 8);
         var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         column.AddThemeConstantOverride("separation", 1);
         Body.AddChild(column);

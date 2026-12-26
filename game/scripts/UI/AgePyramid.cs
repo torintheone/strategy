@@ -10,7 +10,7 @@ public partial class AgePyramid : Control
     const float LabelWidth = 34;
     const float RowGap = 2;
 
-    static readonly Color MaleColor = Color.FromHtml("#5a7fb3");
+    static Color MaleColor => UiTheme.Info;
     static readonly Color FemaleColor = Color.FromHtml("#b5607f");
 
     IReadOnlyList<double>? _ages;

@@ -10,7 +10,7 @@ namespace Politeconomy.Game.UI;
 /// выборами), карточки партий (позиция на трёх осях, лидер, кто за неё голосует) и взгляды классов — за кого каждый
 /// класс голосует чаще всего.
 /// </summary>
-public partial class PoliticsScreen : GlassPanel
+public partial class PoliticsScreen : CardPanel
 {
     static readonly Dictionary<string, string> ElectoralNames = new()
     {
@@ -50,13 +50,9 @@ public partial class PoliticsScreen : GlassPanel
     public void Setup(GameData data)
     {
         _data = data;
-        SetAnchorsPreset(LayoutPreset.FullRect);
-        OffsetLeft = 76;
-        OffsetRight = -12;
-        OffsetTop = 78;
-        OffsetBottom = -12;
+        Hud.PlaceScreen(this);
         MouseFilter = MouseFilterEnum.Stop;
-        InitGlass(radius: 16, padH: 22, padV: 18, tint: 0.9f);
+        InitCard(radius: 18, padH: 22, padV: 18);
 
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 12);
@@ -102,13 +98,13 @@ public partial class PoliticsScreen : GlassPanel
         Campaign.Setup(data);
         content.AddChild(Campaign);
 
-        content.AddChild(UiTheme.Text("ПАРТИИ", 11, UiTheme.MapCountryFont, UiTheme.Accent));
+        content.AddChild(UiTheme.Text("ПАРТИИ", 11, UiTheme.CaptionFont, UiTheme.Accent));
         _parties = new GridContainer { Columns = 3, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _parties.AddThemeConstantOverride("h_separation", 10);
         _parties.AddThemeConstantOverride("v_separation", 10);
         content.AddChild(_parties);
 
-        content.AddChild(UiTheme.Text("ВЗГЛЯДЫ КЛАССОВ", 11, UiTheme.MapCountryFont, UiTheme.Accent));
+        content.AddChild(UiTheme.Text("ВЗГЛЯДЫ КЛАССОВ", 11, UiTheme.CaptionFont, UiTheme.Accent));
         var hint = UiTheme.Text("Где на трёх осях стоит каждый класс (светлая точка — средние взгляды страны) и за какую партию он чаще голосует. " +
                                 "Кризис и недовольство сдвигают взгляды к перераспределению, порядку и суверенитету, радикализм — к краям.",
             12, null, UiTheme.TextMuted);
@@ -122,7 +118,7 @@ public partial class PoliticsScreen : GlassPanel
     static PanelContainer Card(float width = 0)
     {
         var card = new PanelContainer { CustomMinimumSize = new Vector2(width, 0) };
-        card.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(1, 1, 1, 0.035f), UiTheme.Hairline, 12, 14, 12));
+        card.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.Tint(0.035f), UiTheme.Hairline, 12, 14, 12));
         return card;
     }
 
@@ -132,7 +128,7 @@ public partial class PoliticsScreen : GlassPanel
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 6);
         card.AddChild(column);
-        _parliamentName = UiTheme.Text("", 11, UiTheme.MapCountryFont, UiTheme.Accent);
+        _parliamentName = UiTheme.Text("", 11, UiTheme.CaptionFont, UiTheme.Accent);
         column.AddChild(_parliamentName);
         _chart = new ParliamentChart { CustomMinimumSize = new Vector2(350, 150) };
         column.AddChild(_chart);
@@ -159,7 +155,7 @@ public partial class PoliticsScreen : GlassPanel
         _elections = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _elections.AddThemeConstantOverride("separation", 4);
         row.AddChild(_elections);
-        _elections.AddChild(UiTheme.Text("ВЫБОРЫ", 11, UiTheme.MapCountryFont, UiTheme.Accent));
+        _elections.AddChild(UiTheme.Text("ВЫБОРЫ", 11, UiTheme.CaptionFont, UiTheme.Accent));
         _electionsText = UiTheme.Text("", 14, null, UiTheme.TextSecondary);
         _electionsText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _elections.AddChild(_electionsText);
@@ -245,7 +241,7 @@ public partial class PoliticsScreen : GlassPanel
         card.AddChild(column);
         var header = new HBoxContainer();
         column.AddChild(header);
-        var caption = UiTheme.Text("ОПРОСЫ ПО МЕСЯЦАМ", 11, UiTheme.MapCountryFont, UiTheme.Accent);
+        var caption = UiTheme.Text("ОПРОСЫ ПО МЕСЯЦАМ", 11, UiTheme.CaptionFont, UiTheme.Accent);
         caption.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         header.AddChild(caption);
         _rating = UiTheme.Text("", 13, UiTheme.Medium, UiTheme.TextSecondary);
@@ -386,7 +382,7 @@ public partial class PoliticsScreen : GlassPanel
     Control PartyCard(CountrySnapshot country, PartySnapshot party, double[] mean)
     {
         var card = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(320, 0), MouseFilter = MouseFilterEnum.Pass };
-        var box = UiTheme.Box(new Color(1, 1, 1, 0.035f), UiTheme.Hairline, 12, 14, 10);
+        var box = UiTheme.Box(UiTheme.Tint(0.035f), UiTheme.Hairline, 12, 14, 10);
         box.BorderColor = UiTheme.Hex(party.Color);
         (box.BorderWidthLeft, box.BorderWidthTop, box.BorderWidthRight, box.BorderWidthBottom) = (4, 0, 0, 0);
         card.AddThemeStyleboxOverride("panel", box);
@@ -457,7 +453,7 @@ public partial class PoliticsScreen : GlassPanel
         header.AddChild(spacer);
         foreach (var axis in _data.Parties.Axes)
         {
-            var label = UiTheme.Text(axis.Name.ToUpperInvariant(), 10, UiTheme.MapCountryFont, UiTheme.TextMuted);
+            var label = UiTheme.Text(axis.Name.ToUpperInvariant(), 10, UiTheme.CaptionFont, UiTheme.TextMuted);
             label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             label.HorizontalAlignment = HorizontalAlignment.Center;
             header.AddChild(label);

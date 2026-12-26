@@ -11,7 +11,7 @@ namespace Politeconomy.Game.UI;
 /// </summary>
 public partial class DebateDialog : ModalDialog
 {
-    static readonly Color Good = Color.FromHtml("#7fc49a");
+    static Color Good => UiTheme.Good;
     string? _country;
 
     public event Action<string, int>? Answered;
@@ -30,9 +30,9 @@ public partial class DebateDialog : ModalDialog
             var answer = i - 1;
             var gain = i < debate.Gain.Count ? debate.Gain[i] : 0;
             var card = new Button { FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 52), Flat = false };
-            card.AddThemeStyleboxOverride("normal", UiTheme.Box(new Color(1, 1, 1, 0.04f), UiTheme.Hairline, 10, 14, 8));
-            card.AddThemeStyleboxOverride("hover", UiTheme.Box(new Color(0.88f, 0.68f, 0.32f, 0.12f), UiTheme.Accent, 10, 14, 8));
-            card.AddThemeStyleboxOverride("pressed", UiTheme.Box(new Color(0.88f, 0.68f, 0.32f, 0.2f), UiTheme.Accent, 10, 14, 8));
+            card.AddThemeStyleboxOverride("normal", UiTheme.Box(UiTheme.Tint(0.04f), UiTheme.Hairline, 10, 14, 8));
+            card.AddThemeStyleboxOverride("hover", UiTheme.Box(new Color(UiTheme.Accent, 0.12f), UiTheme.Accent, 10, 14, 8));
+            card.AddThemeStyleboxOverride("pressed", UiTheme.Box(new Color(UiTheme.Accent, 0.2f), UiTheme.Accent, 10, 14, 8));
             var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
             row.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             row.OffsetLeft = 14;

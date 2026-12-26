@@ -265,12 +265,25 @@ public partial class Main
         return true;
     }
 
-    /// <summary>Вторая половина дымового теста: загруженная партия — та же страна и дата, что в автосохранении.</summary>
+    /// <summary>
+    /// Вторая половина дымового теста: загруженная партия — та же страна и дата, что в автосохранении; затем в настройках
+    /// меняется стиль — и после ещё одного перезапуска сцены это по-прежнему та же партия с открытыми настройками.
+    /// </summary>
     void SmokeAfterLoad()
     {
         var snapshot = _host!.Snapshot;
+        var restyled = GameSettings.Style == "dark";
         var ok = snapshot.Date == _smokeLoadDate && snapshot.PlayerCountry == "RUS" && snapshot.Paused && _host.Error == null;
-        GD.Print($"SMOKE {(ok ? "OK" : "FAIL")}: {_smokeReport}; загрузка {(ok ? "прошла" : $"не прошла (дата {snapshot.Date:yyyy-MM-dd}, страна {snapshot.PlayerCountry})")}");
+        if (restyled)
+            ok &= UiTheme.Palette.Id == "dark" && MenuOpen && _settings.Visible && _mode.Mode.Id == "growth";
+        if (ok && !restyled)
+        {
+            SetMode(_data.MapModes.Modes.First(m => m.Id == "growth"));
+            OpenMenu(inGame: true);
+            ChangeStyle("dark");
+            return;
+        }
+        GD.Print($"SMOKE {(ok ? "OK" : "FAIL")}: {_smokeReport}; {(restyled ? "смена стиля" : "загрузка")} {(ok ? "прошла" : $"не прошла (дата {snapshot.Date:yyyy-MM-dd}, страна {snapshot.PlayerCountry}, стиль {UiTheme.Palette.Id})")}");
         GetTree().Quit(ok ? 0 : 1);
     }
 }

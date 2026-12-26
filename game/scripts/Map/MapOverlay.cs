@@ -19,8 +19,8 @@ public partial class MapOverlay : Control
     public const float RegionLabelZoom = 1.2f;
 
     const float LabelScale = 1f / 9f;
-    const int MinLabelSize = 10;
-    const int MaxLabelSize = 26;
+    const int MinLabelSize = 11;
+    const int MaxLabelSize = 34;
 
     WorldMap _map = null!;
     IReadOnlyDictionary<string, string> _names = null!;
@@ -34,6 +34,8 @@ public partial class MapOverlay : Control
     public IReadOnlyDictionary<string, Color> CountryColors { get; set; } = new Dictionary<string, Color>();
     public string? Hovered { get; set; }
     public string? Selected { get; set; }
+    /// <summary>Страна игрока, если карта красит её отдельным цветом: её подписи — белые.</summary>
+    public string? Own { get; set; }
     public float Zoom { get; set; } = 1;
 
     public void Setup(WorldMap map, GameData data)
@@ -85,8 +87,8 @@ public partial class MapOverlay : Control
             DrawCircle(p, MarkerRadius + 1.5f, new Color(fill, 0.25f), true, -1, true);
             DrawCircle(p, MarkerRadius, fill, true, -1, true);
             var ring = country.Id == Selected ? UiTheme.Accent
-                : country.Id == Hovered ? new Color(1, 1, 1, 0.8f)
-                : UiTheme.MapOutline;
+                : country.Id == Hovered ? UiTheme.TextPrimary
+                : UiTheme.Palette.Border;
             DrawArc(p, MarkerRadius, 0, Mathf.Tau, 24, ring, country.Id == Selected ? 2f : 1.2f, true);
         }
     }
@@ -94,14 +96,29 @@ public partial class MapOverlay : Control
     void DrawCountryLabels(Transform2D xf, Rect2 screen)
     {
         // Когда видны регионы, названия стран бледнее, чтобы не спорить с ними.
-        var alpha = Mathf.Lerp(0.9f, 0.5f, Fade(RegionLabelZoom, RegionLabelZoom * 1.4f));
+        var alpha = Mathf.Lerp(1f, 0.6f, Fade(RegionLabelZoom, RegionLabelZoom * 1.4f));
         foreach (var country in _countriesBySize)
         {
-            var text = _names.GetValueOrDefault(country.Id, country.Id).ToUpperInvariant();
+            var text = _names.GetValueOrDefault(country.Id, country.Id);
             var size = Math.Min(MaxLabelSize, Mathf.Sqrt(country.MainArea) * Zoom * LabelScale * 0.9f);
+            var (ink, halo) = Inks(country.Id, UiTheme.Palette.MapInk);
             PlaceLabel(xf, screen, text, country.LabelX, country.LabelY, size, country.MainBounds.Width * Zoom * 0.95f,
-                UiTheme.MapCountryFont, new Color(UiTheme.TextPrimary, alpha), 5);
+                UiTheme.MapCountryFont, new Color(ink, alpha), halo, 5);
         }
+    }
+
+    /// <summary>
+    /// Цвет подписи и её ореола по цвету страны под ней: своя страна — белым, а там, где обычные чернила карты сливаются
+    /// с заливкой (тёмно-красная в светлом стиле, светлая в тёмном), берутся чернила другого стиля.
+    /// </summary>
+    (Color Ink, Color Halo) Inks(string? country, Color usual)
+    {
+        if (Own != null && country == Own)
+            return (UiTheme.Palette.OnOwn, UiTheme.Palette.OwnHalo);
+        if (country == null || !CountryColors.TryGetValue(country, out var fill) || UiTheme.Contrast(usual, fill) >= 3)
+            return (usual, UiTheme.Palette.MapHalo);
+        var other = UiTheme.Palette == UiPalette.Dark ? UiPalette.Light : UiPalette.Dark;
+        return UiTheme.Contrast(other.MapInk, fill) > UiTheme.Contrast(usual, fill) ? (other.MapInk, other.MapHalo) : (usual, UiTheme.Palette.MapHalo);
     }
 
     void DrawRegionLabels(Transform2D xf, Rect2 screen)
@@ -113,8 +130,9 @@ public partial class MapOverlay : Control
             if (size < MinLabelSize - 1.5f)
                 break; // дальше регионы ещё мельче
             var text = _regionNames.GetValueOrDefault(region.Id, "");
+            var (ink, halo) = Inks(region.Country, UiTheme.Palette.MapInkMinor);
             PlaceLabel(xf, screen, text, region.LabelX, region.LabelY, size, region.Main.Bounds.Width * Zoom * 0.95f,
-                UiTheme.Regular, new Color(UiTheme.TextSecondary, 0.85f * fade), 3);
+                UiTheme.Regular, new Color(ink, 0.9f * fade), halo, 3);
         }
     }
 
@@ -127,7 +145,7 @@ public partial class MapOverlay : Control
                 continue;
             var size = Math.Min(18, Mathf.Sqrt(region.Main.Area) * Zoom * LabelScale);
             PlaceLabel(xf, screen, t.Name, t.LabelX, t.LabelY, size, region.Main.Bounds.Width * Zoom * 0.9f,
-                UiTheme.Regular, UiTheme.TextMuted, 3);
+                UiTheme.Regular, UiTheme.Palette.MapInkMinor, UiTheme.Palette.MapHalo, 3);
         }
     }
 
@@ -138,7 +156,7 @@ public partial class MapOverlay : Control
     /// Подпись по центру точки: уменьшается, пока не влезет в ширину, и пропускается, если налезает на другую.
     /// У самого маленького размера подпись полупрозрачная — так она проявляется при приближении.
     /// </summary>
-    void PlaceLabel(Transform2D xf, Rect2 screen, string text, float x, float y, float exactSize, float room, Font font, Color ink, int outline)
+    void PlaceLabel(Transform2D xf, Rect2 screen, string text, float x, float y, float exactSize, float room, Font font, Color ink, Color halo, int outline)
     {
         if (exactSize < MinLabelSize - 1.5f || text.Length == 0 || ink.A < 0.02f)
             return;
@@ -161,7 +179,7 @@ public partial class MapOverlay : Control
             return;
         _placed.Add(rect);
         var baseline = new Vector2(rect.Position.X, center.Y + (font.GetAscent(size) - font.GetDescent(size)) / 2);
-        DrawStringOutline(font, baseline, text, HorizontalAlignment.Left, -1, size, outline, new Color(UiTheme.MapOutline, UiTheme.MapOutline.A * ink.A));
+        DrawStringOutline(font, baseline, text, HorizontalAlignment.Left, -1, size, outline, new Color(halo, halo.A * ink.A));
         DrawString(font, baseline, text, HorizontalAlignment.Left, -1, size, ink);
     }
 
@@ -170,7 +188,7 @@ public partial class MapOverlay : Control
         if (Zoom < 0.8f)
             return;
         var font = UiTheme.Regular;
-        const int size = 12;
+        const int size = 13;
         var ascent = font.GetAscent(size);
         var height = font.GetHeight(size);
         foreach (var city in _cities)
@@ -193,22 +211,23 @@ public partial class MapOverlay : Control
             if (Overlaps(rect))
                 continue;
             _placed.Add(rect);
+            var (ink, halo) = Inks(city.Country, UiTheme.Palette.MapInk);
             Color A(Color c) => new(c, c.A * alpha);
             if (city.Capital)
             {
-                DrawCircle(p, 4.2f, A(UiTheme.MapOutline), true, -1, true);
-                DrawCircle(p, 3.4f, A(UiTheme.TextPrimary), true, -1, true);
-                DrawCircle(p, 1.6f, A(UiTheme.MapOutline), true, -1, true);
+                DrawCircle(p, 4.2f, A(halo), true, -1, true);
+                DrawCircle(p, 3.4f, A(ink), true, -1, true);
+                DrawCircle(p, 1.6f, A(halo), true, -1, true);
             }
             else
             {
                 var r = city.RegionalCapital ? 2.6f : 2.1f;
-                DrawCircle(p, r + 0.8f, A(UiTheme.MapOutline), true, -1, true);
-                DrawCircle(p, r, A(UiTheme.TextSecondary), true, -1, true);
+                DrawCircle(p, r + 0.8f, A(halo), true, -1, true);
+                DrawCircle(p, r, A(ink), true, -1, true);
             }
             var baseline = new Vector2(p.X + 7, p.Y - height / 2 + ascent);
-            DrawStringOutline(font, baseline, city.Name, HorizontalAlignment.Left, -1, size, 3, A(UiTheme.MapOutline));
-            DrawString(font, baseline, city.Name, HorizontalAlignment.Left, -1, size, A(city.Capital ? UiTheme.TextPrimary : UiTheme.TextSecondary));
+            DrawStringOutline(font, baseline, city.Name, HorizontalAlignment.Left, -1, size, 3, A(halo));
+            DrawString(font, baseline, city.Name, HorizontalAlignment.Left, -1, size, A(ink));
         }
     }
 

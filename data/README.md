@@ -221,14 +221,20 @@ dotnet run --project src/Politeconomy.Tools -- validate
 
 ## map_modes.json
 
-- `palettes` — цвета в формате `#rrggbb`: `political` (8 цветов политической карты), `sequential` (шкала от меньшего к большему), `diverging_negative` / `diverging_neutral` / `diverging_positive` (две стороны от нуля, от сильного к слабому и от слабого к сильному), `no_data`, `territory`.
-- `modes` — режимы карты: `id`, `name`, `short_name` (подпись кнопки), `kind`, `indicator`, `thresholds` (пороги классов по возрастанию), `hotkey`.
+- `palettes` — два набора цветов `#rrggbb`, `light` и `dark`, по стилю интерфейса: `political` (8 цветов политической карты), `own` (страна игрока на ней), `sequential` (шкала от меньшего к большему), `diverging_negative` / `diverging_neutral` / `diverging_positive` (две стороны от нуля, от сильного к слабому и от слабого к сильному), `income` (4 группы дохода), `no_data`, `territory`. В обоих наборах одинаковое число цветов.
+- `groups` — разделы меню карты: `id`, `name`.
+- `modes` — режимы карты: `id`, `name`, `short_name` (подпись кнопки), `group` (раздел меню), `kind`, `indicator`, `thresholds` (пороги классов по возрастанию), `hotkey`.
   - `political` — каждая страна своим цветом, соседи различаются.
   - `bins` — классы по порогам, цвета из `sequential`. Классов на один больше, чем порогов.
   - `diverging` — классы по порогам вокруг нуля; число порогов чётное и вдвое больше длины каждого плеча палитры.
-  - `politics`, `income` — категории, цвета из `politics_colors` и `income_groups`.
+  - `politics`, `income` — категории, цвета из `politics_colors` и `palettes` → `income`.
   - `region_density` — плотность населения каждого региона по порогам, `unit` — подпись единиц в легенде.
   - Регион окрашивается по стране, которая его контролирует.
+
+## interface.json
+
+- `sections[]` — разделы нижней панели: `id`, `name`, `icon` и `screens[]` — экраны: `id`, `name`, `hint` (строка в меню), `key` (клавиша). Новый экран попадёт в игру, только если его `id` знает `Main.ToggleScreen`.
+- `status[]` — показатели страны справа вверху: `indicator`, `name`, `short` (подпись в строке; есть ровно у трёх) и `levels[]` — слово о значении: `below` (верхняя граница, у последнего нет), `text`, `tone` (`good`, `bad`, `neutral`; `bad` красит число красным).
 
 ## map/world.json
 

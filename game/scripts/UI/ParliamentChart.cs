@@ -10,8 +10,8 @@ namespace Politeconomy.Game.UI;
 /// </summary>
 public partial class ParliamentChart : Control
 {
-    static readonly Color Ruling = UiTheme.Accent;
-    static readonly Color Opposition = Color.FromHtml("#6f8fb8");
+    static Color Ruling => UiTheme.Accent;
+    static Color Opposition => UiTheme.Info;
     ParliamentSnapshot? _parliament;
     PoliticsSnapshot? _politics;
 

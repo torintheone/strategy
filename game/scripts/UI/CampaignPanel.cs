@@ -12,7 +12,7 @@ namespace Politeconomy.Game.UI;
 /// </summary>
 public partial class CampaignPanel : PanelContainer
 {
-    static readonly Color Good = Color.FromHtml("#7fc49a");
+    static Color Good => UiTheme.Good;
     static readonly string[] FraudNames = ["Честный подсчёт", "Вбросы", "Массовые фальсификации"];
 
     GameData _data = null!;
@@ -36,7 +36,7 @@ public partial class CampaignPanel : PanelContainer
     {
         _data = data;
         SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        var box = UiTheme.Box(new Color(0.88f, 0.68f, 0.32f, 0.05f), new Color(0.88f, 0.68f, 0.32f, 0.35f), 12, 16, 14);
+        var box = UiTheme.Box(new Color(UiTheme.Accent, 0.05f), new Color(UiTheme.Accent, 0.35f), 12, 16, 14);
         AddThemeStyleboxOverride("panel", box);
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 8);
@@ -44,7 +44,7 @@ public partial class CampaignPanel : PanelContainer
 
         var header = new HBoxContainer();
         column.AddChild(header);
-        var caption = UiTheme.Text("ПРЕДВЫБОРНАЯ КАМПАНИЯ", 11, UiTheme.MapCountryFont, UiTheme.Accent);
+        var caption = UiTheme.Text("ПРЕДВЫБОРНАЯ КАМПАНИЯ", 11, UiTheme.CaptionFont, UiTheme.Accent);
         caption.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         header.AddChild(caption);
         _points = UiTheme.Text("", 15, UiTheme.SemiBold, UiTheme.TextPrimary);
@@ -196,8 +196,6 @@ public partial class CampaignPanel : PanelContainer
             var text = level == 0 ? FraudNames[0] : $"{FraudNames[level]}: +{Fmt.Number(c.FraudShare[level] * 100, 0)}%, риск {Fmt.Number(c.FraudRisk[level] * 100, 0)}%";
             var button = new Button { Text = text, ToggleMode = true, ButtonPressed = c.Fraud == level, FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 30) };
             button.AddThemeFontSizeOverride("font_size", 13);
-            if (level > 0)
-                button.AddThemeColorOverride("font_pressed_color", UiTheme.Critical);
             button.TooltipText = level == 0
                 ? "Голоса считают честно"
                 : $"К доле вашей партии прибавится около {Fmt.Number(c.FraudShare[level] * 100, 0)}% голосов. Вероятность разоблачения — " +
@@ -235,7 +233,7 @@ public partial class CampaignPanel : PanelContainer
         return button;
     }
 
-    static Label Caption(string text) => UiTheme.Text(text, 10, UiTheme.MapCountryFont, UiTheme.TextMuted);
+    static Label Caption(string text) => UiTheme.Text(text, 10, UiTheme.CaptionFont, UiTheme.TextMuted);
 
     static Label Wrapped(string text, int size, Color color)
     {

@@ -19,7 +19,7 @@ src/Politeconomy.Sim/Text/        тексты: Fmt (числа по-русск�
 src/Politeconomy.Sim.Tests/       xUnit, по файлу на систему (<Система>Tests.cs), TestData.Game — настоящие данные
 src/Politeconomy.Tools/Program.cs консольные команды: validate, check, events, news, ai…
 game/scripts/Main.cs              корень интерфейса, дымовой тест (SmokeStep), скриншоты (ScreenshotStep)
-game/scripts/UI/                  экраны и окна (GlassPanel, UiTheme — стиль)
+game/scripts/UI/                  экраны и окна (CardPanel, UiTheme и UiPalette — светлый и тёмный стиль, Hud — сетка главного экрана)
 data/                             контент в JSON, коэффициенты — data/balance.json, описание полей — data/README.md
 ```
 

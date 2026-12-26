@@ -47,9 +47,9 @@ public partial class BroadcastDialog : ModalDialog
         layout.AddThemeConstantOverride("separation", 22);
         Content.AddChild(layout);
 
-        // Студия: тёмно-синий экран с ведущим и плашкой эфира.
+        // Студия: карточка с ведущим и плашкой эфира.
         var studio = new PanelContainer { CustomMinimumSize = new Vector2(230, 0), SizeFlagsVertical = SizeFlags.ShrinkBegin };
-        studio.AddThemeStyleboxOverride("panel", UiTheme.Box(Color.FromHtml("#121b2a"), Color.FromHtml("#5a8cc84d"), 12, 16, 14));
+        studio.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.ButtonBg, UiTheme.PanelBorder, 12, 16, 14));
         layout.AddChild(studio);
         var desk = new VBoxContainer();
         desk.AddThemeConstantOverride("separation", 8);
@@ -244,13 +244,13 @@ public partial class BroadcastDialog : ModalDialog
     (string Tag, Color Color) Tag(BroadcastStory story, string country)
     {
         var tag = story.Home ? "Дома" : story.Country == null ? (_data.News.Broadcast?.Markets ?? "Мир") : _names.GetValueOrDefault(story.Country, story.Country);
-        var color = _data.News.Topic(story.Topic) is { } topic ? UiTheme.Hex(topic.Color) : UiTheme.TextSecondary;
+        var color = _data.News.Topic(story.Topic) is { } topic ? UiTheme.Readable(UiTheme.Hex(topic.Color)) : UiTheme.TextSecondary;
         return (tag, color);
     }
 
     static Label Kicker(string text) => UiTheme.Text(text.ToUpperInvariant(), 11, UiTheme.SemiBold, UiTheme.Accent);
 
-    static readonly Color Good = Color.FromHtml("#7fb069");
+    static Color Good => UiTheme.Good;
 
     static Control ToneDot(string tone)
     {

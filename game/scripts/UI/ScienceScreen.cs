@@ -10,9 +10,9 @@ namespace Politeconomy.Game.UI;
 /// приоритетная технология и дерево технологий: что освоено, что изучается, что можно взять в приоритет, что пока не
 /// открыл никто в мире.
 /// </summary>
-public partial class ScienceScreen : GlassPanel
+public partial class ScienceScreen : CardPanel
 {
-    static readonly Color Done = Color.FromHtml("#7fc49a");
+    static Color Done => UiTheme.Good;
 
     GameData _data = null!;
     Label _title = null!;
@@ -35,13 +35,9 @@ public partial class ScienceScreen : GlassPanel
     public void Setup(GameData data)
     {
         _data = data;
-        SetAnchorsPreset(LayoutPreset.FullRect);
-        OffsetLeft = 76;
-        OffsetRight = -12;
-        OffsetTop = 78;
-        OffsetBottom = -12;
+        Hud.PlaceScreen(this);
         MouseFilter = MouseFilterEnum.Stop;
-        InitGlass(radius: 16, padH: 22, padV: 18, tint: 0.9f);
+        InitCard(radius: 18, padH: 22, padV: 18);
 
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 12);
@@ -69,7 +65,7 @@ public partial class ScienceScreen : GlassPanel
 
         _summary = Wrapped("", 14, UiTheme.TextSecondary);
         content.AddChild(_summary);
-        content.AddChild(UiTheme.Text("РАСПРЕДЕЛЕНИЕ ОЧКОВ", 11, UiTheme.MapCountryFont, UiTheme.Accent));
+        content.AddChild(UiTheme.Text("РАСПРЕДЕЛЕНИЕ ОЧКОВ", 11, UiTheme.CaptionFont, UiTheme.Accent));
         _branches = new VBoxContainer();
         _branches.AddThemeConstantOverride("separation", 4);
         content.AddChild(_branches);
@@ -77,7 +73,7 @@ public partial class ScienceScreen : GlassPanel
         _priority.AddThemeConstantOverride("separation", 10);
         content.AddChild(_priority);
 
-        content.AddChild(UiTheme.Text("ДЕРЕВО ТЕХНОЛОГИЙ", 11, UiTheme.MapCountryFont, UiTheme.Accent));
+        content.AddChild(UiTheme.Text("ДЕРЕВО ТЕХНОЛОГИЙ", 11, UiTheme.CaptionFont, UiTheme.Accent));
         content.AddChild(Wrapped("Технологию, которую уже освоила большая часть мира, осваивать дешевле; открыть новое — дорого, это под силу " +
                                  "только странам с большими деньгами на науку. Производительность и продолжительность жизни растут в сравнении " +
                                  "с миром: преимущество тает, когда технологию осваивают другие.", 12, UiTheme.TextMuted));
@@ -216,19 +212,19 @@ public partial class ScienceScreen : GlassPanel
         if (done)
         {
             status = "освоена";
-            (fill, border, text) = (new Color(0.5f, 0.77f, 0.6f, 0.12f), new Color(0.5f, 0.77f, 0.6f, 0.45f), UiTheme.TextPrimary);
+            (fill, border, text) = (new Color(UiTheme.Good, 0.12f), new Color(UiTheme.Good, 0.45f), UiTheme.TextPrimary);
         }
         else if (open)
         {
             var progress = science.Progress![tech.Id];
             status = (tech.Id == science.Priority ? "приоритет · " : "") + (progress > 0.005 ? $"готово {Fmt.Value("percent", progress * 100)}" : "можно изучать")
                      + (adoption > 0 ? $" · у {Fmt.Value("percent", adoption * 100)} мира" : " · новое для мира");
-            (fill, border, text) = (new Color(1, 1, 1, 0.05f), tech.Id == science.Priority ? UiTheme.Accent : UiTheme.Hairline, UiTheme.TextPrimary);
+            (fill, border, text) = (UiTheme.Tint(0.05f), tech.Id == science.Priority ? UiTheme.Accent : UiTheme.Hairline, UiTheme.TextPrimary);
         }
         else
         {
             status = adoption > 0 ? $"у {Fmt.Value("percent", adoption * 100)} мира" : "не открыта никем";
-            (fill, border, text) = (new Color(1, 1, 1, 0.015f), new Color(1, 1, 1, 0.05f), UiTheme.TextMuted);
+            (fill, border, text) = (UiTheme.Tint(0.015f), UiTheme.Tint(0.05f), UiTheme.TextMuted);
         }
         var card = new PanelContainer { MouseFilter = MouseFilterEnum.Stop, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         card.AddThemeStyleboxOverride("panel", UiTheme.Box(fill, border, 8, 10, 6));

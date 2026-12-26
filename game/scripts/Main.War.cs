@@ -31,7 +31,7 @@ public partial class Main
         if (_host?.Snapshot is not { WarRoom: not null } snapshot)
         {
             _toasts.Push("Начните игру за страну — тогда откроется её армия и война.");
-            _rail.SetActive(null);
+            _dock.SetActive(null);
             return;
         }
         HideUnderScreens();
@@ -42,7 +42,7 @@ public partial class Main
             SetMode(war);
         _modePanel.Visible = false;
         _warScreen.Open(snapshot);
-        _rail.SetActive("war");
+        _dock.SetActive("war");
         SetHovered(null, null);
         ShowFront(snapshot.WarRoom!);
     }
@@ -154,7 +154,7 @@ public partial class Main
     bool SmokeWar(WorldSnapshot snapshot)
     {
         HandleKey(Key.V, Key.V);
-        var opened = _warScreen.Visible && _mode.Mode.Kind == "war" && _rail is not null;
+        var opened = _warScreen.Visible && _mode.Mode.Kind == "war" && _dock.Active == "war";
         var room = snapshot.WarRoom;
         var ukraine = room?.Wars.FirstOrDefault(x => x.Enemy == "UKR");
         var orders = room is { Mobilization: 2, MobilizationChosen: true } && (room.MartialBill || room.Martial)

@@ -64,7 +64,7 @@ public partial class CompareChart : Control
             return;
         }
         var (min, max) = Range();
-        var grid = new Color(1, 1, 1, 0.06f);
+        var grid = UiTheme.Tint(0.06f);
         for (var g = 0; g <= 3; g++)
         {
             var value = min + (max - min) * g / 3;
@@ -140,19 +140,19 @@ public partial class CompareChart : Control
     void DrawHover(int i, double min, double max)
     {
         var x = X(i);
-        DrawLine(new Vector2(x, Top), new Vector2(x, Size.Y - Bottom), new Color(1, 1, 1, 0.25f), 1);
+        DrawLine(new Vector2(x, Top), new Vector2(x, Size.Y - Bottom), UiTheme.Tint(0.25f), 1);
         var rows = _series.Where(s => i < s.Values.Count && double.IsFinite(s.Values[i])).OrderByDescending(s => s.Values[i]).ToList();
         foreach (var s in rows)
         {
             var y = Y(s.Values[i], min, max);
-            DrawCircle(new Vector2(x, y), 5, UiTheme.PanelRaised);
+            DrawCircle(new Vector2(x, y), 5, UiTheme.Panel);
             DrawCircle(new Vector2(x, y), 3.5f, s.Dashed ? UiTheme.TextMuted : s.Color);
         }
         const float lineHeight = 16;
         const float width = 210f;
         var height = 10 + lineHeight * (rows.Count + 1);
         var left = x + 12 + width > Size.X ? x - 12 - width : x + 12;
-        DrawStyleBox(UiTheme.Box(UiTheme.PanelRaised, UiTheme.PanelBorder, 8, 0, 0), new Rect2(left, Top, width, height));
+        DrawStyleBox(UiTheme.Box(UiTheme.Panel, UiTheme.PanelBorder, 8, 0, 0), new Rect2(left, Top, width, height));
         DrawString(UiTheme.Medium, new Vector2(left + 10, Top + 16), _columns[i], HorizontalAlignment.Left, -1, 12, UiTheme.TextPrimary);
         for (var r = 0; r < rows.Count; r++)
         {

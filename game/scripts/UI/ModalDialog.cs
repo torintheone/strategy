@@ -16,14 +16,14 @@ public partial class ModalDialog : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Stop;
         Visible = false;
-        var dim = new ColorRect { Color = new Color(0.02f, 0.03f, 0.04f, 0.62f), MouseFilter = MouseFilterEnum.Ignore };
+        var dim = new ColorRect { Color = UiTheme.Dim, MouseFilter = MouseFilterEnum.Ignore };
         dim.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(dim);
         var center = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
         center.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(center);
         var panel = new PanelContainer { CustomMinimumSize = new Vector2(width, 0) };
-        panel.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.PanelRaised, UiTheme.PanelBorder, 14, 24, 20));
+        panel.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.Panel, UiTheme.PanelBorder, 14, 24, 20));
         center.AddChild(panel);
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 12);
@@ -57,19 +57,13 @@ public partial class ModalDialog : Control
             child.QueueFree();
     }
 
-    /// <summary>Кнопка внизу; главная (primary) — золотая.</summary>
+    /// <summary>Кнопка внизу; главная (primary) — акцентная.</summary>
     protected Button AddButton(string text, bool primary, Action pressed)
     {
         var button = new Button { Text = text, FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 36) };
         if (primary)
         {
-            button.AddThemeColorOverride("font_color", UiTheme.Ocean);
-            button.AddThemeColorOverride("font_hover_color", UiTheme.Ocean);
-            button.AddThemeColorOverride("font_disabled_color", UiTheme.TextMuted);
-            button.AddThemeFontOverride("font", UiTheme.SemiBold);
-            button.AddThemeStyleboxOverride("normal", UiTheme.Box(UiTheme.Accent, null, 10, 16, 8));
-            button.AddThemeStyleboxOverride("hover", UiTheme.Box(UiTheme.AccentLight, null, 10, 16, 8));
-            button.AddThemeStyleboxOverride("disabled", UiTheme.Box(UiTheme.ButtonBg, null, 10, 16, 8));
+            UiTheme.Primary(button, 12, 16, 8);
         }
         button.Pressed += pressed;
         _buttons.AddChild(button);

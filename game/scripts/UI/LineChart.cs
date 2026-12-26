@@ -68,7 +68,7 @@ public partial class LineChart : Control
         }
         var (min, max) = Range();
         var baseY = Size.Y - Bottom;
-        var grid = new Color(1, 1, 1, 0.06f);
+        var grid = UiTheme.Tint(0.06f);
         for (var g = 0; g <= 2; g++)
         {
             var value = min + (max - min) * g / 2;
@@ -106,14 +106,14 @@ public partial class LineChart : Control
         }
 
         // Последняя точка выделена всегда: это то, что сейчас.
-        DrawCircle(points[^1], 5, UiTheme.PanelRaised);
+        DrawCircle(points[^1], 5, UiTheme.Panel);
         DrawCircle(points[^1], 4, _color);
 
         if (_hover >= 0 && _hover < points.Length)
         {
             var p = points[_hover];
-            DrawLine(new Vector2(p.X, Top - 4), new Vector2(p.X, baseY), new Color(1, 1, 1, 0.25f), 1);
-            DrawCircle(p, 6, UiTheme.PanelRaised);
+            DrawLine(new Vector2(p.X, Top - 4), new Vector2(p.X, baseY), UiTheme.Tint(0.25f), 1);
+            DrawCircle(p, 6, UiTheme.Panel);
             DrawCircle(p, 4.5f, _color);
             var text = $"{_points[_hover].Label}: {Fmt.Value(_format, _points[_hover].Value, _unit)}";
             var w = UiTheme.Medium.GetStringSize(text, HorizontalAlignment.Left, -1, 12).X;

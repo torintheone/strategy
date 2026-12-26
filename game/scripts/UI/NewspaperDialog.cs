@@ -41,7 +41,7 @@ public partial class NewspaperDialog : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Stop;
         Visible = false;
-        var dim = new ColorRect { Color = new Color(0.02f, 0.03f, 0.04f, 0.7f), MouseFilter = MouseFilterEnum.Ignore };
+        var dim = new ColorRect { Color = UiTheme.Dim, MouseFilter = MouseFilterEnum.Ignore };
         dim.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(dim);
         var center = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -63,7 +63,10 @@ public partial class NewspaperDialog : Control
         column.AddChild(bar);
         _older = Button("← Прошлый номер", () => Turn(-1));
         bar.AddChild(_older);
-        _counter = UiTheme.Text("", 13, null, UiTheme.TextSecondary);
+        // Строка лежит не на бумаге, а на затемнённой карте: белая с тёмной обводкой читается в обоих стилях.
+        _counter = UiTheme.Text("", 14, UiTheme.Medium, Colors.White);
+        _counter.AddThemeConstantOverride("outline_size", 6);
+        _counter.AddThemeColorOverride("font_outline_color", new Color(UiPalette.Dark.Panel, 0.75f));
         _counter.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _counter.HorizontalAlignment = HorizontalAlignment.Center;
         bar.AddChild(_counter);

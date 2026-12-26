@@ -99,7 +99,8 @@ public partial class MapCamera : Camera2D
     public void ShowAt(Vector2 world, float closer) =>
         SetView(world, Mathf.Clamp(FitZoom() * closer, _minZoom, MaxZoom));
 
-    void SetView(Vector2 world, float zoom)
+    /// <summary>Сразу показать точку мира в центре экрана с этим масштабом.</summary>
+    public void SetView(Vector2 world, float zoom)
     {
         _targetZoom = zoom;
         Zoom = new Vector2(zoom, zoom);

@@ -127,6 +127,7 @@ public class DataTests
         Events = d.Events,
         News = d.News,
         Menu = menu ?? d.Menu,
+        Interface = d.Interface,
         Scenarios = d.Scenarios,
         Agenda = d.Agenda,
         Operations = d.Operations,

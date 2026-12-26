@@ -53,8 +53,8 @@ public partial class ProjectDialog : ModalDialog
     void Option(string title, string text, string countryId, string projectId, string financing, string? lender, bool enabled)
     {
         // Карточка, а не кнопка: её высота следует за текстом.
-        var normal = UiTheme.Box(new Color(1, 1, 1, enabled ? 0.04f : 0.015f), UiTheme.Hairline, 10, 14, 8);
-        var hover = UiTheme.Box(new Color(0.88f, 0.68f, 0.32f, 0.12f), UiTheme.Accent, 10, 14, 8);
+        var normal = UiTheme.Box(UiTheme.Tint(enabled ? 0.04f : 0.015f), UiTheme.Hairline, 10, 14, 8);
+        var hover = UiTheme.Box(new Color(UiTheme.Accent, 0.12f), UiTheme.Accent, 10, 14, 8);
         var card = new PanelContainer
         {
             MouseFilter = MouseFilterEnum.Stop,

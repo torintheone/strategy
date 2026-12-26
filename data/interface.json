@@ -1,0 +1,92 @@
+{
+  "_comment": "Главный экран (MODEL.md, «Интерфейс»). sections — разделы нижней панели: id, name, icon (значок) и screens — экраны раздела: id, name, hint (одна строка в меню), key (клавиша). status — показатели справа вверху: indicator (из indicators.json), name, short (подпись в строке; есть только у трёх главных) и levels — слова о значении по порядку: below — верхняя граница (у последнего её нет), text, tone (good, bad, neutral).",
+  "sections": [
+    {
+      "id": "power", "name": "Власть", "icon": "government",
+      "screens": [
+        { "id": "government", "name": "Правительство", "hint": "министры: назначить и сменить", "key": "G" },
+        { "id": "ministries", "name": "Ведомства", "hint": "доклады министров и графики", "key": "M" },
+        { "id": "politics", "name": "Партии и выборы", "hint": "опросы, парламент, кампания", "key": "P" },
+        { "id": "characters", "name": "Персонажи", "hint": "кто есть кто в стране и мире", "key": "C" }
+      ]
+    },
+    {
+      "id": "money", "name": "Деньги, законы", "icon": "laws",
+      "screens": [
+        { "id": "budget", "name": "Бюджет", "hint": "налоги, расходы, ключевая ставка", "key": "B" },
+        { "id": "laws", "name": "Законы", "hint": "что действует и что изменить", "key": "L" }
+      ]
+    },
+    {
+      "id": "society", "name": "Общество", "icon": "society",
+      "screens": [
+        { "id": "society", "name": "Жизнь людей", "hint": "классы, группы интересов, протесты", "key": "O" },
+        { "id": "science", "name": "Наука", "hint": "технологии и научные очки", "key": "N" }
+      ]
+    },
+    {
+      "id": "world", "name": "Мир", "icon": "diplomacy",
+      "screens": [
+        { "id": "diplomacy", "name": "Дипломатия", "hint": "отношения, договоры, санкции", "key": "I" },
+        { "id": "war", "name": "Война", "hint": "армия, мобилизация, приказы на фронте", "key": "V" },
+        { "id": "intelligence", "name": "Разведка", "hint": "агентурные сети и тайные операции", "key": "R" }
+      ]
+    }
+  ],
+  "status": [
+    {
+      "indicator": "approval_pct", "name": "Одобрение", "short": "Одобрение",
+      "levels": [
+        { "below": 30, "text": "власть теряет опору", "tone": "bad" },
+        { "below": 45, "text": "шаткое", "tone": "bad" },
+        { "below": 55, "text": "страна расколота", "tone": "neutral" },
+        { "text": "устойчивое", "tone": "good" }
+      ]
+    },
+    {
+      "indicator": "gdp_growth_pct", "name": "Рост ВВП", "short": "Рост",
+      "levels": [
+        { "below": 0, "text": "экономика сжимается", "tone": "bad" },
+        { "below": 1, "text": "застой", "tone": "bad" },
+        { "below": 3, "text": "умеренный", "tone": "neutral" },
+        { "text": "быстрый", "tone": "good" }
+      ]
+    },
+    {
+      "indicator": "inflation_pct", "name": "Инфляция",
+      "levels": [
+        { "below": 0, "text": "цены падают", "tone": "bad" },
+        { "below": 4, "text": "в норме", "tone": "neutral" },
+        { "below": 10, "text": "высокая", "tone": "bad" },
+        { "text": "очень высокая", "tone": "bad" }
+      ]
+    },
+    {
+      "indicator": "unemployment_pct", "name": "Безработица",
+      "levels": [
+        { "below": 5, "text": "низкая", "tone": "good" },
+        { "below": 8, "text": "в норме", "tone": "neutral" },
+        { "below": 12, "text": "высокая", "tone": "bad" },
+        { "text": "очень высокая", "tone": "bad" }
+      ]
+    },
+    {
+      "indicator": "budget_balance_pct_gdp", "name": "Бюджет", "short": "Бюджет",
+      "levels": [
+        { "below": -5, "text": "большой дефицит", "tone": "bad" },
+        { "below": -3, "text": "заметный дефицит", "tone": "neutral" },
+        { "below": 0, "text": "небольшой дефицит", "tone": "neutral" },
+        { "text": "профицит", "tone": "good" }
+      ]
+    },
+    {
+      "indicator": "gov_debt_pct_gdp", "name": "Госдолг",
+      "levels": [
+        { "below": 40, "text": "небольшой", "tone": "good" },
+        { "below": 70, "text": "терпимый", "tone": "neutral" },
+        { "below": 90, "text": "высокий", "tone": "bad" },
+        { "text": "опасный", "tone": "bad" }
+      ]
+    }
+  ]
+}

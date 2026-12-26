@@ -15,10 +15,10 @@ public partial class MapEffectsLayer : Control
     const float FlowSpeed = 0.22f;
     const int FlowDots = 3;
 
-    static readonly Color Good = Color.FromHtml("#5cc48a");
-    static readonly Color Bad = UiTheme.Critical;
-    static readonly Color Neutral = UiTheme.AccentLight;
-    static readonly Color Trade = Color.FromHtml("#8fc3f5");
+    static Color Good => UiTheme.Good;
+    static Color Bad => UiTheme.Critical;
+    static Color Neutral => UiTheme.AccentStrong;
+    static Color Trade => UiTheme.Palette.Trade;
 
     readonly List<(MapPulse Pulse, float Age, float Delay)> _pulses = [];
     IReadOnlyList<TradeRoute> _routes = [];
@@ -123,7 +123,7 @@ public partial class MapEffectsLayer : Control
         for (var i = 0; i <= steps; i++)
             points[i] = Bezier(a, control, b, i / (float)steps);
         var width = 1.2f + 2.3f * route.Strength;
-        DrawPolyline(points, new Color(UiTheme.Ocean, 0.5f * alpha), width + 2, true);
+        DrawPolyline(points, new Color(UiTheme.Palette.MapHalo, 0.5f * alpha), width + 2, true);
         DrawPolyline(points, new Color(Trade, (0.35f + 0.35f * route.Strength) * alpha), width, true);
         for (var k = 0; k < FlowDots; k++)
         {

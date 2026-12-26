@@ -21,7 +21,7 @@ public partial class CreditsDialog : ModalDialog
         {
             if (list.GetChildCount() > 0)
                 list.AddChild(new Control { CustomMinimumSize = new Vector2(0, 10) });
-            list.AddChild(UiTheme.Text(section.Title, 18, UiTheme.SerifBold, UiTheme.AccentLight));
+            list.AddChild(UiTheme.Text(section.Title, 18, UiTheme.SerifBold, UiTheme.AccentStrong));
             foreach (var line in section.Lines)
             {
                 var row = new VBoxContainer();

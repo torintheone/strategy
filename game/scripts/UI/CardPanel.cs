@@ -3,31 +3,22 @@ using Godot;
 namespace Politeconomy.Game.UI;
 
 /// <summary>
-/// Панель из «стекла»: под ней размытая карта, сверху тёмный оттенок, скруглённые углы и мягкая тень.
+/// Карточка поверх карты: непрозрачный фон, скруглённые углы и мягкая тень.
 /// Содержимое кладётся в <see cref="Body"/> — там уже есть отступы.
 /// </summary>
-public partial class GlassPanel : PanelContainer
+public partial class CardPanel : PanelContainer
 {
-    static Shader? _shader;
-    ShaderMaterial _material = null!;
-
     public MarginContainer Body { get; private set; } = null!;
 
-    protected void InitGlass(int radius = 14, int padH = 16, int padV = 14, float tint = 0.8f)
+    protected void InitCard(int radius = 18, int padH = 16, int padV = 14)
     {
-        AddThemeStyleboxOverride("panel", UiTheme.Shadow(radius));
-        _material = new ShaderMaterial { Shader = _shader ??= GD.Load<Shader>("res://shaders/glass.gdshader") };
-        _material.SetShaderParameter("radius", (float)radius);
-        _material.SetShaderParameter("tint", new Color(0.055f, 0.067f, 0.086f, tint));
-        var glass = new ColorRect { Name = "Glass", MouseFilter = MouseFilterEnum.Ignore, Material = _material };
-        AddChild(glass);
+        AddThemeStyleboxOverride("panel", UiTheme.Card(radius));
         Body = new MarginContainer { Name = "Body", MouseFilter = MouseFilterEnum.Ignore };
         Body.AddThemeConstantOverride("margin_left", padH);
         Body.AddThemeConstantOverride("margin_right", padH);
         Body.AddThemeConstantOverride("margin_top", padV);
         Body.AddThemeConstantOverride("margin_bottom", padV);
         AddChild(Body);
-        Resized += () => _material.SetShaderParameter("size", Size);
     }
 
     Tween? _appear;

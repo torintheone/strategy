@@ -10,9 +10,9 @@ namespace Politeconomy.Game.UI;
 /// одобрение власти и из чего оно сложилось, чем группа давит или помогает, её требования с переходом к закону или
 /// бюджету — и классы (доля, доход, уровень жизни, настроение, радикализм, влияние).
 /// </summary>
-public partial class SocietyScreen : GlassPanel
+public partial class SocietyScreen : CardPanel
 {
-    static readonly Color Good = Color.FromHtml("#7fc49a");
+    static Color Good => UiTheme.Good;
 
     GameData _data = null!;
     Label _title = null!;
@@ -36,13 +36,9 @@ public partial class SocietyScreen : GlassPanel
     public void Setup(GameData data)
     {
         _data = data;
-        SetAnchorsPreset(LayoutPreset.FullRect);
-        OffsetLeft = 76;
-        OffsetRight = -12;
-        OffsetTop = 78;
-        OffsetBottom = -12;
+        Hud.PlaceScreen(this);
         MouseFilter = MouseFilterEnum.Stop;
-        InitGlass(radius: 16, padH: 22, padV: 18, tint: 0.9f);
+        InitCard(radius: 18, padH: 22, padV: 18);
 
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 12);
@@ -72,7 +68,7 @@ public partial class SocietyScreen : GlassPanel
         _unrest.AddThemeConstantOverride("separation", 6);
         content.AddChild(_unrest);
 
-        content.AddChild(UiTheme.Text("ГРУППЫ ИНТЕРЕСОВ", 11, UiTheme.MapCountryFont, UiTheme.Accent));
+        content.AddChild(UiTheme.Text("ГРУППЫ ИНТЕРЕСОВ", 11, UiTheme.CaptionFont, UiTheme.Accent));
         content.AddChild(Wrapped("Влияние — доля группы в силе всех групп: от численности и богатства её классов, отраслей экономики, режима. " +
                                  "Одобрение — как группа относится к власти: ниже 40 она давит на власть, выше 60 — помогает. Довольные группы дают " +
                                  "деньги правящим партиям, недовольные — оппозиции; все лоббируют законы в парламенте.", 12, UiTheme.TextMuted));
@@ -81,7 +77,7 @@ public partial class SocietyScreen : GlassPanel
         _groups.AddThemeConstantOverride("v_separation", 10);
         content.AddChild(_groups);
 
-        content.AddChild(UiTheme.Text("КЛАССЫ", 11, UiTheme.MapCountryFont, UiTheme.Accent));
+        content.AddChild(UiTheme.Text("КЛАССЫ", 11, UiTheme.CaptionFont, UiTheme.Accent));
         _classes = new GridContainer { Columns = 8, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _classes.AddThemeConstantOverride("h_separation", 18);
         _classes.AddThemeConstantOverride("v_separation", 4);
@@ -124,7 +120,7 @@ public partial class SocietyScreen : GlassPanel
         var header = new HBoxContainer();
         header.AddThemeConstantOverride("separation", 12);
         _unrest.AddChild(header);
-        var caption = UiTheme.Text("ПРОТЕСТЫ И СИЛОВИКИ", 11, UiTheme.MapCountryFont, UiTheme.Accent);
+        var caption = UiTheme.Text("ПРОТЕСТЫ И СИЛОВИКИ", 11, UiTheme.CaptionFont, UiTheme.Accent);
         caption.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         header.AddChild(caption);
         if (p.Security is { } sec)
@@ -230,7 +226,7 @@ public partial class SocietyScreen : GlassPanel
     Control GroupCard(InterestGroupRecord r, GroupSnapshot g, bool player)
     {
         var card = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(320, 0), MouseFilter = MouseFilterEnum.Pass };
-        var box = UiTheme.Box(new Color(1, 1, 1, 0.035f), UiTheme.Hairline, 12, 14, 10);
+        var box = UiTheme.Box(UiTheme.Tint(0.035f), UiTheme.Hairline, 12, 14, 10);
         box.BorderColor = UiTheme.Hex(r.Color);
         (box.BorderWidthLeft, box.BorderWidthTop, box.BorderWidthRight, box.BorderWidthBottom) = (4, 0, 0, 0);
         card.AddThemeStyleboxOverride("panel", box);
@@ -348,7 +344,7 @@ public partial class SocietyScreen : GlassPanel
         foreach (var (text, align) in new[] { ("класс", false), ("доля", true), ("доход в год", true), ("уровень жизни", true), ("настроение", true),
                      ("радикализм", true), ("влияние", true), ("говорят от его имени", false) })
         {
-            var h = UiTheme.Text(text.ToUpperInvariant(), 10, UiTheme.MapCountryFont, UiTheme.TextMuted);
+            var h = UiTheme.Text(text.ToUpperInvariant(), 10, UiTheme.CaptionFont, UiTheme.TextMuted);
             if (align)
                 h.HorizontalAlignment = HorizontalAlignment.Right;
             _classes.AddChild(h);
@@ -432,9 +428,9 @@ public partial class SocietyScreen : GlassPanel
         {
             var y = Size.Y / 2;
             var w = Size.X;
-            DrawLine(new Vector2(0, y), new Vector2(w * 0.4f, y), new Color(0.88f, 0.38f, 0.35f, 0.28f), 6);
-            DrawLine(new Vector2(w * 0.4f, y), new Vector2(w * 0.6f, y), new Color(1, 1, 1, 0.1f), 6);
-            DrawLine(new Vector2(w * 0.6f, y), new Vector2(w, y), new Color(0.5f, 0.77f, 0.6f, 0.28f), 6);
+            DrawLine(new Vector2(0, y), new Vector2(w * 0.4f, y), new Color(UiTheme.Critical, 0.28f), 6);
+            DrawLine(new Vector2(w * 0.4f, y), new Vector2(w * 0.6f, y), UiTheme.Tint(0.1f), 6);
+            DrawLine(new Vector2(w * 0.6f, y), new Vector2(w, y), new Color(UiTheme.Good, 0.28f), 6);
             var x = (float)Math.Clamp(_value / 100, 0, 1) * w;
             DrawCircle(new Vector2(x, y), 5, _color);
         }

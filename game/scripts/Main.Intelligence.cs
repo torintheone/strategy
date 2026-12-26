@@ -32,7 +32,7 @@ public partial class Main
         if (_host?.Snapshot is not { Intelligence: not null } snapshot)
         {
             _toasts.Push("Начните игру за страну — тогда откроется её разведка.");
-            _rail.SetActive(null);
+            _dock.SetActive(null);
             return;
         }
         HideUnderScreens();
@@ -43,7 +43,7 @@ public partial class Main
             SetMode(mode);
         _modePanel.Visible = false;
         _intelligence.Open(snapshot, target);
-        _rail.SetActive("intelligence");
+        _dock.SetActive("intelligence");
         SetHovered(null, null);
     }
 

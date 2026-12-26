@@ -32,7 +32,7 @@ public partial class Meter : Control
         var left = Size.X * 0.48f;
         var right = Size.X - 26;
         var y = 7f;
-        DrawLine(new Vector2(left, y), new Vector2(right, y), new Color(1, 1, 1, 0.08f), 4, true);
+        DrawLine(new Vector2(left, y), new Vector2(right, y), UiTheme.Tint(0.08f), 4, true);
         var x = left + (right - left) * (float)Math.Clamp(_value / 100, 0, 1);
         DrawLine(new Vector2(left, y), new Vector2(x, y), _color, 4, true);
     }

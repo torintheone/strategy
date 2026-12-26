@@ -7,7 +7,7 @@ using Politeconomy.Sim.Scenarios;
 namespace Politeconomy.Game;
 
 /// <summary>
-/// Сценарии с целями (этап 9.3): пункт «Сценарии» в главном меню, цель под верхней панелью, окно итогов.
+/// Сценарии с целями (этап 9.3): пункт «Сценарии» в главном меню, цель в левой колонке, окно итогов.
 /// Сценарий во время партии начинается заново: сцена перезапускается с <see cref="PendingScenario"/>.
 /// </summary>
 public partial class Main
@@ -37,7 +37,7 @@ public partial class Main
             tooltip: "Партия с целью и сроком: удвоить ВВП на душу, выиграть выборы, пережить долговой кризис.");
 
         _goalPanel = new GoalPanel();
-        _uiRoot.AddChild(_goalPanel);
+        _tasks.AddChild(_goalPanel);
         _goalPanel.Setup(_data);
         _goalPanel.Clicked += () =>
         {

@@ -58,6 +58,13 @@ public static class GameSettings
         set => Set("interface", "scale", value);
     }
 
+    /// <summary>Стиль интерфейса: «light» — светлый (по умолчанию, D-336) или «dark» — тёмный.</summary>
+    public static string Style
+    {
+        get => File.GetValue("interface", "style", "light").AsString() == "dark" ? "dark" : "light";
+        set => Set("interface", "style", value);
+    }
+
     /// <summary>Во весь экран (иначе — развёрнутое окно).</summary>
     public static bool Fullscreen
     {
