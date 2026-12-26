@@ -2,7 +2,7 @@ using Politeconomy.Sim.Events;
 
 namespace Politeconomy.Game;
 
-/// <summary>Кадры главного экрана (часть 11.1): Бразилия, два решения ждут, меню и карточки. Снимаются в обоих стилях (<c>--style dark</c>).</summary>
+/// <summary>Кадры главного экрана (часть 11.1), законов и карточки страны (11.2): Бразилия, два решения ждут, меню и карточки. Снимаются в обоих стилях (<c>--style dark</c>).</summary>
 public partial class Main
 {
     /// <summary>Какие кадры снимать: начала имён через запятую (<c>--only 120,121</c>); пусто — все.</summary>
@@ -59,6 +59,17 @@ public partial class Main
                     _eventDialog.Show(pending);
             }),
             View("130_settings", () => { _shotDrain = false; OpenMenu(inGame: true); _settings.Open(); }),
+            View("140_laws", () => { OpenLaws("BRA"); _laws.SelectLaw("minimum_wage", "high"); }),
+            View("141_laws_variants", () =>
+            {
+                // Законопроект — для следующего кадра: модель успеет его принять, пока снимается этот.
+                _host!.Post(w => Sim.Laws.LawActions.Propose(w, "BRA", "child_benefits", "generous"));
+                OpenLaws("BRA");
+                _laws.SelectLaw("energy_strategy", "nuclear");
+            }),
+            View("142_laws_work", () => { OpenLaws("BRA"); _laws.SelectGroup(UI.LawsScreen.Work); }),
+            View("143_country_foreign", () => SelectCountry(_map.Country("BOL"))),
+            View("144_country_full", () => { SelectCountry(_map.Country("BOL")); _countryPanel.Full = true; }),
         ];
     }
 }

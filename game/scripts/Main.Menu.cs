@@ -66,6 +66,7 @@ public partial class Main
         _settings.Setup(_data, _narrator);
         _settings.Changed += () => GameSettings.Apply(GetWindow());
         _settings.StyleChosen += ChangeStyle;
+        _settings.CurrencyChosen += RefreshCurrency;
         _settings.BroadcastWindowToggled += on =>
         {
             GameSettings.BroadcastWindow = on;

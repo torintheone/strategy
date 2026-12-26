@@ -20,9 +20,12 @@ public static class ClassIncome
     /// <summary>Потоки по классам: зарплаты, прибыль и доходы от собственности, пенсии и пособия, налоги, итог после всего.</summary>
     public sealed record Flows(double[] Wages, double[] Profits, double[] Transfers, double[] Taxes, double[] Disposable);
 
-    /// <summary>Effect — поправки законов по ключу (минимальная зарплата, пенсии, пособия, налоги, доли прибыли).</summary>
+    /// <summary>
+    /// Effect — поправки законов по ключу (минимальная зарплата, пенсии, пособия, налоги, доли прибыли). PaymentShift —
+    /// сколько игрок добавил к обычным выплатам за год: пенсионерам, безработным, на детей (Budget.SocialPayments).
+    /// </summary>
     public static Flows Compute(GameData data, IReadOnlyList<ClassRecord> classes, CountryEconomy e, WorldEconomy economy,
-        ClassComposition.Result c, Func<string, double>? effect = null)
+        ClassComposition.Result c, Func<string, double>? effect = null, double[]? paymentShift = null)
     {
         effect ??= _ => 0;
         var wageWeights = (double[])WageWeights.Clone();
@@ -116,12 +119,21 @@ public static class ClassIncome
                 workers += c.Heads[k];
             }
         var averageWage = workers > 0 ? wageSum / workers : 0;
+        // Обычные выплаты считаются от расходов без того, что игрок добавил или срезал сам.
         var social = revenue.SocialSpending;
+        if (paymentShift != null)
+            social = Math.Max(0, social - paymentShift.Sum());
         transfers[ClassIds.Pensioners] = Math.Min(b.PensionShare * social,
             EconomyBalance.ByIncome(b.PensionReplacement, e.IncomeIndex) * Math.Max(0, 1 + effect("pension_replacement")) * averageWage * c.Heads[ClassIds.Pensioners]);
         var unskilledWage = c.Heads[ClassIds.Unskilled] > 0 ? wages[ClassIds.Unskilled] / c.Heads[ClassIds.Unskilled] : averageWage;
         transfers[ClassIds.Unemployed] = Math.Min(b.BenefitShare * social,
             EconomyBalance.ByIncome(b.BenefitReplacement, e.IncomeIndex) * Math.Max(0, 1 + effect("benefit_replacement")) * unskilledWage * c.Heads[ClassIds.Unemployed]);
+        if (paymentShift != null)
+        {
+            transfers[ClassIds.Pensioners] = Math.Max(0, transfers[ClassIds.Pensioners] + paymentShift[Budget.SocialPayments.Pension]);
+            transfers[ClassIds.Unemployed] = Math.Max(0, transfers[ClassIds.Unemployed] + paymentShift[Budget.SocialPayments.Unemployment]);
+            social = Math.Max(0, social + paymentShift.Sum());
+        }
         var families = c.Sizes.Sum() - c.Sizes[ClassIds.Pensioners];
         var familyBenefits = Math.Max(0, social - transfers[ClassIds.Pensioners] - transfers[ClassIds.Unemployed]);
         for (var k = 0; k < n; k++)

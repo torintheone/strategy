@@ -1,5 +1,5 @@
 {
- "_comment": "Статьи бюджета. revenues — доходы: base — от чего зависит сбор (wages — зарплаты, profits — прибыль, consumption — потребление, imports — импорт, resources — добыча сырья, assets — имущество, gdp — весь ВВП), elasticity — насколько сильнее ВВП сбор растёт в подъём и падает в спад, shares — доля в доходах бюджета по группам дохода страны (до поправки на природную ренту). spending — расходы: shares — доля в расходах без процентов по долгу (оборона берётся из данных о военных расходах), supporters — классы, которые выигрывают от этой статьи и следят за ней при голосовании о бюджете. Процентные платежи считаются по долгу и ставке.",
+ "_comment": "Статьи бюджета. revenues — доходы: base — от чего зависит сбор (wages — зарплаты, profits — прибыль, consumption — потребление, imports — импорт, resources — добыча сырья, assets — имущество, gdp — весь ВВП), elasticity — насколько сильнее ВВП сбор растёт в подъём и падает в спад, shares — доля в доходах бюджета по группам дохода страны (до поправки на природную ренту). spending — расходы: shares — доля в расходах без процентов по долгу (оборона берётся из данных о военных расходах), supporters — классы, которые выигрывают от этой статьи и следят за ней при голосовании о бюджете. Процентные платежи считаются по долгу и ставке. revenue_groups и spending_groups — группы статей на экране бюджета. payments — выплаты людям внутри статьи «Пенсии и пособия»: share — какую часть денег, которые по модели достаются этим получателям, составляет сама выплата (остальное — льготы, уход, помощь с жильём); law — эффект закона, который её меняет. start_pensions — средняя пенсия в месяц на старте в валюте страны; у остальных стран она считается по share.",
  "revenues": [
   {"id": "pit", "name": "Налог на доходы физлиц", "base": "wages", "elasticity": 1.3, "shares": {"low": 0.08, "lower_middle": 0.10, "upper_middle": 0.12, "high": 0.25}},
   {"id": "cit", "name": "Налог на прибыль", "base": "profits", "elasticity": 2.0, "shares": {"low": 0.12, "lower_middle": 0.14, "upper_middle": 0.12, "high": 0.08}},
@@ -27,5 +27,47 @@
   {"id": "administration", "name": "Госаппарат", "shares": {"low": 0.15, "lower_middle": 0.11, "upper_middle": 0.07, "high": 0.06}, "supporters": ["officials", "clerks"]},
   {"id": "culture", "name": "Культура и спорт", "shares": {"low": 0.01, "lower_middle": 0.015, "upper_middle": 0.02, "high": 0.02}, "supporters": ["professionals", "clerks"]},
   {"id": "foreign", "name": "Внешняя политика", "shares": {"low": 0.015, "lower_middle": 0.01, "upper_middle": 0.01, "high": 0.01}, "supporters": ["officials"]}
- ]
+ ],
+ "revenue_groups": [
+  {"id": "people", "name": "Налоги с людей", "items": ["pit", "social", "property"]},
+  {"id": "purchases", "name": "Налоги с покупок", "items": ["vat", "excise", "customs"]},
+  {"id": "business", "name": "Бизнес и недра", "items": ["cit", "resource", "soe"]},
+  {"id": "other", "name": "Прочие доходы", "items": ["other"]}
+ ],
+ "spending_groups": [
+  {"id": "social", "name": "Социальные", "items": ["social", "health", "education", "science", "culture"]},
+  {"id": "economy", "name": "Экономика", "items": ["transport", "energy", "agriculture", "industry"]},
+  {"id": "security", "name": "Безопасность", "items": ["defense", "police", "courts"]},
+  {"id": "state", "name": "Госаппарат", "items": ["administration", "foreign"]}
+ ],
+ "payments": [
+  {"id": "pension", "name": "Пенсия", "recipients": "пенсионеры", "share": 0.55, "law": "pension_replacement"},
+  {"id": "unemployment", "name": "Пособие по безработице", "recipients": "безработные", "share": 0.5, "law": "benefit_replacement"},
+  {"id": "child", "name": "Детское пособие", "recipients": "дети до 15 лет", "share": 0.4}
+ ],
+ "start_pensions": {
+  "RUS": {"value": 27117, "year": 2026, "source": "digitalbusiness.kz, 14.02.2026: средняя страховая пенсия по старости"},
+  "USA": {"value": 2075, "year": 2026, "source": "SSA Monthly Statistical Snapshot, январь 2026"},
+  "UKR": {"value": 6437, "year": 2025, "source": "Пенсионный фонд Украины, 1 октября 2025"},
+  "KAZ": {"value": 142744, "year": 2025, "source": "digitalbusiness.kz, 14.02.2026: средняя совокупная пенсия на 1 ноября"},
+  "UZB": {"value": 1650000, "year": 2026, "source": "digitalbusiness.kz, 14.02.2026"},
+  "KGZ": {"value": 11226, "year": 2026, "source": "digitalbusiness.kz, 14.02.2026"},
+  "BLR": {"value": 850, "year": 2025, "source": "ЕЭК: 289 долларов, по курсу на старте"},
+  "ARM": {"value": 49000, "year": 2025, "source": "ЕЭК: 128 долларов, по курсу на старте"},
+  "BRA": {"value": 2007, "year": 2025, "source": "BEPS, декабрь 2025: средняя назначенная пенсия"},
+  "JPN": {"value": 143973, "year": 2022, "source": "厚生年金, 2022 финансовый год, вместе с базовой пенсией"},
+  "DEU": {"value": 1494, "year": 2022, "source": "Евростат, расходы на пенсию по старости на получателя"},
+  "FRA": {"value": 1571, "year": 2022, "source": "Евростат, расходы на пенсию по старости на получателя"},
+  "ITA": {"value": 1632, "year": 2022, "source": "Евростат, расходы на пенсию по старости на получателя"},
+  "ESP": {"value": 1508, "year": 2022, "source": "Евростат, расходы на пенсию по старости на получателя"},
+  "FIN": {"value": 1757, "year": 2022, "source": "Евростат, расходы на пенсию по старости на получателя"},
+  "LUX": {"value": 2615, "year": 2022, "source": "Евростат, расходы на пенсию по старости на получателя"},
+  "MNE": {"value": 330, "year": 2022, "source": "Евростат, расходы на пенсию по старости на получателя"},
+  "BGR": {"value": 301, "year": 2022, "source": "Евростат, расходы на пенсию по старости на получателя"},
+  "SWE": {"value": 19900, "year": 2022, "source": "Евростат, расходы на пенсию по старости на получателя, по среднему курсу 2022 года"},
+  "ISL": {"value": 426000, "year": 2022, "source": "Евростат, расходы на пенсию по старости на получателя, по среднему курсу 2022 года"},
+  "SRB": {"value": 34100, "year": 2022, "source": "Евростат, расходы на пенсию по старости на получателя, по среднему курсу 2022 года"},
+  "BIH": {"value": 496, "year": 2022, "source": "Евростат, расходы на пенсию по старости на получателя, по среднему курсу 2022 года"},
+  "ALB": {"value": 16300, "year": 2022, "source": "Евростат, расходы на пенсию по старости на получателя, по среднему курсу 2022 года"}
+ }
 }

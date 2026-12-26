@@ -6,220 +6,196 @@ using Politeconomy.Sim.Text;
 
 namespace Politeconomy.Game.UI;
 
-/// <summary>Досье страны справа: выбранный регион, общие сведения, показатели с подсказками «почему» и список регионов.</summary>
+/// <summary>
+/// Карточка страны справа. Сначала коротко: отношения с нами (у своей страны — одобрение), четыре показателя со словами и что можно
+/// сделать. Кнопка «Полное досье» раскрывает всё остальное — разделы показателей, решения правительства, регионы
+/// (CountryPanel.Full.cs). Высота — по содержимому, но не больше места между верхней строкой и нижней панелью.
+/// </summary>
 public partial class CountryPanel : CardPanel
 {
-    static readonly (string Title, string[] Stats)[] Sections =
-    [
-        ("Экономика", ["gdp_usd", "gdp_per_capita_usd", "gdp_ppp_per_capita", "gdp_growth_pct", "inflation_pct", "unemployment_pct",
-            "investment_pct_gdp", "exports_pct_gdp", "imports_pct_gdp", "current_account_pct_gdp"]),
-        ("Деньги и долг", ["policy_rate_pct", "exchange_rate_change_pct", "credit_rating", "bond_yield_pct", "gov_debt_pct_gdp",
-            "interest_pct_gdp", "defaults"]),
-        ("Бюджет", ["budget_balance_pct_gdp", "gov_revenue_pct_gdp", "gov_spending_pct_gdp", "tax_revenue_pct_gdp", "military_pct_gdp"]),
-        ("Структура экономики", ["agriculture_pct_gdp", "industry_pct_gdp", "manufacturing_pct_gdp", "services_pct_gdp",
-            "resource_rents_pct_gdp", "tourism_pct_gdp", "employment_agriculture_pct", "employment_industry_pct", "employment_services_pct"]),
-        ("Прогноз", ["gdp_growth_trend_pct", "inflation_anchor_pct", "unemployment_natural_pct"]),
-        ("Население", ["population", "population_growth_pct", "median_age", "life_expectancy", "fertility_rate", "birth_rate",
-            "death_rate", "net_migration_rate", "age_0_14_pct", "age_65_plus_pct", "urban_pct", "labor_force", "gini"]),
-        ("Классы", ["standard_of_living", "satisfaction", "radicalism"]),
-        ("Условия жизни", ["housing_m2_per_person", "housing_price_index", "housing_shortage_pct", "crime_index", "pollution_index"]),
-        ("Дипломатия", ["relations_player", "trade_share_player", "power_index", "power_rank", "sanctions_against", "spy_network"]),
-        ("Армия", ["military_strength", "soldiers", "military_pct_gdp", "war_exhaustion"]),
-        ("Энергетика", ["electricity_kwh_per_capita", "electricity_access_pct", "power_shortage_pct", "electricity_price_index",
-            "low_carbon_power_pct", "power_imports_pct", "energy_import_dependence_pct"]),
-        ("Власть", ["approval_pct", "ruling_poll_pct", "legitimacy", "democracy_index", "rule_of_law_index", "judicial_independence_index",
-            "press_freedom_index", "civil_liberties_index", "corruption_index", "government_effectiveness"]),
-    ];
+    /// <summary>Поле справа, в котором ходит полоса прокрутки, и ширина самой полосы.</summary>
+    const int ScrollRoom = 14;
+    const int ScrollBar = 4;
 
     GameData _data = null!;
     Dictionary<string, RegionRecord> _regions = null!;
     Label _name = null!;
-    Label _official = null!;
+    Label _headline = null!;
     Label _status = null!;
-    VBoxContainer _regionBox = null!;
+    PanelContainer _regionBox = null!;
     Label _regionTitle = null!;
     Label _regionLine = null!;
     Label _regionControl = null!;
-    GridContainer _facts = null!;
-    Button _play = null!;
-    Label _playing = null!;
-    Button _intelligence = null!;
-    Label _regionsHeader = null!;
-    VBoxContainer _regionList = null!;
-    readonly Dictionary<string, (Control Row, Label Value)> _rows = new();
-    AgePyramid _pyramid = null!;
-    ClassTable _classes = null!;
     ScrollContainer _scroll = null!;
-    VBoxContainer _decisions = null!;
-    string? _decisionsShown;
-    readonly Dictionary<string, Control> _sectionHeaders = new();
+    VBoxContainer _scrollBody = null!;
+    VBoxContainer _brief = null!;
+    HBoxContainer _summary = null!;
+    Label _big = null!;
+    Label _summaryText = null!;
+    readonly Dictionary<string, (Control Row, Label Word, Label Value)> _stats = new();
+    VBoxContainer _actions = null!;
+    string? _actionsShown;
+    Button _play = null!;
+    Button _toggle = null!;
     string? _countryId;
     string? _regionId;
+    WorldSnapshot? _snapshot;
 
     public event Action? Closed;
     public event Action<string>? PlayAs;
     public event Action<string>? RegionChosen;
-    public event Action<string>? GovernmentRequested;
-    public event Action<string>? PoliticsRequested;
-    public event Action<string>? IntelligenceRequested;
+    /// <summary>Открыть экран об этой стране: government, politics, diplomacy, wars или intelligence.</summary>
+    public event Action<string, string>? ScreenRequested;
+    /// <summary>Действие дипломатии: страна и команда (visit, aid, propose:вид, lift).</summary>
+    public event Action<string, string>? ActionChosen;
 
     public string? CountryId => _countryId;
+
+    /// <summary>Сколько действий предложено и сколько показателей видно со значением (для дымового теста).</summary>
+    public (int Actions, int Stats) Shown => (_actions.Visible ? _actions.GetChildCount() : 0, _stats.Values.Count(s => s.Value.Text is { Length: > 0 } and not "—"));
 
     public void Setup(GameData data)
     {
         _data = data;
         _regions = data.Regions.Regions.ToDictionary(r => r.Id, StringComparer.Ordinal);
-        Hud.PlaceRight(this);
+        Hud.PlaceRight(this, fullHeight: false);
         MouseFilter = MouseFilterEnum.Stop;
-        InitCard(radius: 16, padH: 20, padV: 18);
+        InitCard(padH: 24, padV: 20);
 
-        var column = new VBoxContainer();
-        column.AddThemeConstantOverride("separation", 10);
+        // Полоса прокрутки ходит в поле карточки, поэтому справа у всего, кроме неё, свой отступ.
+        Body.AddThemeConstantOverride("margin_right", 24 - ScrollRoom);
+        var column = Column(14);
         Body.AddChild(column);
+        BuildHeader(Inset(column, ScrollRoom));
+        _scroll = Hud.SteadyScroll();
+        column.AddChild(_scroll);
+        _scrollBody = Inset(_scroll, ScrollRoom - ScrollBar);
+        var bottom = Inset(column, ScrollRoom);
+        BuildBrief();
+        BuildFull();
 
-        var header = new HBoxContainer();
-        column.AddChild(header);
-        var titles = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        titles.AddThemeConstantOverride("separation", 0);
-        header.AddChild(titles);
-        _name = UiTheme.Text("", 28, UiTheme.SerifBold);
-        _name.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        titles.AddChild(_name);
-        _official = UiTheme.Text("", 13, null, UiTheme.TextMuted);
-        _official.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        titles.AddChild(_official);
-        var close = new Button { Text = "×", Flat = true, TooltipText = "Закрыть (Esc)", FocusMode = FocusModeEnum.None };
-        close.AddThemeFontSizeOverride("font_size", 22);
-        close.SizeFlagsVertical = SizeFlags.ShrinkBegin;
-        close.Pressed += () => Closed?.Invoke();
-        header.AddChild(close);
-
-        _status = UiTheme.Text("", 13, null, UiTheme.AccentStrong);
-        _status.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        column.AddChild(_status);
-
-        // Выбранный на карте регион.
-        _regionBox = new VBoxContainer();
-        _regionBox.AddThemeConstantOverride("separation", 0);
-        var regionPanel = new PanelContainer();
-        regionPanel.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.Tint(0.05f), UiTheme.PanelBorder, 10, 12, 9));
-        regionPanel.AddChild(_regionBox);
-        column.AddChild(regionPanel);
-        _regionTitle = UiTheme.Text("", 16, UiTheme.SemiBold);
-        _regionTitle.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _regionLine = UiTheme.Text("", 13, null, UiTheme.TextSecondary);
-        _regionLine.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _regionControl = UiTheme.Text("", 13, UiTheme.Medium, UiTheme.Critical);
-        _regionBox.AddChild(_regionTitle);
-        _regionBox.AddChild(_regionLine);
-        _regionBox.AddChild(_regionControl);
-
-        _facts = new GridContainer { Columns = 2 };
-        _facts.AddThemeConstantOverride("h_separation", 14);
-        _facts.AddThemeConstantOverride("v_separation", 4);
-        column.AddChild(_facts);
-
-        _play = new Button { Text = "Играть за эту страну", FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 38) };
+        _play = new Button { Text = "Играть за эту страну", FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 50) };
         UiTheme.Primary(_play, 12, 14, 8);
+        _play.AddThemeFontSizeOverride("font_size", 18);
         _play.Pressed += () =>
         {
             if (_countryId != null)
                 PlayAs?.Invoke(_countryId);
         };
-        column.AddChild(_play);
-        _playing = UiTheme.Text("Вы управляете этой страной", 14, UiTheme.Medium, UiTheme.Accent);
-        column.AddChild(_playing);
-        var buttons = new HBoxContainer();
-        buttons.AddThemeConstantOverride("separation", 6);
-        column.AddChild(buttons);
-        var governmentButton = new Button { Text = "Правительство", FocusMode = FocusModeEnum.None, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        governmentButton.Pressed += () =>
+        bottom.AddChild(_play);
+        _toggle = new Button { FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 46) };
+        _toggle.AddThemeFontSizeOverride("font_size", 17);
+        foreach (var (state, bg) in new[] { ("normal", Colors.Transparent), ("hover", UiTheme.ButtonBg), ("pressed", UiTheme.ButtonHover) })
         {
-            if (_countryId != null)
-                GovernmentRequested?.Invoke(_countryId);
-        };
-        buttons.AddChild(governmentButton);
-        var politicsButton = new Button { Text = "Партии и опросы", FocusMode = FocusModeEnum.None, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        politicsButton.Pressed += () =>
-        {
-            if (_countryId != null)
-                PoliticsRequested?.Invoke(_countryId);
-        };
-        buttons.AddChild(politicsButton);
-        _intelligence = new Button { Text = "Разведка: сеть и досье", FocusMode = FocusModeEnum.None };
-        _intelligence.Pressed += () =>
-        {
-            if (_countryId != null)
-                IntelligenceRequested?.Invoke(_countryId);
-        };
-        column.AddChild(_intelligence);
-
-        var scroll = _scroll = new ScrollContainer
-        {
-            SizeFlagsVertical = SizeFlags.ExpandFill,
-            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
-        };
-        column.AddChild(scroll);
-        var body = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        body.AddThemeConstantOverride("separation", 2);
-        scroll.AddChild(body);
-
-        foreach (var (title, stats) in Sections)
-        {
-            body.AddChild(new HSeparator());
-            var sectionHeader = UiTheme.Text(title.ToUpperInvariant(), 12, UiTheme.CaptionFont, UiTheme.Accent);
-            body.AddChild(sectionHeader);
-            _sectionHeaders[title] = sectionHeader;
-            if (title == "Население")
-            {
-                _pyramid = new AgePyramid();
-                body.AddChild(_pyramid);
-            }
-            foreach (var id in stats)
-                AddRow(body, id);
-            if (title == "Классы")
-            {
-                _classes = new ClassTable();
-                _classes.Setup(_data.Classes.Classes);
-                body.AddChild(_classes);
-            }
+            var box = UiTheme.Box(bg, UiTheme.Hairline, 12, 14, 8);
+            box.SetBorderWidthAll(2);
+            _toggle.AddThemeStyleboxOverride(state, box);
         }
-        // Решения правительства (ИИ): приоритеты и последние решения с причинами — для стран без игрока.
-        body.AddChild(new HSeparator());
-        var decisionsHeader = UiTheme.Text("РЕШЕНИЯ ПРАВИТЕЛЬСТВА", 12, UiTheme.CaptionFont, UiTheme.Accent);
-        body.AddChild(decisionsHeader);
-        _sectionHeaders["Решения правительства"] = decisionsHeader;
-        _decisions = new VBoxContainer();
-        _decisions.AddThemeConstantOverride("separation", 4);
-        body.AddChild(_decisions);
-        body.AddChild(new HSeparator());
-        _regionsHeader = UiTheme.Text("", 12, UiTheme.SemiBold, UiTheme.TextMuted);
-        body.AddChild(_regionsHeader);
-        _regionList = new VBoxContainer();
-        _regionList.AddThemeConstantOverride("separation", 0);
-        body.AddChild(_regionList);
-        body.AddChild(new HSeparator());
+        _toggle.AddThemeColorOverride("font_pressed_color", UiTheme.TextPrimary);
+        _toggle.Pressed += () => Full = !Full;
+        bottom.AddChild(_toggle);
+        Full = false;
     }
 
-    /// <summary>Прокрутить досье к разделу (например, «Население» или «Классы»).</summary>
-    public void ScrollToSection(string title)
+    /// <summary>Показано полное досье (иначе — короткая карточка).</summary>
+    public bool Full
     {
-        if (_sectionHeaders.TryGetValue(title, out var header))
-            _scroll.ScrollVertical = (int)header.Position.Y - 8;
+        get => _full.Visible;
+        set
+        {
+            _full.Visible = value;
+            _brief.Visible = !value;
+            _toggle.Text = value ? "Коротко" : "Полное досье";
+            _scroll.ScrollVertical = 0;
+            if (_snapshot != null)
+                Refresh(_snapshot);
+        }
     }
 
-    void AddRow(VBoxContainer body, string statId)
+    /// <summary>Столбец внутри контейнера с отступом справа.</summary>
+    static VBoxContainer Inset(Container parent, int right)
     {
-        var def = _data.Indicator(statId);
-        var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Stop };
-        var label = UiTheme.Text(def.Name, 14, null, UiTheme.TextSecondary);
-        label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        row.AddChild(label);
-        var value = UiTheme.Text("", 14, UiTheme.Numbers);
-        value.HorizontalAlignment = HorizontalAlignment.Right;
-        row.AddChild(value);
-        body.AddChild(row);
-        _rows[statId] = (row, value);
+        var margin = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        margin.AddThemeConstantOverride("margin_right", right);
+        parent.AddChild(margin);
+        var column = Column(14);
+        margin.AddChild(column);
+        return column;
+    }
+
+    static VBoxContainer Column(int separation)
+    {
+        var box = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        box.AddThemeConstantOverride("separation", separation);
+        return box;
+    }
+
+    void BuildHeader(VBoxContainer column)
+    {
+        var header = new HBoxContainer();
+        column.AddChild(header);
+        var titles = Column(2);
+        header.AddChild(titles);
+        _name = Wrapped("", 28, UiTheme.TextPrimary);
+        _name.AddThemeFontOverride("font", UiTheme.SerifBold);
+        titles.AddChild(_name);
+        _headline = Wrapped("", 16, UiTheme.TextMuted);
+        titles.AddChild(_headline);
+        var close = new IconButton("close") { TooltipText = "Закрыть (Esc)", SizeFlagsVertical = SizeFlags.ShrinkBegin };
+        close.Pressed += () => Closed?.Invoke();
+        header.AddChild(close);
+        _status = Wrapped("", 15, UiTheme.AccentStrong);
+        column.AddChild(_status);
+
+        // Выбранный на карте регион.
+        _regionBox = new PanelContainer();
+        _regionBox.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.ButtonBg, null, 10, 14, 8));
+        column.AddChild(_regionBox);
+        var region = Column(0);
+        _regionBox.AddChild(region);
+        _regionTitle = Wrapped("", 16, UiTheme.TextPrimary);
+        _regionTitle.AddThemeFontOverride("font", UiTheme.SemiBold);
+        _regionLine = Wrapped("", 15, UiTheme.TextSecondary);
+        _regionLine.MouseFilter = MouseFilterEnum.Stop;
+        _regionControl = Wrapped("", 15, UiTheme.Critical);
+        foreach (var label in new[] { _regionTitle, _regionLine, _regionControl })
+            region.AddChild(label);
+    }
+
+    void BuildBrief()
+    {
+        _brief = Column(14);
+        _scrollBody.AddChild(_brief);
+        _summary = new HBoxContainer { MouseFilter = MouseFilterEnum.Stop };
+        _summary.AddThemeConstantOverride("separation", 18);
+        _brief.AddChild(_summary);
+        _big = UiTheme.Text("", 44, UiTheme.SemiBold);
+        _summary.AddChild(_big);
+        _summaryText = Wrapped("", 17, UiTheme.TextPrimary);
+        _summaryText.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _summaryText.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        _summary.AddChild(_summaryText);
+
+        var stats = Column(0);
+        _brief.AddChild(stats);
+        foreach (var id in _data.Interface.Dossier.Stats)
+        {
+            stats.AddChild(new HSeparator());
+            var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Pass, CustomMinimumSize = new Vector2(0, 26) };
+            row.AddThemeConstantOverride("separation", 16);
+            var name = UiTheme.Text(_data.Indicator(id).Name, 17);
+            name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            var word = UiTheme.Text("", 16);
+            var value = UiTheme.Text("", 18, UiTheme.Numbers);
+            value.CustomMinimumSize = new Vector2(84, 0);
+            value.HorizontalAlignment = HorizontalAlignment.Right;
+            foreach (var label in new[] { name, word, value })
+                row.AddChild(label);
+            stats.AddChild(row);
+            _stats[id] = (row, word, value);
+        }
+        _actions = Column(0);
+        _brief.AddChild(_actions);
     }
 
     public void ShowCountry(string id, string? regionId, WorldSnapshot snapshot)
@@ -229,209 +205,176 @@ public partial class CountryPanel : CardPanel
         _regionId = regionId;
         var record = _data.Countries.Countries.First(c => c.Id == id);
         _name.Text = record.Name;
-        _official.Text = record.OfficialName;
+        _name.TooltipText = record.OfficialName;
+        _name.MouseFilter = MouseFilterEnum.Stop;
         _status.Text = record.UnMember ? "" : "Не член ООН. " + record.StatusNote;
         _status.Visible = !record.UnMember;
-
         if (changedCountry)
         {
-            foreach (var child in _facts.GetChildren())
-                child.QueueFree();
-            var politics = _data.Politics.Countries.FirstOrDefault(p => p.Id == id);
-            var country = snapshot.Countries[id];
-            AddFact("Столица", record.Capital);
-            AddFact("Регион мира", record.Subregion);
-            AddFact("Строй", _data.Politics.Systems.GetValueOrDefault(WorldFactory.SystemId(country.System), "—"),
-                politics is null ? null : PoliticsTooltip(politics));
-            AddFact("Режим", _data.Politics.Regimes?.GetValueOrDefault(WorldFactory.RegimeId(country.Regime)) ?? "—",
-                "Насколько власть на деле сменяема: демократия — свободные выборы, гибридный режим — выборы с перекосом в пользу власти, авторитарный — выборы формальны или их нет.");
-            if (country.Government is { } g)
-                AddFact("Глава", $"{g.Leader.Name} ({g.LeaderTitle.ToLowerInvariant()})",
-                    "Глава исполнительной власти. Подробнее — кнопка «Правительство и парламент» ниже или клавиша G.");
-            AddFact("Доход", _data.MapModes.IncomeGroups.FirstOrDefault(g => g.Id == WorldFactory.IncomeId(country.Income))?.Name ?? "—",
-                "Уровень дохода на душу населения: низкий, ниже среднего, выше среднего или высокий.");
-            if (snapshot.Currencies.GetValueOrDefault(id) is { } currency)
-                AddFact("Валюта", CurrencyText(currency), CurrencyTooltip(currency));
+            _scroll.ScrollVertical = 0;
+            FillFacts(record, snapshot);
             FillRegionList(id);
         }
+        // Карточка всегда открывается короткой; пока она открыта, выбор другой страны не сбрасывает полное досье.
         var appearing = !Visible;
+        if (appearing)
+            Full = false;
         Visible = true;
         Refresh(snapshot);
         if (appearing)
             AnimateIn(new Vector2(1, 0.1f));
     }
 
-    void FillRegionList(string countryId)
-    {
-        foreach (var child in _regionList.GetChildren())
-            child.QueueFree();
-        var own = _data.Regions.Regions.Where(r => r.Country == countryId).OrderByDescending(r => r.Population).ToList();
-        _regionsHeader.Text = $"РЕГИОНЫ: {own.Count}";
-        foreach (var r in own)
-        {
-            var button = new Button
-            {
-                Flat = true,
-                FocusMode = FocusModeEnum.None,
-                Alignment = HorizontalAlignment.Left,
-                Text = r.Name,
-                TooltipText = RegionTooltip(r),
-                SizeFlagsHorizontal = SizeFlags.ExpandFill,
-                ClipText = true,
-            };
-            button.AddThemeFontSizeOverride("font_size", 13);
-            var regionId = r.Id;
-            button.Pressed += () => RegionChosen?.Invoke(regionId);
-            var row = new HBoxContainer();
-            row.AddChild(button);
-            var pop = UiTheme.Text(Fmt.People(r.Population), 13, null, UiTheme.TextMuted);
-            pop.HorizontalAlignment = HorizontalAlignment.Right;
-            row.AddChild(pop);
-            _regionList.AddChild(row);
-        }
-    }
-
-    string CurrencyName(string code) =>
-        _data.Currencies.Currencies.FirstOrDefault(c => c.Id == code)?.Name ?? code;
-
-    string CurrencyText(CurrencySnapshot c) => $"{CurrencyName(c.Code)} ({c.Code})";
-
-    string CurrencyTooltip(CurrencySnapshot c)
-    {
-        var regime = c.Floating
-            ? "Плавающий курс: центробанк сам ставит ключевую ставку по инфляции и состоянию экономики, курс к доллару меняется."
-            : $"Курс привязан к валюте {CurrencyName(c.Anchor!)}: ставка следует за ставкой {c.Anchor}, курс к ней не меняется.";
-        var shared = c.Users > 1
-            ? $"\nВалютой пользуются {c.Users} стран(ы): ставку задаёт общий центробанк ({c.Bank ?? "по стране-эмитенту"}) по средней инфляции и экономике всех."
-            : "";
-        return regime + shared;
-    }
-
-    static string RegionTooltip(RegionRecord r)
-    {
-        var lines = new List<string>
-        {
-            r.Name,
-            $"Население: {Fmt.People(r.Population)}, площадь: {Fmt.Number(r.AreaKm2, 0)}{Fmt.Nbsp}км²",
-        };
-        if (!string.IsNullOrEmpty(r.Capital))
-            lines.Add("Главный город: " + r.Capital);
-        return string.Join('\n', lines);
-    }
-
-    static string PoliticsTooltip(PoliticsRecord p)
-    {
-        var text = "Тип системы задаёт, кто формирует правительство и как меняется власть.";
-        if (!string.IsNullOrEmpty(p.Note))
-            text += "\n\nОсобенность: " + p.Note;
-        return text;
-    }
-
-    void AddFact(string caption, string value, string? tooltip = null)
-    {
-        _facts.AddChild(UiTheme.Text(caption, 13, null, UiTheme.TextMuted));
-        var label = UiTheme.Text(value, 14);
-        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        label.CustomMinimumSize = new Vector2(250, 0);
-        if (tooltip != null)
-        {
-            label.MouseFilter = MouseFilterEnum.Stop;
-            label.TooltipText = tooltip;
-        }
-        _facts.AddChild(label);
-    }
-
     /// <summary>Обновить значения из нового снимка мира.</summary>
     public void Refresh(WorldSnapshot snapshot)
     {
+        _snapshot = snapshot;
         if (_countryId == null || !snapshot.Countries.TryGetValue(_countryId, out var country))
             return;
         var isPlayer = snapshot.PlayerCountry == _countryId;
-        _play.Visible = !isPlayer;
-        _playing.Visible = isPlayer;
-        _intelligence.Visible = !isPlayer && snapshot.Intelligence != null;
+        var record = _data.Countries.Countries.First(c => c.Id == _countryId);
+        var people = country.Stat("population") is { } population ? $", {Fmt.People(population.Value)} человек" : "";
+        _headline.Text = $"Столица {record.Capital}{people}";
+        // До начала игры главное в карточке — выбрать страну; потом сменить её можно в конце полного досье.
+        _play.Visible = snapshot.PlayerCountry == null;
+        ShowRegion(snapshot);
+        if (Full)
+            RefreshFull(country, isPlayer, snapshot);
+        else
+            RefreshBrief(country, isPlayer, snapshot);
+    }
 
-        var region = _regionId is null ? null : _regions.GetValueOrDefault(_regionId);
-        _regionBox.GetParent<Control>().Visible = region != null;
-        if (region != null)
+    void RefreshBrief(CountrySnapshot country, bool isPlayer, WorldSnapshot snapshot)
+    {
+        var partner = isPlayer ? null : snapshot.Diplomacy?.Partners.FirstOrDefault(p => p.Id == country.Id);
+        var leader = country.Government is { } g ? $"{g.LeaderTitle} {g.Leader.Name}." : "";
+        _big.Visible = partner != null || isPlayer;
+        _summary.TooltipText = "";
+        if (partner != null)
         {
-            _regionTitle.Text = region.Name;
-            var capital = string.IsNullOrEmpty(region.Capital) ? "" : $" · {region.Capital}";
-            _regionLine.Text = $"{Fmt.People(region.Population)} жителей · " +
-                               $"{Fmt.Number(region.AreaKm2, 0)}{Fmt.Nbsp}км²{capital}";
-            _regionLine.TooltipText = RegionTooltip(region);
-            _regionLine.MouseFilter = MouseFilterEnum.Stop;
-            var controller = snapshot.ControllerOf(region.Id, region.Country);
-            var owner = snapshot.OwnerOf(region.Id, region.Country);
-            _regionControl.Visible = controller != owner || owner != region.Country;
-            if (controller != owner)
-                _regionControl.Text = "Под контролем: " + _data.Countries.Countries.First(c => c.Id == controller).Name;
-            else if (owner != region.Country)
-                _regionControl.Text = "Передан по мирному договору: прежде — " + _data.Countries.Countries.First(c => c.Id == region.Country).Name;
+            var level = _data.Interface.Dossier.RelationsLevel(partner.Relations);
+            _big.Text = Fmt.Signed(partner.Relations, 0);
+            _big.AddThemeColorOverride("font_color", ToneColor(level.Tone));
+            _summaryText.Text = $"Отношения {level.Text}.\nДоля в нашей торговле {Fmt.Value("percent", partner.TradeShare * 100)}.";
+            _summary.TooltipText = "Из чего сложились отношения:\n" + string.Join('\n', partner.Factors.Select(f => $"{f.Label}: {Fmt.Signed(f.Value, 0)}"));
         }
+        else if (isPlayer && country.Stat("approval_pct") is { } approval)
+        {
+            var level = _data.Interface.Status.First(s => s.Indicator == "approval_pct").LevelOf(approval.Value);
+            _big.Text = Fmt.Value("percent", approval.Value);
+            _big.AddThemeColorOverride("font_color", ToneColor(level.Tone));
+            _summaryText.Text = $"Одобрение власти: {level.Text}.\n{leader}";
+            _summary.TooltipText = Explain.Stat(_data.Indicator("approval_pct"), approval);
+        }
+        else
+            _summaryText.Text = $"{SystemName(country)}, {RegimeName(country).ToLowerInvariant()}.\n{leader}";
 
-        _pyramid.Show(country.Ages);
-        _classes.Show(country.Classes);
-        ShowDecisions(country, isPlayer, snapshot.Events);
-        foreach (var (id, (row, value)) in _rows)
+        foreach (var (id, (row, word, value)) in _stats)
         {
             var def = _data.Indicator(id);
             var stat = country.Stat(id);
-            value.Text = stat == null ? "—" : Fmt.Value(def.Format, stat.Value, def.Unit);
+            value.Text = stat == null ? "—" : Fmt.Value(StatusBar.ShortFormat(def), stat.Value, def.Unit);
             row.TooltipText = Explain.Stat(def, stat);
+            var level = stat == null ? null : _data.Interface.Status.FirstOrDefault(s => s.Indicator == id)?.LevelOf(stat.Value);
+            word.Text = level?.Text ?? (id == "gdp_per_capita_usd" ? IncomeName(country).ToLowerInvariant() : "");
+            word.AddThemeColorOverride("font_color", level?.Tone switch { "bad" => UiTheme.Critical, "good" => UiTheme.Good, _ => UiTheme.TextMuted });
         }
+        ShowActions(partner, isPlayer);
     }
 
-    static readonly string[] PriorityNames = ["рост", "стабильность", "сила", "переизбрание"];
+    static Color ToneColor(string tone) => tone switch { "bad" => UiTheme.Critical, "good" => UiTheme.Good, _ => UiTheme.TextPrimary };
 
-    /// <summary>Приоритеты правительства (почему — в подсказке) и его последние решения с причинами; перерисовка — только когда решения новые.</summary>
-    void ShowDecisions(CountrySnapshot country, bool isPlayer, EventsSnapshot? events)
+    /// <summary>«Что можно сделать»: чужой стране — действия дипломатии, своей — главные экраны; до начала игры раздела нет.</summary>
+    void ShowActions(PartnerSnapshot? partner, bool isPlayer)
     {
-        var ai = country.Ai;
-        var key = $"{country.Id}|{isPlayer}|{ai?.Decisions.Count}|{ai?.Decisions.FirstOrDefault()?.Date}|{ai?.Decisions.FirstOrDefault()?.Text}|" +
-                  string.Join(",", ai?.Priorities.Select(p => Math.Round(p, 2)) ?? []) + (isPlayer ? $"|{events?.Version}" : "");
-        if (key == _decisionsShown)
+        _actions.Visible = partner != null || isPlayer;
+        IReadOnlyList<DossierAction> actions = partner != null ? DossierText.Actions(_data, partner)
+            : isPlayer ?
+            [
+                new("Правительство", "Министры: назначить и сменить", "Открыть", "open:government"),
+                new("Партии и выборы", "Опросы, парламент, кампания", "Открыть", "open:politics"),
+            ]
+            : [];
+        // Перерисовываем, только когда действия стали другими: иначе кнопка менялась бы под курсором каждый день.
+        var key = _countryId + string.Join('|', actions);
+        if (key == _actionsShown)
             return;
-        _decisionsShown = key;
-        foreach (var child in _decisions.GetChildren())
+        _actionsShown = key;
+        foreach (var child in _actions.GetChildren())
+        {
+            _actions.RemoveChild(child);
             child.QueueFree();
-        if (isPlayer || ai == null)
-        {
-            _decisions.AddChild(Wrapped("Страной управляете вы.", 13, UiTheme.TextSecondary));
-            if (isPlayer && events != null)
-                ShowEvents(events);
-            return;
         }
-        var priorities = Wrapped("Приоритеты: " + string.Join(", ", ai.Priorities.Select((w, k) => (w, k)).OrderByDescending(x => x.w)
-            .Select(x => $"{PriorityNames[x.k]} {Fmt.Number(x.w * 100, 0)}%")) + ".", 13, UiTheme.TextPrimary);
-        priorities.TooltipText = ai.Why.Count > 0 ? "Почему: " + string.Join("; ", ai.Why) + "." : "Обычное правительство без особых пристрастий.";
-        priorities.MouseFilter = MouseFilterEnum.Stop;
-        _decisions.AddChild(priorities);
-        if (ai.Decisions.Count == 0)
-            _decisions.AddChild(Wrapped("Решений пока не было.", 12, UiTheme.TextMuted));
-        foreach (var d in ai.Decisions)
-        {
-            var line = Wrapped($"{Fmt.MonthYear(d.Date)} · {d.Text}", 12, UiTheme.TextSecondary);
-            line.TooltipText = "Почему: " + d.Why;
-            line.MouseFilter = MouseFilterEnum.Stop;
-            _decisions.AddChild(line);
-            _decisions.AddChild(Wrapped(d.Why, 11, UiTheme.TextMuted));
-        }
+        _actions.AddChild(UiTheme.Text("Что можно сделать", 18, UiTheme.SemiBold));
+        foreach (var action in actions)
+            _actions.AddChild(ActionRow(action));
     }
 
-    /// <summary>Ваши решения по событиям: последствия, которые ещё действуют, и последние события.</summary>
-    void ShowEvents(EventsSnapshot events)
+    Control ActionRow(DossierAction action)
     {
-        if (events.Active.Count > 0)
+        var block = Column(0);
+        block.AddChild(new HSeparator());
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 16);
+        block.AddChild(row);
+        var text = Column(2);
+        row.AddChild(text);
+        var name = Wrapped(action.Name, 17, UiTheme.TextPrimary);
+        name.AddThemeFontOverride("font", UiTheme.SemiBold);
+        text.AddChild(name);
+        text.AddChild(Wrapped(action.Text, 15, UiTheme.TextMuted));
+        var button = new Button
         {
-            _decisions.AddChild(Wrapped("Действуют последствия ваших решений:", 12, UiTheme.TextPrimary));
-            foreach (var a in events.Active)
-                _decisions.AddChild(Wrapped($"{a.Title} — {a.Option.ToLowerInvariant()}, до {Fmt.MonthYear(a.Until)}. {string.Join(". ", a.Lines)}.", 11, UiTheme.TextMuted));
-        }
-        if (events.History.Count > 0)
-            _decisions.AddChild(Wrapped("Последние события:", 12, UiTheme.TextPrimary));
-        foreach (var e in events.History)
-            _decisions.AddChild(Wrapped($"{Fmt.MonthYear(e.Date)} · {e.Title}: {e.Decision.ToLowerInvariant()}", 12, UiTheme.TextSecondary));
+            Text = action.Button, Disabled = !action.Enabled, FocusMode = FocusModeEnum.None,
+            CustomMinimumSize = new Vector2(124, 42), SizeFlagsVertical = SizeFlags.ShrinkCenter,
+        };
+        button.AddThemeFontSizeOverride("font_size", 16);
+        var command = action.Command;
+        button.Pressed += () =>
+        {
+            if (_countryId == null)
+                return;
+            if (command.StartsWith("open:", StringComparison.Ordinal))
+                ScreenRequested?.Invoke(_countryId, command["open:".Length..]);
+            else
+                ActionChosen?.Invoke(_countryId, command);
+        };
+        row.AddChild(button);
+        return block;
+    }
+
+    void ShowRegion(WorldSnapshot snapshot)
+    {
+        var region = _regionId is null ? null : _regions.GetValueOrDefault(_regionId);
+        _regionBox.Visible = region != null;
+        if (region == null)
+            return;
+        _regionTitle.Text = region.Name;
+        var capital = string.IsNullOrEmpty(region.Capital) ? "" : $", главный город {region.Capital}";
+        _regionLine.Text = $"{Fmt.People(region.Population)} жителей{capital}";
+        _regionLine.TooltipText = RegionTooltip(region);
+        var controller = snapshot.ControllerOf(region.Id, region.Country);
+        var owner = snapshot.OwnerOf(region.Id, region.Country);
+        _regionControl.Visible = controller != owner || owner != region.Country;
+        if (controller != owner)
+            _regionControl.Text = "Под контролем: " + _data.Countries.Countries.First(c => c.Id == controller).Name;
+        else if (owner != region.Country)
+            _regionControl.Text = "Передан по мирному договору: прежде — " + _data.Countries.Countries.First(c => c.Id == region.Country).Name;
+    }
+
+    /// <summary>
+    /// Высота карточки: сколько нужно содержимому, но не больше места на экране — остальное прокручивается.
+    /// Подписи с переносом узнают свою высоту только после раскладки, поэтому подгоняем каждый кадр, а не один раз.
+    /// </summary>
+    public override void _Process(double delta)
+    {
+        if (!Visible)
+            return;
+        var around = GetCombinedMinimumSize().Y - _scroll.GetCombinedMinimumSize().Y;
+        var room = GetParentControl().Size.Y - Hud.Top - Hud.Bottom - around;
+        var height = Mathf.Max(80, Mathf.Min(_scrollBody.GetParentControl().GetCombinedMinimumSize().Y, room));
+        if (!Mathf.IsEqualApprox(height, _scroll.CustomMinimumSize.Y))
+            _scroll.CustomMinimumSize = new Vector2(0, height);
     }
 
     static Label Wrapped(string text, int size, Color color)

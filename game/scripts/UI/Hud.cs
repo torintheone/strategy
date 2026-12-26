@@ -24,6 +24,31 @@ public static class Hud
         (screen.OffsetLeft, screen.OffsetRight, screen.OffsetTop, screen.OffsetBottom) = (Margin, -Margin, Top, -Bottom);
     }
 
+    /// <summary>
+    /// Широкая панель снизу, над нижней панелью: карта остаётся видна сверху. На низком окне панель ниже,
+    /// чтобы не заходить на верхнюю строку. Вызывать, когда панель уже добавлена в интерфейс.
+    /// </summary>
+    public static void PlaceSheet(Control sheet, float height)
+    {
+        sheet.SetAnchorsPreset(Control.LayoutPreset.BottomWide);
+        (sheet.OffsetLeft, sheet.OffsetRight, sheet.OffsetBottom) = (Margin, -Margin, -Bottom);
+        var parent = sheet.GetParentControl();
+        void Fit() => sheet.OffsetTop = -Bottom - (parent.Size.Y > 0 ? Math.Min(height, parent.Size.Y - Top - Bottom) : height);
+        Fit();
+        parent.Resized += Fit;
+    }
+
+    /// <summary>
+    /// Прокрутка по высоте, у которой место под полосу занято всегда. Иначе подписи с переносом могут «спорить» с полосой:
+    /// без неё текст помещается, с ней — нет, и Godot перекладывает экран без конца, пока не упадёт (D-356).
+    /// </summary>
+    public static ScrollContainer SteadyScroll(float width = 0) => new()
+    {
+        CustomMinimumSize = new Vector2(width, 0),
+        HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+        VerticalScrollMode = ScrollContainer.ScrollMode.Reserve,
+    };
+
     /// <summary>Карточка справа под показателями; во всю высоту или по содержимому.</summary>
     public static void PlaceRight(Control card, float width = RightCardWidth, bool fullHeight = true)
     {

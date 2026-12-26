@@ -47,6 +47,8 @@ public sealed class WorldSnapshot
     public IReadOnlyDictionary<string, double> Adoption { get; init; } = new Dictionary<string, double>();
     /// <summary>Валюта каждой страны: код, режим курса, якорь и сколько стран ею пользуются.</summary>
     public required IReadOnlyDictionary<string, CurrencySnapshot> Currencies { get; init; }
+    /// <summary>Курс каждой валюты к доллару относительно старта (1 — как на старте, 2 — валюта подешевела вдвое).</summary>
+    public IReadOnlyDictionary<string, double> ExchangeRates { get; init; } = new Dictionary<string, double>();
     public required long Version { get; init; }
 
     /// <summary>Кто контролирует регион (mapCountry — страна региона в данных карты).</summary>
@@ -131,6 +133,7 @@ public sealed class WorldSnapshot
             Controllers = controllers,
             Owners = owners,
             Currencies = currencies,
+            ExchangeRates = world.Economy?.Currencies.ToDictionary(kv => kv.Key, kv => kv.Value.ExchangeRate, StringComparer.Ordinal) ?? new Dictionary<string, double>(),
             Budget = BudgetSnapshot.Capture(world),
             Reign = world.Reign is { } reign ? new ReignSnapshot(reign.Country, reign.Since, reign.ElectionsWon, reign.ElectionsLost, reign.LawsPassed) : null,
             Defeat = world.Defeat,

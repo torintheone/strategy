@@ -1,4 +1,6 @@
 using Politeconomy.Sim.Data;
+using Politeconomy.Sim.Engine;
+using Politeconomy.Sim.Government;
 
 namespace Politeconomy.Sim.Text;
 
@@ -55,4 +57,41 @@ public static class LawText
         "withdrawn" => "отозван",
         _ => stage,
     };
+
+    /// <summary>Подпись закона в списке: что действует, а если идёт работа — что готовится или вводится.</summary>
+    public static string RowNote(LawRecord law, LawsSnapshot laws)
+    {
+        var current = law.Variant(laws.Current[law.Id]).Name.ToLowerInvariant();
+        if (laws.BillFor(law.Id) is { } bill)
+            return "готовится: " + law.Variant(bill.Variant).Name.ToLowerInvariant();
+        return laws.Transitions.TryGetValue(law.Id, out var progress) ? $"{current}, введён на {Math.Round(progress * 100)}%" : current;
+    }
+
+    /// <summary>Идёт ли по закону работа: проект готовится или принятый закон ещё вводится.</summary>
+    public static bool InWork(LawRecord law, LawsSnapshot laws) => laws.BillFor(law.Id) != null || laws.Transitions.ContainsKey(law.Id);
+
+    /// <summary>Прогноз одной строкой: пройдёт ли закон и сколько его готовить; без парламента — указ.</summary>
+    public static string Verdict(VoteResult? vote, int months)
+    {
+        var prepare = $"Подготовка займёт {Fmt.Plural(months, "месяц", "месяца", "месяцев")}.";
+        return vote switch
+        {
+            null => prepare,
+            { Decree: true } => "Парламента нет: закон введут указом. " + prepare,
+            _ => $"Скорее всего {(vote.Passed ? "пройдёт" : "не пройдёт")}: за {vote.Yes}, нужно {vote.Required}. {prepare}",
+        };
+    }
+
+    /// <summary>Законопроект одной строкой для списка решений: «принят 3 марта 2026, за 282, против 231».</summary>
+    public static string BillNote(LawRecord law, BillSnapshot bill)
+    {
+        var text = $"{law.Variant(bill.Variant).Name.ToLowerInvariant()}: {Stage(bill.Stage)}";
+        if (bill.Stage == "drafting")
+            return text + $" к {Fmt.Date(bill.Ready)}";
+        if (bill.Vote is { Decree: true })
+            text += " указом";
+        if (bill.Decided is { } date)
+            text += " " + Fmt.Date(date);
+        return bill.Vote is { Decree: false } v ? text + $", за {v.Yes}, против {v.No}" : text;
+    }
 }

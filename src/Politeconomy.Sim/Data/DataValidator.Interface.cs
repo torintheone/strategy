@@ -30,13 +30,27 @@ public static partial class DataValidator
         {
             if (!indicators.Contains(status.Indicator))
                 add(file, $"показатель «{status.Indicator}» не описан в indicators.json");
-            if (status.Levels.Count == 0 || status.Levels[^1].Below != null || status.Levels.SkipLast(1).Any(l => l.Below == null))
-                add(file, $"{status.Indicator}: граница below нужна у всех уровней, кроме последнего");
-            for (var i = 1; i < status.Levels.Count - 1; i++)
-                if (status.Levels[i].Below <= status.Levels[i - 1].Below)
-                    add(file, $"{status.Indicator}: границы уровней должны расти");
-            foreach (var level in status.Levels.Where(l => !NewsTones.Contains(l.Tone) || string.IsNullOrWhiteSpace(l.Text)))
-                add(file, $"{status.Indicator}: уровень «{level.Text}» — нужны слова и тон good, bad или neutral");
+            ValidateLevels(status.Indicator, status.Levels, add);
         }
+
+        var dossier = data.Interface.Dossier;
+        if (dossier.Stats.Count != 4)
+            add(file, "в карточке страны (dossier.stats) должно быть четыре показателя");
+        foreach (var id in dossier.Stats.Where(id => !indicators.Contains(id)))
+            add(file, $"dossier: показатель «{id}» не описан в indicators.json");
+        ValidateLevels("dossier.relations", dossier.Relations, add);
+    }
+
+    /// <summary>Слова о значении покрывают всю шкалу: границы растут, у последнего уровня границы нет.</summary>
+    static void ValidateLevels(string name, IReadOnlyList<StatusLevelRecord> levels, Action<string, string> add)
+    {
+        const string file = "interface.json";
+        if (levels.Count == 0 || levels[^1].Below != null || levels.SkipLast(1).Any(l => l.Below == null))
+            add(file, $"{name}: граница below нужна у всех уровней, кроме последнего");
+        for (var i = 1; i < levels.Count - 1; i++)
+            if (levels[i].Below <= levels[i - 1].Below)
+                add(file, $"{name}: границы уровней должны расти");
+        foreach (var level in levels.Where(l => !NewsTones.Contains(l.Tone) || string.IsNullOrWhiteSpace(l.Text)))
+            add(file, $"{name}: уровень «{level.Text}» — нужны слова и тон good, bad или neutral");
     }
 }

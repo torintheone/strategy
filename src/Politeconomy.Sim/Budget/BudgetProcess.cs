@@ -14,10 +14,13 @@ public sealed class BudgetProcess
     public string Stage { get; set; } = "none";
     public double[] Spending { get; set; } = [];
     public double[] Taxes { get; set; } = [];
+    /// <summary>Выплаты людям в месяц, которые меняет проект (местные единицы); null — оставить как есть.</summary>
+    public double?[] Payments { get; set; } = [];
     public DateOnly? NextVote { get; set; }
     public List<VoteResult> Votes { get; set; } = [];
     public double[]? AmendSpending { get; set; }
     public double[]? AmendTaxes { get; set; }
+    public double?[] AmendPayments { get; set; } = [];
     /// <summary>Когда поправки будут голосоваться (null — пока только черновик, не внесены).</summary>
     public DateOnly? AmendVote { get; set; }
     /// <summary>Прогноз для того, что сейчас редактируется (проект на следующий год или поправки).</summary>

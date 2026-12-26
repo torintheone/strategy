@@ -48,7 +48,7 @@ public static class BudgetCycle
         {
             e.SpendingPlan = p.Spending.ToArray();
             e.TaxPolicy = p.Taxes.ToArray();
-            Log(world, id, p, $"Бюджет на {p.Year} год вступил в силу.");
+            Log(world, id, p, $"Бюджет на {p.Year} год вступил в силу.{SocialPayments.Adopt(world, id, p.Payments)}");
         }
         else
         {
@@ -59,6 +59,7 @@ public static class BudgetCycle
         p.Stage = "none";
         p.NextVote = null;
         p.Votes.Clear();
+        p.Payments = [];
         p.Forecast = null;
         p.Version++;
     }
@@ -71,6 +72,7 @@ public static class BudgetCycle
         p.Stage = "draft";
         p.Spending = proposal?.Spending ?? e.SpendingPlan.ToArray();
         p.Taxes = e.TaxPolicy.ToArray();
+        p.Payments = [];
         p.NextVote = new DateOnly(world.Date.Year, b.VoteMonth, 1);
         p.Votes.Clear();
         p.Forecast = Forecast(world, id, p.Spending, p.Taxes);
@@ -80,7 +82,7 @@ public static class BudgetCycle
 
     static void VoteDraft(World world, string id, BudgetProcess p, BudgetCycleBalance b)
     {
-        var forecast = p.Forecast = Forecast(world, id, p.Spending, p.Taxes);
+        var forecast = p.Forecast = Forecast(world, id, p.Spending, p.Taxes, p.Payments);
         var parliament = world.Government![id].Parliament;
         var vote = Cast(world, id, parliament, forecast);
         p.Votes.Add(vote);
@@ -109,18 +111,20 @@ public static class BudgetCycle
 
     static void VoteAmendment(World world, string id, BudgetProcess p, CountryEconomy e)
     {
-        var forecast = p.Forecast = Forecast(world, id, p.AmendSpending!, p.AmendTaxes!);
+        var forecast = p.Forecast = Forecast(world, id, p.AmendSpending!, p.AmendTaxes!, p.AmendPayments);
         var parliament = world.Government![id].Parliament;
         var vote = Cast(world, id, parliament, forecast);
         if (vote.Passed)
         {
             e.SpendingPlan = p.AmendSpending!.ToArray();
             e.TaxPolicy = p.AmendTaxes!.ToArray();
-            Log(world, id, p, vote.Decree ? "Поправки к бюджету введены указом." : $"{parliament.Name} принял поправки к бюджету: за {vote.Yes}, против {vote.No}.");
+            var payments = SocialPayments.Adopt(world, id, p.AmendPayments);
+            Log(world, id, p, (vote.Decree ? "Поправки к бюджету введены указом." : $"{parliament.Name} принял поправки к бюджету: за {vote.Yes}, против {vote.No}.") + payments);
         }
         else
             Log(world, id, p, $"{parliament.Name} отклонил поправки к бюджету: за {vote.Yes}, против {vote.No}, нужно {vote.Required}.");
         p.AmendSpending = p.AmendTaxes = null;
+        p.AmendPayments = [];
         p.AmendVote = null;
         p.Forecast = null;
     }
@@ -142,8 +146,9 @@ public static class BudgetCycle
     /// <summary>
     /// Прогноз бюджета с расходами spending (доли ВВП по статьям) и множителями налогов taxes: сальдо, изменение
     /// дохода каждого класса, их отношение, одобрение в обществе и ожидаемое голосование. Считается по нынешнему месяцу.
+    /// Payments — новые размеры выплат людям (null — как сейчас).
     /// </summary>
-    public static BudgetForecast Forecast(World world, string id, double[] spending, double[] taxes)
+    public static BudgetForecast Forecast(World world, string id, double[] spending, double[] taxes, double?[]? payments = null)
     {
         var data = world.Data;
         var b = data.BudgetCycleBalance;
@@ -162,10 +167,10 @@ public static class BudgetCycle
         {
             var composition = SocietyModel.Compose(world, world[id]);
             double Effect(string key) => LawModel.Effect(world, id, key);
-            var before = ClassIncome.Compute(data, classes, e, economy, composition, Effect).Disposable;
+            var before = ClassIncome.Compute(data, classes, e, economy, composition, Effect, SocialPayments.Shift(world, id)).Disposable;
             var (savedRevenue, savedSpending) = (e.Revenue, e.Spending);
             (e.Revenue, e.Spending) = (revenue, outlays);
-            var after = ClassIncome.Compute(data, classes, e, economy, composition, Effect).Disposable;
+            var after = ClassIncome.Compute(data, classes, e, economy, composition, Effect, SocialPayments.Shift(world, id, SocialPayments.Merge(e, payments))).Disposable;
             (e.Revenue, e.Spending) = (savedRevenue, savedSpending);
             var items = data.Budget.Spending;
             for (var k = 0; k < n; k++)

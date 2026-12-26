@@ -24,7 +24,6 @@ public partial class Main
         _intelligence.Closed += CloseScreens;
         _intelligence.MouseEntered += () => SetHovered(null, null);
         _intelligence.Command += IntelligenceCommand;
-        _countryPanel.IntelligenceRequested += OpenIntelligence;
     }
 
     void OpenIntelligence(string? target)

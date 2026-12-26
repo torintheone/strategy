@@ -23,6 +23,7 @@ public sealed class FiscalPlanSystem : EconomySystem
             var e = economy[country.Id];
             if (MustDefault(e, economy, balance.Budget))
                 Restructure(e, balance.Budget, world.Date.Year);
+            Budget.SocialPayments.Index(e);
             // Бюджет страны игрока на этот год решал парламент (Budget.BudgetCycleSystem) — автопилот его не трогает.
             if (Budget.BudgetCycle.HandledByPlayer(world, country.Id))
                 continue;

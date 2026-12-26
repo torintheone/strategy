@@ -111,6 +111,12 @@ public sealed class CountryEconomy
     public double[] Spending { get; set; } = [];
     /// <summary>Плановые расходы по статьям в долях «структурного» номинального ВВП (без цикла). Меняются раз в год.</summary>
     public double[] SpendingPlan { get; set; } = [];
+    /// <summary>
+    /// Обычный размер выплат людям (порядок payments из budget.json): доля структурного ВВП на душу за год.
+    /// </summary>
+    public double[] PaymentRate { get; set; } = [];
+    /// <summary>Размер выплат в месяц, который назначил игрок (местные единицы); null — обычный.</summary>
+    public double?[] PaymentAmount { get; set; } = [];
     public double Interest { get; set; }
     public double Debt { get; set; }
     public double EffectiveRate { get; set; }
