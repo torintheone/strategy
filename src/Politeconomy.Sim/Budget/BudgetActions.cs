@@ -10,9 +10,10 @@ public static class BudgetActions
 {
     /// <summary>
     /// Изменить бюджет: если есть проект на следующий год — меняется он, иначе это черновик поправок к текущему.
-    /// Значения ограничиваются пределами ползунков; прогноз пересчитывается.
+    /// Значения ограничиваются пределами ползунков; прогноз пересчитывается. Payments — новые размеры выплат людям
+    /// в месяц (null внутри — эту выплату не менять, null целиком — оставить то, что уже в проекте).
     /// </summary>
-    public static bool Edit(World world, string countryId, double[] spending, double[] taxes)
+    public static bool Edit(World world, string countryId, double[] spending, double[] taxes, double?[]? payments = null)
     {
         if (world.PlayerCountry != countryId || world.Economy is not { } economy || world.Budgets is not { } budgets)
             return false;
@@ -22,11 +23,14 @@ public static class BudgetActions
         var baseSpending = p.HasDraft ? p.Spending : e.SpendingPlan;
         var s = spending.Select((x, k) => Math.Clamp(x, 0, Math.Max(b.SpendingMax * (k < baseSpending.Length ? baseSpending[k] : 0), 0.005))).ToArray();
         var t = taxes.Select(x => Math.Clamp(x, b.TaxMin, b.TaxMax)).ToArray();
+        var pay = payments == null
+            ? p.HasDraft ? p.Payments : p.AmendPayments
+            : payments.Select((x, i) => x is { } v ? Math.Clamp(v, 0, SocialPayments.Limit(world, countryId, i)) : (double?)null).ToArray();
         if (p.HasDraft)
-            (p.Spending, p.Taxes) = (s, t);
+            (p.Spending, p.Taxes, p.Payments) = (s, t, pay);
         else
-            (p.AmendSpending, p.AmendTaxes) = (s, t);
-        p.Forecast = BudgetCycle.Forecast(world, countryId, s, t);
+            (p.AmendSpending, p.AmendTaxes, p.AmendPayments) = (s, t, pay);
+        p.Forecast = BudgetCycle.Forecast(world, countryId, s, t, pay);
         p.Version++;
         return true;
     }
@@ -50,6 +54,7 @@ public static class BudgetActions
         if (p == null || p.AmendVote != null)
             return;
         p.AmendSpending = p.AmendTaxes = null;
+        p.AmendPayments = [];
         p.Forecast = null;
         p.Version++;
     }

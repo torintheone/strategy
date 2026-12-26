@@ -13,11 +13,14 @@ public partial class SettingsDialog : ModalDialog
 {
     CheckButton _broadcast = null!;
     OptionButton _pause = null!;
+    CurrencyPicker _currency = null!;
 
     /// <summary>Что-то поменялось — применить к окну и звуку.</summary>
     public event Action? Changed;
     /// <summary>Выбран стиль интерфейса: light или dark.</summary>
     public event Action<string>? StyleChosen;
+    /// <summary>Выбрана валюта сумм.</summary>
+    public event Action? CurrencyChosen;
     /// <summary>Переключатель «Телевыпуск окном».</summary>
     public event Action<bool>? BroadcastWindowToggled;
     /// <summary>«Пройти обучение заново».</summary>
@@ -70,6 +73,9 @@ public partial class SettingsDialog : ModalDialog
             scales.AddChild(button);
         }
         Row("Масштаб", scales, "Размер надписей, панелей и карты. На мониторе 4K всё и так крупнее; 100 % — как задумано.");
+        _currency = new CurrencyPicker(data);
+        _currency.Chosen += () => CurrencyChosen?.Invoke();
+        Row("Валюта сумм", _currency, "В какой валюте показывать бюджет, пенсии и пособия: в валюте каждой страны или в одной для всех.");
         var fullscreen = Toggle(GameSettings.Fullscreen, on =>
         {
             GameSettings.Fullscreen = on;
@@ -218,6 +224,7 @@ public partial class SettingsDialog : ModalDialog
         _broadcast.SetPressedNoSignal(GameSettings.BroadcastWindow);
         _pause.Select(Array.IndexOf(GameSettings.EventPauseModes, GameSettings.EventPause));
         VoiceEnabled.SetPressedNoSignal(GameSettings.Voice);
+        _currency.Sync();
         Visible = true;
     }
 

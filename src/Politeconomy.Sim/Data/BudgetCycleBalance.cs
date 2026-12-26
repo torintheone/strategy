@@ -20,4 +20,6 @@ public sealed class BudgetCycleBalance
     public double TaxMin { get; init; } = 0.5;
     public double TaxMax { get; init; } = 1.6;
     public double SpendingMax { get; init; } = 2.5;
+    /// <summary>Самая большая выплата людям: во сколько раз больше обычной.</summary>
+    public double PaymentMax { get; init; } = 5;
 }

@@ -711,7 +711,7 @@
   "approval_popularity": 0.25
  },
  "budget_cycle": {
-  "_comment": "Бюджетный процесс страны игрока (MODEL.md, «Бюджетный цикл»). Проект — в месяце draft_month, голосование — в vote_month, последняя попытка — в last_vote_month. Отношение класса к бюджету = income_attitude × изменение его дохода в процентах + spending_attitude × относительное изменение статей, за которыми он следит (supporters в budget.json), в пределах ±attitude_cap. Одобрение = 0,5 + 0,5·th(отношение, взвешенное по влиянию / support_scale) − deficit_penalty × рост дефицита (по сравнению с нынешним) сверх deficit_tolerance ВВП. Ползунки: налог — от tax_min до tax_max нынешней ставки, статья расходов — до spending_max нынешней.",
+  "_comment": "Бюджетный процесс страны игрока (MODEL.md, «Бюджетный цикл»). Проект — в месяце draft_month, голосование — в vote_month, последняя попытка — в last_vote_month. Отношение класса к бюджету = income_attitude × изменение его дохода в процентах + spending_attitude × относительное изменение статей, за которыми он следит (supporters в budget.json), в пределах ±attitude_cap. Одобрение = 0,5 + 0,5·th(отношение, взвешенное по влиянию / support_scale) − deficit_penalty × рост дефицита (по сравнению с нынешним) сверх deficit_tolerance ВВП. Ползунки: налог — от tax_min до tax_max нынешней ставки, статья расходов — до spending_max нынешней, выплата людям (пенсия, пособия) — до payment_max обычной.",
   "draft_month": 9,
   "vote_month": 10,
   "last_vote_month": 12,
@@ -723,7 +723,8 @@
   "deficit_penalty": 5,
   "tax_min": 0.5,
   "tax_max": 1.6,
-  "spending_max": 2.5
+  "spending_max": 2.5,
+  "payment_max": 5
  },
  "interest_groups": {
   "_comment": "Группы интересов (MODEL.md, «Группы интересов»). Одобрение = 50 + class_weight × (удовлетворённость классов − 50) + law_weight × собственное отношение к законам (с начала игры) + budget_weight × рост расходов на её статьи (логарифм, в пределах ±budget_cap) − недовольство дефицитом + align_weight × близость правительства по взглядам + выполненные требования; догоняет цель за approval_months. Ниже angry группа давит на власть, выше calm — помогает (× happy_share). Требование закона — если вариант лучше нынешнего на demand_threshold. Лоббирование сдвигает одобрение законопроекта на lobby_weight × Σ влияние × th(изменение отношения / lobby_scale).",
