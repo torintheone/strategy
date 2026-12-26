@@ -49,6 +49,7 @@ public static class GameSetup
         Politics.InterestGroupsModel.Setup(world);
         Politics.ProtestModel.Setup(world);
         world.Budgets = new Budget.WorldBudgets();
+        Budget.SocialPayments.Ensure(world);
         History.HistoryModel.Setup(world);
         return new Start(new Simulation(world, Systems()), report);
     }
@@ -66,6 +67,7 @@ public static class GameSetup
     {
         world.Budgets ??= new Budget.WorldBudgets();
         LawModel.Ensure(world);
+        Budget.SocialPayments.Ensure(world);
         Diplomacy.DiplomacyModel.Ensure(world);
         Military.WarModel.Ensure(world);
         Ai.AiModel.Ensure(world);

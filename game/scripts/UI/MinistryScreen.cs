@@ -336,6 +336,13 @@ public partial class MinistryScreen : CardPanel
             Render(_shown, _snapshot, _shownPlayer);
     }
 
+    /// <summary>Сменилась валюта сумм.</summary>
+    public void RefreshCurrency()
+    {
+        if (_shown != null && _snapshot != null)
+            Render(_shown, _snapshot, _shownPlayer);
+    }
+
     /// <summary>Перерисовка — при смене месяца (показатели считаются помесячно), состава правительства или законов.</summary>
     public void Refresh(WorldSnapshot snapshot)
     {
@@ -608,6 +615,7 @@ public partial class MinistryScreen : CardPanel
             return;
         }
         var total = country.Spending?.Sum() ?? 0;
+        var money = Money.OfUsd(_data, _snapshot!.ExchangeRates, _snapshot.Currencies[country.Id].Code, GameSettings.Currency);
         foreach (var id in post.Spending)
         {
             var k = Enumerable.Range(0, items.Count).First(i => items[i].Id == id);
@@ -618,7 +626,8 @@ public partial class MinistryScreen : CardPanel
             name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             row.AddChild(name);
             var ofTotal = total > 0 && double.IsFinite(share) ? $"{Fmt.Value("percent", share / total * 100)} всех расходов · " : "";
-            row.AddChild(UiTheme.Text(ofTotal + Fmt.Value("percent_gdp", share * 100), 14, UiTheme.Numbers, UiTheme.TextPrimary));
+            var sum = double.IsFinite(share) && country.Stat("gdp_usd") is { } gdp ? money.Big(gdp.Value * share) + " в год · " : "";
+            row.AddChild(UiTheme.Text(sum + ofTotal + Fmt.Value("percent_gdp", share * 100), 14, UiTheme.Numbers, UiTheme.TextPrimary));
             _budget.AddChild(row);
         }
     }

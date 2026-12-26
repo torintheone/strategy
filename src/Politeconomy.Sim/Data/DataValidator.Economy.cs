@@ -24,6 +24,12 @@ public static partial class DataValidator
             if (cur.Regime == "peg" && (cur.Anchor is null || !used.Contains(cur.Anchor)))
                 add("currencies.json", $"валюта {cur.Id} привязана к «{cur.Anchor}», которой не пользуется ни одна страна");
         }
+        foreach (var code in used.Where(code => !currencies.ContainsKey(code)))
+            add("currencies.json", $"нет валюты {code}: суммы бюджета не в чем показывать");
+        foreach (var cur in data.Currencies.Currencies.Where(c => !(c.PerUsd > 0)))
+            add("currencies.json", $"валюта {cur.Id}: курс per_usd должен быть больше нуля");
+        if (!data.Currencies.Currencies.Any(c => c.Shared))
+            add("currencies.json", "ни одну валюту нельзя выбрать общей (shared)");
         foreach (var cur in data.Currencies.Currencies.Where(c => c.Regime == "peg" && c.Anchor is not null))
             if (currencies.TryGetValue(cur.Anchor!, out var anchor) && anchor.Regime == "peg")
                 add("currencies.json", $"валюта {cur.Id} привязана к {cur.Anchor}, которая сама привязана к другой валюте");
@@ -62,6 +68,25 @@ public static partial class DataValidator
             add("industries.json", "нет долей отраслей в услугах (services_share)");
 
         // --- budget.json
+        CheckGroups("revenue_groups", data.Budget.RevenueGroups, data.Budget.Revenues.Select(r => r.Id));
+        CheckGroups("spending_groups", data.Budget.SpendingGroups, data.Budget.Spending.Select(s => s.Id));
+        if (!data.Budget.Payments.Select(p => p.Id).SequenceEqual(Budget.SocialPayments.Ids))
+            add("budget.json", "payments: нужны pension, unemployment, child в этом порядке");
+        foreach (var p in data.Budget.Payments.Where(p => p.Share is <= 0 or > 1))
+            add("budget.json", $"выплата {p.Id}: доля share {p.Share} вне 0…1");
+        foreach (var (id, pension) in data.Budget.StartPensions)
+        {
+            if (data.Countries.Countries.All(c => c.Id != id))
+                add("budget.json", $"start_pensions: нет страны {id}");
+            if (pension.Value <= 0)
+                add("budget.json", $"start_pensions: пенсия {id} должна быть больше нуля");
+        }
+
+        void CheckGroups(string name, IReadOnlyList<BudgetGroupRecord> groups, IEnumerable<string> items)
+        {
+            if (!groups.SelectMany(g => g.Items).Order(StringComparer.Ordinal).SequenceEqual(items.Order(StringComparer.Ordinal)))
+                add("budget.json", $"{name}: каждая статья должна быть ровно в одной группе");
+        }
         var revenueIds = new HashSet<string>(StringComparer.Ordinal);
         foreach (var r in data.Budget.Revenues)
         {

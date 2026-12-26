@@ -65,6 +65,13 @@ public static class GameSettings
         set => Set("interface", "style", value);
     }
 
+    /// <summary>В какой валюте показывать суммы: «local» — в валюте каждой страны, иначе код общей валюты.</summary>
+    public static string Currency
+    {
+        get => File.GetValue("interface", "currency", Politeconomy.Sim.Text.Money.OwnCurrency).AsString();
+        set => Set("interface", "currency", value);
+    }
+
     /// <summary>Во весь экран (иначе — развёрнутое окно).</summary>
     public static bool Fullscreen
     {

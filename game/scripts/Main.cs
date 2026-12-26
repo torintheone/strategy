@@ -383,8 +383,14 @@ public partial class Main : Node
         _uiRoot.AddChild(_budget);
         _budget.Setup(_data);
         _budget.Closed += CloseScreens;
-        _budget.Edited += (country, spending, taxes) =>
-            _host!.Post(w => Politeconomy.Sim.Budget.BudgetActions.Edit(w, country, spending, taxes));
+        _budget.Edited += (country, spending, taxes, payments) =>
+            _host!.Post(w => Politeconomy.Sim.Budget.BudgetActions.Edit(w, country, spending, taxes, payments));
+        _budget.CurrencyChosen += RefreshCurrency;
+        _budget.LawsRequested += () =>
+        {
+            if (_host?.Snapshot.PlayerCountry is { } country)
+                OpenLaws(country);
+        };
         _budget.AmendmentSubmitted += country => _host!.Post(w => Politeconomy.Sim.Budget.BudgetActions.SubmitAmendment(w, country));
         _budget.AmendmentDiscarded += country => _host!.Post(w => Politeconomy.Sim.Budget.BudgetActions.DiscardAmendment(w, country));
         _budget.RateChosen += (country, rate) => _host!.Post(w => Politeconomy.Sim.Budget.BudgetActions.SetRate(w, country, rate));
@@ -517,6 +523,7 @@ public partial class Main : Node
             _laws.Refresh(snapshot);
         if (_budget.Visible)
             _budget.Refresh(snapshot);
+        WatchSmokePension(snapshot);
         if (_science.Visible)
             _science.Refresh(snapshot);
         if (_statistics.Visible)
@@ -737,7 +744,7 @@ public partial class Main : Node
         if (WarClick(region) || IntelligenceClick(country?.Id))
             return;
         // Карта видна и над широкой панелью снизу: щелчок по ней закрывает экран и открывает карточку страны.
-        if (_laws.Visible)
+        if (_laws.Visible || _budget.Visible)
             CloseScreens();
         if (region != null)
             SelectRegion(region.IsNeutral ? null : region);
@@ -954,6 +961,7 @@ public partial class Main : Node
                 StartSmokeBuiltinVoice();
                 OpenLaws("RUS");
                 OpenBudget();
+                _budget.EnterPayment(Politeconomy.Sim.Budget.SocialPayments.Pension, "21 000");
                 _smokeStep++;
                 break;
             case 2 when _smokeTime > 3 && (_host!.Snapshot.Date >= _data.Scenario.StartDate.AddMonths(2) || _smokeTime > 20):
@@ -977,6 +985,7 @@ public partial class Main : Node
                     ("80 законов", _data.Laws.Laws.Count >= 81 && rus.Laws is { } all80 && _data.Laws.Laws.All(l => all80.Current.ContainsKey(l.Id))
                                    && all80.Current["foreign_agents"] == "ban" && snapshot.Countries["USA"].Laws?.Current["gun_control"] == "free"),
                     ("бюджет", _smokeJournal.Contains(("RUS", "budget"))),
+                    ("пенсия в рублях", _smokePension),
                     ("история", rus.History?.Series("gdp_growth_pct").Count >= 5),
                     ("партии", snapshot.Countries["DEU"].Politics is { Parties.Count: >= 3, Polls.Count: >= 2 }
                                && snapshot.Countries["DEU"].Stat("ruling_poll_pct") is { } ruling && double.IsFinite(ruling.Value)),
@@ -1919,7 +1928,7 @@ public partial class Main : Node
                     new Politeconomy.Sim.Events.EventInstance { Event = "foreign_saboteurs", Date = w.Date, Partner = "BLR" }));
             }),
         };
-        views = [.. views, .. HudViews()];
+        views = [.. views, .. HudViews(), .. BudgetViews()];
         if (_shotOnly.Length > 0)
             views = views.Where(v => _shotOnly.Any(v.Name.StartsWith)).ToArray();
         if (_shotStep > 0)

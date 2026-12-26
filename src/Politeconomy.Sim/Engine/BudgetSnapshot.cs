@@ -8,7 +8,8 @@ namespace Politeconomy.Sim.Engine;
 /// <summary>
 /// Бюджет страны игрока в снимке. Доли — от ВВП. SpendingPlan и TaxPolicy — действующий бюджет; Edit* — то, что
 /// сейчас редактируется: проект на следующий год (DraftYear > 0), черновик поправок или (если ничего нет) действующий.
-/// RevenueShare и SpendingShare — фактические доходы и расходы по статьям в этом месяце.
+/// RevenueShare и SpendingShare — фактические доходы и расходы по статьям в этом месяце. Gdp и Structural — номинальный
+/// ВВП за год и он же без цикла (от него считается план расходов), в местных единицах.
 /// </summary>
 public sealed record BudgetSnapshot(
     string Country,
@@ -31,7 +32,10 @@ public sealed record BudgetSnapshot(
     bool CanSetRate,
     double PolicyRate,
     double? ManualRate,
-    int Version)
+    int Version,
+    double Gdp,
+    double Structural,
+    IReadOnlyList<PaymentSnapshot> Payments)
 {
     public static BudgetSnapshot? Capture(World world)
     {
@@ -64,6 +68,24 @@ public sealed record BudgetSnapshot(
             BudgetActions.CanSetRate(world, id),
             e.PolicyRate,
             cur?.ManualRate,
-            p?.Version ?? 0);
+            p?.Version ?? 0,
+            gdp,
+            e.StructuralGdp,
+            CapturePayments(world, id, p is { HasDraft: true } ? p.Payments : p?.AmendPayments ?? []));
+    }
+
+    static IReadOnlyList<PaymentSnapshot> CapturePayments(World world, string id, double?[] edit)
+    {
+        var plan = SocialPayments.Compute(world, id, world.Economy![id].PaymentAmount);
+        return plan == null ? [] : plan.Monthly
+            .Select((amount, i) => new PaymentSnapshot(world.Data.Budget.Payments[i].Id, amount, i < edit.Length ? edit[i] : null, plan.Recipients[i],
+                SocialPayments.Limit(world, id, i)))
+            .ToList();
     }
 }
+
+/// <summary>
+/// Выплата людям в снимке: сколько получает один человек в месяц сейчас и по проекту (null — без изменений), сколько
+/// получателей и какую самую большую выплату можно назначить. Деньги — в местных единицах.
+/// </summary>
+public sealed record PaymentSnapshot(string Id, double Current, double? Edit, double Recipients, double Max);

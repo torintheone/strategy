@@ -6,7 +6,8 @@ public sealed record CurrenciesFile(IReadOnlyList<CurrencyRecord> Currencies);
 
 /// <summary>
 /// Валюта. Regime: float — плавающий курс и своя ставка; peg — курс и ставка следуют за валютой Anchor.
-/// Валюта, которой нет в файле, считается плавающей.
+/// Валюта, которой нет в файле, считается плавающей. PerUsd — единиц за доллар на старте, Symbol — знак,
+/// Shared — валюту можно выбрать общей для показа сумм всех стран.
 /// </summary>
 public sealed record CurrencyRecord(
     string Id,
@@ -14,7 +15,10 @@ public sealed record CurrencyRecord(
     string Regime,
     string? Anchor = null,
     bool Reserve = false,
-    string? Bank = null);
+    string? Bank = null,
+    double PerUsd = 1,
+    string? Symbol = null,
+    bool Shared = false);
 
 public sealed record IndustriesFile(IReadOnlyList<IndustryRecord> Industries);
 
@@ -35,7 +39,25 @@ public sealed record IndustryRecord(
     double? ServicesShare = null,
     bool MarketService = false);
 
-public sealed record BudgetFile(IReadOnlyList<RevenueRecord> Revenues, IReadOnlyList<SpendingRecord> Spending);
+public sealed record BudgetFile(
+    IReadOnlyList<RevenueRecord> Revenues,
+    IReadOnlyList<SpendingRecord> Spending,
+    IReadOnlyList<BudgetGroupRecord> RevenueGroups,
+    IReadOnlyList<BudgetGroupRecord> SpendingGroups,
+    IReadOnlyList<PaymentRecord> Payments,
+    IReadOnlyDictionary<string, StartPensionRecord> StartPensions);
+
+/// <summary>Группа статей на экране бюджета.</summary>
+public sealed record BudgetGroupRecord(string Id, string Name, IReadOnlyList<string> Items);
+
+/// <summary>
+/// Выплата людям внутри статьи «Пенсии и пособия». Recipients — кто получает (для подписи), Share — какую часть денег,
+/// достающихся этим получателям по модели, составляет сама выплата, Law — эффект закона, который её меняет.
+/// </summary>
+public sealed record PaymentRecord(string Id, string Name, string Recipients, double Share, string? Law = null);
+
+/// <summary>Средняя пенсия в месяц на старте, в валюте страны.</summary>
+public sealed record StartPensionRecord(double Value, int Year, string Source);
 
 /// <summary>Статья доходов: от какой базы считается и насколько чувствительна к циклу.</summary>
 public sealed record RevenueRecord(
