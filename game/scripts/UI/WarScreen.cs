@@ -286,8 +286,6 @@ public partial class WarScreen : CardPanel
         var b = new Button { Text = text, ToggleMode = true, ButtonPressed = on, FocusMode = FocusModeEnum.None, TooltipText = tooltip, CustomMinimumSize = new Vector2(0, 30) };
         b.AddThemeFontSizeOverride("font_size", 13);
         b.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        if (on)
-            b.AddThemeColorOverride("font_pressed_color", UiTheme.Accent);
         b.Pressed += () =>
         {
             b.ButtonPressed = true;

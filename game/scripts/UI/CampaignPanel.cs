@@ -196,8 +196,6 @@ public partial class CampaignPanel : PanelContainer
             var text = level == 0 ? FraudNames[0] : $"{FraudNames[level]}: +{Fmt.Number(c.FraudShare[level] * 100, 0)}%, риск {Fmt.Number(c.FraudRisk[level] * 100, 0)}%";
             var button = new Button { Text = text, ToggleMode = true, ButtonPressed = c.Fraud == level, FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 30) };
             button.AddThemeFontSizeOverride("font_size", 13);
-            if (level > 0)
-                button.AddThemeColorOverride("font_pressed_color", UiTheme.Critical);
             button.TooltipText = level == 0
                 ? "Голоса считают честно"
                 : $"К доле вашей партии прибавится около {Fmt.Number(c.FraudShare[level] * 100, 0)}% голосов. Вероятность разоблачения — " +

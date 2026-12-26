@@ -63,7 +63,10 @@ public partial class NewspaperDialog : Control
         column.AddChild(bar);
         _older = Button("← Прошлый номер", () => Turn(-1));
         bar.AddChild(_older);
-        _counter = UiTheme.Text("", 13, null, UiTheme.TextSecondary);
+        // Строка лежит не на бумаге, а на затемнённой карте: белая с тёмной обводкой читается в обоих стилях.
+        _counter = UiTheme.Text("", 14, UiTheme.Medium, Colors.White);
+        _counter.AddThemeConstantOverride("outline_size", 6);
+        _counter.AddThemeColorOverride("font_outline_color", new Color(UiPalette.Dark.Panel, 0.75f));
         _counter.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _counter.HorizontalAlignment = HorizontalAlignment.Center;
         bar.AddChild(_counter);
