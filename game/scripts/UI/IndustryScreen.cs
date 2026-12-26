@@ -33,6 +33,13 @@ public partial class IndustryScreen : SheetScreen
     /// <summary>Страна, отрасль, ступень поддержки (0 — снять).</summary>
     public event Action<string, string, int>? SupportChosen;
 
+    /// <summary>Страна, компания, что поменять (price, hiring, invest) и ступень.</summary>
+    public event Action<string, int, string, int>? PolicyChosen;
+    /// <summary>Страна, компания, имя директора.</summary>
+    public event Action<string, int, string>? DirectorChosen;
+    /// <summary>Страна, компания, сделка; заголовок, пояснение и кнопка окна подтверждения.</summary>
+    public event Action<string, int, string, string, string, string>? DealRequested;
+
     public string? CountryId => _countryId;
 
     public void Setup(GameData data)
@@ -68,7 +75,8 @@ public partial class IndustryScreen : SheetScreen
         if (_countryId == null || !snapshot.Countries.TryGetValue(_countryId, out var country) || country.Industry is not { } industry)
             return;
         var player = snapshot.PlayerCountry == _countryId;
-        var signature = $"{snapshot.Date:yyyy-MM}|{player}|{string.Join(",", industry.Support.Select(s => s.Key + s.Value))}";
+        // Список компаний в снимке новый и после каждого решения о них, а не только раз в месяц.
+        var signature = $"{snapshot.Date:yyyy-MM}|{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(country.Companies)}|{player}|{string.Join(",", industry.Support.Select(s => s.Key + s.Value))}";
         if (signature == _shown)
             return;
         (_shown, _country, _player) = (signature, country, player);
@@ -139,10 +147,14 @@ public partial class IndustryScreen : SheetScreen
         facts.AddChild(Kit.Fact("Заводы, шахты и фермы", Percent(makers.Sum(i => s.Share[i])), $"ВВП, {People(makers.Sum(i => s.Workers[i]))} работников"));
         facts.AddChild(Kit.Fact("Потери выпуска", Percent(lost), lost > Notable ? "не хватает поставок, тока или дорог" : "всего хватает", lost > Notable ? UiTheme.Critical : null));
         _page.AddChild(new HSeparator());
-        if (RenderTabs("Поставки и поддержка", "Крупнейшие компании"))
+        switch (RenderTabs("Поставки и поддержка", "Крупнейшие компании", "Государственные"))
         {
-            RenderLargest();
-            return;
+            case CompanyTab:
+                RenderLargest();
+                return;
+            case StateTab:
+                RenderState();
+                return;
         }
 
         _page.AddChild(Kit.Heading("Приоритетные отрасли"));
@@ -202,7 +214,7 @@ public partial class IndustryScreen : SheetScreen
         var cut = Cut(s, i);
         facts.AddChild(Kit.Fact("Потери выпуска", Percent(cut), Reason(s, i), cut > Notable ? UiTheme.Critical : null));
         _page.AddChild(new HSeparator());
-        if (RenderTabs("Поставки и поддержка", "Компании"))
+        if (RenderTabs("Поставки и поддержка", "Компании") == CompanyTab)
         {
             RenderCompanies(industry);
             return;

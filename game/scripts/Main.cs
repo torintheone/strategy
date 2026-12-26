@@ -311,6 +311,8 @@ public partial class Main : Node
         _industry.ScreenRequested += screen => OpenSibling(screen, _industry.CountryId);
         _industry.SupportChosen += (country, industry, level) => _host!.Post(w => Politeconomy.Sim.Industry.IndustryModel.SetSupport(w, country, industry, level));
 
+        ConnectCompanies();
+
         _statistics = new StatisticsScreen { Visible = false };
         _uiRoot.AddChild(_statistics);
         _statistics.Setup(_data);
@@ -971,6 +973,7 @@ public partial class Main : Node
                             Politeconomy.Sim.Military.WarCommand.SetStrike(w, "RUS", ukraine.Id, front.Id);
                         Politeconomy.Sim.Laws.LawActions.Propose(w, "RUS", Politeconomy.Sim.Military.WarCommand.MartialLaw, Politeconomy.Sim.Military.WarCommand.Martial);
                     }
+                    SmokeCompaniesSetup(w);
                     SmokeWarSupportSetup(w);
                     SmokeIntelligenceSetup(w);
                 });
@@ -1023,6 +1026,7 @@ public partial class Main : Node
                                && Math.Abs(ind.Share.Sum() - 1) < 0.01 && _smokeJournal.Contains(("RUS", "industry"))),
                     ("компании", rus.Companies is { Count: > 30 } companies && companies.Any(c => c.Branch == "cars" && c.Accounts.Sales > 0)
                                  && _data.Companies.Industries.All(i => companies.Where(c => c.Industry == i.Industry).Sum(c => c.Share) < 1)),
+                    ("национализация", SmokeCompanies(rus)),
                     ("наука", rus.Science is { Researched.Count: > 20, Priority: not null, Progress.Count: > 0 } && snapshot.Adoption.Count > 0),
                     ("дипломатия", snapshot.Diplomacy is { Partners.Count: > 190 } dip && dip.Partners.Any(p => p.Id == "BLR" && p.Treaties.Contains("science"))
                                    && snapshot.Countries["CHN"].Stat("relations_player") is { Factors.Count: > 2 }),

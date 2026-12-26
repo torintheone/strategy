@@ -54,6 +54,10 @@ public sealed class ClassMoodSystem : ISimSystem
             if (lawMood != null && world.Infrastructure?.Countries.GetValueOrDefault(country.Id)?.Mood is { Length: > 0 } fees)
                 for (var k = 0; k < lawMood.Length && k < fees.Length; k++)
                     lawMood[k] += fees[k];
+            // Национализация и продажа компаний, их цены и наём.
+            if (lawMood != null && world.Companies?.Countries.GetValueOrDefault(country.Id)?.Mood is { Length: > 0 } companies)
+                for (var k = 0; k < lawMood.Length && k < companies.Length; k++)
+                    lawMood[k] += companies[k];
             // Скандал (раскрытые фальсификации) радикализирует всех, как закон с поправкой «радикализм».
             var scandal = world.Data.PoliticsBalance.ScandalRadicalism * Politics.PoliticsModel.Scandal(world, country.Id);
             Update(country, world.Economy![country.Id], society[country.Id], classes, b, months: 1,

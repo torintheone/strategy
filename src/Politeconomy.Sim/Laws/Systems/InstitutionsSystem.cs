@@ -44,10 +44,20 @@ public sealed class InstitutionsSystem : ISimSystem
                 var fromLaws = c.Effect(effect);
                 // Репрессии (разгоны, аресты) — поверх законов.
                 var repression = LawModel.Effect(world, country.Id, effect) - fromLaws;
-                Set(id, practice + fromLaws + repression,
-                    new StatFactor("Практика власти (режим)", practice, "number0"),
-                    new StatFactor("Законы", fromLaws, "number1_signed"),
-                    new StatFactor("Репрессии", repression, "number1_signed"));
+                var factors = new List<StatFactor>
+                {
+                    new("Практика власти (режим)", practice, "number0"),
+                    new("Законы", fromLaws, "number1_signed"),
+                };
+                // Компании, которые забрали без выплаты.
+                if (world.Companies?.Countries.GetValueOrDefault(country.Id)?.Effects.GetValueOrDefault(effect) is { } seized && seized != 0)
+                {
+                    factors.Add(new StatFactor("Отобранные компании", seized, "number1_signed"));
+                    factors.Add(new StatFactor("Репрессии", repression - seized, "number1_signed"));
+                }
+                else
+                    factors.Add(new StatFactor("Репрессии", repression, "number1_signed"));
+                Set(id, practice + fromLaws + repression, [.. factors]);
             }
             Index("democracy_index", "index.democracy", b.Democracy);
             Index("rule_of_law_index", "index.rule_of_law", b.RuleOfLaw);

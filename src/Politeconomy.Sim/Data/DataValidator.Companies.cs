@@ -51,10 +51,46 @@ public static partial class DataValidator
         }
         foreach (var i in data.Industries.Industries.Where(i => i.Kind != "public" && !seen.Contains(i.Id)))
             add(file, $"нет компаний в отрасли «{i.Id}»");
+        if (f.Directors.Count < 2 || f.Directors.Select(d => d.Id).Distinct(StringComparer.Ordinal).Count() != f.Directors.Count)
+            add(file, "directors: нужно хотя бы два разных вида");
+        foreach (var d in f.Directors)
+            if (new[] { d.Competence, d.Corruption }.Any(q => q.Count != 2 || q[0] < 0 || q[0] > q[1] || q[1] > 100) || d.Scandal < 0
+                || (d.Groups?.Keys ?? []).Any(g => data.InterestGroups.Groups.All(r => r.Id != g)))
+                add(file, $"directors/{d.Id}: competence и corruption — пары от 0 до 100, groups — из interest_groups.json");
+        ValidateCompanyDeals(data, add);
         var x = data.CompaniesBalance;
         if (x.RegimeState.Count != 3 || x.ForeignIncome.Count != 4 || !x.SizeSteps.SequenceEqual(x.SizeSteps.Order()))
             add("balance.json", "companies: regime_state — 3 числа, foreign_income — 4, size_steps — по возрастанию");
         if (x.EfficiencyMemory is < 0 or >= 1 || x.Tax is < 0 or > 0.9 || x.ShareMax is < 0 or >= 1 || x.LossYears < 1 || x.RateMin > x.RateMax)
             add("balance.json", "companies: efficiency_memory, tax и share_max — доли, loss_years ≥ 1, rate_min ≤ rate_max");
+    }
+
+    /// <summary>Решения игрока: на каждую сделку есть реакция, классы, группы и варианты закона существуют.</summary>
+    static void ValidateCompanyDeals(GameData data, Action<string, string> add)
+    {
+        var b = data.CompaniesBalance;
+        foreach (var id in Companies.CompanyControl.Actions)
+        {
+            if (!b.Deals.TryGetValue(id, out var deal))
+            {
+                add("balance.json", $"companies: нет реакции на сделку {id}");
+                continue;
+            }
+            foreach (var c in deal.Classes.Keys.Where(c => data.Classes.Classes.All(x => x.Id != c)))
+                add("balance.json", $"companies: deals/{id}: нет класса «{c}»");
+            foreach (var g in deal.Groups.Keys.Where(g => data.InterestGroups.Groups.All(x => x.Id != g)))
+                add("balance.json", $"companies: deals/{id}: нет группы «{g}»");
+        }
+        var law = data.Laws.Laws.FirstOrDefault(l => l.Id == Companies.CompanyControl.OwnershipLaw);
+        if (law == null || !law.Variants.Select(v => v.Id).Order(StringComparer.Ordinal).SequenceEqual(b.LawPush.Keys.Order(StringComparer.Ordinal)))
+            add("balance.json", "companies: law_push — по одному числу на вариант закона о государственной собственности");
+        if (b.InvestRates.Count == 0 || b.InvestRates[0] != 0 || !b.InvestRates.SequenceEqual(b.InvestRates.Order()))
+            add("balance.json", "companies: invest_rates — по возрастанию от 0");
+        if (b.HomeOnly.Any(i => data.Industries.Industries.All(x => x.Id != i)))
+            add("balance.json", "companies: home_only — отрасли из industries.json");
+        if (b.BuyPremium < b.SellHome || b.BuyPremium < b.SellAbroad)
+            add("balance.json", "companies: выкупать не дешевле, чем продавать, иначе на перепродаже можно зарабатывать");
+        if (b.DirectorMonths < 1 || b.OutputMonths < 1 || b.ReactionShare <= 0 || b.ReactionDecay is < 0 or >= 1 || b.FearDecay is < 0 or >= 1)
+            add("balance.json", "companies: сроки ≥ 1, reaction_share больше 0, *_decay — от 0 до 1");
     }
 }
