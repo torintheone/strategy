@@ -108,8 +108,12 @@ public partial class Main
                 _host!.Post(w => Sim.Industry.IndustryModel.SetSupport(w, "BRA", "machinery", 2));
                 OpenIndustry("BRA");
                 _industry.Open(UI.IndustryScreen.Overview);
+                _industry.ShowTab(UI.IndustryScreen.Supplies);
             }),
             View("182_industry_cars", () => { OpenIndustry("BRA"); _industry.Open("machinery"); }),
+            View("183_companies", () => { OpenIndustry("BRA"); _industry.Open(UI.IndustryScreen.Overview); _industry.ShowTab(UI.IndustryScreen.CompanyTab); }),
+            View("184_companies_cars", () => { OpenIndustry("BRA"); _industry.Open("machinery"); _industry.ShowTab(UI.IndustryScreen.CompanyTab); }),
+            View("185_company", () => { OpenIndustry("BRA"); _industry.OpenCompany(_host!.Snapshot.Countries["BRA"].Companies!.First(c => c.Branch == "cars").Id); }),
             View("180_scenarios", () => { _shotDrain = false; _scenarioDialog.Open(_host!.Snapshot); }),
         ];
     }

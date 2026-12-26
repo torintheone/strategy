@@ -122,6 +122,7 @@ public class DataTests
         Energy = d.Energy,
         Infrastructure = d.Infrastructure,
         Chains = d.Chains,
+        Companies = d.Companies,
         Science = d.Science,
         Diplomacy = d.Diplomacy,
         Military = d.Military,

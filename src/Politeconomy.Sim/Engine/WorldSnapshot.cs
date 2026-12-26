@@ -98,7 +98,8 @@ public sealed class WorldSnapshot
                 world.Diplomacy is null ? null : Sim.Diplomacy.DiplomacyModel.BlocsOf(world, c.Id).Select(b => b.Id).ToList(),
                 c.Id != world.PlayerCountry && world.Ai?.Countries.GetValueOrDefault(c.Id) is { } ai
                     ? new AiSnapshot(ai.Priorities.ToArray(), ai.Why.ToList(), ai.Decisions.AsEnumerable().Reverse().Take(8).ToList())
-                    : null, industry);
+                    : null, industry,
+                world.Companies?.Countries.GetValueOrDefault(c.Id) is { } cc ? CompanySnapshot.Capture(world, c, cc) : null);
         }
         var occupied = new Dictionary<string, string>(StringComparer.Ordinal);
         var controllers = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -409,7 +410,7 @@ public sealed record CountrySnapshot(
     ScienceSnapshot? Science = null,
     IReadOnlyList<string>? Blocs = null,
     AiSnapshot? Ai = null,
-    IndustrySnapshot? Industry = null)
+    IndustrySnapshot? Industry = null, IReadOnlyList<CompanySnapshot>? Companies = null)
 {
     public StatValue? Stat(string id) => Stats.GetValueOrDefault(id);
 }

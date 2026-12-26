@@ -1190,5 +1190,33 @@
   "support_return": 1.4,
   "support_corruption": 0.6,
   "alert_cut": 0.03
+ },
+ "companies": {
+  "_comment": "Компании (MODEL.md, «Компании»); отрасли и названия — в companies.json. size_steps — с какого выпуска отрасли (долл. в год) в ней две, три… крупные компании. min_share — отрасль меньше этой доли ВВП живёт без крупных компаний. communist_state и regime_state (демократия, смешанный режим, авторитарный) — во сколько раз государственных компаний больше обычного. foreign_income — то же для иностранных по группам дохода. family — доля частных компаний, у которых один хозяин, у остальных — акционеры. labor — работников на единицу выпуска по сравнению со средним по отрасли. electricity — затраты на электричество при обычной энергоёмкости. sticky_wages — какая часть зарплат не сокращается, когда выпуск падает. equipment — износ оборудования, доля от выбытия капитала отрасли, equipment_max — не больше такой части дохода капитала. debt и rate_* — кредиты: доля капитала и пределы реальной ставки. tax — обычный налог на прибыль. efficiency_* — разброс качества управления: насколько меняются затраты, сколько сохраняется за год, предел; state_efficiency — поправка государственным, corruption_efficiency — ещё поправка им при коррупции 100. share_speed и share_max — как быстро прибыльные теснят убыточных. loss_years, loss_margin и bankrupt_chance — когда частная компания может разориться.",
+  "size_steps": [1e9, 1e10, 1e11, 5e11],
+  "min_share": 0.001,
+  "communist_state": 2.5,
+  "regime_state": [0.6, 1.1, 1.5],
+  "foreign_income": [1.4, 1.2, 0.9, 0.6],
+  "family": 0.5,
+  "labor": 0.45,
+  "electricity": 0.03,
+  "sticky_wages": 0.6,
+  "equipment": 0.7,
+  "equipment_max": 0.6,
+  "debt": 0.3,
+  "rate_min": 0.01,
+  "rate_max": 0.15,
+  "tax": 0.25,
+  "efficiency_spread": 0.04,
+  "efficiency_memory": 0.8,
+  "efficiency_max": 0.12,
+  "state_efficiency": -0.02,
+  "corruption_efficiency": -0.04,
+  "share_speed": 0.5,
+  "share_max": 0.08,
+  "loss_years": 3,
+  "loss_margin": -0.02,
+  "bankrupt_chance": 0.35
  }
 }

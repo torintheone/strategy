@@ -129,6 +129,8 @@ public partial class Main
     bool SmokeCovert(WorldSnapshot snapshot)
     {
         OpenIntelligence("POL");
+        // Время идёт и во время проверок: рисуем тот же снимок, который проверяем, — в свежем операция могла уже кончиться.
+        _intelligence.Select("POL", snapshot);
         var drawn = _intelligence.ScrollTo("Тайные операции") && _intelligence.ScrollTo("Идут операции");
         CloseScreens();
         var s = snapshot.Intelligence;

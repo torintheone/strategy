@@ -7,7 +7,7 @@ namespace Politeconomy.Game.UI;
 
 /// <summary>
 /// Экран «Отрасли»: слева общая картина и двадцать отраслей, справа — выбранная: чем занята, что ей нужно (сырьё, детали,
-/// электричество), откуда это берётся, чего не хватает и сколько государство на неё тратит.
+/// электричество), откуда это берётся, чего не хватает, сколько государство на неё тратит и какие в ней компании.
 /// </summary>
 public partial class IndustryScreen : SheetScreen
 {
@@ -21,6 +21,8 @@ public partial class IndustryScreen : SheetScreen
     ScrollContainer _pageScroll = null!;
     string? _countryId;
     string _open = Overview;
+    string _tab = Supplies;
+    int? _company;
     string? _shown;
     CountrySnapshot? _country;
     Money _money = null!;
@@ -46,6 +48,8 @@ public partial class IndustryScreen : SheetScreen
 
     public void ShowCountry(string countryId, WorldSnapshot snapshot)
     {
+        if (_countryId != countryId)
+            _company = null;
         _countryId = countryId;
         _shown = null;
         Appear(() => Refresh(snapshot));
@@ -54,7 +58,7 @@ public partial class IndustryScreen : SheetScreen
     /// <summary>Открыть страницу: overview или отрасль по id.</summary>
     public void Open(string page)
     {
-        _open = page;
+        (_open, _company) = (page, null);
         _pageScroll.ScrollVertical = 0;
         Render();
     }
@@ -101,7 +105,9 @@ public partial class IndustryScreen : SheetScreen
         }
         Kit.Clear(_page);
         var index = industries.ToList().FindIndex(x => x.Id == _open);
-        if (index >= 0)
+        if (_company is { } companyId && Companies.FirstOrDefault(c => c.Id == companyId) is { } company)
+            RenderCompany(company);
+        else if (index >= 0)
             RenderIndustry(s, index);
         else
             RenderOverview(s);
@@ -133,6 +139,11 @@ public partial class IndustryScreen : SheetScreen
         facts.AddChild(Kit.Fact("Заводы, шахты и фермы", Percent(makers.Sum(i => s.Share[i])), $"ВВП, {People(makers.Sum(i => s.Workers[i]))} работников"));
         facts.AddChild(Kit.Fact("Потери выпуска", Percent(lost), lost > Notable ? "не хватает поставок, тока или дорог" : "всего хватает", lost > Notable ? UiTheme.Critical : null));
         _page.AddChild(new HSeparator());
+        if (RenderTabs("Поставки и поддержка", "Крупнейшие компании"))
+        {
+            RenderLargest();
+            return;
+        }
 
         _page.AddChild(Kit.Heading("Приоритетные отрасли"));
         if (s.Support.Count == 0)
@@ -191,6 +202,11 @@ public partial class IndustryScreen : SheetScreen
         var cut = Cut(s, i);
         facts.AddChild(Kit.Fact("Потери выпуска", Percent(cut), Reason(s, i), cut > Notable ? UiTheme.Critical : null));
         _page.AddChild(new HSeparator());
+        if (RenderTabs("Поставки и поддержка", "Компании"))
+        {
+            RenderCompanies(industry);
+            return;
+        }
 
         _page.AddChild(Kit.Heading("Что нужно для работы"));
         var grid = Grid();

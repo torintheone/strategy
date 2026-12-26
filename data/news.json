@@ -139,6 +139,7 @@
     "budget": { "topic": "economy", "weight": 45, "sentences": 1 },
     "industry": { "topic": "economy", "weight": 25 },
     "industry_shortage": { "topic": "economy", "weight": 55, "tone": "bad" },
+    "company": { "topic": "economy", "weight": 35 },
     "protest": { "topic": "politics", "weight": 42, "tone": "bad" },
     "repression": { "topic": "politics", "weight": 55, "tone": "bad" },
     "fraud": { "topic": "politics", "weight": 70, "tone": "bad" },

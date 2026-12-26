@@ -1,0 +1,60 @@
+namespace Politeconomy.Sim.Data;
+
+public static partial class DataValidator
+{
+    /// <summary>companies.json и раздел companies в balance.json: у каждой рыночной отрасли есть компании, направления сходятся с нормами отрасли.</summary>
+    static void ValidateCompanies(GameData data, Action<string, string> add)
+    {
+        const string file = "companies.json";
+        var f = data.Companies;
+        if (f.Names.Count < 10 || f.Names.Distinct(StringComparer.Ordinal).Count() != f.Names.Count)
+            add(file, "names: нужно хотя бы 10 разных слов");
+        foreach (var culture in data.Cultures.Where(c => c.Surnames.Count(s => !f.Banned.Contains(s)) < 5))
+            add(file, $"banned: у культуры {culture.Id} остаётся меньше 5 фамилий");
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var i in f.Industries)
+        {
+            if (!seen.Add(i.Industry))
+                add(file, $"отрасль {i.Industry} встречается дважды");
+            if (data.Industries.Industries.FirstOrDefault(x => x.Id == i.Industry) is not { } industry)
+            {
+                add(file, $"нет отрасли «{i.Industry}» в industries.json");
+                continue;
+            }
+            if (industry.Kind == "public")
+                add(file, $"{i.Industry}: в бюджетной отрасли компаний нет");
+            if (i.Big is <= 0 or >= 1 || i.State is < 0 or > 1 || i.Foreign is < 0 or > 1)
+                add(file, $"{i.Industry}: big, state и foreign — доли");
+            if (i.Branches.Count == 0 || i.Branches[0].MinOutput > 0)
+            {
+                add(file, $"{i.Industry}: нужно направление, и первое — без min_output");
+                continue;
+            }
+            if (i.Branches.Select(b => b.Id).Distinct(StringComparer.Ordinal).Count() != i.Branches.Count)
+                add(file, $"{i.Industry}: направления повторяются");
+            foreach (var b in i.Branches)
+            {
+                if (string.IsNullOrWhiteSpace(b.Name) || b.Words.Count == 0 || b.Weight <= 0 || b.Power <= 0 || b.MinOutput < 0)
+                    add(file, $"{i.Industry}/{b.Id}: нужны name, words и weight больше 0");
+                foreach (var good in (b.Needs?.Keys ?? []).Where(g => g == i.Industry || data.Chains.Goods.All(x => x.Industry != g)))
+                    add(file, $"{i.Industry}/{b.Id}: нет чужого товара «{good}»");
+            }
+            var chain = data.Chains.Industries.FirstOrDefault(c => c.Industry == i.Industry)?.Needs ?? new Dictionary<string, double>();
+            var total = i.Branches.Sum(b => b.Weight);
+            foreach (var good in data.Chains.Goods.Select(g => g.Industry))
+            {
+                var need = chain.GetValueOrDefault(good);
+                var mean = i.Branches.Sum(b => b.Weight * (b.Needs ?? chain).GetValueOrDefault(good)) / total;
+                if (Math.Abs(mean - need) > 0.02)
+                    add(file, $"{i.Industry}: «{good}» в среднем по направлениям {mean:0.00}, а в chains.json {need:0.00}");
+            }
+        }
+        foreach (var i in data.Industries.Industries.Where(i => i.Kind != "public" && !seen.Contains(i.Id)))
+            add(file, $"нет компаний в отрасли «{i.Id}»");
+        var x = data.CompaniesBalance;
+        if (x.RegimeState.Count != 3 || x.ForeignIncome.Count != 4 || !x.SizeSteps.SequenceEqual(x.SizeSteps.Order()))
+            add("balance.json", "companies: regime_state — 3 числа, foreign_income — 4, size_steps — по возрастанию");
+        if (x.EfficiencyMemory is < 0 or >= 1 || x.Tax is < 0 or > 0.9 || x.ShareMax is < 0 or >= 1 || x.LossYears < 1 || x.RateMin > x.RateMax)
+            add("balance.json", "companies: efficiency_memory, tax и share_max — доли, loss_years ≥ 1, rate_min ≤ rate_max");
+    }
+}
