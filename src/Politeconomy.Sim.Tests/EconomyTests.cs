@@ -182,6 +182,20 @@ public class EconomyTests
     }
 
     [Fact]
+    public void InterestThatEatsAQuarterOfTheEconomyEndsInDefault()
+    {
+        var world = GameSetup.NewGame(TestData.Game, 4).Simulation.World;
+        var e = world.Economy!["FRA"];
+        var balance = TestData.Game.Economy.Budget;
+        // Высокая инфляция прячет реальные проценты, а налогов хватает: прежние правила дефолта такое пропускали.
+        (e.Debt, e.EffectiveRate, e.Expectations) = (1.2 * e.NominalGdp, 0.15, 0.15);
+        e.Interest = 0.23 * e.NominalGdp;
+        Assert.False(FiscalPlanSystem.MustDefault(e, world.Economy, balance));
+        e.Interest = 0.27 * e.NominalGdp;
+        Assert.True(FiscalPlanSystem.MustDefault(e, world.Economy, balance));
+    }
+
+    [Fact]
     public void UnpayableDebtEndsInDefault()
     {
         var sim = GameSetup.NewGame(TestData.Game, 4).Simulation;

@@ -103,7 +103,7 @@
    "food_shock": 0.035
   },
   "budget": {
-   "_comment": "Долг переоценивается со средним сроком debt_maturity_months. Бюджетное правило: первичное сальдо идёт к стабилизирующему долг плюс debt_correction × (долг − ориентир debt_anchor), не быстрее max_step ВВП в год. Дефолт: проценты больше default_interest_share доходов или долг выше default_debt (и в default_debt_growth раз выше стартового) — списание haircut долга.",
+   "_comment": "Долг переоценивается со средним сроком debt_maturity_months. Бюджетное правило: первичное сальдо идёт к стабилизирующему долг плюс debt_correction × (долг − ориентир debt_anchor), не быстрее max_step ВВП в год. Дефолт: проценты больше default_interest_share доходов или default_interest_gdp всего ВВП, или долг выше default_debt (и в default_debt_growth раз выше стартового) — списание haircut долга.",
    "debt_maturity_months": 84,
    "term_premium": 0.01,
    "foreign_premium": 0.005,
@@ -124,6 +124,7 @@
    "rate_cap": 0.4,
    "default_interest_share": 0.35,
    "default_nominal_share": 0.8,
+   "default_interest_gdp": 0.25,
    "default_debt": [1.5, 1.8, 2.2, 3.0],
    "default_debt_growth": 1.3,
    "haircut": 0.5,
