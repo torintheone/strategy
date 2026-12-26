@@ -285,6 +285,7 @@ public static partial class DataValidator
         ValidatePrograms(data, Add);
         ValidateEnergy(data, Add);
         ValidateInfrastructure(data, Add);
+        ValidateIndustry(data, Add);
         ValidateScience(data, Add);
         ValidateDiplomacy(data, Add);
         ValidateMilitary(data, Add);

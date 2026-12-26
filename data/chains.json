@@ -1,0 +1,36 @@
+{
+ "_comment": "Цепочки поставок (MODEL.md, «Отрасли и цепочки поставок»). goods — товары, которые отрасли покупают друг у друга: industry — кто их делает (industries.json), name — как называть, genitive — «не хватает …», price — мировая цена (oil, ores, food) или нет, если цена складывается из затрат; порядок важен: сначала сырьё, потом то, что из него делают. industries — каждая отрасль: makes — что она выпускает, needs — сколько чужого товара нужно на единицу её собственного вклада (добавленной стоимости).",
+ "goods": [
+  {"industry": "agriculture", "name": "Зерно, хлопок и другое сельхозсырьё", "genitive": "сельхозсырья", "price": "food"},
+  {"industry": "oil_gas", "name": "Нефть и газ", "genitive": "нефти и газа", "price": "oil"},
+  {"industry": "coal_ores", "name": "Уголь и руда", "genitive": "угля и руды", "price": "ores"},
+  {"industry": "chemicals", "name": "Топливо, пластик и удобрения", "genitive": "топлива, пластика и удобрений"},
+  {"industry": "metallurgy", "name": "Металл", "genitive": "металла"},
+  {"industry": "electronics", "name": "Электроника", "genitive": "электроники"},
+  {"industry": "machinery", "name": "Машины и оборудование", "genitive": "машин и оборудования"},
+  {"industry": "food", "name": "Продукты", "genitive": "продуктов"},
+  {"industry": "pharma", "name": "Лекарства", "genitive": "лекарств"}
+ ],
+ "industries": [
+  {"industry": "agriculture", "makes": "зерно, мясо, молоко, хлопок", "needs": {"chemicals": 0.15, "machinery": 0.06}},
+  {"industry": "oil_gas", "makes": "нефть, природный газ", "needs": {"machinery": 0.06, "metallurgy": 0.05, "chemicals": 0.03}},
+  {"industry": "coal_ores", "makes": "уголь, железная руда, медь, литий", "needs": {"machinery": 0.10, "chemicals": 0.08}},
+  {"industry": "food", "makes": "хлеб, консервы, напитки", "needs": {"agriculture": 0.90, "chemicals": 0.10}},
+  {"industry": "light", "makes": "ткани, одежда, обувь, мебель", "needs": {"chemicals": 0.30, "agriculture": 0.25}},
+  {"industry": "chemicals", "makes": "бензин, пластик, удобрения", "needs": {"oil_gas": 0.70, "coal_ores": 0.08}},
+  {"industry": "metallurgy", "makes": "сталь, алюминий, медь", "needs": {"coal_ores": 0.80, "oil_gas": 0.12}},
+  {"industry": "machinery", "makes": "автомобили, станки, суда, поезда", "needs": {"metallurgy": 0.50, "electronics": 0.20, "chemicals": 0.18}},
+  {"industry": "electronics", "makes": "микросхемы, телефоны, приборы", "needs": {"metallurgy": 0.18, "chemicals": 0.15, "coal_ores": 0.05}},
+  {"industry": "pharma", "makes": "лекарства, вакцины", "needs": {"chemicals": 0.35, "agriculture": 0.05}},
+  {"industry": "defense", "makes": "оружие, военная техника", "needs": {"metallurgy": 0.30, "electronics": 0.25, "machinery": 0.25, "chemicals": 0.10}},
+  {"industry": "construction", "makes": "дома, дороги, заводские корпуса", "needs": {"metallurgy": 0.20, "chemicals": 0.10, "machinery": 0.08, "coal_ores": 0.08}},
+  {"industry": "trade", "makes": "магазины, склады, рынки", "needs": {"chemicals": 0.05}},
+  {"industry": "transport", "makes": "перевозки людей и грузов", "needs": {"chemicals": 0.25, "machinery": 0.10}},
+  {"industry": "finance", "makes": "банки, страхование", "needs": {"electronics": 0.02}},
+  {"industry": "it_comm", "makes": "программы, связь, интернет", "needs": {"electronics": 0.10}},
+  {"industry": "tourism", "makes": "гостиницы, рестораны, отдых", "needs": {"food": 0.20, "chemicals": 0.05}},
+  {"industry": "education", "makes": "школы, университеты", "needs": {"electronics": 0.02}},
+  {"industry": "health", "makes": "больницы, поликлиники", "needs": {"pharma": 0.15, "electronics": 0.04}},
+  {"industry": "public_admin", "makes": "госуслуги, суды, полиция", "needs": {"electronics": 0.02, "chemicals": 0.02}}
+ ]
+}

@@ -33,7 +33,8 @@ public sealed class FiscalPlanSystem : EconomySystem
 
     /// <summary>
     /// Долг стал неподъёмным: реальные проценты (за вычетом ожидаемой инфляции, которая сама обесценивает долг)
-    /// съедают больше DefaultInterestShare доходов, или номинальные проценты больше DefaultNominalShare доходов, или долг
+    /// съедают больше DefaultInterestShare доходов, или номинальные проценты больше DefaultNominalShare доходов
+    /// или DefaultInterestGdp всего ВВП, или долг
     /// выше порога для группы дохода и заметно выше стартового. Эмитенты резервных валют по размеру долга не дефолтят.
     /// </summary>
     public static bool MustDefault(CountryEconomy e, WorldEconomy economy, FiscalBalance b)
@@ -41,6 +42,8 @@ public sealed class FiscalPlanSystem : EconomySystem
         var revenue = e.TotalRevenue;
         var realInterest = Math.Max(0, e.EffectiveRate - Math.Max(0, e.Expectations)) * e.Debt;
         if (revenue > 0 && (realInterest / revenue > b.DefaultInterestShare || e.Interest / revenue > b.DefaultNominalShare))
+            return true;
+        if (e.NominalGdp > 0 && e.Interest / e.NominalGdp > b.DefaultInterestGdp)
             return true;
         var reserve = economy.Currencies.TryGetValue(e.Currency, out var cur) && cur.Reserve;
         var limit = Math.Max(EconomyBalance.ByIncome(b.DefaultDebt, e.IncomeIndex), b.DefaultDebtGrowth * e.DebtRatio0);

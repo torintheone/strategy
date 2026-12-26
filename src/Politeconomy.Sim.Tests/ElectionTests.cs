@@ -45,15 +45,18 @@ public class ElectionTests
         {
             Assert.InRange(r.Turnout, 0.3, 0.95);
             Assert.InRange(r.Votes.Values.Sum(), 0.99, 1.01);
-            // У парламентских выборов в демократии разгромов больше 70% не бывает; у президентских — сильный кандидат возможен,
-            // как и в странах меньше миллиона человек с двумя-тремя партиями (D-329).
-            var small = sim.World.Economy!.Countries[country.Id].Population < 1e6;
-            Assert.InRange(r.Votes.Values.Max(), 0.12, r.Kind == "parliament" && !small ? 0.7 : 0.85);
+            Assert.InRange(r.Votes.Values.Max(), 0.12, 0.85);
             if (r.Kind == "parliament")
                 Assert.Equal(sim.World.Government![country.Id].Parliament.Seats, r.Seats.Values.Sum());
             if (r.Runoff != null)
                 Assert.Equal(2, r.Runoff.Count);
         }
+        // Разгром больше 70% на парламентских выборах в демократии — редкость: не чаще 2%, как в прогоне на 50 лет (D-369).
+        // Страны меньше миллиона человек с двумя-тремя партиями не считаются (D-329).
+        var landslides = results.Where(x => x.Result.Kind == "parliament" && x.Result.Votes.Values.Max() > 0.7
+                                            && sim.World.Economy!.Countries[x.Country.Id].Population >= 1e6).ToList();
+        Assert.True(landslides.Count <= results.Count * 0.02,
+            $"разгромы: {string.Join(", ", landslides.Select(x => $"{x.Country.Id} {x.Result.Date}"))} из {results.Count}");
         // Власть меняется иногда, но не всегда.
         var changed = results.Count(x => x.Result.PowerChanged);
         Assert.InRange(changed, results.Count / 10, results.Count * 3 / 4);

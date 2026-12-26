@@ -44,7 +44,7 @@ public partial class LawsScreen : CardPanel
     bool _shownPlayer;
 
     public event Action? Closed;
-    public event Action? BudgetRequested;
+    public event Action<string>? ScreenRequested;
     public event Action<string, string, string>? Proposed;
     public event Action<string, string>? Withdrawn;
 
@@ -68,7 +68,7 @@ public partial class LawsScreen : CardPanel
         header.AddThemeConstantOverride("separation", 28);
         column.AddChild(header);
         var tabs = TabRow.Section(data, "laws");
-        tabs.Chosen += _ => BudgetRequested?.Invoke();
+        tabs.Chosen += id => ScreenRequested?.Invoke(id);
         header.AddChild(tabs);
         _title = UiTheme.Text("", 18);
         _title.SizeFlagsHorizontal = SizeFlags.ExpandFill;

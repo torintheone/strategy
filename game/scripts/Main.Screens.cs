@@ -21,6 +21,9 @@ public partial class Main
             case "characters": OpenCharacters(country); break;
             case "society": OpenSociety(country); break;
             case "science": OpenScience(country); break;
+            case "budget": OpenBudget(); break;
+            case "laws": OpenLaws(country); break;
+            case "industry": OpenIndustry(country); break;
         }
     }
 
@@ -58,6 +61,9 @@ public partial class Main
         OpenScience(player);
         foreach (var page in _data.Science.Branches.Select(b => b.Id).Prepend(UI.ScienceScreen.Overview))
             Page("наука " + page, _science, () => _science.Open(page));
+        OpenIndustry(player);
+        foreach (var page in _data.Industries.Industries.Select(i => i.Id).Prepend(UI.IndustryScreen.Overview))
+            Page("отрасли " + page, _industry, () => _industry.Open(page));
         foreach (var tab in new[] { "stats", "places" })
             Page("статистика " + tab, _statistics, () => OpenStatistics(player, null, tab));
         var partner = player == "DEU" ? "FRA" : "DEU";

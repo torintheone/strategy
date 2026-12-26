@@ -38,6 +38,7 @@ public static class GameSetup
         Living.LivingModel.Setup(world);
         Energy.EnergyModel.Setup(world);
         Infrastructure.InfrastructureModel.Setup(world);
+        Industry.IndustryModel.Setup(world);
         Science.ScienceModel.Setup(world);
         Military.WarModel.Setup(world);
         Diplomacy.DiplomacyModel.Setup(world);
@@ -56,7 +57,7 @@ public static class GameSetup
 
     /// <summary>Все системы модели: законы, экономика, демография, классы, правительство, политика (порядок внутри месяца — по фазам).</summary>
     public static IReadOnlyList<ISimSystem> Systems() =>
-        [.. LawModel.Systems(), .. EconomyModel.Systems(), .. Energy.EnergyModel.Systems(), .. Infrastructure.InfrastructureModel.Systems(), .. Science.ScienceModel.Systems(), .. Diplomacy.DiplomacyModel.Systems(), .. Military.WarModel.Systems(), .. Intelligence.IntelligenceModel.Systems(), new Budget.Systems.BudgetCycleSystem(), .. DemographyModel.Systems(),
+        [.. LawModel.Systems(), .. EconomyModel.Systems(), .. Industry.IndustryModel.Systems(), .. Energy.EnergyModel.Systems(), .. Infrastructure.InfrastructureModel.Systems(), .. Science.ScienceModel.Systems(), .. Diplomacy.DiplomacyModel.Systems(), .. Military.WarModel.Systems(), .. Intelligence.IntelligenceModel.Systems(), new Budget.Systems.BudgetCycleSystem(), .. DemographyModel.Systems(),
             .. Education.EducationModel.Systems(), .. Health.HealthModel.Systems(), .. Living.LivingModel.Systems(),
             .. SocietyModel.Systems(), .. GovernmentModel.Systems(), .. Politics.PoliticsModel.Systems(),
             .. Ai.AiModel.Systems(), .. History.HistoryModel.Systems(), .. News.NewsModel.Systems(), .. Events.EventModel.Systems(),
@@ -67,6 +68,7 @@ public static class GameSetup
     {
         world.Budgets ??= new Budget.WorldBudgets();
         LawModel.Ensure(world);
+        Industry.IndustryModel.Ensure(world);
         Budget.SocialPayments.Ensure(world);
         Diplomacy.DiplomacyModel.Ensure(world);
         Military.WarModel.Ensure(world);
