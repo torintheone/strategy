@@ -38,13 +38,13 @@ public partial class AxisScale : Control
         var left = LabelWidth + 8;
         var right = Size.X - LabelWidth;
         const float y = 8;
-        DrawLine(new Vector2(left, y), new Vector2(right, y), new Color(1, 1, 1, 0.12f), 2, true);
+        DrawLine(new Vector2(left, y), new Vector2(right, y), UiTheme.Tint(0.12f), 2, true);
         var middle = (left + right) / 2;
-        DrawLine(new Vector2(middle, y - 4), new Vector2(middle, y + 4), new Color(1, 1, 1, 0.25f), 1);
+        DrawLine(new Vector2(middle, y - 4), new Vector2(middle, y + 4), UiTheme.Tint(0.25f), 1);
         float X(double v) => left + (right - left) * (float)((Math.Clamp(v, -100, 100) + 100) / 200);
         if (_mean is { } m)
-            DrawCircle(new Vector2(X(m), y), 4, new Color(1, 1, 1, 0.22f));
-        DrawCircle(new Vector2(X(_value), y), 5.5f, UiTheme.PanelRaised);
+            DrawCircle(new Vector2(X(m), y), 4, UiTheme.Tint(0.22f));
+        DrawCircle(new Vector2(X(_value), y), 5.5f, UiTheme.Panel);
         DrawCircle(new Vector2(X(_value), y), 4.5f, _color);
     }
 }

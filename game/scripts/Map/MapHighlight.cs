@@ -6,7 +6,7 @@ namespace Politeconomy.Game.Map;
 
 /// <summary>
 /// Подсветка: регион под курсором светлеет, у страны под курсором — светлый контур, выбранная страна
-/// чуть тонируется золотом и обводится золотым контуром. Контуры — сглаженные линии постоянной толщины; сетки кешируются по стране и региону.
+/// чуть тонируется акцентом и обводится контуром. Контуры — сглаженные линии постоянной толщины; сетки кешируются по стране и региону.
 /// Подсветка проявляется плавно.
 /// </summary>
 public partial class MapHighlight : Node2D
@@ -39,11 +39,11 @@ public partial class MapHighlight : Node2D
         AddChild(_countryFill);
         AddChild(_selectedFill);
         AddChild(_hoverFill);
-        _hoverCountry = Layer("HoverCountry", 1.6f, 1f, new Color(1, 1, 1, 0.45f));
-        _selectedHalo = Layer("SelectedHalo", 4.5f, 1.5f, new Color(UiTheme.Ocean, 0.55f));
-        _selectedCountry = Layer("SelectedCountry", 2.2f, 1f, UiTheme.Accent);
-        _selectedRegion = Layer("SelectedRegion", 1.6f, 1f, UiTheme.AccentLight);
-        _hoverRegion = Layer("HoverRegion", 1.3f, 1f, new Color(1, 1, 1, 0.85f));
+        _hoverCountry = Layer("HoverCountry", 1.6f, 1f, UiTheme.Tint(0.6f));
+        _selectedHalo = Layer("SelectedHalo", 4.5f, 1.5f, new Color(UiTheme.Palette.MapHalo, 0.8f));
+        _selectedCountry = Layer("SelectedCountry", 2.2f, 1f, UiTheme.TextPrimary);
+        _selectedRegion = Layer("SelectedRegion", 1.6f, 1f, UiTheme.AccentStrong);
+        _hoverRegion = Layer("HoverRegion", 1.3f, 1f, UiTheme.Tint(0.85f));
     }
 
     MapLines Layer(string name, float width, float feather, Color color)
@@ -103,11 +103,11 @@ public partial class MapHighlight : Node2D
     {
         var hover = Ease(_hoverAlpha);
         var selected = Ease(_selectedAlpha);
-        _hoverFill.Modulate = new Color(1, 1, 1, 0.13f * hover);
+        _hoverFill.Modulate = UiTheme.Tint(0.13f * hover);
         _hoverCountry.Modulate = new Color(1, 1, 1, hover);
         _hoverRegion.Modulate = new Color(1, 1, 1, hover);
-        _selectedFill.Modulate = new Color(UiTheme.AccentLight, 0.16f * selected);
-        _countryFill.Modulate = new Color(UiTheme.AccentLight, 0.1f * selected);
+        _selectedFill.Modulate = new Color(UiTheme.AccentStrong, 0.16f * selected);
+        _countryFill.Modulate = new Color(UiTheme.AccentStrong, 0.1f * selected);
         _selectedHalo.Modulate = new Color(1, 1, 1, selected);
         _selectedCountry.Modulate = new Color(1, 1, 1, selected);
         _selectedRegion.Modulate = new Color(1, 1, 1, selected);

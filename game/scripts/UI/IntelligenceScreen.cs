@@ -10,9 +10,9 @@ namespace Politeconomy.Game.UI;
 /// Экран «Разведка» (R): панель справа, карта слева — в режиме «Сети разведки». Служба и директор, деньги и упор, выбранная
 /// страна (сеть, приоритет, сбор сведений, тайные операции, досье), наши сети, проверка своих министров, раскрытые чужие агенты.
 /// </summary>
-public partial class IntelligenceScreen : GlassPanel
+public partial class IntelligenceScreen : CardPanel
 {
-    static readonly Color Good = Color.FromHtml("#7fc49a");
+    static Color Good => UiTheme.Good;
 
     GameData _data = null!;
     Label _title = null!;
@@ -36,13 +36,9 @@ public partial class IntelligenceScreen : GlassPanel
     public void Setup(GameData data)
     {
         _data = data;
-        SetAnchorsPreset(LayoutPreset.RightWide);
-        OffsetLeft = -560;
-        OffsetRight = -12;
-        OffsetTop = 78;
-        OffsetBottom = -64;
+        Hud.PlaceRight(this, 548);
         MouseFilter = MouseFilterEnum.Stop;
-        InitGlass(radius: 16, padH: 20, padV: 16, tint: 0.92f);
+        InitCard(radius: 18, padH: 20, padV: 16);
 
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 10);
@@ -168,7 +164,7 @@ public partial class IntelligenceScreen : GlassPanel
             child.QueueFree();
         }
         _title.Text = "Разведка: " + CountryName(s.Country);
-        _subtitle.Text = "Карта слева показывает, где у нас есть агенты: чем светлее страна, тем больше сеть. Щёлкните страну на карте, чтобы увидеть сеть и досье.";
+        _subtitle.Text = "Карта слева показывает, где у нас есть агенты: чем ярче страна, тем больше сеть. Щёлкните страну на карте, чтобы увидеть сеть и досье.";
         if (Target != null && s.Targets.TryGetValue(Target, out var target))
             RenderTarget(s, target);
         RenderRunning(s);
@@ -198,7 +194,7 @@ public partial class IntelligenceScreen : GlassPanel
                     : t.Reason,
                 t.CanCollect ? "Начать" : null, "collect:" + t.Id);
         RenderCovert(s, t);
-        _content.AddChild(UiTheme.Text("ДОСЬЕ", 11, UiTheme.MapCountryFont, UiTheme.Accent));
+        _content.AddChild(UiTheme.Text("ДОСЬЕ", 11, UiTheme.CaptionFont, UiTheme.Accent));
         if (t.Dossier is not { } dossier)
         {
             _content.AddChild(Wrapped("Досье ещё нет. Оно покажет, готовит ли страна войну и что скрывают её власти.", 12, UiTheme.TextMuted));
@@ -473,7 +469,7 @@ public partial class IntelligenceScreen : GlassPanel
         return b;
     }
 
-    void Section(string text) => _content.AddChild(UiTheme.Text(text, 11, UiTheme.MapCountryFont, UiTheme.Accent));
+    void Section(string text) => _content.AddChild(UiTheme.Text(text, 11, UiTheme.CaptionFont, UiTheme.Accent));
 
     string CountryName(string id) => _data.Countries.Countries.FirstOrDefault(c => c.Id == id)?.Name ?? id;
 

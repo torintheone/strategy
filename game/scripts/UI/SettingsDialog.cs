@@ -6,7 +6,7 @@ using Politeconomy.Sim.Voice;
 namespace Politeconomy.Game.UI;
 
 /// <summary>
-/// Окно «Настройки»: масштаб интерфейса и полный экран, громкость, озвучка, когда останавливать игру, телевыпуск окном, обучение заново.
+/// Окно «Настройки»: стиль, масштаб интерфейса и полный экран, громкость, озвучка, когда останавливать игру, телевыпуск окном, обучение заново.
 /// Всё применяется сразу и запоминается в <see cref="GameSettings"/>.
 /// </summary>
 public partial class SettingsDialog : ModalDialog
@@ -16,6 +16,8 @@ public partial class SettingsDialog : ModalDialog
 
     /// <summary>Что-то поменялось — применить к окну и звуку.</summary>
     public event Action? Changed;
+    /// <summary>Выбран стиль интерфейса: light или dark.</summary>
+    public event Action<string>? StyleChosen;
     /// <summary>Переключатель «Телевыпуск окном».</summary>
     public event Action<bool>? BroadcastWindowToggled;
     /// <summary>«Пройти обучение заново».</summary>
@@ -28,6 +30,24 @@ public partial class SettingsDialog : ModalDialog
         Subtitle.Text = "Изменения применяются сразу и сохраняются для всех партий.";
 
         Section("Интерфейс");
+        var styles = new HBoxContainer();
+        styles.AddThemeConstantOverride("separation", 6);
+        var styleGroup = new ButtonGroup();
+        foreach (var (id, name) in new[] { ("light", "Светлый"), ("dark", "Тёмный") })
+        {
+            var button = new Button
+            {
+                Text = name, ToggleMode = true, ButtonGroup = styleGroup, FocusMode = FocusModeEnum.None,
+                CustomMinimumSize = new Vector2(110, 32), ButtonPressed = GameSettings.Style == id,
+            };
+            button.Pressed += () =>
+            {
+                if (GameSettings.Style != id)
+                    StyleChosen?.Invoke(id);
+            };
+            styles.AddChild(button);
+        }
+        Row("Стиль", styles, "Цвета карты и всех окон. Партия продолжится с того же дня.");
         var scales = new HBoxContainer();
         scales.AddThemeConstantOverride("separation", 6);
         var group = new ButtonGroup();
@@ -68,7 +88,6 @@ public partial class SettingsDialog : ModalDialog
                 MinValue = 0, MaxValue = 100, Step = 5, Value = Mathf.Round(GameSettings.Volume(bus) * 100),
                 CustomMinimumSize = new Vector2(220, 24), FocusMode = FocusModeEnum.None, SizeFlagsVertical = SizeFlags.ShrinkCenter,
             };
-            StyleSlider(slider);
             value.Text = $"{slider.Value:0} %";
             slider.ValueChanged += v =>
             {
@@ -81,7 +100,6 @@ public partial class SettingsDialog : ModalDialog
             box.AddChild(value);
             Row(name, box);
         }
-        Content.AddChild(Line("Музыка и звуки появятся в следующей версии игры; громкость уже можно настроить.", 13, UiTheme.TextMuted));
 
         Section("Озвучка");
         BuildVoice(data, narrator);
@@ -90,11 +108,11 @@ public partial class SettingsDialog : ModalDialog
         _pause = new OptionButton { FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(280, 32), FitToLongestItem = false };
         _pause.AddItem("Только на срочных событиях");
         _pause.AddItem("На всех событиях");
-        _pause.AddItem("Никогда — события ждут в лотке");
+        _pause.AddItem("Никогда — события ждут слева вверху");
         _pause.Select(Array.IndexOf(GameSettings.EventPauseModes, GameSettings.EventPause));
         _pause.ItemSelected += index => GameSettings.EventPause = GameSettings.EventPauseModes[(int)index];
         Row("Останавливать игру", _pause,
-            "Срочные — катастрофы, эпидемии, угроза дефолта, заговор, вотум недоверия. Остальные события ждут решения в лотке слева вверху, " +
+            "Срочные — катастрофы, эпидемии, угроза дефолта, заговор, вотум недоверия. Остальные события ждут решения слева вверху, " +
             "а игра идёт; не решили в срок — сработает вариант по умолчанию. Выборы, протесты и предложения мира останавливают игру всегда.");
 
         Section("Новости и подсказки");
@@ -149,7 +167,6 @@ public partial class SettingsDialog : ModalDialog
             MinValue = b.RateMin, MaxValue = b.RateMax, Step = 0.05, Value = GameSettings.VoiceRate(b),
             CustomMinimumSize = new Vector2(220, 24), FocusMode = FocusModeEnum.None, SizeFlagsVertical = SizeFlags.ShrinkCenter,
         };
-        StyleSlider(rate);
         rateValue.Text = "×" + Fmt.Number(rate.Value, 2);
         rate.ValueChanged += v =>
         {
@@ -169,7 +186,6 @@ public partial class SettingsDialog : ModalDialog
             MinValue = 0, MaxValue = 100, Step = 5, Value = Mathf.Round(GameSettings.VoiceVolume * 100),
             CustomMinimumSize = new Vector2(220, 24), FocusMode = FocusModeEnum.None, SizeFlagsVertical = SizeFlags.ShrinkCenter,
         };
-        StyleSlider(volume);
         volumeValue.Text = $"{volume.Value:0} %";
         volume.ValueChanged += v =>
         {
@@ -186,7 +202,7 @@ public partial class SettingsDialog : ModalDialog
         Row("Проверить голос", listen);
 
         VoiceHint = russian.Count == 0
-            ? Line(narrator.Hint, 13, UiTheme.AccentLight)
+            ? Line(narrator.Hint, 13, UiTheme.AccentStrong)
             : Line(builtin > 0
                 ? $"Встроенных голосов: {builtin}, русских голосов системы: {russian.Count - builtin}. Голос работает без интернета."
                 : $"Русских голосов в системе: {russian.Count}. Голос работает без интернета.", 13, UiTheme.TextMuted);
@@ -232,16 +248,5 @@ public partial class SettingsDialog : ModalDialog
         var check = new CheckButton { ButtonPressed = on, FocusMode = FocusModeEnum.None };
         check.Toggled += value => toggled(value);
         return check;
-    }
-
-    static void StyleSlider(HSlider slider)
-    {
-        var track = UiTheme.Box(new Color(1, 1, 1, 0.12f), null, 3, 0, 0);
-        track.ContentMarginTop = track.ContentMarginBottom = 3;
-        var filled = UiTheme.Box(UiTheme.Accent, null, 3, 0, 0);
-        filled.ContentMarginTop = filled.ContentMarginBottom = 3;
-        slider.AddThemeStyleboxOverride("slider", track);
-        slider.AddThemeStyleboxOverride("grabber_area", filled);
-        slider.AddThemeStyleboxOverride("grabber_area_highlight", filled);
     }
 }

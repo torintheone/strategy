@@ -7,7 +7,7 @@ namespace Politeconomy.Game.UI;
 /// Подсказка обучения внизу по центру экрана: «Шаг 3 из 11», заголовок, текст и кнопки «Дальше» (на шагах, которые
 /// ждут кнопки) и «Пропустить обучение». Игра не останавливается: подсказка ждёт, пока игрок сделает то, о чём она.
 /// </summary>
-public partial class TutorialCoach : GlassPanel
+public partial class TutorialCoach : CardPanel
 {
     Label _step = null!;
     Label _title = null!;
@@ -28,19 +28,19 @@ public partial class TutorialCoach : GlassPanel
         GrowVertical = GrowDirection.Begin;
         OffsetLeft = -260;
         OffsetRight = 260;
-        Place(false);
+        (OffsetTop, OffsetBottom) = (-Hud.Bottom, -Hud.Bottom);
         MouseFilter = MouseFilterEnum.Stop;
         Visible = false;
-        InitGlass(radius: 14, padH: 20, padV: 16, tint: 0.94f);
+        InitCard(radius: 18, padH: 20, padV: 16);
 
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 6);
         Body.AddChild(column);
-        _step = UiTheme.Text("", 11, UiTheme.SemiBold, UiTheme.Accent);
+        _step = UiTheme.Text("", 15, null, UiTheme.TextMuted);
         column.AddChild(_step);
-        _title = UiTheme.Text("", 20, UiTheme.SerifBold);
+        _title = UiTheme.Text("", 24, UiTheme.SerifBold);
         column.AddChild(_title);
-        _text = UiTheme.Text("", 15, null, UiTheme.TextSecondary);
+        _text = UiTheme.Text("", 16, null, UiTheme.TextSecondary);
         _text.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _text.CustomMinimumSize = new Vector2(480, 0);
         column.AddChild(_text);
@@ -55,21 +55,9 @@ public partial class TutorialCoach : GlassPanel
         buttons.AddChild(skip);
         buttons.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
         _next = new Button { Text = "Дальше", FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(110, 34) };
-        _next.AddThemeColorOverride("font_color", UiTheme.Ocean);
-        _next.AddThemeColorOverride("font_hover_color", UiTheme.Ocean);
-        _next.AddThemeFontOverride("font", UiTheme.SemiBold);
-        _next.AddThemeStyleboxOverride("normal", UiTheme.Box(UiTheme.Accent, null, 10, 16, 6));
-        _next.AddThemeStyleboxOverride("hover", UiTheme.Box(UiTheme.AccentLight, null, 10, 16, 6));
-        _next.AddThemeStyleboxOverride("pressed", UiTheme.Box(UiTheme.AccentLight, null, 10, 16, 6));
+        UiTheme.Primary(_next, 12, 16, 6);
         _next.Pressed += () => NextPressed?.Invoke();
         buttons.AddChild(_next);
-    }
-
-    /// <summary>Над лентой новостей; когда открыт список новостей — над ним.</summary>
-    public void Place(bool aboveNews)
-    {
-        OffsetBottom = aboveNews ? -66 - 560 - 10 : -70;
-        OffsetTop = OffsetBottom;
     }
 
     /// <summary>Показать шаг (или спрятать, если обучение кончилось); появляется плавно при смене шага.</summary>
@@ -80,7 +68,7 @@ public partial class TutorialCoach : GlassPanel
         if (step == null || step.Id == _shown)
             return;
         _shown = step.Id;
-        _step.Text = $"ОБУЧЕНИЕ · ШАГ {guide.Index + 1} ИЗ {guide.Steps.Count}";
+        _step.Text = $"Обучение: шаг {guide.Index + 1} из {guide.Steps.Count}";
         _title.Text = step.Title;
         _text.Text = step.Text;
         var last = guide.Index == guide.Steps.Count - 1;

@@ -2,15 +2,20 @@ using Godot;
 
 namespace Politeconomy.Game.UI;
 
-/// <summary>Кнопка паузы: рисует значок сама, потому что в шрифте нет символов ▶ и ⏸.</summary>
+/// <summary>Большая круглая кнопка в середине нижней панели: запустить время или остановить.</summary>
 public partial class PlayButton : Button
 {
+    const float Diameter = 84;
     bool _paused = true;
 
     public PlayButton()
     {
-        CustomMinimumSize = new Vector2(34, 30);
+        CustomMinimumSize = new Vector2(Diameter, Diameter);
+        SizeFlagsVertical = SizeFlags.ShrinkCenter;
         FocusMode = FocusModeEnum.None;
+        AddThemeStyleboxOverride("normal", UiTheme.Box(UiTheme.Accent, null, (int)Diameter / 2, 0, 0));
+        AddThemeStyleboxOverride("hover", UiTheme.Box(UiTheme.AccentStrong, null, (int)Diameter / 2, 0, 0));
+        AddThemeStyleboxOverride("pressed", UiTheme.Box(UiTheme.AccentStrong, null, (int)Diameter / 2, 0, 0));
     }
 
     public bool Paused
@@ -27,16 +32,14 @@ public partial class PlayButton : Button
 
     public override void _Draw()
     {
+        // Значки рисуются сами: в шрифте нет символов ▶ и ⏸.
         var c = Size / 2;
-        var color = _paused ? UiTheme.Accent : UiTheme.TextPrimary;
         if (_paused)
-        {
-            DrawColoredPolygon([c + new Vector2(-4, -7), c + new Vector2(7, 0), c + new Vector2(-4, 7)], color);
-        }
+            DrawColoredPolygon([c + new Vector2(-8, -13), c + new Vector2(14, 0), c + new Vector2(-8, 13)], UiTheme.OnAccent);
         else
         {
-            DrawRect(new Rect2(c.X - 6, c.Y - 7, 4, 14), color);
-            DrawRect(new Rect2(c.X + 2, c.Y - 7, 4, 14), color);
+            DrawRect(new Rect2(c.X - 11, c.Y - 12, 7, 24), UiTheme.OnAccent);
+            DrawRect(new Rect2(c.X + 4, c.Y - 12, 7, 24), UiTheme.OnAccent);
         }
     }
 }

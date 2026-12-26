@@ -7,11 +7,11 @@ using Politeconomy.Sim.Text;
 namespace Politeconomy.Game.UI;
 
 /// <summary>
-/// Список новостей над лентой: все, только свои («Дома») или только чужие («В мире»), свежие сверху; на вкладке
+/// Список новостей справа внизу: все, только свои («Дома») или только чужие («В мире»), свежие сверху; на вкладке
 /// «Выпуски» — прошлые телевыпуски. Щелчок по новости показывает её страну на карте, по выпуску — открывает его.
 /// Переключатель «Выпуск окном» — показывать телевыпуск окном (с паузой) или только строкой в ленте.
 /// </summary>
-public partial class NewsPanel : GlassPanel
+public partial class NewsPanel : CardPanel
 {
     /// <summary>Сколько новостей в списке: больше не прочитать, а строить список приходится на ходу.</summary>
     const int MaxRows = 80;
@@ -34,6 +34,11 @@ public partial class NewsPanel : GlassPanel
     /// <summary>Переключатель «Выпуск окном»: новое значение.</summary>
     public event Action<bool>? BroadcastWindowToggled;
 
+    /// <summary>Открыть газету.</summary>
+    public event Action? PaperRequested;
+
+    Button _tv = null!;
+    Button _paper = null!;
     CheckButton _window = null!;
     IReadOnlyList<Politeconomy.Sim.News.Broadcast> _broadcasts = [];
     public event Action? Closed;
@@ -42,13 +47,11 @@ public partial class NewsPanel : GlassPanel
     {
         _data = data;
         _names = data.Countries.Countries.ToDictionary(c => c.Id, c => c.Name, StringComparer.Ordinal);
-        SetAnchorsPreset(LayoutPreset.BottomWide);
-        OffsetLeft = 494;
-        OffsetRight = -12;
-        OffsetBottom = -66;
-        OffsetTop = -66 - 560;
+        SetAnchorsPreset(LayoutPreset.BottomRight);
+        GrowHorizontal = GrowDirection.Begin;
+        (OffsetLeft, OffsetRight, OffsetTop, OffsetBottom) = (-Hud.Margin - 680, -Hud.Margin, -Hud.Bottom - 600, -Hud.Bottom);
         MouseFilter = MouseFilterEnum.Stop;
-        InitGlass(radius: 14, padH: 18, padV: 14, tint: 0.92f);
+        InitCard(padH: 24, padV: 18);
 
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 10);
@@ -57,8 +60,25 @@ public partial class NewsPanel : GlassPanel
         var header = new HBoxContainer();
         header.AddThemeConstantOverride("separation", 8);
         column.AddChild(header);
-        header.AddChild(UiTheme.Text("Новости", 22, UiTheme.SerifBold));
-        header.AddChild(new Control { CustomMinimumSize = new Vector2(10, 0) });
+        header.AddChild(UiTheme.Text("Новости", 26, UiTheme.SerifBold));
+        header.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        _tv = new Button { Text = "Телевыпуск", FocusMode = FocusModeEnum.None, Visible = false, TooltipText = "Последний телевыпуск «Итоги месяца»" };
+        _tv.Pressed += () =>
+        {
+            if (_broadcasts.Count > 0)
+                BroadcastChosen?.Invoke(_broadcasts[^1].Id);
+        };
+        header.AddChild(_tv);
+        _paper = new Button { Text = "Газета", FocusMode = FocusModeEnum.None, Visible = false, TooltipText = "Газета выходит 1-го числа (K)" };
+        _paper.Pressed += () => PaperRequested?.Invoke();
+        header.AddChild(_paper);
+        var close = new IconButton("close") { TooltipText = "Закрыть (Esc)" };
+        close.Pressed += () => Closed?.Invoke();
+        header.AddChild(close);
+
+        var filters = new HBoxContainer();
+        filters.AddThemeConstantOverride("separation", 8);
+        column.AddChild(filters);
         var group = new ButtonGroup();
         foreach (var (id, name, tip) in new[]
                  {
@@ -68,19 +88,18 @@ public partial class NewsPanel : GlassPanel
                  })
         {
             var button = new Button { Text = name, ToggleMode = true, ButtonGroup = group, FocusMode = FocusModeEnum.None, TooltipText = tip, ButtonPressed = id == _filter };
-            button.AddThemeFontSizeOverride("font_size", 13);
             button.Pressed += () =>
             {
                 _filter = id;
                 Rebuild();
             };
-            header.AddChild(button);
+            filters.AddChild(button);
             _filters[id] = button;
         }
         _count = UiTheme.Text("", 13, null, UiTheme.TextMuted);
         _count.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _count.HorizontalAlignment = HorizontalAlignment.Right;
-        header.AddChild(_count);
+        filters.AddChild(_count);
         _window = new CheckButton
         {
             Text = "Выпуск окном", FocusMode = FocusModeEnum.None,
@@ -89,11 +108,7 @@ public partial class NewsPanel : GlassPanel
         };
         _window.AddThemeFontSizeOverride("font_size", 13);
         _window.Toggled += on => BroadcastWindowToggled?.Invoke(on);
-        header.AddChild(_window);
-        var close = new Button { Text = "×", Flat = true, TooltipText = "Закрыть (Esc)", FocusMode = FocusModeEnum.None };
-        close.AddThemeFontSizeOverride("font_size", 22);
-        close.Pressed += () => Closed?.Invoke();
-        header.AddChild(close);
+        filters.AddChild(_window);
         column.AddChild(new HSeparator());
 
         _scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
@@ -114,6 +129,14 @@ public partial class NewsPanel : GlassPanel
         Rebuild();
     }
 
+    /// <summary>Кнопка «Газета»: видна, когда номер уже вышел; свежий непрочитанный — выделена.</summary>
+    public void SetPaper(bool any, bool unread)
+    {
+        _paper.Visible = any;
+        _paper.Text = unread ? "Свежая газета" : "Газета";
+        _paper.AddThemeColorOverride("font_color", unread ? UiTheme.AccentStrong : UiTheme.TextPrimary);
+    }
+
     /// <summary>Поставить переключатель «Выпуск окном», не вызывая событие.</summary>
     public void SetBroadcastWindow(bool on) => _window.SetPressedNoSignal(on);
 
@@ -125,6 +148,7 @@ public partial class NewsPanel : GlassPanel
         _player = player;
         _items = news.Items;
         _broadcasts = news.Broadcasts?.Where(b => b.Country == player).ToList() ?? [];
+        _tv.Visible = _broadcasts.Count > 0;
         Rebuild();
     }
 
@@ -178,8 +202,8 @@ public partial class NewsPanel : GlassPanel
     /// <summary>Строка выпуска: дата, ведущий и заголовки сюжетов; щелчок открывает выпуск.</summary>
     Control BroadcastRow(Politeconomy.Sim.News.Broadcast b)
     {
-        var normal = UiTheme.Box(new Color(1, 1, 1, 0), null, 8, 10, 6);
-        var hover = UiTheme.Box(new Color(1, 1, 1, 0.07f), null, 8, 10, 6);
+        var normal = UiTheme.Box(Colors.Transparent, null, 8, 10, 6);
+        var hover = UiTheme.Box(UiTheme.Tint(0.07f), null, 8, 10, 6);
         var row = new PanelContainer { MouseFilter = MouseFilterEnum.Pass, MouseDefaultCursorShape = CursorShape.PointingHand, TooltipText = "Щелчок — открыть выпуск" };
         row.AddThemeStyleboxOverride("panel", normal);
         var line = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -217,8 +241,8 @@ public partial class NewsPanel : GlassPanel
     Control Row(NewsItem item)
     {
         var (tag, color, tone) = NewsTicker.Describe(_data, _names, item, _player);
-        var normal = UiTheme.Box(new Color(1, 1, 1, 0), null, 8, 10, 6);
-        var hover = UiTheme.Box(new Color(1, 1, 1, 0.07f), null, 8, 10, 6);
+        var normal = UiTheme.Box(Colors.Transparent, null, 8, 10, 6);
+        var hover = UiTheme.Box(UiTheme.Tint(0.07f), null, 8, 10, 6);
         var row = new PanelContainer { MouseFilter = MouseFilterEnum.Pass };
         row.AddThemeStyleboxOverride("panel", normal);
         var topic = _data.News.Topic(item.Topic)?.Name ?? "";

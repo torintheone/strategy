@@ -54,7 +54,7 @@ public partial class CoalitionDialog : ModalDialog
             if (party == null)
                 continue;
             var card = new PanelContainer();
-            card.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(1, 1, 1, 0.04f), UiTheme.Hairline, 10, 12, 8));
+            card.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.Tint(0.04f), UiTheme.Hairline, 10, 12, 8));
             var row = new HBoxContainer();
             row.AddThemeConstantOverride("separation", 10);
             card.AddChild(row);
@@ -104,6 +104,6 @@ public partial class CoalitionDialog : ModalDialog
         _total.Text = seats * 2 > _seats
             ? $"У коалиции будет {Fmt.Number(seats, 0)} мест из {Fmt.Number(_seats, 0)} — большинство."
             : $"У коалиции будет {Fmt.Number(seats, 0)} мест из {Fmt.Number(_seats, 0)} — правительство меньшинства: законы пройдут, только если их поддержит оппозиция.";
-        _total.AddThemeColorOverride("font_color", seats * 2 > _seats ? Color.FromHtml("#7fc49a") : UiTheme.Accent);
+        _total.AddThemeColorOverride("font_color", seats * 2 > _seats ? UiTheme.Good : UiTheme.Accent);
     }
 }

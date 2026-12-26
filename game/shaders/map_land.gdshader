@@ -2,8 +2,8 @@
 // и мягким светом с северо-запада. Подсвеченный регион светлее.
 shader_type canvas_item;
 
-uniform float grain = 0.07;
-uniform float light = 0.06;
+uniform float grain = 0.05;
+uniform float light = 0.04;
 uniform float map_height = 3990.0;
 
 varying vec2 world;

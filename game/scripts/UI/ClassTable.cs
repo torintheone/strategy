@@ -90,7 +90,7 @@ public partial class ClassTable : VBoxContainer
         < 35 => UiTheme.Critical,
         < 45 => UiTheme.Accent,
         < 58 => UiTheme.TextPrimary,
-        _ => Color.FromHtml("#7fc49a"),
+        _ => UiTheme.Good,
     };
 
     static string Tooltip(ClassRecord r, ClassSnapshot c)

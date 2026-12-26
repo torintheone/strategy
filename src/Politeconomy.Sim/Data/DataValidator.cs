@@ -104,7 +104,6 @@ public static partial class DataValidator
     };
 
     static readonly HashSet<string> Formats = ["people", "money_big", "money", "percent", "percent_signed", "percent_gdp", "percent_gdp_signed", "years", "number0", "number1", "number2", "rating"];
-    static readonly HashSet<string> MapKinds = ["political", "bins", "diverging", "politics", "income", "region_density", "parties", "elections", "blocs", "alliances", "war"];
 
     [GeneratedRegex("^#[0-9a-fA-F]{6}$")]
     private static partial Regex HexColor();
@@ -264,39 +263,7 @@ public static partial class DataValidator
             Add("map/cities.json", $"у страны {id} нет столицы");
 
         // --- map_modes.json
-        var modes = data.MapModes;
-        var pal = modes.Palettes;
-        foreach (var color in pal.Political.Concat(pal.Sequential).Concat(pal.DivergingNegative).Concat(pal.DivergingPositive)
-                     .Append(pal.DivergingNeutral).Append(pal.NoData).Append(pal.Territory)
-                     .Concat(modes.PoliticsColors.Values).Concat(modes.IncomeGroups.Select(g => g.Color)))
-            if (!HexColor().IsMatch(color))
-                Add("map_modes.json", $"цвет «{color}» не в формате #rrggbb");
-        if (pal.Political.Count < data.Map.PoliticalColors)
-            Add("map_modes.json", $"в палитре political {pal.Political.Count} цветов, карте нужно {data.Map.PoliticalColors}");
-        var modeIds = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var m in modes.Modes)
-        {
-            if (!modeIds.Add(m.Id))
-                Add("map_modes.json", $"режим {m.Id} описан дважды");
-            if (!MapKinds.Contains(m.Kind))
-                Add("map_modes.json", $"режим {m.Id}: неизвестный вид «{m.Kind}»");
-            if (m.Kind is not ("bins" or "diverging" or "region_density"))
-                continue;
-            if (m.Kind != "region_density" && (m.Indicator is null || !indicators.Contains(m.Indicator)))
-                Add("map_modes.json", $"режим {m.Id}: показатель «{m.Indicator}» не описан в indicators.json");
-            var t = m.Thresholds ?? [];
-            if (t.Count == 0)
-                Add("map_modes.json", $"режим {m.Id}: нет порогов");
-            for (var i = 1; i < t.Count; i++)
-                if (t[i] <= t[i - 1])
-                    Add("map_modes.json", $"режим {m.Id}: пороги должны расти");
-            if (m.Kind is "bins" or "region_density" && t.Count + 1 > pal.Sequential.Count)
-                Add("map_modes.json", $"режим {m.Id}: классов {t.Count + 1}, а цветов в sequential {pal.Sequential.Count}");
-            if (m.Kind == "diverging" && (t.Count % 2 != 0 || t.Count / 2 != pal.DivergingNegative.Count || t.Count / 2 != pal.DivergingPositive.Count))
-                Add("map_modes.json", $"режим {m.Id}: число порогов не совпадает с плечами расходящейся палитры");
-        }
-        foreach (var system in data.Politics.Systems.Keys.Where(k => !modes.PoliticsColors.ContainsKey(k)))
-            Add("map_modes.json", $"нет цвета для политической системы {system}");
+        ValidateMapModes(data, indicators, Add);
 
         // --- scenario.json и balance.json
         if (data.Scenario.PlayerCountry is { } player && !ids.Contains(player))
@@ -325,6 +292,7 @@ public static partial class DataValidator
         ValidateEvents(data, Add);
         ValidateNews(data, Add);
         ValidateMenu(data, Add);
+        ValidateInterface(data, indicators, Add);
         ValidateScenarios(data, Add);
         ValidateAgenda(data, Add);
         ValidateOperations(data, Add);

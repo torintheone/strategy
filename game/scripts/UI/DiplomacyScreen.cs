@@ -13,9 +13,9 @@ namespace Politeconomy.Game.UI;
 /// с прогнозом голосования. «Блоки»: торговые и военные блоки — вступить или выйти. «Совет Наций»: Совет безопасности,
 /// санкции Совета, последние резолюции. «Валютный совет»: кредит и программа.
 /// </summary>
-public partial class DiplomacyScreen : GlassPanel
+public partial class DiplomacyScreen : CardPanel
 {
-    static readonly Color Good = Color.FromHtml("#7fc49a");
+    static Color Good => UiTheme.Good;
     static readonly string[] Tabs = ["countries", "blocs", "council", "fund", "wars"];
 
     GameData _data = null!;
@@ -58,13 +58,9 @@ public partial class DiplomacyScreen : GlassPanel
     public void Setup(GameData data)
     {
         _data = data;
-        SetAnchorsPreset(LayoutPreset.FullRect);
-        OffsetLeft = 76;
-        OffsetRight = -12;
-        OffsetTop = 78;
-        OffsetBottom = -12;
+        Hud.PlaceScreen(this);
         MouseFilter = MouseFilterEnum.Stop;
-        InitGlass(radius: 16, padH: 22, padV: 18, tint: 0.9f);
+        InitCard(radius: 18, padH: 22, padV: 18);
 
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 12);
@@ -248,7 +244,7 @@ public partial class DiplomacyScreen : GlassPanel
         {
             var active = (string)child.GetMeta("tab") == _tab;
             child.AddThemeColorOverride("font_color", active ? UiTheme.Accent : UiTheme.TextSecondary);
-            child.AddThemeColorOverride("font_hover_color", active ? UiTheme.AccentLight : UiTheme.TextPrimary);
+            child.AddThemeColorOverride("font_hover_color", active ? UiTheme.AccentStrong : UiTheme.TextPrimary);
         }
         _countries.Visible = _tab == "countries";
         _page.Visible = _tab != "countries";
@@ -280,8 +276,9 @@ public partial class DiplomacyScreen : GlassPanel
         var ordered = _byTrade ? diplomacy.Partners.OrderByDescending(p => p.TradeShare) : diplomacy.Partners.OrderByDescending(p => p.Relations);
         foreach (var p in ordered)
         {
-            var row = new Button { Flat = true, FocusMode = FocusModeEnum.None, ToggleMode = true, ButtonPressed = p.Id == _partner };
+            var row = new Button { FocusMode = FocusModeEnum.None, ToggleMode = true, ButtonPressed = p.Id == _partner };
             row.CustomMinimumSize = new Vector2(0, 28);
+            UiTheme.Row(row);
             var line = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
             line.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             line.OffsetLeft = 8;
@@ -670,7 +667,7 @@ public partial class DiplomacyScreen : GlassPanel
             target: diplomacy.Country);
     }
 
-    void Section(string text) => _target.AddChild(UiTheme.Text(text, 11, UiTheme.MapCountryFont, UiTheme.Accent));
+    void Section(string text) => _target.AddChild(UiTheme.Text(text, 11, UiTheme.CaptionFont, UiTheme.Accent));
 
     void Action(string title, string text, string? button, string? disabled, string action, bool critical = false, bool active = false,
         string? target = null, string? color = null)

@@ -19,11 +19,12 @@ public sealed class MapModeView
     readonly MapPalettes _palettes;
     readonly Dictionary<string, RegionRecord> _regions;
 
-    public MapModeView(GameData data, WorldMap map, MapModeDef mode)
+    /// <summary>palettes — палитра стиля интерфейса; не указана — светлая.</summary>
+    public MapModeView(GameData data, WorldMap map, MapModeDef mode, MapPalettes? palettes = null)
     {
         _data = data;
         _map = map;
-        _palettes = data.MapModes.Palettes;
+        _palettes = palettes ?? data.MapModes.Palettes.Light;
         _regions = data.Regions.Regions.ToDictionary(r => r.Id, StringComparer.Ordinal);
         Mode = mode;
         Indicator = mode.Indicator is null ? null : data.Indicator(mode.Indicator);
@@ -47,9 +48,9 @@ public sealed class MapModeView
             return WarState(region, snapshot, controller).Color;
         return Mode.Kind switch
         {
-            "political" => PoliticalColor(controller),
+            "political" => controller == snapshot.PlayerCountry ? _palettes.Own : PoliticalColor(controller),
             "politics" => _data.MapModes.PoliticsColors.GetValueOrDefault(WorldFactory.SystemId(country.System), _palettes.NoData),
-            "income" => _data.MapModes.IncomeGroups.FirstOrDefault(g => g.Id == WorldFactory.IncomeId(country.Income))?.Color ?? _palettes.NoData,
+            "income" => IncomeColor(WorldFactory.IncomeId(country.Income)),
             "parties" => country.Politics?.Head?.Color ?? _palettes.NoData,
             "blocs" or "alliances" => Blocs(country).FirstOrDefault()?.Color ?? _palettes.NoData,
             "bins" or "diverging" => ValueColor(country.Stat(Mode.Indicator!)?.Value ?? double.NaN),
@@ -102,6 +103,15 @@ public sealed class MapModeView
         return _palettes.Political[Math.Max(index, 0) % _palettes.Political.Count];
     }
 
+    string IncomeColor(string group)
+    {
+        var groups = _data.MapModes.IncomeGroups;
+        for (var i = 0; i < groups.Count; i++)
+            if (groups[i].Id == group)
+                return _palettes.Income[i];
+        return _palettes.NoData;
+    }
+
     /// <summary>Плотность населения региона, чел./км².</summary>
     public double Density(string regionId) =>
         _regions.TryGetValue(regionId, out var r) && r.AreaKm2 > 0 ? r.Population / r.AreaKm2 : double.NaN;
@@ -151,7 +161,7 @@ public sealed class MapModeView
                     .Select(kv => new LegendEntry(kv.Value, _data.Politics.Systems.GetValueOrDefault(kv.Key, kv.Key)))
                     .ToList();
             case "income":
-                return _data.MapModes.IncomeGroups.Select(g => new LegendEntry(g.Color, g.Name)).ToList();
+                return _data.MapModes.IncomeGroups.Select(g => new LegendEntry(IncomeColor(g.Id), g.Name)).ToList();
             case "war":
                 return WarColors.Select(c => new LegendEntry(c.Color, c.Text)).Append(new LegendEntry(_palettes.NoData, "мир")).ToList();
             case "blocs" or "alliances":

@@ -8,9 +8,9 @@ namespace Politeconomy.Game.UI;
 
 /// <summary>
 /// Экран «Персонажи»: правительство страны, лидеры оппозиции и главы других стран. Слева — список, справа — досье
-/// выбранного человека: должность и срок, партия, качества, черты и взгляды. Портретов пока нет — силуэты.
+/// выбранного человека: должность и срок, партия, качества, черты и взгляды.
 /// </summary>
-public partial class CharactersScreen : GlassPanel
+public partial class CharactersScreen : CardPanel
 {
     static readonly string[] Tabs = ["government", "opposition", "world"];
 
@@ -42,13 +42,9 @@ public partial class CharactersScreen : GlassPanel
         _data = data;
         _countries = data.Countries.Countries.ToDictionary(c => c.Id, StringComparer.Ordinal);
         _traits = data.Government.Traits.ToDictionary(t => t.Id, StringComparer.Ordinal);
-        SetAnchorsPreset(LayoutPreset.FullRect);
-        OffsetLeft = 76;
-        OffsetRight = -12;
-        OffsetTop = 78;
-        OffsetBottom = -12;
+        Hud.PlaceScreen(this);
         MouseFilter = MouseFilterEnum.Stop;
-        InitGlass(radius: 16, padH: 22, padV: 18, tint: 0.9f);
+        InitCard(radius: 18, padH: 22, padV: 18);
 
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 12);
@@ -166,7 +162,7 @@ public partial class CharactersScreen : GlassPanel
         {
             var active = (string)child.GetMeta("tab") == _tab;
             child.AddThemeColorOverride("font_color", active ? UiTheme.Accent : UiTheme.TextSecondary);
-            child.AddThemeColorOverride("font_hover_color", active ? UiTheme.AccentLight : UiTheme.TextPrimary);
+            child.AddThemeColorOverride("font_hover_color", active ? UiTheme.AccentStrong : UiTheme.TextPrimary);
         }
         var rows = Rows(snapshot);
         _subtitle.Text = _tab switch
@@ -175,7 +171,7 @@ public partial class CharactersScreen : GlassPanel
             "opposition" => rows.Count == 0
                 ? "Оппозиции нет: в стране не действуют партии вне власти."
                 : "Лидеры партий, которые не входят в правящий блок, — от самой популярной.",
-            _ => "Главы всех стран мира — от самой мощной державы. Портреты появятся позже, пока — силуэты.",
+            _ => "Главы всех стран мира — от самой мощной державы.",
         };
         if (_person == null || rows.All(r => r.Person.Id != _person))
             _person = rows.FirstOrDefault()?.Person.Id;
@@ -211,8 +207,9 @@ public partial class CharactersScreen : GlassPanel
         }
         foreach (var r in rows)
         {
-            var row = new Button { Flat = true, FocusMode = FocusModeEnum.None, ToggleMode = true, ButtonPressed = r.Person.Id == _person };
+            var row = new Button { FocusMode = FocusModeEnum.None, ToggleMode = true, ButtonPressed = r.Person.Id == _person };
             row.CustomMinimumSize = new Vector2(0, 48);
+            UiTheme.Row(row);
             var line = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
             line.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             line.OffsetLeft = 6;
@@ -236,7 +233,7 @@ public partial class CharactersScreen : GlassPanel
             sub.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
             text.AddChild(sub);
             var right = _tab == "opposition" && r.Poll is { } poll ? Fmt.Value("percent", poll * 100) : r.Party?.Short ?? "";
-            var tag = UiTheme.Text(right, 12, UiTheme.Numbers, r.Party != null ? UiTheme.Hex(r.Party.Color) : UiTheme.TextMuted);
+            var tag = UiTheme.Text(right, 12, UiTheme.Numbers, r.Party != null ? UiTheme.Readable(UiTheme.Hex(r.Party.Color)) : UiTheme.TextMuted);
             tag.VerticalAlignment = VerticalAlignment.Center;
             line.AddChild(tag);
             foreach (var c in new Control[] { name, sub, tag, text })
@@ -290,11 +287,11 @@ public partial class CharactersScreen : GlassPanel
             head.AddChild(open);
         }
 
-        _detail.AddChild(UiTheme.Text("КАЧЕСТВА", 11, UiTheme.MapCountryFont, UiTheme.Accent));
+        _detail.AddChild(UiTheme.Text("КАЧЕСТВА", 11, UiTheme.CaptionFont, UiTheme.Accent));
         var meters = new VBoxContainer { CustomMinimumSize = new Vector2(0, 0) };
         meters.AddThemeConstantOverride("separation", 4);
         _detail.AddChild(meters);
-        foreach (var (label, value, color) in GovernmentScreen.Qualities(p).Append(("Популярность", p.Popularity, Color.FromHtml("#c39bd3"))))
+        foreach (var (label, value, color) in GovernmentScreen.Qualities(p).Append(("Популярность", p.Popularity, UiTheme.Palette.Series[2])))
         {
             var meter = new Meter { CustomMinimumSize = new Vector2(420, 16), SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
             meter.Show(label, value, color);
@@ -305,13 +302,13 @@ public partial class CharactersScreen : GlassPanel
 
         if (p.Traits.Count > 0)
         {
-            _detail.AddChild(UiTheme.Text("ЧЕРТЫ", 11, UiTheme.MapCountryFont, UiTheme.Accent));
+            _detail.AddChild(UiTheme.Text("ЧЕРТЫ", 11, UiTheme.CaptionFont, UiTheme.Accent));
             foreach (var t in p.Traits)
                 if (_traits.TryGetValue(t, out var trait))
                     _detail.AddChild(Wrapped($"{trait.Name} — {trait.Description}", 13, UiTheme.TextSecondary));
         }
 
-        _detail.AddChild(UiTheme.Text("ВЗГЛЯДЫ", 11, UiTheme.MapCountryFont, UiTheme.Accent));
+        _detail.AddChild(UiTheme.Text("ВЗГЛЯДЫ", 11, UiTheme.CaptionFont, UiTheme.Accent));
         var words = CharactersModel.ViewWords(p.Views);
         _detail.AddChild(Wrapped(words.Count == 0 ? "Умеренные взгляды по всем вопросам." : "Выступает " + string.Join(", ", words) + ".", 13,
             UiTheme.TextSecondary));

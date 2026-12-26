@@ -60,8 +60,8 @@ public partial class ProtestDialog : ModalDialog
     void Option(string title, string text, string response, string countryId, ProtestSnapshot protest)
     {
         // Карточка, а не кнопка: её высота следует за текстом.
-        var normal = UiTheme.Box(new Color(1, 1, 1, 0.04f), UiTheme.Hairline, 10, 14, 8);
-        var hover = UiTheme.Box(new Color(0.88f, 0.68f, 0.32f, 0.12f), UiTheme.Accent, 10, 14, 8);
+        var normal = UiTheme.Box(UiTheme.Tint(0.04f), UiTheme.Hairline, 10, 14, 8);
+        var hover = UiTheme.Box(new Color(UiTheme.Accent, 0.12f), UiTheme.Accent, 10, 14, 8);
         var card = new PanelContainer { MouseFilter = MouseFilterEnum.Stop, MouseDefaultCursorShape = CursorShape.PointingHand };
         card.AddThemeStyleboxOverride("panel", normal);
         card.MouseEntered += () => card.AddThemeStyleboxOverride("panel", hover);

@@ -12,9 +12,9 @@ namespace Politeconomy.Game.UI;
 /// держать оборону, отходить), главный удар (регион противника: кнопкой в списке или щелчком по карте), наши регионы
 /// под угрозой. Мир и перемирие — на вкладке «Войны» в «Дипломатии».
 /// </summary>
-public partial class WarScreen : GlassPanel
+public partial class WarScreen : CardPanel
 {
-    static readonly Color Good = Color.FromHtml("#7fc49a");
+    static Color Good => UiTheme.Good;
 
     GameData _data = null!;
     Label _title = null!;
@@ -37,13 +37,9 @@ public partial class WarScreen : GlassPanel
     public void Setup(GameData data)
     {
         _data = data;
-        SetAnchorsPreset(LayoutPreset.RightWide);
-        OffsetLeft = -560;
-        OffsetRight = -12;
-        OffsetTop = 78;
-        OffsetBottom = -64;
+        Hud.PlaceRight(this, 548);
         MouseFilter = MouseFilterEnum.Stop;
-        InitGlass(radius: 16, padH: 20, padV: 16, tint: 0.92f);
+        InitCard(radius: 18, padH: 20, padV: 16);
 
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 10);
@@ -326,7 +322,7 @@ public partial class WarScreen : GlassPanel
     /// <summary>Точка в конце предложения, если её ещё нет (числа вида «27,8 тыс.» уже кончаются точкой).</summary>
     static string Sentence(string text) => text.EndsWith('.') ? text : text + ".";
 
-    void Section(string text) => _content.AddChild(UiTheme.Text(text, 11, UiTheme.MapCountryFont, UiTheme.Accent));
+    void Section(string text) => _content.AddChild(UiTheme.Text(text, 11, UiTheme.CaptionFont, UiTheme.Accent));
 
     string CountryName(string id) => _data.Countries.Countries.FirstOrDefault(c => c.Id == id)?.Name ?? id;
 

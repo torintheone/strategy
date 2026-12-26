@@ -127,21 +127,21 @@ public partial class ScenarioDialog : ModalDialog
         };
     }
 
-    /// <summary>Кнопка-карточка: заголовок, строка цифр и подсказка; выбранная — с золотой рамкой.</summary>
+    /// <summary>Кнопка-карточка: заголовок, строка цифр и подсказка; выбранная — с цветной рамкой.</summary>
     static Button Choice(string title, string line, bool selected, string? hint = null)
     {
         var button = new Button { FocusMode = FocusModeEnum.None, TooltipText = hint ?? "" };
         var border = selected ? UiTheme.Accent : (Color?)null;
-        button.AddThemeStyleboxOverride("normal", UiTheme.Box(selected ? UiTheme.ButtonPressed : UiTheme.ButtonBg, border, 10, 12, 8));
+        button.AddThemeStyleboxOverride("normal", UiTheme.Box(selected ? UiTheme.Highlight : UiTheme.ButtonBg, border, 10, 12, 8));
         button.AddThemeStyleboxOverride("hover", UiTheme.Box(UiTheme.ButtonHover, border, 10, 12, 8));
-        button.AddThemeStyleboxOverride("pressed", UiTheme.Box(UiTheme.ButtonPressed, border, 10, 12, 8));
+        button.AddThemeStyleboxOverride("pressed", UiTheme.Box(UiTheme.Highlight, border, 10, 12, 8));
         var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         column.AddThemeConstantOverride("separation", 2);
         column.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, 10);
         column.OffsetLeft = 12;
         column.OffsetTop = 8;
         button.AddChild(column);
-        column.AddChild(UiTheme.Text(title, 15, UiTheme.SemiBold, selected ? UiTheme.AccentLight : UiTheme.TextPrimary));
+        column.AddChild(UiTheme.Text(title, 15, UiTheme.SemiBold, selected ? UiTheme.AccentStrong : UiTheme.TextPrimary));
         var facts = UiTheme.Text(line, 12, null, UiTheme.TextSecondary);
         facts.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         column.AddChild(facts);

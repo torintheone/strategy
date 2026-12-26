@@ -11,7 +11,7 @@ namespace Politeconomy.Game.UI;
 /// на следующий год, в остальное время — поправки к действующему бюджету. При подчинённом центробанке здесь же
 /// задаётся ключевая ставка.
 /// </summary>
-public partial class BudgetScreen : GlassPanel
+public partial class BudgetScreen : CardPanel
 {
     GameData _data = null!;
     Label _title = null!;
@@ -44,13 +44,9 @@ public partial class BudgetScreen : GlassPanel
     public void Setup(GameData data)
     {
         _data = data;
-        SetAnchorsPreset(LayoutPreset.FullRect);
-        OffsetLeft = 76;
-        OffsetRight = -12;
-        OffsetTop = 78;
-        OffsetBottom = -12;
+        Hud.PlaceScreen(this);
         MouseFilter = MouseFilterEnum.Stop;
-        InitGlass(radius: 16, padH: 22, padV: 18, tint: 0.9f);
+        InitCard(radius: 18, padH: 22, padV: 18);
 
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 10);
@@ -62,7 +58,7 @@ public partial class BudgetScreen : GlassPanel
         header.AddChild(titles);
         _title = UiTheme.Text("Бюджет и налоги", 26, UiTheme.SerifBold);
         titles.AddChild(_title);
-        _status = UiTheme.Text("", 14, null, UiTheme.AccentLight);
+        _status = UiTheme.Text("", 14, null, UiTheme.AccentStrong);
         _status.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         titles.AddChild(_status);
         var close = new Button { Text = "×", Flat = true, TooltipText = "Закрыть (Esc)", FocusMode = FocusModeEnum.None };
@@ -92,7 +88,7 @@ public partial class BudgetScreen : GlassPanel
         _summary = UiTheme.Text("", 15, UiTheme.Numbers, UiTheme.TextPrimary);
         _summary.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         body.AddChild(_summary);
-        body.AddChild(UiTheme.Text("КАК ОТНЕСУТСЯ КЛАССЫ", 11, UiTheme.MapCountryFont, UiTheme.Accent));
+        body.AddChild(UiTheme.Text("КАК ОТНЕСУТСЯ КЛАССЫ", 11, UiTheme.CaptionFont, UiTheme.Accent));
         _classes = new HFlowContainer();
         _classes.AddThemeConstantOverride("h_separation", 6);
         _classes.AddThemeConstantOverride("v_separation", 6);
@@ -105,11 +101,7 @@ public partial class BudgetScreen : GlassPanel
         actions.AddThemeConstantOverride("separation", 10);
         body.AddChild(actions);
         _submit = new Button { Text = "Внести поправки в парламент", FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(260, 38) };
-        _submit.AddThemeColorOverride("font_color", UiTheme.Ocean);
-        _submit.AddThemeColorOverride("font_hover_color", UiTheme.Ocean);
-        _submit.AddThemeFontOverride("font", UiTheme.SemiBold);
-        _submit.AddThemeStyleboxOverride("normal", UiTheme.Box(UiTheme.Accent, null, 10, 14, 8));
-        _submit.AddThemeStyleboxOverride("hover", UiTheme.Box(UiTheme.AccentLight, null, 10, 14, 8));
+        UiTheme.Primary(_submit, 12, 14, 8);
         _submit.Pressed += () =>
         {
             if (_shown != null)
@@ -132,7 +124,7 @@ public partial class BudgetScreen : GlassPanel
         rateBox.AddThemeConstantOverride("separation", 4);
         _rateBox = rateBox;
         body.AddChild(rateBox);
-        rateBox.AddChild(UiTheme.Text("КЛЮЧЕВАЯ СТАВКА", 11, UiTheme.MapCountryFont, UiTheme.Accent));
+        rateBox.AddChild(UiTheme.Text("КЛЮЧЕВАЯ СТАВКА", 11, UiTheme.CaptionFont, UiTheme.Accent));
         rateBox.AddChild(UiTheme.Text("Центробанк подчинён правительству: ставку задаёте вы. Низкая ставка разгоняет экономику и инфляцию, высокая — гасит обе.", 13, null, UiTheme.TextSecondary));
         var rateRow = new HBoxContainer();
         rateRow.AddThemeConstantOverride("separation", 12);
@@ -159,7 +151,7 @@ public partial class BudgetScreen : GlassPanel
     {
         var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         column.AddThemeConstantOverride("separation", 2);
-        column.AddChild(UiTheme.Text(caption, 11, UiTheme.MapCountryFont, UiTheme.Accent));
+        column.AddChild(UiTheme.Text(caption, 11, UiTheme.CaptionFont, UiTheme.Accent));
         foreach (var name in names)
         {
             var row = new HBoxContainer();
@@ -258,7 +250,7 @@ public partial class BudgetScreen : GlassPanel
             {
                 if (Math.Abs(f.Attitudes[k]) < 0.05 && Math.Abs(f.IncomeChange[k]) < 0.0005)
                     continue;
-                var color = f.Attitudes[k] >= 0 ? Color.FromHtml("#7fc49a") : UiTheme.Critical;
+                var color = f.Attitudes[k] >= 0 ? UiTheme.Good : UiTheme.Critical;
                 var chip = new PanelContainer { MouseFilter = MouseFilterEnum.Stop };
                 chip.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(color, 0.14f), new Color(color, 0.4f), 8, 8, 3));
                 chip.AddChild(UiTheme.Text($"{classes[k].ShortName ?? classes[k].Name} {Fmt.Signed(f.Attitudes[k], 1)}", 12, UiTheme.Medium, color));

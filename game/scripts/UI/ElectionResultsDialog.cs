@@ -103,12 +103,12 @@ public partial class ElectionResultsDialog : ModalDialog
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 8);
         row.AddChild(new Control { CustomMinimumSize = new Vector2(10, 0) });
-        var name = UiTheme.Text(first.ToUpperInvariant(), 10, UiTheme.MapCountryFont, UiTheme.TextMuted);
+        var name = UiTheme.Text(first.ToUpperInvariant(), 10, UiTheme.CaptionFont, UiTheme.TextMuted);
         name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         row.AddChild(name);
         foreach (var (text, width) in columns)
         {
-            var label = UiTheme.Text(text.ToUpperInvariant(), 10, UiTheme.MapCountryFont, UiTheme.TextMuted);
+            var label = UiTheme.Text(text.ToUpperInvariant(), 10, UiTheme.CaptionFont, UiTheme.TextMuted);
             label.HorizontalAlignment = HorizontalAlignment.Right;
             label.CustomMinimumSize = new Vector2(width, 0);
             row.AddChild(label);

@@ -5,7 +5,7 @@ using Politeconomy.Sim.Engine;
 
 namespace Politeconomy.Game;
 
-/// <summary>Повестка и подсказки министров (часть 10.2): панель задач справа, карточка подсказки в углу, дымовая проверка.</summary>
+/// <summary>Повестка и подсказки министров (часть 10.2): карточка задач справа, карточка подсказки в углу, дымовая проверка.</summary>
 public partial class Main
 {
     AgendaPanel _agendaPanel = null!;
@@ -18,6 +18,7 @@ public partial class Main
         _uiRoot.AddChild(_agendaPanel);
         _agendaPanel.Setup();
         _agendaPanel.TaskChosen += OpenAgendaPost;
+        _agendaPanel.Closed += () => _agendaPanel.Visible = false;
         _agendaPanel.MouseEntered += () => SetHovered(null, null);
         _hintCard = new HintCard();
         _uiRoot.AddChild(_hintCard);
@@ -40,10 +41,9 @@ public partial class Main
         _ministries.SelectPost(post);
     }
 
-    /// <summary>Каждый новый снимок: панель повестки (место справа может быть занято панелью страны или экраном) и новая подсказка.</summary>
+    /// <summary>Каждый кадр: новая подсказка министра (если место не занято экраном или окном).</summary>
     void UpdateAgenda(WorldSnapshot snapshot)
     {
-        _agendaPanel.Refresh(snapshot, hidden: _countryPanel.Visible || ScreenOpen);
         _hintCard.Feed(snapshot, silent: !_agendaFed, hidden: ScreenOpen || DialogOpen);
         _agendaFed = true;
     }
@@ -56,8 +56,12 @@ public partial class Main
                  && agenda.Tasks.All(t => t.Request.Length > 20 && t.Progress.Contains("цель") && t.Reward.StartsWith("Награда"));
         if (!ok)
             GD.PrintErr($"SMOKE повестка: задач {snapshot.Agenda?.Tasks.Count.ToString() ?? "нет"}");
-        _agendaPanel.Refresh(snapshot, hidden: false);
-        ok &= _agendaPanel.Visible && _agendaPanel.Shown == snapshot.Agenda?.Tasks.Count;
+        HideSideCards();
+        ToggleAgenda();
+        // Карточка берёт свежий снимок, поэтому сверяем с ним, а не с переданным в проверку.
+        ok &= _agendaPanel.Visible && _agendaPanel.Shown == _host!.Snapshot.Agenda?.Tasks.Count;
+        ToggleAgenda();
+        ok &= !_agendaPanel.Visible;
         _hintCard.Present(snapshot, new AgendaHint(-1, snapshot.Date, "finance", "Проверка подсказки министра.", "good"));
         ok &= _hintCard.Visible && _hintCard.Shown == "Проверка подсказки министра.";
         _hintCard.Visible = false;

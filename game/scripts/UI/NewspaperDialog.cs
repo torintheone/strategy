@@ -41,7 +41,7 @@ public partial class NewspaperDialog : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Stop;
         Visible = false;
-        var dim = new ColorRect { Color = new Color(0.02f, 0.03f, 0.04f, 0.7f), MouseFilter = MouseFilterEnum.Ignore };
+        var dim = new ColorRect { Color = UiTheme.Dim, MouseFilter = MouseFilterEnum.Ignore };
         dim.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(dim);
         var center = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };

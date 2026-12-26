@@ -11,17 +11,13 @@ namespace Politeconomy.Game.UI;
 /// по годам с медианой мира, справа — рейтинг всех стран (щелчок добавляет страну на график или убирает).
 /// Вкладка «Место в мире»: место страны по главным показателям и насколько это хорошо.
 /// </summary>
-public partial class StatisticsScreen : GlassPanel
+public partial class StatisticsScreen : CardPanel
 {
-    static readonly Color Good = Color.FromHtml("#7fc49a");
-    static readonly Color Middle = Color.FromHtml("#d8c27a");
+    static Color Good => UiTheme.Good;
+    static Color Middle => UiTheme.Palette.Middle;
 
-    /// <summary>Цвета стран на графике: первая — страна экрана (золото), дальше — сравниваемые.</summary>
-    static readonly Color[] Palette =
-    [
-        UiTheme.Accent, Color.FromHtml("#6fa8dc"), Color.FromHtml("#e07a7a"), Color.FromHtml("#8fd19e"), Color.FromHtml("#c39bd3"),
-        Color.FromHtml("#f0a35e"), Color.FromHtml("#5fc7c0"), Color.FromHtml("#d6d6d6"), Color.FromHtml("#e3a3c8"), Color.FromHtml("#a3b86c"),
-    ];
+    /// <summary>Цвета стран на графике: первая — страна экрана (акцент), дальше — сравниваемые.</summary>
+    static Color[] Palette => UiTheme.Palette.Series;
 
     GameData _data = null!;
     Dictionary<string, CountryRecord> _countries = null!;
@@ -58,13 +54,9 @@ public partial class StatisticsScreen : GlassPanel
     {
         _data = data;
         _countries = data.Countries.Countries.ToDictionary(c => c.Id, StringComparer.Ordinal);
-        SetAnchorsPreset(LayoutPreset.FullRect);
-        OffsetLeft = 76;
-        OffsetRight = -12;
-        OffsetTop = 78;
-        OffsetBottom = -12;
+        Hud.PlaceScreen(this);
         MouseFilter = MouseFilterEnum.Stop;
-        InitGlass(radius: 16, padH: 22, padV: 18, tint: 0.9f);
+        InitCard(radius: 18, padH: 22, padV: 18);
 
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 12);
@@ -130,7 +122,7 @@ public partial class StatisticsScreen : GlassPanel
         scroll.AddChild(list);
         foreach (var group in _data.Statistics.Groups)
         {
-            var title = UiTheme.Text(group.Name.ToUpperInvariant(), 11, UiTheme.MapCountryFont, UiTheme.Accent);
+            var title = UiTheme.Text(group.Name.ToUpperInvariant(), 11, UiTheme.CaptionFont, UiTheme.Accent);
             title.CustomMinimumSize = new Vector2(0, 26);
             title.VerticalAlignment = VerticalAlignment.Bottom;
             list.AddChild(title);
@@ -139,10 +131,11 @@ public partial class StatisticsScreen : GlassPanel
                 var def = _data.Indicator(stat);
                 var button = new Button
                 {
-                    Text = def.Name, Flat = true, FocusMode = FocusModeEnum.None, ToggleMode = true, Alignment = HorizontalAlignment.Left,
+                    Text = def.Name, FocusMode = FocusModeEnum.None, ToggleMode = true, Alignment = HorizontalAlignment.Left,
                     TooltipText = def.Description, ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
                 };
                 button.AddThemeFontSizeOverride("font_size", 13);
+                UiTheme.Row(button, padH: 11, padV: 6);
                 var id = stat;
                 button.Pressed += () => ChooseStat(id);
                 list.AddChild(button);
@@ -175,7 +168,7 @@ public partial class StatisticsScreen : GlassPanel
         var right = new VBoxContainer { CustomMinimumSize = new Vector2(340, 0) };
         right.AddThemeConstantOverride("separation", 6);
         body.AddChild(right);
-        right.AddChild(UiTheme.Text("РЕЙТИНГ СТРАН", 11, UiTheme.MapCountryFont, UiTheme.Accent));
+        right.AddChild(UiTheme.Text("РЕЙТИНГ СТРАН", 11, UiTheme.CaptionFont, UiTheme.Accent));
         _rankingScroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         right.AddChild(_rankingScroll);
         _ranking = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -258,7 +251,7 @@ public partial class StatisticsScreen : GlassPanel
         {
             var active = (string)child.GetMeta("tab") == _tab;
             child.AddThemeColorOverride("font_color", active ? UiTheme.Accent : UiTheme.TextSecondary);
-            child.AddThemeColorOverride("font_hover_color", active ? UiTheme.AccentLight : UiTheme.TextPrimary);
+            child.AddThemeColorOverride("font_hover_color", active ? UiTheme.AccentStrong : UiTheme.TextPrimary);
         }
         _statsPage.Visible = _tab == "stats";
         _placesPage.Visible = _tab == "places";
@@ -361,7 +354,7 @@ public partial class StatisticsScreen : GlassPanel
             var mine = r.Country == _countryId;
             var row = new Button { Flat = true, FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 26) };
             if (mine)
-                row.AddThemeStyleboxOverride("normal", UiTheme.Box(UiTheme.ButtonPressed, null, 6, 0, 0));
+                row.AddThemeStyleboxOverride("normal", UiTheme.Box(UiTheme.Highlight, null, 6, 0, 0));
             var line = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
             line.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             line.OffsetLeft = 6;
@@ -404,7 +397,7 @@ public partial class StatisticsScreen : GlassPanel
             var card = new Button { FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 96), SizeFlagsHorizontal = SizeFlags.ExpandFill };
             card.AddThemeStyleboxOverride("normal", UiTheme.Box(UiTheme.ButtonBg, UiTheme.PanelBorder, 10, 0, 0));
             card.AddThemeStyleboxOverride("hover", UiTheme.Box(UiTheme.ButtonHover, UiTheme.PanelBorder, 10, 0, 0));
-            card.AddThemeStyleboxOverride("pressed", UiTheme.Box(UiTheme.ButtonPressed, UiTheme.PanelBorder, 10, 0, 0));
+            card.AddThemeStyleboxOverride("pressed", UiTheme.Box(UiTheme.Highlight, UiTheme.PanelBorder, 10, 0, 0));
             card.TooltipText = def.Description;
             var box = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
             box.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -472,7 +465,7 @@ public partial class StatisticsScreen : GlassPanel
         public override void _Draw()
         {
             var h = Size.Y;
-            DrawRect(new Rect2(0, 0, Size.X, h), new Color(1, 1, 1, 0.07f));
+            DrawRect(new Rect2(0, 0, Size.X, h), UiTheme.Tint(0.07f));
             DrawRect(new Rect2(0, 0, Math.Max(h, Size.X * Math.Clamp(Score, 0, 1)), h), Color);
         }
     }

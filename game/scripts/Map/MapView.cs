@@ -5,7 +5,7 @@ using Politeconomy.Sim.Geo;
 namespace Politeconomy.Game.Map;
 
 /// <summary>
-/// Карта в мировых координатах: океан внутри контура проекции, сетка меридианов, свечение побережья,
+/// Карта в мировых координатах: океан внутри контура проекции, сетка меридианов, ореол побережья,
 /// заливка регионов и сглаженные линии границ. Каждый регион — отдельная сетка треугольников, цвет меняется
 /// через Modulate и плавно перетекает при смене режима карты или захвате региона.
 /// </summary>
@@ -22,6 +22,7 @@ public partial class MapView : Node2D
     MapLines _regionBorders = null!;
     MapLines _countryBorders = null!;
     string _ownersKey = "";
+    ShaderMaterial _ocean = null!;
     float _borderFlash;
     Node2D _front = null!;
     readonly Dictionary<string, MeshInstance2D> _frontFills = new(StringComparer.Ordinal);
@@ -37,15 +38,18 @@ public partial class MapView : Node2D
         _map = map;
         var outline = EqualEarth.Outline(map.Scale);
         var ocean = new MeshInstance2D { Name = "Ocean", Mesh = FanMesh(outline) };
-        var oceanMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/map_ocean.gdshader") };
-        oceanMaterial.SetShaderParameter("half_size", new Vector2(map.Width / 2, map.Height / 2));
-        ocean.Material = oceanMaterial;
+        _ocean = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/map_ocean.gdshader") };
+        _ocean.SetShaderParameter("center_color", UiTheme.Palette.SeaCenter);
+        _ocean.SetShaderParameter("edge_color", UiTheme.Palette.SeaEdge);
+        _ocean.SetShaderParameter("coast_color", UiTheme.Palette.CoastGlow);
+        _ocean.SetShaderParameter("coast", CoastField.Build(map));
+        _ocean.SetShaderParameter("max_distance", CoastField.MaxDistance);
+        _ocean.SetShaderParameter("half_size", new Vector2(map.Width / 2, map.Height / 2));
+        ocean.Material = _ocean;
         AddChild(ocean);
 
-        AddLines(MapLines.Create("Graticule", EqualEarth.Graticule(map.Scale), 1f, 1f, UiTheme.MapGraticule));
-        // Свечение только по гладкому контуру карты: на изрезанных берегах широкая мягкая линия даёт «бахрому».
-        AddLines(MapLines.Create("RimGlow", [outline], 0f, 18f, UiTheme.MapRimGlow, glow: true, rings: true));
-        AddLines(MapLines.Create("Rim", [outline], 1.2f, 1f, UiTheme.MapRim, rings: true));
+        AddLines(MapLines.Create("Graticule", EqualEarth.Graticule(map.Scale), 1f, 1f, UiTheme.Palette.Graticule));
+        AddLines(MapLines.Create("Rim", [outline], 1.2f, 1f, UiTheme.Palette.Rim, rings: true));
 
         var land = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/map_land.gdshader") };
         land.SetShaderParameter("map_height", map.Height);
@@ -64,10 +68,10 @@ public partial class MapView : Node2D
         _front = new Node2D { Name = "Front" };
         AddChild(_front);
 
-        _regionBorders = MapLines.Create("RegionBorders", map.InternalLines, 0.8f, 0.9f, UiTheme.MapRegionBorder, fadeFrom: 0.3f, fadeTo: 0.75f);
+        _regionBorders = MapLines.Create("RegionBorders", map.InternalLines, 0.8f, 0.9f, UiTheme.Palette.RegionBorder, fadeFrom: 0.3f, fadeTo: 0.75f);
         AddLines(_regionBorders);
-        AddLines(MapLines.Create("Coast", map.CoastLines, 1.1f, 0.9f, UiTheme.MapCoast));
-        _countryBorders = MapLines.Create("CountryBorders", map.BorderLines, 1.5f, 1f, UiTheme.MapBorder);
+        AddLines(MapLines.Create("Coast", map.CoastLines, 1.1f, 0.9f, UiTheme.Palette.Border));
+        _countryBorders = MapLines.Create("CountryBorders", map.BorderLines, 1.5f, 1f, UiTheme.Palette.Border);
         AddLines(_countryBorders);
 
         _highlight = new MapHighlight { Name = "Highlight" };
@@ -113,7 +117,7 @@ public partial class MapView : Node2D
         _borderFlash = animate ? 1 : 0;
         if (!animate)
         {
-            _countryBorders.SetColor(UiTheme.MapBorder);
+            _countryBorders.SetColor(UiTheme.Palette.Border);
             _countryBorders.SetWidth(1.5f);
         }
         BorderRebuilds++;
@@ -136,12 +140,13 @@ public partial class MapView : Node2D
             }
     }
 
-    static readonly Color FrontColor = Color.FromHtml("#ff4a3a");
+    static Color FrontColor => UiTheme.Palette.Front;
 
     public void SetZoom(float zoom)
     {
         foreach (var layer in _lines)
             layer.SetZoom(zoom);
+        _ocean.SetShaderParameter("zoom", zoom);
         _highlight.SetZoom(zoom);
     }
 
@@ -165,7 +170,7 @@ public partial class MapView : Node2D
         if (_borderFlash > 0)
         {
             _borderFlash = Mathf.Max(0, _borderFlash - (float)delta / 1.5f);
-            _countryBorders.SetColor(UiTheme.MapBorder.Lerp(UiTheme.AccentLight, _borderFlash * _borderFlash));
+            _countryBorders.SetColor(UiTheme.Palette.Border.Lerp(UiTheme.AccentStrong, _borderFlash * _borderFlash));
             _countryBorders.SetWidth(1.5f + 1.5f * _borderFlash);
         }
         if (_fades.Count == 0)

@@ -108,7 +108,7 @@ public partial class SaveLoadDialog : ModalDialog
         var text = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         text.AddThemeConstantOverride("separation", 0);
         line.AddChild(text);
-        var title = UiTheme.Text(slot.Name, 15, UiTheme.Medium, slot.Kind == SlotKind.Manual ? UiTheme.TextPrimary : UiTheme.AccentLight);
+        var title = UiTheme.Text(slot.Name, 15, UiTheme.Medium, slot.Kind == SlotKind.Manual ? UiTheme.TextPrimary : UiTheme.AccentStrong);
         title.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         title.ClipText = true;
         text.AddChild(title);

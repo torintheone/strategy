@@ -48,7 +48,7 @@ public partial class ScenarioResultDialog : ModalDialog
             : $"{countryName} · с {Fmt.Date(goal.Since)} по {Fmt.Date(ended)} — {ScenarioText.Duration(months)}";
 
         if (goal.Reason != null)
-            Content.AddChild(Line(goal.Reason, 16, goal.Status == ScenarioStatus.Won ? UiTheme.AccentLight : UiTheme.TextPrimary, UiTheme.Medium));
+            Content.AddChild(Line(goal.Reason, 16, goal.Status == ScenarioStatus.Won ? UiTheme.AccentStrong : UiTheme.TextPrimary, UiTheme.Medium));
         Content.AddChild(Line("Цель — " + ScenarioText.Goal(record) + ". Итог: " + ScenarioText.Progress(record, goal.Value, goal.StartValue) + ".", 14));
         Content.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
 

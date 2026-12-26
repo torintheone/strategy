@@ -7,7 +7,7 @@ using Politeconomy.Sim.Text;
 namespace Politeconomy.Game.UI;
 
 /// <summary>Досье страны справа: выбранный регион, общие сведения, показатели с подсказками «почему» и список регионов.</summary>
-public partial class CountryPanel : GlassPanel
+public partial class CountryPanel : CardPanel
 {
     static readonly (string Title, string[] Stats)[] Sections =
     [
@@ -69,13 +69,9 @@ public partial class CountryPanel : GlassPanel
     {
         _data = data;
         _regions = data.Regions.Regions.ToDictionary(r => r.Id, StringComparer.Ordinal);
-        SetAnchorsPreset(LayoutPreset.RightWide);
-        OffsetLeft = -432;
-        OffsetRight = -12;
-        OffsetTop = 78;
-        OffsetBottom = -12;
+        Hud.PlaceRight(this);
         MouseFilter = MouseFilterEnum.Stop;
-        InitGlass(radius: 16, padH: 20, padV: 18);
+        InitCard(radius: 16, padH: 20, padV: 18);
 
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 10);
@@ -98,7 +94,7 @@ public partial class CountryPanel : GlassPanel
         close.Pressed += () => Closed?.Invoke();
         header.AddChild(close);
 
-        _status = UiTheme.Text("", 13, null, UiTheme.AccentLight);
+        _status = UiTheme.Text("", 13, null, UiTheme.AccentStrong);
         _status.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         column.AddChild(_status);
 
@@ -106,7 +102,7 @@ public partial class CountryPanel : GlassPanel
         _regionBox = new VBoxContainer();
         _regionBox.AddThemeConstantOverride("separation", 0);
         var regionPanel = new PanelContainer();
-        regionPanel.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(1, 1, 1, 0.05f), UiTheme.PanelBorder, 10, 12, 9));
+        regionPanel.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.Tint(0.05f), UiTheme.PanelBorder, 10, 12, 9));
         regionPanel.AddChild(_regionBox);
         column.AddChild(regionPanel);
         _regionTitle = UiTheme.Text("", 16, UiTheme.SemiBold);
@@ -124,13 +120,7 @@ public partial class CountryPanel : GlassPanel
         column.AddChild(_facts);
 
         _play = new Button { Text = "Играть за эту страну", FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 38) };
-        _play.AddThemeColorOverride("font_color", UiTheme.Ocean);
-        _play.AddThemeColorOverride("font_hover_color", UiTheme.Ocean);
-        _play.AddThemeColorOverride("font_pressed_color", UiTheme.Ocean);
-        _play.AddThemeFontOverride("font", UiTheme.SemiBold);
-        _play.AddThemeStyleboxOverride("normal", UiTheme.Box(UiTheme.Accent, null, 10, 14, 8));
-        _play.AddThemeStyleboxOverride("hover", UiTheme.Box(UiTheme.AccentLight, null, 10, 14, 8));
-        _play.AddThemeStyleboxOverride("pressed", UiTheme.Box(UiTheme.AccentLight, null, 10, 14, 8));
+        UiTheme.Primary(_play, 12, 14, 8);
         _play.Pressed += () =>
         {
             if (_countryId != null)
@@ -177,7 +167,7 @@ public partial class CountryPanel : GlassPanel
         foreach (var (title, stats) in Sections)
         {
             body.AddChild(new HSeparator());
-            var sectionHeader = UiTheme.Text(title.ToUpperInvariant(), 12, UiTheme.MapCountryFont, UiTheme.Accent);
+            var sectionHeader = UiTheme.Text(title.ToUpperInvariant(), 12, UiTheme.CaptionFont, UiTheme.Accent);
             body.AddChild(sectionHeader);
             _sectionHeaders[title] = sectionHeader;
             if (title == "Население")
@@ -196,7 +186,7 @@ public partial class CountryPanel : GlassPanel
         }
         // Решения правительства (ИИ): приоритеты и последние решения с причинами — для стран без игрока.
         body.AddChild(new HSeparator());
-        var decisionsHeader = UiTheme.Text("РЕШЕНИЯ ПРАВИТЕЛЬСТВА", 12, UiTheme.MapCountryFont, UiTheme.Accent);
+        var decisionsHeader = UiTheme.Text("РЕШЕНИЯ ПРАВИТЕЛЬСТВА", 12, UiTheme.CaptionFont, UiTheme.Accent);
         body.AddChild(decisionsHeader);
         _sectionHeaders["Решения правительства"] = decisionsHeader;
         _decisions = new VBoxContainer();

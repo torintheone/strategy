@@ -112,17 +112,26 @@ public sealed record IndicatorsFile(IReadOnlyList<IndicatorDef> Indicators);
 public sealed record IndicatorDef(string Id, string Name, string Format, string Description, string? Unit = null);
 
 public sealed record MapModesFile(
-    MapPalettes Palettes,
+    MapStyles Palettes,
+    IReadOnlyList<MapModeGroup> Groups,
     IReadOnlyList<MapModeDef> Modes,
     IReadOnlyDictionary<string, string> PoliticsColors,
     IReadOnlyList<IncomeGroupDef> IncomeGroups);
 
+/// <summary>Палитры карты для светлого и тёмного стиля интерфейса.</summary>
+public sealed record MapStyles(MapPalettes Light, MapPalettes Dark);
+
+/// <summary>Раздел меню «Карта показывает».</summary>
+public sealed record MapModeGroup(string Id, string Name);
+
 public sealed record MapPalettes(
     IReadOnlyList<string> Political,
+    string Own,
     IReadOnlyList<string> Sequential,
     IReadOnlyList<string> DivergingNegative,
     string DivergingNeutral,
     IReadOnlyList<string> DivergingPositive,
+    IReadOnlyList<string> Income,
     string NoData,
     string Territory);
 
@@ -130,13 +139,14 @@ public sealed record MapModeDef(
     string Id,
     string Name,
     string ShortName,
+    string Group,
     string Kind,
     string? Indicator = null,
     IReadOnlyList<double>? Thresholds = null,
     string? Hotkey = null,
     string? Unit = null);
 
-public sealed record IncomeGroupDef(string Id, string Name, string Color);
+public sealed record IncomeGroupDef(string Id, string Name);
 
 public sealed record WorldMapFile(
     string Projection,
@@ -230,6 +240,7 @@ public sealed record CityRecord(
 [JsonSerializable(typeof(EventsFile))]
 [JsonSerializable(typeof(NewsFile))]
 [JsonSerializable(typeof(MenuFile))]
+[JsonSerializable(typeof(InterfaceFile))]
 [JsonSerializable(typeof(ScenariosFile))]
 [JsonSerializable(typeof(AgendaFile))]
 [JsonSerializable(typeof(OperationsFile))]

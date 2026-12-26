@@ -13,7 +13,7 @@ namespace Politeconomy.Game.UI;
 /// что изменится и как к этому отнесутся классы, прогноз голосования. В своей стране игрок поручает ведомству
 /// подготовить закон; внизу — законопроекты в работе и последние решения.
 /// </summary>
-public partial class LawsScreen : GlassPanel
+public partial class LawsScreen : CardPanel
 {
     GameData _data = null!;
     Dictionary<string, PostRecord> _posts = null!;
@@ -47,13 +47,9 @@ public partial class LawsScreen : GlassPanel
         _data = data;
         _posts = data.Government.Posts.ToDictionary(p => p.Id);
         _lawId = data.Laws.Laws[0].Id;
-        SetAnchorsPreset(LayoutPreset.FullRect);
-        OffsetLeft = 76;
-        OffsetRight = -12;
-        OffsetTop = 78;
-        OffsetBottom = -12;
+        Hud.PlaceScreen(this);
         MouseFilter = MouseFilterEnum.Stop;
-        InitGlass(radius: 16, padH: 22, padV: 18, tint: 0.9f);
+        InitCard(radius: 18, padH: 22, padV: 18);
 
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 12);
@@ -94,7 +90,7 @@ public partial class LawsScreen : GlassPanel
         scroll.AddChild(list);
         foreach (var group in _data.Laws.Groups)
         {
-            var caption = UiTheme.Text(group.Name.ToUpperInvariant(), 11, UiTheme.MapCountryFont, UiTheme.Accent);
+            var caption = UiTheme.Text(group.Name.ToUpperInvariant(), 11, UiTheme.CaptionFont, UiTheme.Accent);
             caption.CustomMinimumSize = new Vector2(0, 26);
             caption.VerticalAlignment = VerticalAlignment.Bottom;
             list.AddChild(caption);
@@ -104,7 +100,6 @@ public partial class LawsScreen : GlassPanel
                 var button = new Button
                 {
                     Text = law.Name,
-                    Flat = true,
                     ToggleMode = true,
                     FocusMode = FocusModeEnum.None,
                     Alignment = HorizontalAlignment.Left,
@@ -112,6 +107,7 @@ public partial class LawsScreen : GlassPanel
                     ClipText = true,
                 };
                 button.AddThemeFontSizeOverride("font_size", 14);
+                UiTheme.Row(button, padH: 11, padV: 6);
                 var id = law.Id;
                 button.Pressed += () => SelectLaw(id);
                 row.AddChild(button);
@@ -144,12 +140,12 @@ public partial class LawsScreen : GlassPanel
         _lawDescription.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         column.AddChild(_lawDescription);
 
-        column.AddChild(UiTheme.Text("ВАРИАНТЫ", 11, UiTheme.MapCountryFont, UiTheme.Accent));
+        column.AddChild(UiTheme.Text("ВАРИАНТЫ", 11, UiTheme.CaptionFont, UiTheme.Accent));
         _variants = new VBoxContainer();
         _variants.AddThemeConstantOverride("separation", 6);
         column.AddChild(_variants);
 
-        column.AddChild(UiTheme.Text("ЧТО ИЗМЕНИТСЯ", 11, UiTheme.MapCountryFont, UiTheme.Accent));
+        column.AddChild(UiTheme.Text("ЧТО ИЗМЕНИТСЯ", 11, UiTheme.CaptionFont, UiTheme.Accent));
         _changes = new VBoxContainer();
         _changes.AddThemeConstantOverride("separation", 3);
         column.AddChild(_changes);
@@ -161,13 +157,7 @@ public partial class LawsScreen : GlassPanel
         actions.AddThemeConstantOverride("separation", 10);
         column.AddChild(actions);
         _propose = new Button { Text = "Подготовить закон", FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(220, 38) };
-        _propose.AddThemeColorOverride("font_color", UiTheme.Ocean);
-        _propose.AddThemeColorOverride("font_hover_color", UiTheme.Ocean);
-        _propose.AddThemeColorOverride("font_disabled_color", UiTheme.TextMuted);
-        _propose.AddThemeFontOverride("font", UiTheme.SemiBold);
-        _propose.AddThemeStyleboxOverride("normal", UiTheme.Box(UiTheme.Accent, null, 10, 14, 8));
-        _propose.AddThemeStyleboxOverride("hover", UiTheme.Box(UiTheme.AccentLight, null, 10, 14, 8));
-        _propose.AddThemeStyleboxOverride("disabled", UiTheme.Box(UiTheme.ButtonBg, null, 10, 14, 8));
+        UiTheme.Primary(_propose, 12, 14, 8);
         _propose.Pressed += () =>
         {
             if (_countryId != null && _variantId != null)
@@ -183,7 +173,7 @@ public partial class LawsScreen : GlassPanel
         actions.AddChild(_withdraw);
 
         column.AddChild(new HSeparator());
-        column.AddChild(UiTheme.Text("ЗАКОНОПРОЕКТЫ И РЕШЕНИЯ", 11, UiTheme.MapCountryFont, UiTheme.Accent));
+        column.AddChild(UiTheme.Text("ЗАКОНОПРОЕКТЫ И РЕШЕНИЯ", 11, UiTheme.CaptionFont, UiTheme.Accent));
         _bills = new VBoxContainer();
         _bills.AddThemeConstantOverride("separation", 3);
         column.AddChild(_bills);
@@ -336,17 +326,17 @@ public partial class LawsScreen : GlassPanel
     {
         var card = new PanelContainer { MouseFilter = MouseFilterEnum.Stop };
         var border = selected ? UiTheme.Accent : UiTheme.Hairline;
-        card.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(1, 1, 1, selected ? 0.07f : 0.03f), border, 10, 14, 9));
+        card.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.Tint(selected ? 0.07f : 0.03f), border, 10, 14, 9));
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 2);
         card.AddChild(column);
         var top = new HBoxContainer();
         column.AddChild(top);
-        var name = UiTheme.Text(v.Name, 15, UiTheme.SemiBold, selected ? UiTheme.AccentLight : UiTheme.TextPrimary);
+        var name = UiTheme.Text(v.Name, 15, UiTheme.SemiBold, selected ? UiTheme.AccentStrong : UiTheme.TextPrimary);
         name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         top.AddChild(name);
         if (current)
-            top.AddChild(UiTheme.Text("действует", 12, UiTheme.Medium, Color.FromHtml("#7fc49a")));
+            top.AddChild(UiTheme.Text("действует", 12, UiTheme.Medium, UiTheme.Good));
         if (drafting)
             top.AddChild(UiTheme.Text("готовится", 12, UiTheme.Medium, UiTheme.Accent));
         var description = UiTheme.Text(v.Description, 13, null, UiTheme.TextSecondary);
@@ -378,7 +368,7 @@ public partial class LawsScreen : GlassPanel
                 continue;
             any = true;
             var chip = new PanelContainer();
-            var color = shifts[k] > 0 ? Color.FromHtml("#7fc49a") : UiTheme.Critical;
+            var color = shifts[k] > 0 ? UiTheme.Good : UiTheme.Critical;
             chip.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(color, 0.14f), new Color(color, 0.4f), 8, 8, 3));
             var label = UiTheme.Text($"{classes[k].ShortName ?? classes[k].Name} {Fmt.Signed(shifts[k], 0)}", 12, UiTheme.Medium, color);
             chip.AddChild(label);
@@ -403,7 +393,7 @@ public partial class LawsScreen : GlassPanel
             text += $": за {v.Yes}, против {v.No}";
         if (b.Decided is { } d)
             text += $" ({Fmt.Date(d)})";
-        var color = b.Stage switch { "passed" => Color.FromHtml("#7fc49a"), "rejected" => UiTheme.Critical, "drafting" => UiTheme.Accent, _ => UiTheme.TextMuted };
+        var color = b.Stage switch { "passed" => UiTheme.Good, "rejected" => UiTheme.Critical, "drafting" => UiTheme.Accent, _ => UiTheme.TextMuted };
         var label = UiTheme.Text(text, 13, null, color);
         label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         return label;

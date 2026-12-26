@@ -37,6 +37,7 @@ public sealed class GameData
     public required NewsFile News { get; init; }
     /// <summary>Обучение первым шагам и титры.</summary>
     public required MenuFile Menu { get; init; }
+    public required InterfaceFile Interface { get; init; }
     public required ScenariosFile Scenarios { get; init; }
     /// <summary>Повестка: задачи от министров и партии, подсказки министров.</summary>
     public required AgendaFile Agenda { get; init; }
@@ -270,6 +271,7 @@ public sealed class GameData
             Events = Read(directory, "events.json", ctx.EventsFile),
             News = Read(directory, "news.json", ctx.NewsFile),
             Menu = Read(directory, "menu.json", ctx.MenuFile),
+            Interface = Read(directory, "interface.json", ctx.InterfaceFile),
             Scenarios = Read(directory, "scenarios.json", ctx.ScenariosFile),
             Agenda = Read(directory, "agenda.json", ctx.AgendaFile),
             Operations = Read(directory, "operations.json", ctx.OperationsFile),

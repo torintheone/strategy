@@ -9,7 +9,7 @@ namespace Politeconomy.Game.UI;
 /// Подсказка министра в правом нижнем углу, над лентой: портрет, пост, имя и одна строка. Игра не останавливается;
 /// карточка держится несколько секунд и тает. Щелчок открывает ведомство министра.
 /// </summary>
-public partial class HintCard : GlassPanel
+public partial class HintCard : CardPanel
 {
     const double Lifetime = 12;
 
@@ -34,14 +34,14 @@ public partial class HintCard : GlassPanel
         SetAnchorsPreset(LayoutPreset.BottomRight);
         GrowHorizontal = GrowDirection.Begin;
         GrowVertical = GrowDirection.Begin;
-        OffsetRight = -12;
-        OffsetLeft = -12 - 420;
-        OffsetBottom = -70;
-        OffsetTop = -70;
+        OffsetRight = -Hud.Margin;
+        OffsetLeft = -Hud.Margin - 440;
+        OffsetBottom = -Hud.Bottom;
+        OffsetTop = -Hud.Bottom;
         MouseFilter = MouseFilterEnum.Stop;
         MouseDefaultCursorShape = CursorShape.PointingHand;
         Visible = false;
-        InitGlass(radius: 12, padH: 12, padV: 10, tint: 0.92f);
+        InitCard(padH: 16, padV: 14);
         var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         row.AddThemeConstantOverride("separation", 12);
         Body.AddChild(row);
@@ -52,10 +52,10 @@ public partial class HintCard : GlassPanel
         var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         column.AddThemeConstantOverride("separation", 3);
         row.AddChild(column);
-        _who = UiTheme.Text("", 11, UiTheme.SemiBold, UiTheme.Accent);
+        _who = UiTheme.Text("", 15, null, UiTheme.TextMuted);
         _who.MouseFilter = MouseFilterEnum.Ignore;
         column.AddChild(_who);
-        _text = UiTheme.Text("", 14, null, UiTheme.TextPrimary);
+        _text = UiTheme.Text("", 16, null, UiTheme.TextPrimary);
         _text.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _text.CustomMinimumSize = new Vector2(300, 0);
         _text.MouseFilter = MouseFilterEnum.Ignore;
@@ -94,11 +94,11 @@ public partial class HintCard : GlassPanel
         var postName = _data.Government.Posts.FirstOrDefault(p => p.Id == hint.Post)?.Name ?? hint.Post;
         var country = snapshot.PlayerCountry;
         var minister = country != null ? snapshot.Countries.GetValueOrDefault(country)?.Government?.Minister(hint.Post) : null;
-        _who.Text = minister != null ? $"{postName.ToUpperInvariant()} · {minister.Name}" : postName.ToUpperInvariant();
+        _who.Text = minister != null ? $"{postName}: {minister.Name}" : postName;
         _text.Text = hint.Text;
         _tone.Color = hint.Tone switch
         {
-            "good" => UiTheme.Hex("#7fb069"),
+            "good" => UiTheme.Good,
             "bad" => UiTheme.Critical,
             _ => UiTheme.Accent,
         };

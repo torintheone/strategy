@@ -12,7 +12,7 @@ public partial class MainMenu : Control
     VBoxContainer _entries = null!;
     Button _resume = null!;
     Label _hint = null!;
-    GlassPanel _panel = null!;
+    CardPanel _panel = null!;
 
     /// <summary>Меню открыто во время партии (а не при запуске).</summary>
     public bool InGame { get; private set; }
@@ -29,7 +29,7 @@ public partial class MainMenu : Control
         MouseFilter = MouseFilterEnum.Stop;
         Visible = false;
 
-        var dim = new ColorRect { Color = new Color(0.02f, 0.03f, 0.04f, 0.5f), MouseFilter = MouseFilterEnum.Ignore };
+        var dim = new ColorRect { Color = UiTheme.Dim, MouseFilter = MouseFilterEnum.Ignore };
         dim.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(dim);
 
@@ -68,7 +68,7 @@ public partial class MainMenu : Control
     }
 
     /// <summary>
-    /// Пункт меню. index — место в списке (−1 — в конец); primary — золотая кнопка.
+    /// Пункт меню. index — место в списке (−1 — в конец); primary — акцентная кнопка.
     /// Пример для сохранений: AddEntry("Загрузить", OpenLoadDialog, 2).
     /// </summary>
     public Button AddEntry(string text, Action pressed, int index = -1, bool primary = false, string? tooltip = null)
@@ -84,14 +84,10 @@ public partial class MainMenu : Control
         button.AddThemeFontSizeOverride("font_size", 18);
         button.AddThemeStyleboxOverride("normal", UiTheme.Box(UiTheme.ButtonBg, null, 10, 18, 10));
         button.AddThemeStyleboxOverride("hover", UiTheme.Box(UiTheme.ButtonHover, null, 10, 18, 10));
-        button.AddThemeStyleboxOverride("pressed", UiTheme.Box(UiTheme.ButtonPressed, null, 10, 18, 10));
+        button.AddThemeStyleboxOverride("pressed", UiTheme.Box(UiTheme.Highlight, null, 10, 18, 10));
         if (primary)
         {
-            button.AddThemeColorOverride("font_color", UiTheme.Ocean);
-            button.AddThemeColorOverride("font_hover_color", UiTheme.Ocean);
-            button.AddThemeFontOverride("font", UiTheme.SemiBold);
-            button.AddThemeStyleboxOverride("normal", UiTheme.Box(UiTheme.Accent, null, 10, 18, 10));
-            button.AddThemeStyleboxOverride("hover", UiTheme.Box(UiTheme.AccentLight, null, 10, 18, 10));
+            UiTheme.Primary(button, 12, 18, 10);
         }
         button.Pressed += pressed;
         _entries.AddChild(button);
@@ -113,11 +109,11 @@ public partial class MainMenu : Control
     }
 
     /// <summary>Стеклянная полоса меню с плавным появлением слева.</summary>
-    partial class MenuGlass : GlassPanel
+    partial class MenuGlass : CardPanel
     {
         public MenuGlass()
         {
-            InitGlass(radius: 18, padH: 48, padV: 40, tint: 0.9f);
+            InitCard(radius: 18, padH: 48, padV: 40);
             MouseFilter = MouseFilterEnum.Stop;
         }
 

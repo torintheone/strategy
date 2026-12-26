@@ -11,10 +11,10 @@ namespace Politeconomy.Game.UI;
 /// с графиками за 10 лет, статьи бюджета ведомства и законы, которые оно готовит. Из экрана можно перейти к замене
 /// министра, к закону и к бюджету.
 /// </summary>
-public partial class MinistryScreen : GlassPanel
+public partial class MinistryScreen : CardPanel
 {
     const int ChartYears = 10;
-    static readonly Color ChartColor = Color.FromHtml("#6f9fd8");
+    static Color ChartColor => UiTheme.Info;
 
     GameData _data = null!;
     Dictionary<string, TraitRecord> _traits = null!;
@@ -75,13 +75,9 @@ public partial class MinistryScreen : GlassPanel
         _data = data;
         _traits = data.Government.Traits.ToDictionary(t => t.Id);
         _postId = data.Government.Posts[0].Id;
-        SetAnchorsPreset(LayoutPreset.FullRect);
-        OffsetLeft = 76;
-        OffsetRight = -12;
-        OffsetTop = 78;
-        OffsetBottom = -12;
+        Hud.PlaceScreen(this);
         MouseFilter = MouseFilterEnum.Stop;
-        InitGlass(radius: 16, padH: 22, padV: 18, tint: 0.9f);
+        InitCard(radius: 18, padH: 22, padV: 18);
 
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 12);
@@ -125,7 +121,6 @@ public partial class MinistryScreen : GlassPanel
             var button = new Button
             {
                 Text = post.Ministry,
-                Flat = true,
                 ToggleMode = true,
                 FocusMode = FocusModeEnum.None,
                 Alignment = HorizontalAlignment.Left,
@@ -134,6 +129,7 @@ public partial class MinistryScreen : GlassPanel
                 CustomMinimumSize = new Vector2(0, 34),
             };
             button.AddThemeFontSizeOverride("font_size", 14);
+            UiTheme.Row(button, padH: 11, padV: 6);
             var id = post.Id;
             button.Pressed += () => SelectPost(id);
             list.AddChild(button);
@@ -163,14 +159,14 @@ public partial class MinistryScreen : GlassPanel
         column.AddChild(top);
         top.AddChild(BuildMinister());
         var report = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        report.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(1, 1, 1, 0.035f), UiTheme.Hairline, 12, 14, 12));
+        report.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.Tint(0.035f), UiTheme.Hairline, 12, 14, 12));
         top.AddChild(report);
         var reportColumn = new VBoxContainer();
         reportColumn.AddThemeConstantOverride("separation", 6);
         report.AddChild(reportColumn);
         var reportHead = new HBoxContainer();
         reportColumn.AddChild(reportHead);
-        var reportTitle = UiTheme.Text("ДОКЛАД МИНИСТРА", 11, UiTheme.MapCountryFont, UiTheme.Accent);
+        var reportTitle = UiTheme.Text("ДОКЛАД МИНИСТРА", 11, UiTheme.CaptionFont, UiTheme.Accent);
         reportTitle.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         reportTitle.VerticalAlignment = VerticalAlignment.Center;
         reportHead.AddChild(reportTitle);
@@ -187,7 +183,7 @@ public partial class MinistryScreen : GlassPanel
         _report.AddThemeConstantOverride("separation", 5);
         reportColumn.AddChild(_report);
 
-        column.AddChild(UiTheme.Text($"ПОКАЗАТЕЛИ ЗА {ChartYears} ЛЕТ", 11, UiTheme.MapCountryFont, UiTheme.Accent));
+        column.AddChild(UiTheme.Text($"ПОКАЗАТЕЛИ ЗА {ChartYears} ЛЕТ", 11, UiTheme.CaptionFont, UiTheme.Accent));
         var grid = new GridContainer { Columns = 2, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         grid.AddThemeConstantOverride("h_separation", 10);
         grid.AddThemeConstantOverride("v_separation", 10);
@@ -196,19 +192,19 @@ public partial class MinistryScreen : GlassPanel
         for (var i = 0; i < most; i++)
             grid.AddChild(BuildChartCard());
 
-        _energyCaption = UiTheme.Text("ЭНЕРГОСИСТЕМА", 11, UiTheme.MapCountryFont, UiTheme.Accent);
+        _energyCaption = UiTheme.Text("ЭНЕРГОСИСТЕМА", 11, UiTheme.CaptionFont, UiTheme.Accent);
         column.AddChild(_energyCaption);
         _energy = new VBoxContainer();
         _energy.AddThemeConstantOverride("separation", 6);
         column.AddChild(_energy);
 
-        _infrastructureCaption = UiTheme.Text("ИНФРАСТРУКТУРА", 11, UiTheme.MapCountryFont, UiTheme.Accent);
+        _infrastructureCaption = UiTheme.Text("ИНФРАСТРУКТУРА", 11, UiTheme.CaptionFont, UiTheme.Accent);
         column.AddChild(_infrastructureCaption);
         _infrastructure = new VBoxContainer();
         _infrastructure.AddThemeConstantOverride("separation", 6);
         column.AddChild(_infrastructure);
 
-        _projectsCaption = UiTheme.Text("СТРОЙКИ", 11, UiTheme.MapCountryFont, UiTheme.Accent);
+        _projectsCaption = UiTheme.Text("СТРОЙКИ", 11, UiTheme.CaptionFont, UiTheme.Accent);
         column.AddChild(_projectsCaption);
         _projects = new VBoxContainer();
         _projects.AddThemeConstantOverride("separation", 6);
@@ -216,7 +212,7 @@ public partial class MinistryScreen : GlassPanel
 
         var budgetHeader = new HBoxContainer();
         column.AddChild(budgetHeader);
-        var budgetCaption = UiTheme.Text("БЮДЖЕТ ВЕДОМСТВА", 11, UiTheme.MapCountryFont, UiTheme.Accent);
+        var budgetCaption = UiTheme.Text("БЮДЖЕТ ВЕДОМСТВА", 11, UiTheme.CaptionFont, UiTheme.Accent);
         budgetCaption.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         budgetCaption.VerticalAlignment = VerticalAlignment.Center;
         budgetHeader.AddChild(budgetCaption);
@@ -229,13 +225,13 @@ public partial class MinistryScreen : GlassPanel
         _budget.AddThemeConstantOverride("separation", 4);
         column.AddChild(_budget);
 
-        _programsCaption = UiTheme.Text("ПРОГРАММЫ ВЕДОМСТВА", 11, UiTheme.MapCountryFont, UiTheme.Accent);
+        _programsCaption = UiTheme.Text("ПРОГРАММЫ ВЕДОМСТВА", 11, UiTheme.CaptionFont, UiTheme.Accent);
         column.AddChild(_programsCaption);
         _programs = new VBoxContainer();
         _programs.AddThemeConstantOverride("separation", 4);
         column.AddChild(_programs);
 
-        column.AddChild(UiTheme.Text("ЗАКОНЫ ВЕДОМСТВА", 11, UiTheme.MapCountryFont, UiTheme.Accent));
+        column.AddChild(UiTheme.Text("ЗАКОНЫ ВЕДОМСТВА", 11, UiTheme.CaptionFont, UiTheme.Accent));
         _laws = new VBoxContainer();
         _laws.AddThemeConstantOverride("separation", 2);
         column.AddChild(_laws);
@@ -245,7 +241,7 @@ public partial class MinistryScreen : GlassPanel
     Control BuildMinister()
     {
         var card = new PanelContainer { CustomMinimumSize = new Vector2(330, 0), MouseFilter = MouseFilterEnum.Stop };
-        card.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(1, 1, 1, 0.035f), UiTheme.Hairline, 12, 14, 12));
+        card.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.Tint(0.035f), UiTheme.Hairline, 12, 14, 12));
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 14);
         card.AddChild(row);
@@ -278,7 +274,7 @@ public partial class MinistryScreen : GlassPanel
     Control BuildChartCard()
     {
         var card = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Pass };
-        card.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(1, 1, 1, 0.035f), UiTheme.Hairline, 12, 14, 10));
+        card.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.Tint(0.035f), UiTheme.Hairline, 12, 14, 10));
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 2);
         card.AddChild(column);
@@ -647,7 +643,7 @@ public partial class MinistryScreen : GlassPanel
             details.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             text.AddChild(details);
             row.AddChild(text);
-            var state = UiTheme.Text(on ? "работает" : "не работает", 12, UiTheme.Medium, on ? Color.FromHtml("#7fc49a") : UiTheme.TextMuted);
+            var state = UiTheme.Text(on ? "работает" : "не работает", 12, UiTheme.Medium, on ? UiTheme.Good : UiTheme.TextMuted);
             state.VerticalAlignment = VerticalAlignment.Center;
             row.AddChild(state);
             if (player)

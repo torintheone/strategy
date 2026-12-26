@@ -22,7 +22,7 @@ public partial class MinisterCard : PanelContainer
         SizeFlagsHorizontal = SizeFlags.ExpandFill;
         CustomMinimumSize = new Vector2(300, 0);
         MouseFilter = MouseFilterEnum.Stop;
-        AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(1, 1, 1, 0.035f), UiTheme.Hairline, 12, 12, 10));
+        AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.Tint(0.035f), UiTheme.Hairline, 12, 12, 10));
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 12);
         AddChild(row);
@@ -33,7 +33,7 @@ public partial class MinisterCard : PanelContainer
         row.AddChild(column);
         var top = new HBoxContainer();
         column.AddChild(top);
-        _post = UiTheme.Text(post.Short.ToUpperInvariant(), 11, UiTheme.MapCountryFont, UiTheme.TextMuted);
+        _post = UiTheme.Text(post.Short.ToUpperInvariant(), 11, UiTheme.CaptionFont, UiTheme.TextMuted);
         _post.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _post.TooltipText = post.Name;
         top.AddChild(_post);
