@@ -754,7 +754,7 @@ public static partial class DiplomacyModel
     /// <summary>
     /// Действует ли страна: игрок за свою страну или ИИ этой страны в свой ход (<see cref="WorldDiplomacy.Actor"/>).
     /// </summary>
-    static bool Acts(World world, string country) => world.PlayerCountry == country || world.Diplomacy?.Actor == country;
+    internal static bool Acts(World world, string country) => world.PlayerCountry == country || world.Diplomacy?.Actor == country;
 
     /// <summary>
     /// Сообщение о действии: у игрока — в журнал, у ИИ — в его журнал решений; и в ленту новостей, если задан

@@ -26,7 +26,7 @@ public class ScenarioTests
         Assert.All(scenarios, s => Assert.True(s.Countries.Count >= 4));
         Assert.All(scenarios, s => Assert.All(s.Countries, c => Assert.True(s.Hints?.ContainsKey(c))));
         var growth = scenarios.Single(s => s.Goal == ScenarioGoals.Growth);
-        Assert.Equal((2.0, 15), (growth.Target, growth.Years));
+        Assert.Equal((2.0, 14), (growth.Target, growth.Years));
     }
 
     [Fact]
@@ -37,7 +37,7 @@ public class ScenarioTests
         Assert.Equal("IDN", world.Reign!.Country);
         var goal = world.Goal!;
         Assert.True(goal.Active);
-        Assert.Equal(world.Date.AddYears(15), goal.Deadline);
+        Assert.Equal(world.Date.AddYears(14), goal.Deadline);
         Assert.True(goal.StartValue > 0);
         Assert.Equal(1, goal.Value, 6);
         Assert.Contains("gdp_per_capita_usd", goal.Start.Keys);

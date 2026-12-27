@@ -823,7 +823,7 @@ public partial class Main : Node
         if (controller != owner)
             lines.Add("Под контролем: " + _countryNames[controller]);
         if (_hoveredRegion != null)
-            lines.AddRange(CountryPanel.SiteLines(snapshot, region.Id));
+            lines.AddRange(CountryPanel.SiteLines(snapshot, region.Id, region.Country));
         var value = _mode.ValueText(region, snapshot);
         if (value.Length > 0)
             lines.Add(value);
@@ -989,6 +989,7 @@ public partial class Main : Node
                     }
                     SmokeCompaniesSetup(w);
                     SmokeSitesSetup(w);
+                    SmokeSupplySetup(w);
                     SmokeWarSupportSetup(w);
                     SmokeIntelligenceSetup(w);
                     // В снимок попадают только последние записи журнала, а решений в проверке больше: запоминаем все.
@@ -1046,6 +1047,7 @@ public partial class Main : Node
                                  && _data.Companies.Industries.All(i => companies.Where(c => c.Industry == i.Industry).Sum(c => c.Share) < 1)),
                     ("национализация", SmokeCompanies(rus)),
                     ("стройки", SmokeSites(rus, snapshot)),
+                    ("поставки", SmokeSupply(snapshot)),
                     ("наука", rus.Science is { Researched.Count: > 20, Priority: not null, Progress.Count: > 0 } && snapshot.Adoption.Count > 0),
                     ("дипломатия", snapshot.Diplomacy is { Partners.Count: > 190 } dip && dip.Partners.Any(p => p.Id == "BLR" && p.Treaties.Contains("science"))
                                    && snapshot.Countries["CHN"].Stat("relations_player") is { Factors.Count: > 2 }),

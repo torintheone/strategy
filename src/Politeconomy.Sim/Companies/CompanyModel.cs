@@ -112,7 +112,7 @@ public static class CompanyModel
         {
             var need = line.Needs[g] * world.Industry.Scale[g];
             before += need;
-            materials += need * c.PriceGoods[g] * (managed is { PriceFactor.Length: > 0 } ? managed.PriceFactor[line.Makers[g]] : 1);
+            materials += need * SupplyDeals.Paid(c, g) * (managed is { PriceFactor.Length: > 0 } ? managed.PriceFactor[line.Makers[g]] : 1);
         }
         var power = electricity * (world.Energy?.Countries.GetValueOrDefault(country.Id)?.CostRatio ?? 1);
 

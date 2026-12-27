@@ -76,7 +76,11 @@ public partial class Main
         _industry.ShowTab(UI.IndustryScreen.Supplies);
         foreach (var site in _data.Infrastructure.Projects.Where(p => p.Placed))
             Page("стройка " + site.Name, _industry, () => { _industry.OpenSites(); _industry.ChooseSite(site.Id, 2); });
-        Page("идущие стройки", _industry, () => _industry.ShowSiteList(true));
+        foreach (var good in _data.Chains.Goods)
+            foreach (var tab in new[] { UI.IndustryScreen.TradeBuy, UI.IndustryScreen.TradeSell })
+                Page($"поставки {good.Industry} {tab}", _industry, () => _industry.OpenTrade(tab, good.Industry));
+        Page("договоры о поставках", _industry, () => _industry.OpenTrade(UI.IndustryScreen.TradeDeals));
+        Page("идущие стройки", _industry, () => { _industry.OpenSites(); _industry.ShowSiteList(true); });
         _industry.Open(UI.IndustryScreen.Overview);
         foreach (var tab in new[] { "stats", "places" })
             Page("статистика " + tab, _statistics, () => OpenStatistics(player, null, tab));

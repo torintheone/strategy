@@ -19,6 +19,7 @@ public partial class Main
 
     void ConnectSites()
     {
+        ConnectSupply();
         _industry.SiteRequested += ShowSite;
         _industry.RegionRequested += region =>
         {
@@ -59,7 +60,7 @@ public partial class Main
         ShowSite("RUS", "gas_plant", _smokeSite!, 1);
         var dialog = _projectDialog.Visible;
         _projectDialog.Visible = false;
-        return dialog && _sitesLayer.Count == 1 && UI.CountryPanel.SiteLines(snapshot, _smokeSite!).Count == 1
+        return dialog && _sitesLayer.Count == 1 && UI.CountryPanel.SiteLines(snapshot, _smokeSite!, "RUS").Count == 1
                && country.Infrastructure!.Projects.Any(p => p.Region == _smokeSite && p.Template == "car_plant");
     }
 }

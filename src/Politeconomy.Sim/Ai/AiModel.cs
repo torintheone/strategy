@@ -64,6 +64,7 @@ public static class AiModel
                 AiDiplomacy.Consider(turn);
                 AiWar.Consider(turn);
                 AiDefense.Consider(turn);
+                AiEconomy.Consider(turn);
             }
             finally
             {
@@ -71,6 +72,16 @@ public static class AiModel
             }
         }
         DiplomacyModel.Flush(world);
+    }
+
+    /// <summary>Записать в журнал страны то, что случилось не в её ход: достроен завод, пойман директор.</summary>
+    internal static void Remember(World world, string country, string kind, string text)
+    {
+        if (world.Ai?.Countries.GetValueOrDefault(country) is not { } ai)
+            return;
+        ai.Decisions.Add(new AiDecision(world.Date, kind, text, kind == "project" ? "стройку начинало само правительство" : "это случилось само, без решения правительства"));
+        if (ai.Decisions.Count > world.Data.AiBalance.Journal)
+            ai.Decisions.RemoveAt(0);
     }
 
     /// <summary>Что происходит в стране: инфляция, безработица, долговое бремя, массовые протесты, скорые выборы.</summary>

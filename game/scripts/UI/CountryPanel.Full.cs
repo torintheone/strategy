@@ -297,9 +297,11 @@ public partial class CountryPanel
         foreach (var d in ai.Decisions)
         {
             var line = Wrapped($"{Fmt.MonthYear(d.Date)} · {d.Text}", 15, UiTheme.TextSecondary);
+            _decisions.AddChild(line);
+            if (d.Why.Length == 0)
+                continue;
             line.TooltipText = "Почему: " + d.Why;
             line.MouseFilter = MouseFilterEnum.Stop;
-            _decisions.AddChild(line);
             _decisions.AddChild(Wrapped(d.Why, 14, UiTheme.TextMuted));
         }
     }

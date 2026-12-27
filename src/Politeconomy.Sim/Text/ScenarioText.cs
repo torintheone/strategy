@@ -6,7 +6,7 @@ namespace Politeconomy.Sim.Text;
 /// <summary>Тексты сценариев с целями: цель одной строкой, ход к цели, сколько осталось.</summary>
 public static class ScenarioText
 {
-    /// <summary>Цель: «реальный ВВП на душу ×2 за 15 лет».</summary>
+    /// <summary>Цель: «реальный ВВП на душу ×2 за 14 лет».</summary>
     public static string Goal(ScenarioRecord r) => r.Goal switch
     {
         ScenarioGoals.Growth => $"реальный ВВП на душу ×{Fmt.Number(r.Target, r.Target % 1 == 0 ? 0 : 1)} за {Fmt.Age(r.Years)}",

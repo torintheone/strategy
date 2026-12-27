@@ -128,6 +128,7 @@ public static class IndustryModel
             w.Available[g] = Math.Clamp(ratio / Math.Max(0.01, w.Norm[g]), 0, 1);
             w.Norm[g] += (ratio - w.Norm[g]) / (12 * b.WorldAdaptYears);
         }
+        SupplyDeals.Month(world);
         foreach (var country in world.Countries)
             Update(world, country, w, w[country.Id], table, b);
     }
@@ -145,7 +146,9 @@ public static class IndustryModel
         for (var g = 0; g < goods.Count; g++)
         {
             var abroad = 1 - c.OwnGoods[g];
-            var bought = Math.Min(abroad, c.LinkGoods[g] + b.ImportSlack) * access * w.Available[g];
+            // Обещанное по договорам приходит и при санкциях третьих стран, и при нехватке в мире; остальное — как повезёт.
+            var promised = c.DealGoods.Length > 0 ? Math.Min(abroad, c.DealGoods[g]) : 0;
+            var bought = promised + Math.Min(abroad - promised, Math.Max(0, c.LinkGoods[g] - promised) + b.ImportSlack) * access * w.Available[g];
             c.MissingGoods[g] = Math.Max(0, abroad - bought);
             c.LinkGoods[g] += (abroad - c.LinkGoods[g]) / b.ImportMonths;
         }
@@ -187,7 +190,7 @@ public static class IndustryModel
     {
         var sum = 0.0;
         for (var g = 0; g < c.PriceGoods.Length; g++)
-            sum += table.Needs[industry][g] * w.Scale[g] * (c.PriceGoods[g] - 1);
+            sum += table.Needs[industry][g] * w.Scale[g] * (SupplyDeals.Paid(c, g) - 1);
         var electricity = 0.03 * data.Energy.Intensity.GetValueOrDefault(data.Industries.Industries[industry].Id, 1);
         return (sum + electricity * (power - 1)) / (1 + table.Sum[industry]);
     }
@@ -215,7 +218,7 @@ public static class IndustryModel
         return i >= 0 && e.RealGdp > 0 ? world.Data.IndustryBalance.SupportRates[level] * e.Output[i] / e.RealGdp * 100 : 0;
     }
 
-    static void Recompute(World world, string country)
+    internal static void Recompute(World world, string country)
     {
         var c = world.Industry![country];
         c.Effects.Clear();
@@ -224,6 +227,7 @@ public static class IndustryModel
             var key = id == "agriculture" ? "spending.agriculture" : "spending.industry";
             c.Effects[key] = c.Effects.GetValueOrDefault(key) + SupportCost(world, country, id, level);
         }
+        SupplyDeals.AddEffect(world, country, c);
     }
 
     /// <summary>Можно ли поддерживать отрасль: не бюджетная, есть в стране, и не занято ли место другими; null — можно.</summary>

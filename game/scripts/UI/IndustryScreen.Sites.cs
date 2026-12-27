@@ -78,7 +78,7 @@ public partial class IndustryScreen
         }
         _page.AddChild(new HSeparator());
         if (Placed.Count == 0)
-            _page.AddChild(Kit.Muted(_player ? "Пока ничего. Первая стройка появится здесь и на карте." : "Заводы и станции в областях строите только вы, в своей стране."));
+            _page.AddChild(Kit.Muted(_player ? "Пока ничего. Первая стройка появится здесь и на карте." : "Правительство этой страны пока ничего не строит."));
         if (running.Count > 0)
             _page.AddChild(Kit.Heading("Идут сейчас"));
         foreach (var p in running)
