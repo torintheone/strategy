@@ -124,7 +124,7 @@ public class InfrastructureTests
         const string id = "POL";
         PoliticsActions.PlayAs(world, id);
         var nuclear = TestData.Game.Energy.Plants.ToList().FindIndex(p => p.Id == "nuclear");
-        Assert.True(InfrastructureModel.Start(world, id, "nuclear_plant", "budget"));
+        Assert.True(InfrastructureModel.Start(world, id, "nuclear_plant", "budget", region: world.Regions.First(r => r.Owner == id).Id));
         var project = world.Infrastructure![id].Projects.Single();
         Assert.True(project.Ends > world.Date.AddYears(7), "АЭС строят годами");
         Assert.True(Laws.LawModel.Effect(world, id, "spending.energy") > 0);

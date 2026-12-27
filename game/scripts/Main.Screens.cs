@@ -74,6 +74,10 @@ public partial class Main
         _industry.Open(UI.IndustryScreen.Overview);
         Page("государственные компании", _industry, () => _industry.ShowTab(UI.IndustryScreen.StateTab));
         _industry.ShowTab(UI.IndustryScreen.Supplies);
+        foreach (var site in _data.Infrastructure.Projects.Where(p => p.Placed))
+            Page("стройка " + site.Name, _industry, () => { _industry.OpenSites(); _industry.ChooseSite(site.Id, 2); });
+        Page("идущие стройки", _industry, () => _industry.ShowSiteList(true));
+        _industry.Open(UI.IndustryScreen.Overview);
         foreach (var tab in new[] { "stats", "places" })
             Page("статистика " + tab, _statistics, () => OpenStatistics(player, null, tab));
         var partner = player == "DEU" ? "FRA" : "DEU";

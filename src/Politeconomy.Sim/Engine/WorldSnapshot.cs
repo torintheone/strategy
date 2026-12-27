@@ -461,15 +461,16 @@ public sealed record InfrastructureSnapshot(IReadOnlyList<InfrastructureTypeSnap
         {
             var record = data.Infrastructure.Projects.First(x => x.Id == p.Template);
             return new ProjectSnapshot(p.Id, p.Template, p.Name, Infrastructure.InfrastructureModel.Post(data, record), p.Financing, p.Lender,
-                p.Cost * 100, p.Started, p.Ends, p.Done, p.Concession);
+                p.Cost * 100, p.Started, p.Ends, p.Done, p.Concession, p.Region, p.Size, p.Jobs, p.Company, record.Industry, record.Icon);
         }).ToList();
         List<ProjectOfferSnapshot>? offers = null;
         if (world.PlayerCountry == country.Id)
-            offers = data.Infrastructure.Projects.Select(r =>
+            offers = data.Infrastructure.Projects.SelectMany(r => (r.Placed ? Enumerable.Range(0, data.InfrastructureBalance.SiteSizes.Count) : [1]).Select(size => (r, size))).Select(x =>
             {
-                var o = Infrastructure.InfrastructureModel.Quote(world, country, r);
+                var r = x.r;
+                var o = Infrastructure.InfrastructureModel.Quote(world, country, r, null, x.size);
                 return new ProjectOfferSnapshot(r.Id, r.Name, r.Description, Infrastructure.InfrastructureModel.Post(data, r), o.Cost * 100, o.Months,
-                    o.Effect, o.Unavailable, o.PppAllowed);
+                    o.Effect, o.Unavailable, o.PppAllowed, r.Placed, o.Size, o.Jobs, o.Output, o.Power);
             }).ToList();
         return new InfrastructureSnapshot(types, projects, offers);
     }
@@ -477,14 +478,22 @@ public sealed record InfrastructureSnapshot(IReadOnlyList<InfrastructureTypeSnap
 
 public sealed record InfrastructureTypeSnapshot(string Id, string Name, string Post, bool Applies, double Load, double Condition, double Building);
 
-/// <summary>Стройка игрока: цена — % ВВП; Concession — до какой даты люди платят за пользование.</summary>
+/// <summary>
+/// Стройка игрока: цена — % ВВП; Concession — до какой даты люди платят за пользование. У завода, шахты и станции — область, размер,
+/// рабочие места, компания-хозяин, отрасль (у станции — null) и значок для карты.
+/// </summary>
 public sealed record ProjectSnapshot(int Id, string Template, string Name, string Post, string Financing, string? Lender, double Cost,
-    DateOnly Started, DateOnly Ends, bool Done, DateOnly? Concession)
+    DateOnly Started, DateOnly Ends, bool Done, DateOnly? Concession,
+    string? Region = null, int Size = 1, double Jobs = 0, int? Company = null, string? Industry = null, string? Icon = null)
 {
     public double Progress(DateOnly date) => Done ? 1
         : Math.Clamp((date.DayNumber - Started.DayNumber) / (double)Math.Max(1, Ends.DayNumber - Started.DayNumber), 0, 1);
 }
 
-/// <summary>Стройка, которую можно начать: цена (% ВВП), срок (мес.), что даст, почему нельзя, можно ли в концессию.</summary>
+/// <summary>
+/// Стройка, которую можно начать: цена (% ВВП), срок (мес.), что даст, почему нельзя, можно ли в концессию. Placed — строится в
+/// выбранной области: по записи на каждый размер, цена — без поправки на место (<see cref="Infrastructure.SiteModel.At"/>); Output —
+/// выпуск завода (долл. в год), Power — сколько электричества он съест, а станция — даст (ТВт·ч в год).
+/// </summary>
 public sealed record ProjectOfferSnapshot(string Id, string Name, string Description, string Post, double Cost, int Months, string Effect,
-    string? Unavailable, bool PppAllowed);
+    string? Unavailable, bool PppAllowed, bool Placed = false, int Size = 1, double Jobs = 0, double Output = 0, double Power = 0);

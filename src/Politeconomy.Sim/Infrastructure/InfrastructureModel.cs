@@ -73,6 +73,7 @@ public static class InfrastructureModel
         var income = Math.Clamp((int)country.Income, 0, 3);
         var investment = c.Investment0 > 0 ? Math.Max(0.1, e.InvestmentRate / c.Investment0) : 1;
         var corruption = Stat(country, "corruption_index", c.Corruption0) - c.Corruption0;
+        SiteModel.Month(world, country, c);
         Projects(world, country, c);
         var total = TotalSpending(world, country, c);
         var austerity = c.Spending0.GetValueOrDefault(Total) > 0 ? Math.Clamp(total / c.Spending0[Total], 1 / b.SpendingRange, b.SpendingRange) : 1;
@@ -187,13 +188,15 @@ public static class InfrastructureModel
             {
                 var months = Math.Max(1, (p.Ends.DayNumber - p.Started.DayNumber) / 30.44);
                 var perYear = p.Cost * 12 / months;
-                if (p.Financing == "budget")
+                var record = world.Data.Infrastructure.Projects.First(x => x.Id == p.Template);
+                // Частному инвестору завода бюджет доплачивает только часть цены.
+                var budget = p.Financing == "budget" ? 1 : p.Financing == "ppp" && record.Industry != null ? b.SiteSubsidy : 0;
+                if (budget > 0)
                 {
-                    var item = Item(world.Data, world.Data.Infrastructure.Projects.First(x => x.Id == p.Template));
-                    spending[item] = spending.GetValueOrDefault(item) + perYear * 100;
+                    var item = Item(world.Data, record);
+                    spending[item] = spending.GetValueOrDefault(item) + perYear * budget * 100;
                 }
-                else
-                    flow += perYear;
+                flow += perYear * (1 - budget);
             }
             else if (p.Concession is { } until && world.Date < until)
                 fees += b.PppMood * p.Cost * (1 + b.PppMargin) * 100;
@@ -208,14 +211,19 @@ public static class InfrastructureModel
         e.ProjectFlow = flow;
         if (c.Mood.Length != ClassIds.Count)
             c.Mood = new double[ClassIds.Count];
-        Array.Fill(c.Mood, -fees);
+        Array.Fill(c.Mood, -fees - SiteModel.Harm(world, country, c));
+        if (SiteModel.Jobs(world, country, c) is > 0 and var jobs)
+            c.Effects["natural_unemployment"] = -jobs;
     }
 
     static void Complete(World world, Country country, CountryInfrastructure c, Project p)
     {
         var record = world.Data.Infrastructure.Projects.First(x => x.Id == p.Template);
         p.Done = true;
-        if (record.Plant != null && world.Energy?.Countries.GetValueOrDefault(country.Id) is { } energy)
+        var owner = "";
+        if (record.Industry != null)
+            owner = SiteModel.Complete(world, country, p, record);
+        else if (record.Plant != null && world.Energy?.Countries.GetValueOrDefault(country.Id) is { } energy)
         {
             var t = world.Data.Energy.Plants.FindIndex(x => x.Id == record.Plant);
             if (t >= 0 && t < energy.Capacity.Length)
@@ -229,28 +237,31 @@ public static class InfrastructureModel
             else
                 c.Capacity[t] += p.Amount;
         }
-        if (p.Financing == "ppp")
+        if (p.Financing == "ppp" && record.Industry == null)
             p.Concession = world.Date.AddMonths((int)Math.Round(world.Data.InfrastructureBalance.ConcessionYears * 12));
-        world.Log(country.Id, "project", $"Достроено: «{p.Name}»." + (p.Concession != null
+        world.Log(country.Id, "project", $"Достроено: «{p.Name}»{SiteModel.Where(world, p.Region)}.{owner}" + (p.Concession != null
             ? $" Концессия: {Fmt.Plural((int)world.Data.InfrastructureBalance.ConcessionYears, "год", "года", "лет")} люди платят за пользование."
             : ""));
     }
 
     /// <summary>Статья бюджета стройки: у инфраструктуры — своя, у электростанций — энергетика.</summary>
     public static string Item(GameData data, ProjectRecord record) =>
-        record.Plant != null ? "energy" : data.Infrastructure.Types.First(t => t.Id == record.Type).Budget ?? "transport";
+        record.Industry != null ? "industry" : record.Plant != null ? "energy" : data.Infrastructure.Types.First(t => t.Id == record.Type).Budget ?? "transport";
 
     /// <summary>Ведомство стройки.</summary>
     public static string Post(GameData data, ProjectRecord record) =>
-        record.Plant != null ? "energy" : data.Infrastructure.Types.First(t => t.Id == record.Type).Post;
+        record.Industry != null ? "industry" : record.Plant != null ? "energy" : data.Infrastructure.Types.First(t => t.Id == record.Type).Post;
 
     /// <summary>
     /// Предложение стройки для страны: цена (% ВВП) и срок с поправкой на коррупцию, что даст, можно ли строить и
-    /// можно ли в концессию.
+    /// можно ли в концессию. У завода ещё — размер, рабочие места, выпуск (долл. в год) и сколько электричества (ТВт·ч в год)
+    /// он съест; у станции Power — сколько даст.
     /// </summary>
-    public sealed record Offer(ProjectRecord Record, double Cost, int Months, double Amount, string Effect, string? Unavailable, bool PppAllowed);
+    public sealed record Offer(ProjectRecord Record, double Cost, int Months, double Amount, string Effect, string? Unavailable, bool PppAllowed,
+        int Size = 1, double Jobs = 0, double Output = 0, double Power = 0);
 
-    public static Offer Quote(World world, Country country, ProjectRecord record)
+    /// <summary>Предложение; region — область, где строить (null — цена без поправки на место), size — номер размера в site_sizes.</summary>
+    public static Offer Quote(World world, Country country, ProjectRecord record, string? region = null, int size = 1)
     {
         var data = world.Data;
         var b = data.InfrastructureBalance;
@@ -260,19 +271,30 @@ public static class InfrastructureModel
         var costFactor = 1 + b.ProjectCorruption * corruption;
         var delay = 1 + b.ProjectDelay * corruption;
         string? unavailable = null;
-        double cost, amount, months;
+        double cost, amount, months, jobs = 0, output = 0, power = 0;
         string effect;
-        if (record.Plant != null)
+        var scale = record.Placed ? b.SiteSizes[size] : 1;
+        var materials = record.Placed ? SiteModel.Materials(world, country) : 1;
+        if (record.Industry != null)
+        {
+            var site = SiteModel.Factory(world, country, record, scale);
+            (amount, jobs, output, power, unavailable) = (site.Capital, site.Jobs, site.Output, site.Power, site.WhyNot);
+            cost = record.CostBn * 1e9 * scale / Math.Max(1e-6, world.Economy![country.Id].GdpUsd) * costFactor * materials;
+            months = record.Months * delay;
+            effect = $"+{Fmt.MoneyBig(output)} выпуска в год";
+        }
+        else if (record.Plant != null)
         {
             var t = data.Energy.Plants.FindIndex(x => x.Id == record.Plant);
             var plant = data.Energy.Plants[t];
             var energy = world.Energy![country.Id];
             var need = energy.Demand * (1 - energy.ImportShare);
-            amount = record.Gain * need / (plant.CapacityFactor * Hours);
+            amount = record.Gain * scale * need / (plant.CapacityFactor * Hours);
             var gdp = Math.Max(1e-6, world.Economy![country.Id].GdpUsd);
-            cost = amount * plant.CostPerGw * 1e9 / gdp * costFactor;
+            cost = amount * plant.CostPerGw * 1e9 / gdp * costFactor * materials;
+            power = record.Gain * scale * need;
             months = plant.BuildYears * 12 * delay;
-            effect = $"+{Fmt.Number(amount, amount < 10 ? 1 : 0)} ГВт ({Fmt.Number(record.Gain * 100, 0)}% нужной выработки)";
+            effect = $"+{(amount < 1 ? $"{Fmt.Number(amount * 1000, 0)} МВт" : $"{Fmt.Number(amount, amount < 10 ? 1 : 0)} ГВт")} ({Fmt.Number(record.Gain * scale * 100, record.Gain * scale < 0.05 ? 1 : 0)}% нужной выработки)";
             if (energy.Share0[t] <= 0 && income < Math.Max(record.MinIncome, plant.MinIncome)
                 && !(plant.Id == "nuclear" && LawModel.Effect(world, country.Id, "power_nuclear") > 0))
                 unavailable = "Стране пока не хватает технологий и специалистов.";
@@ -298,18 +320,29 @@ public static class InfrastructureModel
             else if (repair && c.Condition[t] >= 0.99)
                 unavailable = "Ремонт не нужен: всё в хорошем состоянии.";
         }
+        if (record.Placed)
+        {
+            unavailable ??= SiteModel.WhyNot(world, country, cost, region);
+            if (region != null)
+                cost *= SiteModel.At(data, record, region, jobs).Cost;
+        }
         return new Offer(record, cost, Math.Max(1, (int)Math.Round(months)), amount, effect, unavailable,
-            record.Kind != "repair" && corruptionIndex < b.PppMaxCorruption);
+            record.Kind != "repair" && corruptionIndex < b.PppMaxCorruption, size, jobs, output, power);
     }
 
-    /// <summary>Начать стройку (только в своей стране): из бюджета (budget), в кредит у страны lender (loan) или в концессию (ppp).</summary>
-    public static bool Start(World world, string countryId, string projectId, string financing, string? lender = null)
+    /// <summary>
+    /// Начать стройку (только в своей стране): из бюджета (budget), в кредит у страны lender (loan) или в концессию (ppp; завод —
+    /// силами частного инвестора). Станциям, заводам и шахтам нужна область region.
+    /// </summary>
+    public static bool Start(World world, string countryId, string projectId, string financing, string? lender = null, string? region = null, int size = 1)
     {
         if (world.PlayerCountry != countryId || world.ById(countryId) is not { } country
             || world.Infrastructure?.Countries.GetValueOrDefault(countryId) is not { } c
             || world.Data.Infrastructure.Projects.FirstOrDefault(p => p.Id == projectId) is not { } record)
             return false;
-        var offer = Quote(world, country, record);
+        if (record.Placed ? region == null || size < 0 || size >= world.Data.InfrastructureBalance.SiteSizes.Count : region != null)
+            return false;
+        var offer = Quote(world, country, record, region, size);
         if (offer.Unavailable != null)
             return false;
         if (financing == "ppp" && !offer.PppAllowed)
@@ -322,7 +355,7 @@ public static class InfrastructureModel
         {
             Id = c.NextProject++, Template = record.Id, Name = record.Name, Financing = financing,
             Lender = financing == "loan" ? lender : null, Cost = offer.Cost, Amount = offer.Amount,
-            Started = world.Date, Ends = world.Date.AddMonths(offer.Months),
+            Started = world.Date, Ends = world.Date.AddMonths(offer.Months), Region = region, Size = size, Jobs = offer.Jobs,
         };
         c.Projects.Add(project);
         var price = $"{Fmt.Number(offer.Cost * 100, 2)}% ВВП, {Fmt.Plural(offer.Months, "месяц", "месяца", "месяцев")}";
@@ -335,8 +368,8 @@ public static class InfrastructureModel
             how = $"в кредит: {world[lender!].Name} даёт {Fmt.Number(offer.Cost * 100, 2)}% ВВП, госдолг сразу вырос";
         }
         else
-            how = financing == "ppp" ? "в концессию: строит частный инвестор, потом люди платят за пользование" : "из бюджета";
-        world.Log(countryId, "project", $"Начата стройка «{record.Name}» ({price}) — {how}.");
+            how = financing == "ppp" && record.Industry != null ? "строит частный инвестор, часть цены оплачивает бюджет" : financing == "ppp" ? "в концессию: строит частный инвестор, потом люди платят за пользование" : "из бюджета";
+        world.Log(countryId, "project", $"Начата стройка «{record.Name}»{SiteModel.Where(world, region)} ({price}) — {how}.");
         Projects(world, country, c);
         return true;
     }

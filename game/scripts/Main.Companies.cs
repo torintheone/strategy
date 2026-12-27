@@ -9,6 +9,7 @@ public partial class Main
 {
     void ConnectCompanies()
     {
+        ConnectSites();
         _industry.PolicyChosen += (country, id, kind, level) => _host!.Post(w =>
         {
             _ = kind switch

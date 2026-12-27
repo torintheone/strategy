@@ -32,6 +32,9 @@ public sealed record InfrastructureRecord(
 /// Стройка, которую может начать игрок. Type — вид инфраструктуры или Plant — тип электростанции; Kind — capacity
 /// (новая мощность) или repair (ремонт: состояние); Gain — прибавка: доля мощности, состояния или — у станций — доля
 /// нужной выработки; Months — срок (у станций — срок стройки типа); MinIncome — с какой группы дохода доступна.
+/// Industry и Branch — завод или шахта: какая отрасль и направление (companies.json) растут; CostBn — цена обычного размера,
+/// млрд долл. Станции, заводы и шахты строят в выбранной области: Icon — значок на карте, Harm — насколько объект мешает
+/// жить соседям (0–1), Deposit — нужны запасы сырья.
 /// </summary>
 public sealed record ProjectRecord(
     string Id,
@@ -42,7 +45,18 @@ public sealed record ProjectRecord(
     string? Plant = null,
     string Kind = "capacity",
     double Months = 0,
-    int MinIncome = 0);
+    int MinIncome = 0,
+    string? Industry = null,
+    string? Branch = null,
+    double CostBn = 0,
+    string? Icon = null,
+    double Harm = 0,
+    bool Deposit = false)
+{
+    /// <summary>Объект стоит в определённой области (станция, завод, шахта), а не строится по всей стране.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool Placed => Plant != null || Industry != null;
+}
 
 // Коэффициенты инфраструктуры из data/balance.json (раздел infrastructure). Списки из четырёх чисел — по группам дохода.
 
@@ -88,4 +102,27 @@ public sealed class InfrastructureBalance
     public double PppMargin { get; init; } = 0.3;
     public double ConcessionYears { get; init; } = 15;
     public double PppMood { get; init; } = 0.5;
+    /// <summary>Заводы и станции в областях: размеры (во сколько раз больше обычного), сколько можно строить сразу, не дороже какой доли ВВП.</summary>
+    public IReadOnlyList<double> SiteSizes { get; init; } = [0.5, 1, 3];
+    public int SiteLimit { get; init; } = 6;
+    public double SiteMaxCost { get; init; } = 0.05;
+    /// <summary>Сколько мощностей даёт каждый вложенный доллар; какая часть рабочих мест уменьшает безработицу; с какой доли отрасли в ВВП считается, что есть запасы сырья.</summary>
+    public double SiteReturn { get; init; } = 1.4;
+    public double SiteJobs { get; init; } = 0.5;
+    public double SiteDeposit { get; init; } = 0.002;
+    /// <summary>Какая часть цены стройки — металл и какая — машины: дорожают они, дорожает и стройка.</summary>
+    public double SiteMetal { get; init; } = 0.15;
+    public double SiteMachines { get; init; } = 0.25;
+    /// <summary>Частному инвестору государство оплачивает эту часть цены завода.</summary>
+    public double SiteSubsidy { get; init; } = 0.2;
+    /// <summary>Надбавки к цене по месту: безлюдная область (меньше SiteRemoteDensity человек на км²), горы, ГЭС на равнине, нехватка рабочих рук (больше SiteCrowd рабочих мест на жителя).</summary>
+    public double SiteRemote { get; init; } = 0.25;
+    public double SiteRemoteDensity { get; init; } = 5;
+    public double SiteMountains { get; init; } = 0.2;
+    public double SiteHydroFlat { get; init; } = 0.5;
+    public double SiteHydroMountains { get; init; } = 0.2;
+    public double SiteLabor { get; init; } = 0.25;
+    public double SiteCrowd { get; init; } = 0.02;
+    /// <summary>Недовольство страны, если бы у грязного или опасного объекта обычного размера жили все её люди.</summary>
+    public double SiteHarm { get; init; } = 4;
 }
