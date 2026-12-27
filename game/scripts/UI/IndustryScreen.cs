@@ -57,7 +57,7 @@ public partial class IndustryScreen : SheetScreen
     public void ShowCountry(string countryId, WorldSnapshot snapshot)
     {
         if (_countryId != countryId)
-            (_company, _siteRegion, _siteId) = (null, null, null);
+            (_company, _siteRegion, _siteId, _tradeTab, _tradeGood) = (null, null, null, TradeBuy, null);
         _countryId = countryId;
         _shown = null;
         Appear(() => Refresh(snapshot));
@@ -77,7 +77,7 @@ public partial class IndustryScreen : SheetScreen
             return;
         var player = snapshot.PlayerCountry == _countryId;
         // Список компаний в снимке новый и после каждого решения о них, а не только раз в месяц.
-        var signature = $"{snapshot.Date:yyyy-MM}|{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(country.Companies)}|{player}|{string.Join(",", industry.Support.Select(s => s.Key + s.Value))}|{string.Join(",", (country.Infrastructure?.Projects ?? []).Select(p => $"{p.Id}{p.Done}{p.Ends}"))}";
+        var signature = $"{snapshot.Date:yyyy-MM}|{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(country.Companies)}|{player}|{string.Join(",", industry.Support.Select(s => s.Key + s.Value))}|{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(snapshot.Supply)}|{string.Join(",", (country.Infrastructure?.Projects ?? []).Select(p => $"{p.Id}{p.Done}{p.Ends}"))}";
         if (signature == _shown)
             return;
         // Пока открыт список областей, страницу не перерисовываем: он бы закрылся под курсором.
@@ -99,6 +99,7 @@ public partial class IndustryScreen : SheetScreen
         Kit.Clear(_list);
         _list.AddChild(Kit.ListRow("Общая картина", () => Open(Overview), _open == Overview));
         _list.AddChild(Kit.ListRow("Стройки", () => Open(Sites), _open == Sites, Placed.Count(p => !p.Done) is > 0 and var running ? $"идёт {running}" : ""));
+        _list.AddChild(Kit.ListRow("Договоры о поставках", () => Open(Trade), _open == Trade, OwnDeals.Count is > 0 and var signed ? Fmt.Number(signed, 0) : ""));
         _list.AddChild(new HSeparator());
         foreach (var i in Enumerable.Range(0, industries.Count).OrderByDescending(i => s.Share[i]))
         {
@@ -122,6 +123,8 @@ public partial class IndustryScreen : SheetScreen
             RenderCompany(company);
         else if (_open == Sites)
             RenderSites();
+        else if (_open == Trade)
+            RenderTrade(s);
         else if (index >= 0)
             RenderIndustry(s, index);
         else
@@ -179,7 +182,7 @@ public partial class IndustryScreen : SheetScreen
         _page.AddChild(grid);
         for (var g = 0; g < goods.Count; g++)
             grid.AddChild(GoodRow(s, g, null));
-        _page.AddChild(Kit.Muted("Чего страна не делает сама, она покупает за границей. Санкции, блокада или нехватка товара в мире останавливают заводы, которым он нужен."));
+        _page.AddChild(Kit.Muted("Чего страна не делает сама, она покупает за границей. Санкции, блокада или нехватка товара в мире останавливают заводы, которым он нужен. Договор о поставках защищает от этого."));
     }
 
     static GridContainer Grid()
@@ -198,6 +201,8 @@ public partial class IndustryScreen : SheetScreen
         var source = own > 0.995 ? "всё своё" : own < 0.005 ? "всё ввозят" : $"своё {Percent(own, 0)}, остальное ввозят";
         var cost = Math.Abs(price) < 0.03 ? "" : price > 0 ? $", дороже на {Percent(price, 0)}" : $", дешевле на {Percent(-price, 0)}";
         var short_ = missing > Notable;
+        if (OwnDeals.Where(d => d.Buyer == _countryId && d.Good == good.Industry).Sum(d => d.Share) is > 0.005 and var covered)
+            source += $", по договорам {Percent(covered, 0)}";
         var right = Kit.Value(short_ ? $"не хватает {Percent(missing, 0)}" : "хватает", short_ ? UiTheme.Critical : UiTheme.Good, Kit.Note);
         var row = Kit.ActionRow(good.Name, (need == null ? "" : need + ". ") + Capital(source + cost, need != null), right);
         return Kit.Hint(row, "Цена — в сравнении с началом игры.");

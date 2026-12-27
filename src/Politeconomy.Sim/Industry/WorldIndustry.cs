@@ -26,8 +26,29 @@ public sealed class CountryIndustry
     public SortedDictionary<string, int> Support { get; set; } = new(StringComparer.Ordinal);
     /// <summary>О нехватке в каких отраслях уже написали в журнал.</summary>
     public SortedSet<string> Alerts { get; set; } = new(StringComparer.Ordinal);
-    /// <summary>Поправки к модели: деньги поддержки в расходах бюджета.</summary>
+    /// <summary>Договоры о поставках: какая доля потребности ими закрыта и по какой средней цене (1 — как на старте). Пусто — договоров нет.</summary>
+    public double[] DealGoods { get; set; } = [];
+    public double[] DealPrice { get; set; } = [];
+    /// <summary>Сколько страна выигрывает от твёрдых цен договоров по сравнению с рынком (меньше нуля — теряет), % ВВП в год.</summary>
+    public double DealGain { get; set; }
+    /// <summary>Поправки к модели: деньги поддержки в расходах бюджета, выигрыш от договоров — в доходах.</summary>
     public SortedDictionary<string, double> Effects { get; set; } = new(StringComparer.Ordinal);
+}
+
+/// <summary>
+/// Договор о поставках: кто, кому, какой товар (отрасль-производитель), сколько в год (в ценах старта), по какой цене (1 — цена на
+/// старте), с какой даты и до какой. Delivered — какую часть обещанного продавец сейчас поставляет. MODEL.md, «Договоры о поставках».
+/// </summary>
+public sealed class SupplyDeal
+{
+    public string Seller { get; set; } = "";
+    public string Buyer { get; set; } = "";
+    public string Good { get; set; } = "";
+    public double Volume { get; set; }
+    public double Price { get; set; } = 1;
+    public DateOnly Since { get; set; }
+    public DateOnly Until { get; set; }
+    public double Delivered { get; set; } = 1;
 }
 
 public sealed class WorldIndustry
@@ -40,6 +61,13 @@ public sealed class WorldIndustry
     /// <summary>Выпуск к спросу в мире, к которому все привыкли, и сколько товара можно купить сейчас (1 — сколько нужно).</summary>
     public double[] Norm { get; set; } = [];
     public double[] Available { get; set; } = [];
+
+    /// <summary>Договоры о поставках между странами, в порядке подписания.</summary>
+    public List<SupplyDeal> Deals { get; set; } = [];
+
+    /// <summary>Готовый снимок рынка для интерфейса и по какому состоянию он сделан.</summary>
+    [JsonIgnore]
+    public ((string?, int, int, int) Key, Engine.SupplySnapshot Value)? Snapshot { get; set; }
 
     [JsonIgnore]
     public CountryIndustry this[string country] => Countries[country];

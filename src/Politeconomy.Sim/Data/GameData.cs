@@ -137,6 +137,16 @@ public sealed class GameData
 
     static readonly IndustryBalance DefaultIndustry = new();
 
+    /// <summary>Коэффициенты договоров о поставках (раздел supply_deals в balance.json).</summary>
+    public SupplyDealsBalance SupplyDealsBalance => Balance.SupplyDeals ?? DefaultSupplyDeals;
+
+    static readonly SupplyDealsBalance DefaultSupplyDeals = new();
+
+    /// <summary>Коэффициенты хозяйства стран под управлением ИИ (раздел ai_economy в balance.json).</summary>
+    public AiEconomyBalance AiEconomyBalance => Balance.AiEconomy ?? DefaultAiEconomy;
+
+    static readonly AiEconomyBalance DefaultAiEconomy = new();
+
     /// <summary>Коэффициенты компаний; если раздела нет в balance.json — значения по умолчанию.</summary>
     public CompaniesBalance CompaniesBalance => Balance.Companies ?? DefaultCompanies;
 

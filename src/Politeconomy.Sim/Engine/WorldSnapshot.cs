@@ -35,6 +35,8 @@ public sealed class WorldSnapshot
     public DiplomacySnapshot? Diplomacy { get; init; }
     /// <summary>События страны игрока: что ждёт решения, что решено, какие последствия действуют; null, если игрок не выбрал страну.</summary>
     public EventsSnapshot? Events { get; init; }
+    /// <summary>Договоры о поставках сырья и деталей.</summary>
+    public SupplySnapshot? Supply { get; init; }
     /// <summary>Лента новостей: дома и в мире.</summary>
     public NewsSnapshot News { get; init; } = NewsSnapshot.Empty;
     /// <summary>Войны, перемирия и законченные войны (последние) — для карты и экрана дипломатии.</summary>
@@ -147,6 +149,7 @@ public sealed class WorldSnapshot
             Wars = WarsSnapshot.Capture(world),
             WarRoom = WarRoomSnapshot.Capture(world),
             Intelligence = IntelligenceSnapshot.Capture(world),
+            Supply = SupplySnapshot.Capture(world),
             Events = EventsSnapshot.Capture(world),
             News = NewsSnapshot.Capture(world),
             Journal = world.Journal.Count <= JournalShown ? world.Journal.ToList() : world.Journal.GetRange(world.Journal.Count - JournalShown, JournalShown),

@@ -373,7 +373,7 @@ public partial class CountryPanel : CardPanel
         _regionLine.TooltipText = RegionTooltip(region);
         var controller = snapshot.ControllerOf(region.Id, region.Country);
         var owner = snapshot.OwnerOf(region.Id, region.Country);
-        var sites = SiteLines(snapshot, region.Id);
+        var sites = SiteLines(snapshot, region.Id, region.Country);
         _regionSites.Text = string.Join('\n', sites);
         _regionSites.Visible = sites.Count > 0;
         _regionBuild.Visible = snapshot.PlayerCountry != null && owner == snapshot.PlayerCountry && controller == owner;
@@ -384,9 +384,9 @@ public partial class CountryPanel : CardPanel
             _regionControl.Text = "Передан по мирному договору: прежде — " + _data.Countries.Countries.First(c => c.Id == region.Country).Name;
     }
 
-    /// <summary>Заводы и станции области по строкам: что стоит и что строится (только в стране игрока).</summary>
-    public static IReadOnlyList<string> SiteLines(WorldSnapshot snapshot, string region) =>
-        snapshot.PlayerCountry is { } player && snapshot.Countries.GetValueOrDefault(player)?.Infrastructure is { } infrastructure
+    /// <summary>Заводы и станции области по строкам: что стоит и что строится — у хозяина области, будь то игрок или ИИ.</summary>
+    public static IReadOnlyList<string> SiteLines(WorldSnapshot snapshot, string region, string? home) =>
+        home != null && snapshot.OwnerOf(region, home) is var owner && snapshot.Countries.GetValueOrDefault(owner)?.Infrastructure is { } infrastructure
             ? infrastructure.Projects.Where(p => p.Region == region).OrderByDescending(p => p.Done)
                 .Select(p => p.Done ? $"{p.Name}: работает" : $"{p.Name}: готово {Fmt.Number(p.Progress(snapshot.Date) * 100, 0)}%, до {Fmt.Date(p.Ends)}").ToList()
             : [];

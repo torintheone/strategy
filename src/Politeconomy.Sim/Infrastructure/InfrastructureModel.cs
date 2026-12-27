@@ -239,7 +239,7 @@ public static class InfrastructureModel
         }
         if (p.Financing == "ppp" && record.Industry == null)
             p.Concession = world.Date.AddMonths((int)Math.Round(world.Data.InfrastructureBalance.ConcessionYears * 12));
-        world.Log(country.Id, "project", $"Достроено: «{p.Name}»{SiteModel.Where(world, p.Region)}.{owner}" + (p.Concession != null
+        Diplomacy.DiplomacyModel.Announce(world, country.Id, "project", $"Достроено: «{p.Name}»{SiteModel.Where(world, p.Region)}.{owner}" + (p.Concession != null
             ? $" Концессия: {Fmt.Plural((int)world.Data.InfrastructureBalance.ConcessionYears, "год", "года", "лет")} люди платят за пользование."
             : ""));
     }
@@ -331,12 +331,12 @@ public static class InfrastructureModel
     }
 
     /// <summary>
-    /// Начать стройку (только в своей стране): из бюджета (budget), в кредит у страны lender (loan) или в концессию (ppp; завод —
+    /// Начать стройку (игрок или ИИ в свой ход, только в своей стране): из бюджета (budget), в кредит у страны lender (loan) или в концессию (ppp; завод —
     /// силами частного инвестора). Станциям, заводам и шахтам нужна область region.
     /// </summary>
     public static bool Start(World world, string countryId, string projectId, string financing, string? lender = null, string? region = null, int size = 1)
     {
-        if (world.PlayerCountry != countryId || world.ById(countryId) is not { } country
+        if (!Diplomacy.DiplomacyModel.Acts(world, countryId) || world.ById(countryId) is not { } country
             || world.Infrastructure?.Countries.GetValueOrDefault(countryId) is not { } c
             || world.Data.Infrastructure.Projects.FirstOrDefault(p => p.Id == projectId) is not { } record)
             return false;
@@ -369,7 +369,7 @@ public static class InfrastructureModel
         }
         else
             how = financing == "ppp" && record.Industry != null ? "строит частный инвестор, часть цены оплачивает бюджет" : financing == "ppp" ? "в концессию: строит частный инвестор, потом люди платят за пользование" : "из бюджета";
-        world.Log(countryId, "project", $"Начата стройка «{record.Name}»{SiteModel.Where(world, region)} ({price}) — {how}.");
+        Diplomacy.DiplomacyModel.Announce(world, countryId, "project", $"Начата стройка «{record.Name}»{SiteModel.Where(world, region)} ({price}) — {how}.", world.PlayerCountry == countryId ? null : News.NewsModel.None);
         Projects(world, country, c);
         return true;
     }

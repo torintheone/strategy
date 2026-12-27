@@ -115,7 +115,7 @@ public static class SiteModel
         foreach (var p in c.Projects.Where(p => p.Region != null && world.RegionById(p.Region)?.Owner != country.Id).ToList())
         {
             c.Projects.Remove(p);
-            world.Log(country.Id, "project", $"Потеряно вместе с областью: «{p.Name}»{Where(world, p.Region)}.");
+            Diplomacy.DiplomacyModel.Announce(world, country.Id, "project", $"Потеряно вместе с областью: «{p.Name}»{Where(world, p.Region)}.");
         }
         var e = world.Economy![country.Id];
         foreach (var p in c.Projects.Where(p => p.Region != null))

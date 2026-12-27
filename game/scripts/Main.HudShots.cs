@@ -157,6 +157,19 @@ public partial class Main
                 SelectRegion(_map.Region(_data.Regions.Regions.Where(r => r.Country == "BRA").MaxBy(r => r.Population)!.Id));
                 ShowAt("BRA", 3.4f);
             }),
+            View("193_supply_buy", () =>
+            {
+                CloseScreens();
+                _host!.Post(w =>
+                {
+                    foreach (var (seller, buyer, good, size) in new[] { ("CHN", "BRA", "electronics", 1), ("BRA", "CHN", "oil_gas", 0), ("BRA", "ARE", "agriculture", 2), ("DEU", "BRA", "machinery", 0) })
+                        Sim.Industry.SupplyDeals.Sign(w, "BRA", seller, buyer, good, size);
+                });
+                OpenIndustry("BRA");
+                _industry.OpenTrade(UI.IndustryScreen.TradeBuy, "chemicals");
+            }),
+            View("194_supply_sell", () => { OpenIndustry("BRA"); _industry.OpenTrade(UI.IndustryScreen.TradeSell, "oil_gas"); }),
+            View("195_supply_deals", () => { OpenIndustry("BRA"); _industry.OpenTrade(UI.IndustryScreen.TradeDeals); }),
             View("180_scenarios", () => { _shotDrain = false; _scenarioDialog.Open(_host!.Snapshot); }),
         ];
     }

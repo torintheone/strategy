@@ -24,11 +24,45 @@ public static partial class DiplomacyModel
         if (breaks != null && d.Treaties.RemoveAll(t => t.Type == Investment && t.Involves(country) && t.Involves(breaks)) > 0)
         {
             Remember(world, country, breaks, -world.Data.DiplomacyBalance.CancelRelations);
-            world.Log(country, "diplomacy", $"Договор о защите инвестиций со {Instrumental(world, breaks)} разорван: её компанию забрали без выплаты.", "treaty_cancel");
+            Announce(world, country, "diplomacy", $"Договор о защите инвестиций со {Instrumental(world, breaks)} разорван: её компанию забрали без выплаты.", "treaty_cancel", breaks);
             changed = true;
         }
         if (changed)
             Refresh(world);
+    }
+
+    /// <summary>Договор о поставках подписан или разорван: отношения сторон сдвигаются, как после событий.</summary>
+    internal static void SupplyRelations(World world, string a, string b, double value)
+    {
+        if (world.Diplomacy == null || value == 0)
+            return;
+        Ensure(world);
+        Remember(world, a, b, value);
+        Refresh(world);
+    }
+
+    /// <summary>
+    /// Сообщить о хозяйственном решении или событии: у игрока — в журнал, у страны под управлением ИИ — в её список решений. Новость
+    /// выходит, если источник (news, иначе kind) есть в news.json; заголовок без «мы» — headline.
+    /// </summary>
+    internal static void Announce(World world, string country, string kind, string text, string? news = null, string? partner = null, string? headline = null)
+    {
+        if (world.PlayerCountry == country)
+        {
+            if (headline == null && partner == null)
+                world.Log(country, kind, text, news);
+            else
+            {
+                world.Log(country, kind, text, News.NewsModel.None);
+                News.NewsModel.Report(world, country, news ?? kind, headline ?? text, partner);
+            }
+            return;
+        }
+        if (world.Diplomacy is { Actor: { } actor, OnNote: { } note } && actor == country)
+            note(text);
+        else
+            Ai.AiModel.Remember(world, country, kind, text);
+        News.NewsModel.Report(world, country, news ?? kind, headline ?? text, partner);
     }
 
     /// <summary>Договор о защите инвестиций (diplomacy.json).</summary>

@@ -107,10 +107,10 @@ public static class CompanyDeals
         return partner == null ? "за границей нет покупателя" : null;
     }
 
-    /// <summary>Игрок заключает сделку. Действует сразу; деньги идут через госдолг.</summary>
+    /// <summary>Игрок (или ИИ в свой ход) заключает сделку. Действует сразу; деньги идут через госдолг.</summary>
     public static bool Make(World world, string countryId, int id, string action)
     {
-        if (world.PlayerCountry != countryId || !CompanyControl.Actions.Contains(action)
+        if (!DiplomacyModel.Acts(world, countryId) || !CompanyControl.Actions.Contains(action)
             || world.Companies?.Countries.GetValueOrDefault(countryId) is not { } c || c.List.FirstOrDefault(o => o.Id == id) is not { } x)
             return false;
         var nationalize = action is CompanyControl.Buy or CompanyControl.Take;
@@ -147,7 +147,9 @@ public static class CompanyDeals
                 party.Momentum += world.Data.CompaniesBalance.PartyMomentum * Loudness(world, country, x) * Support(world.Data.CompaniesBalance.Deals[action], party);
             p.Version++;
         }
-        world.Log(countryId, "nationalization", Text(world, x, action, owner, plan));
+        DiplomacyModel.Announce(world, countryId, "nationalization", Text(world, x, action, owner, plan), world.PlayerCountry == countryId ? null : "nationalization_abroad");
+        if (owner != null && owner == world.PlayerCountry)
+            world.Log(owner, "diplomacy", $"Страна {Fmt.Quote(country.Name)} {(action == CompanyControl.Take ? "забрала без выплаты" : "выкупила")} компанию {Fmt.Quote(x.Name)}, которой владели наши инвесторы.", News.NewsModel.None);
         DiplomacyModel.CompanyDeal(world, countryId, plan.Relations.Select(r => (r.Key, r.Value)), plan.Breaks ? owner : null);
         CompanyControl.Changed(world, country);
         return true;

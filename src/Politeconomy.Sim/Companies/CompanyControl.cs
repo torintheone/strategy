@@ -93,7 +93,7 @@ public static class CompanyControl
             x.DirectorChanged = null;
             var loud = CompanyDeals.Loudness(world, country, x);
             React(c, Enumerable.Range(0, ClassIds.Count).Select(_ => -b.ScandalMood * loud).ToArray());
-            world.Log(country.Id, "company",
+            Diplomacy.DiplomacyModel.Announce(world, country.Id, "company",
                 $"Директор государственной компании {Fmt.Quote(x.Name)} попался на взятках и уволен. Люди возмущены. Нужен новый директор.");
         }
     }
@@ -184,12 +184,8 @@ public static class CompanyControl
     static double Money(World world, Country country, CountryCompanies c, double income, double loss, double other)
     {
         var e = world.Economy![country.Id];
-        var revenues = world.Data.Budget.Revenues;
-        var k = 0;
-        while (k < revenues.Count - 1 && revenues[k].Id != "soe")
-            k++;
         // Сколько долларов в год дают все госпредприятия по обычной ставке.
-        var usual = e.RevenueRate[k] * BudgetSystem.Policy(e, k) * EconomyCalibration.RevenueBase(revenues[k], e, e.Gap) / e.ExchangeRate;
+        var usual = UsualRevenue(world, e, "soe") / e.ExchangeRate;
         if (usual <= 0)
             return 0;
         income = Math.Max(income, -0.9 * Math.Max(0, 1 + other) * usual);
@@ -198,17 +194,27 @@ public static class CompanyControl
         return income - loss;
     }
 
+    /// <summary>Сколько даёт бюджету вид доходов без поправок законов и решений, в валюте страны за год.</summary>
+    internal static double UsualRevenue(World world, CountryEconomy e, string id)
+    {
+        var revenues = world.Data.Budget.Revenues;
+        var k = 0;
+        while (k < revenues.Count - 1 && revenues[k].Id != id)
+            k++;
+        return e.RevenueRate[k] * BudgetSystem.Policy(e, k) * EconomyCalibration.RevenueBase(revenues[k], e, e.Gap);
+    }
+
     static void Set(CountryCompanies c, string key, double value)
     {
         if (Math.Abs(value) > 1e-9)
             c.Effects[key] = value;
     }
 
-    // --- Решения игрока
+    // --- Решения игрока и ИИ
 
-    /// <summary>Государственная компания игрока или null.</summary>
+    /// <summary>Государственная компания страны, которая сейчас решает (игрок или ИИ в свой ход), или null.</summary>
     static Company? Own(World world, string country, int id) =>
-        world.PlayerCountry == country && world.Companies?.Countries.GetValueOrDefault(country)?.List.FirstOrDefault(x => x.Id == id)
+        Diplomacy.DiplomacyModel.Acts(world, country) && world.Companies?.Countries.GetValueOrDefault(country)?.List.FirstOrDefault(x => x.Id == id)
             is { Ownership: Company.State } x ? x : null;
 
     internal static void Changed(World world, Country country)
@@ -240,7 +246,7 @@ public static class CompanyControl
             return false;
         set(x, level);
         Changed(world, world[country]);
-        world.Log(country, "company", $"Государственная компания {Fmt.Quote(x.Name)}: {words[level - first]}.", News.NewsModel.None);
+        Diplomacy.DiplomacyModel.Announce(world, country, "company", $"Государственная компания {Fmt.Quote(x.Name)}: {words[level - first]}.", News.NewsModel.None);
         return true;
     }
 
@@ -267,7 +273,8 @@ public static class CompanyControl
         (x.Director, x.DirectorChanged) = (director, world.Date);
         CompanyDeals.MoveGroups(world, country, kind.Groups, CompanyDeals.Loudness(world, world[country], x));
         Changed(world, world[country]);
-        world.Log(country, "company", $"Новый директор государственной компании {Fmt.Quote(x.Name)} — {director.Name} ({kind.Name.ToLowerInvariant()}).");
+        Diplomacy.DiplomacyModel.Announce(world, country, "company", $"Новый директор государственной компании {Fmt.Quote(x.Name)} — {director.Name} ({kind.Name.ToLowerInvariant()}).",
+            world.PlayerCountry == country ? null : News.NewsModel.None);
         return true;
     }
 }
