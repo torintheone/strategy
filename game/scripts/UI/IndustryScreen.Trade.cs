@@ -119,7 +119,7 @@ public partial class IndustryScreen
                    + (offer.WhyNot is { } why ? $" Нельзя: {why}." : "");
         var sign = Kit.Push("Подписать", () => SupplyChosen?.Invoke(_countryId!, offer.Seller, offer.Buyer, offer.Good, offer.Size), 130);
         sign.Disabled = offer.WhyNot != null;
-        return Kit.ActionRow(ShortName(partner.Id), text, sign);
+        return CountryLink.Attach(Kit.ActionRow(ShortName(partner.Id), text, sign), partner.Id);
     }
 
     void RenderTradeDeals(IReadOnlyList<SupplyDealSnapshot> deals)
@@ -160,6 +160,6 @@ public partial class IndustryScreen
             cancel = Kit.Push("Разорвать", () => SupplyCancelled?.Invoke(_countryId!, d.Seller, d.Buyer, d.Good, $"Разорвать договор: {other}?",
                 $"{GoodName(d.Good)}, {_money.Big(d.Money)} в год.\n\nОтношения ухудшатся на {Fmt.Number(_data.SupplyDealsBalance.CancelRelations, 0)}. "
                 + (buy ? "Придётся покупать этот товар на рынке." : "Покупатель сразу останется без большей части этих поставок, его заводы могут встать.")), 130);
-        return Kit.ActionRow($"{GoodName(d.Good)}, {other}", text, cancel, late ? UiTheme.Critical : null);
+        return CountryLink.Attach(Kit.ActionRow($"{GoodName(d.Good)}, {other}", text, cancel, late ? UiTheme.Critical : null), buy ? d.Seller : d.Buyer);
     }
 }

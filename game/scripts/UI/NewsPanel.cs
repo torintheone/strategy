@@ -284,7 +284,7 @@ public partial class NewsPanel : CardPanel
         var row = new PanelContainer { MouseFilter = MouseFilterEnum.Pass };
         row.AddThemeStyleboxOverride("panel", normal);
         var topic = _data.News.Topic(item.Topic)?.Name ?? "";
-        row.TooltipText = item.Country == null ? topic : $"{topic}. Щелчок — показать страну на карте.";
+        row.TooltipText = item.Country == null ? topic : $"{topic}. Щелчок — показать страну на карте, правая кнопка — меню страны.";
         var line = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         line.AddThemeConstantOverride("separation", 10);
         row.AddChild(line);
@@ -316,6 +316,7 @@ public partial class NewsPanel : CardPanel
         if (item.Country is { } country)
         {
             row.MouseDefaultCursorShape = CursorShape.PointingHand;
+            CountryLink.Attach(row, country);
             row.MouseEntered += () => row.AddThemeStyleboxOverride("panel", hover);
             row.MouseExited += () => row.AddThemeStyleboxOverride("panel", normal);
             row.GuiInput += e =>

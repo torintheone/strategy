@@ -139,6 +139,34 @@ public static class Kit
         return row;
     }
 
+    /// <summary>Строка с числом, по которой можно щёлкнуть: рука вместо стрелки и мягкая подсветка под курсором.</summary>
+    public static T Clickable<T>(T row, Action pressed) where T : Control
+    {
+        row.MouseFilter = Control.MouseFilterEnum.Pass;
+        row.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
+        var hover = false;
+        void Hover(bool on)
+        {
+            hover = on;
+            row.QueueRedraw();
+        }
+        row.MouseEntered += () => Hover(true);
+        row.MouseExited += () => Hover(false);
+        row.Draw += () =>
+        {
+            if (hover)
+                row.DrawStyleBox(UiTheme.Box(UiTheme.ButtonBg, null, 8, 0, 0), new Rect2(-8, 0, row.Size.X + 16, row.Size.Y));
+        };
+        row.GuiInput += e =>
+        {
+            if (e is not InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })
+                return;
+            row.AcceptEvent();
+            Later(pressed);
+        };
+        return row;
+    }
+
     /// <summary>Обычная кнопка экрана.</summary>
     public static Button Push(string text, Action pressed, float width = 0, bool primary = false, bool critical = false)
     {

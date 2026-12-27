@@ -285,7 +285,7 @@ public partial class IntelligenceScreen : SidePanel
             return;
         Section("Идут операции");
         foreach (var o in s.Operations)
-            Row(CountryName(o.Target), $"{_data.Operations.Operation(o.Kind)?.Name}, до {Fmt.MonthYear(o.Until)}", "Открыть", "show:" + o.Target);
+            Row(CountryName(o.Target), $"{_data.Operations.Operation(o.Kind)?.Name}, до {Fmt.MonthYear(o.Until)}", "Открыть", "show:" + o.Target, country: o.Target);
     }
 
     string PostName(string post) => _data.Government.Posts.FirstOrDefault(p => p.Id == post)?.Name.ToLowerInvariant() ?? post;
@@ -341,7 +341,7 @@ public partial class IntelligenceScreen : SidePanel
         {
             var text = $"агенты {Fmt.Number(t.Network, 0)}, " + (t.Priority ? "сеть растёт" : "сеть тает") +
                        (t.CollectUntil != null ? ", собирают сведения" : t.Dossier is { } d ? $", досье {Fmt.MonthYear(d.Date)}" : "");
-            Row(CountryName(t.Id), text, "Открыть", "show:" + t.Id, t.Id == Target ? UiTheme.Accent : null);
+            Row(CountryName(t.Id), text, "Открыть", "show:" + t.Id, t.Id == Target ? UiTheme.Accent : null, country: t.Id);
         }
     }
 
@@ -368,7 +368,7 @@ public partial class IntelligenceScreen : SidePanel
         if (s.Caught.Count == 0)
             Content.AddChild(Kit.Muted("Пока никого не поймали. Чем сильнее контрразведка, тем чаще это случается."));
         foreach (var c in s.Caught)
-            Row(CountryName(c.Country), Fmt.MonthYear(c.Date) + (c.Operation != null ? $", {c.Operation}" : ""), null, "");
+            Row(CountryName(c.Country), Fmt.MonthYear(c.Date) + (c.Operation != null ? $", {c.Operation}" : ""), null, "", country: c.Country);
     }
 
     void AddMeter(string label, double value, Color color, string tooltip = "")
@@ -378,10 +378,12 @@ public partial class IntelligenceScreen : SidePanel
         Content.AddChild(meter);
     }
 
-    void Row(string title, string text, string? button, string command, Color? color = null, string tooltip = "")
+    void Row(string title, string text, string? button, string command, Color? color = null, string tooltip = "", string? country = null)
     {
         var row = Kit.ActionRow(title, text, button != null ? Kit.Push(button, () => Command?.Invoke(command), 120) : null, color);
         row.TooltipText = tooltip;
+        if (country != null)
+            CountryLink.Attach(row, country);
         Content.AddChild(row);
     }
 

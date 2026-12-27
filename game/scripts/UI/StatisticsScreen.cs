@@ -118,7 +118,7 @@ public partial class StatisticsScreen : SheetScreen
         right.CustomMinimumSize = new Vector2(370, 0);
         body.AddChild(right);
         right.AddChild(Kit.Heading("Рейтинг стран"));
-        right.AddChild(Kit.Muted("Щёлкните страну, чтобы сравнить её на графике."));
+        right.AddChild(Kit.Muted("Щёлкните страну, чтобы сравнить её на графике. Правая кнопка — меню страны."));
         _rankingScroll = Kit.Scroll(370, 0, out _ranking);
         right.AddChild(_rankingScroll);
     }
@@ -161,6 +161,13 @@ public partial class StatisticsScreen : SheetScreen
         }
         _shown = null;
         Render();
+    }
+
+    /// <summary>Поставить страну на график, если её там ещё нет.</summary>
+    public void Compare(string country)
+    {
+        if (!_compare.Contains(country))
+            ToggleCompare(country);
     }
 
     public void ChooseStat(string stat)
@@ -235,7 +242,7 @@ public partial class StatisticsScreen : SheetScreen
             var compared = _compare.Contains(country);
             dot.Text = compared ? "●" : "";
             dot.AddThemeColorOverride("font_color", ColorOf(country));
-            row.TooltipText = country == _countryId ? "Страна экрана" : compared ? "Убрать с графика" : "Добавить на график";
+            row.TooltipText = (country == _countryId ? "Страна экрана" : compared ? "Убрать с графика" : "Добавить на график") + "\nПравая кнопка — меню страны";
         }
     }
 
@@ -330,6 +337,7 @@ public partial class StatisticsScreen : SheetScreen
                 label.MouseFilter = MouseFilterEnum.Ignore;
             var id = r.Country;
             row.Pressed += () => ToggleCompare(id);
+            CountryLink.Attach(row, id);
             _ranking.AddChild(row);
             _rows.Add((id, row, dot));
         }

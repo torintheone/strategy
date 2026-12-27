@@ -167,6 +167,9 @@ public static class Glyphs
             case "right":
                 on.DrawPolyline([c + new Vector2(-2.5f, -5), c + new Vector2(2.5f, 0), c + new Vector2(-2.5f, 5)], color, w, true);
                 break;
+            case "left":
+                on.DrawPolyline([c + new Vector2(2.5f, -5), c + new Vector2(-2.5f, 0), c + new Vector2(2.5f, 5)], color, w, true);
+                break;
             case "layers":
                 // Стопка листов карты.
                 on.DrawPolyline([c + new Vector2(0, -10), c + new Vector2(11, -4), c + new Vector2(0, 2), c + new Vector2(-11, -4), c + new Vector2(0, -10)], color, w, true);

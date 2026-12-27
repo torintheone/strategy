@@ -33,6 +33,9 @@ public static partial class DataValidator
             ValidateLevels(status.Indicator, status.Levels, add);
         }
 
+        foreach (var (kind, screen) in data.Interface.Journal.Where(j => !MenuScreens.Contains(j.Value)))
+            add(file, $"journal: {kind} ведёт на неизвестный экран {screen}");
+
         var dossier = data.Interface.Dossier;
         if (dossier.Stats.Count != 4)
             add(file, "в карточке страны (dossier.stats) должно быть четыре показателя");
