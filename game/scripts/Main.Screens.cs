@@ -67,6 +67,12 @@ public partial class Main
                 Page($"отрасли {page} {tab}", _industry, () => { _industry.Open(page); _industry.ShowTab(tab); });
         foreach (var company in (_host!.Snapshot.Countries[player].Companies ?? []).DistinctBy(c => c.Industry))
             Page("компания " + company.Name, _industry, () => _industry.OpenCompany(company.Id));
+        // Страница управления: у государственной компании и у частной.
+        foreach (var company in (_host!.Snapshot.Countries[player].Companies ?? []).DistinctBy(c => c.Ownership == Sim.Companies.Company.State))
+            Page("управление " + company.Name, _industry, () => { _industry.OpenCompany(company.Id); _industry.ShowCompanyPage(UI.IndustryScreen.CompanyControlPage); });
+        _industry.ShowCompanyPage(UI.IndustryScreen.CompanyMoney);
+        _industry.Open(UI.IndustryScreen.Overview);
+        Page("государственные компании", _industry, () => _industry.ShowTab(UI.IndustryScreen.StateTab));
         _industry.ShowTab(UI.IndustryScreen.Supplies);
         foreach (var tab in new[] { "stats", "places" })
             Page("статистика " + tab, _statistics, () => OpenStatistics(player, null, tab));

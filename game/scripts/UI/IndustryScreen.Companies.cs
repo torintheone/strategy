@@ -11,6 +11,7 @@ public partial class IndustryScreen
 {
     public const string Supplies = "supplies";
     public const string CompanyTab = "companies";
+    public const string StateTab = "state";
     const int LargestCount = 15;
 
     IReadOnlyList<CompanySnapshot> Companies => _country?.Companies ?? [];
@@ -33,13 +34,17 @@ public partial class IndustryScreen
         Render();
     }
 
-    /// <summary>Ряд вкладок страницы; true — открыта вкладка компаний.</summary>
-    bool RenderTabs(string supplies, string companies)
+    /// <summary>Ряд вкладок страницы; возвращает открытую. Вкладка государственных компаний — только в общей картине.</summary>
+    string RenderTabs(string supplies, string companies, string? state = null)
     {
-        var tabs = new TabRow([(Supplies, supplies), (CompanyTab, companies)], _tab, small: true);
+        var open = _tab == StateTab && state == null ? CompanyTab : _tab;
+        var list = new List<(string, string)> { (Supplies, supplies), (CompanyTab, companies) };
+        if (state != null)
+            list.Add((StateTab, state));
+        var tabs = new TabRow(list, open, small: true);
         tabs.Chosen += ShowTab;
         _page.AddChild(tabs);
-        return _tab == CompanyTab;
+        return open;
     }
 
     void RenderLargest()
@@ -104,6 +109,17 @@ public partial class IndustryScreen
             _page.AddChild(Kit.Wrapped($"В убытке {Fmt.Plural(company.LossYears, "год", "года", "лет")} подряд."
                 + (company.Ownership == Company.State ? "" : " Если так пойдёт и дальше, компания разорится."), Kit.Body, UiTheme.Critical));
         _page.AddChild(new HSeparator());
+        if (company.Control is { } control)
+        {
+            var tabs = new TabRow([(CompanyMoney, "Деньги"), (CompanyControlPage, company.Ownership == Company.State ? "Управление" : "Национализация")], _companyPage, small: true);
+            tabs.Chosen += ShowCompanyPage;
+            _page.AddChild(tabs);
+            if (_companyPage == CompanyControlPage)
+            {
+                RenderControl(company, control);
+                return;
+            }
+        }
 
         _page.AddChild(Kit.Heading("Куда уходят деньги от продаж"));
         var grid = Grid();
@@ -148,7 +164,7 @@ public partial class IndustryScreen
     {
         Company.State => "Государственная",
         Company.Family => "Частная, владелец — " + company.Holder,
-        Company.Foreign => $"Иностранная ({_data.Countries.Countries.First(c => c.Id == company.Holder).ShortName})",
+        Company.Foreign => $"Иностранная ({ShortName(company.Holder)})",
         _ => "Частная, принадлежит акционерам",
     };
 

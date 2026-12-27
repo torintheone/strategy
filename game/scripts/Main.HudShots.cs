@@ -114,6 +114,19 @@ public partial class Main
             View("183_companies", () => { OpenIndustry("BRA"); _industry.Open(UI.IndustryScreen.Overview); _industry.ShowTab(UI.IndustryScreen.CompanyTab); }),
             View("184_companies_cars", () => { OpenIndustry("BRA"); _industry.Open("machinery"); _industry.ShowTab(UI.IndustryScreen.CompanyTab); }),
             View("185_company", () => { OpenIndustry("BRA"); _industry.OpenCompany(_host!.Snapshot.Countries["BRA"].Companies!.First(c => c.Branch == "cars").Id); }),
+            View("186_nationalization", () =>
+            {
+                OpenIndustry("BRA");
+                _industry.OpenCompany(_host!.Snapshot.Countries["BRA"].Companies!.First(c => c.Branch == "cars" && c.Ownership != Sim.Companies.Company.State).Id);
+                _industry.ShowCompanyPage(UI.IndustryScreen.CompanyControlPage);
+            }),
+            View("187_state_company", () =>
+            {
+                OpenIndustry("BRA");
+                _industry.OpenCompany(_host!.Snapshot.Countries["BRA"].Companies!.First(c => c.Ownership == Sim.Companies.Company.State).Id);
+                _industry.ShowCompanyPage(UI.IndustryScreen.CompanyControlPage);
+            }),
+            View("188_state_companies", () => { OpenIndustry("BRA"); _industry.Open(UI.IndustryScreen.Overview); _industry.ShowTab(UI.IndustryScreen.StateTab); }),
             View("180_scenarios", () => { _shotDrain = false; _scenarioDialog.Open(_host!.Snapshot); }),
         ];
     }

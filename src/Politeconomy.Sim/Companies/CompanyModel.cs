@@ -17,7 +17,7 @@ public readonly record struct CompanyAccounts(
 
 /// <summary>
 /// Крупные компании отраслей. Выпуск отрасли считает экономика, компании делят его между собой: прибыльные теснят убыточных,
-/// убыточные разоряются. На саму экономику компании пока не влияют (D-371). MODEL.md, «Компании».
+/// убыточные разоряются. Экономику страны компании меняют только после решений игрока (<see cref="CompanyControl"/>). MODEL.md, «Компании».
 /// </summary>
 public static class CompanyModel
 {
@@ -44,10 +44,13 @@ public static class CompanyModel
     }
 
     /// <summary>Свой генератор на каждое решение: общая случайность мира от компаний не сдвигается.</summary>
-    public static DeterministicRandom Rng(World world, string country, string key)
+    public static DeterministicRandom Rng(World world, string country, string key) => Rng(world, country, key, world.Date.DayNumber);
+
+    /// <summary>То же с меткой времени: год вместо дня — чтобы кандидаты и покупатели не менялись весь год.</summary>
+    public static DeterministicRandom Rng(World world, string country, string key, int stamp)
     {
         var h = 14695981039346656037UL;
-        foreach (var ch in $"company:{country}:{key}:{world.Date.DayNumber}")
+        foreach (var ch in $"company:{country}:{key}:{stamp}")
             h = (h ^ ch) * 1099511628211UL;
         return new DeterministicRandom(world.Seed ^ h);
     }
@@ -65,7 +68,7 @@ public static class CompanyModel
     public static double IndustryUsd(CountryEconomy e, int industry) => e.Output[industry] * e.Price / e.ExchangeRate;
 
     /// <summary>Направление по номерам: отрасль, нормы расхода по товарам, какой товар оно делает (−1 — никакой), электричество на единицу выпуска.</summary>
-    sealed record Line(int Industry, double[] Needs, int Good, double Electricity);
+    sealed record Line(int Industry, double[] Needs, int[] Makers, int Good, double Electricity);
 
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<GameData, Dictionary<(string, string), Line>> Lines = new();
 
@@ -80,7 +83,7 @@ public static class CompanyModel
             foreach (var branch in record.Branches)
                 lines[(record.Industry, branch.Id)] = new Line(Index(d, record.Industry),
                     goods.Select(g => (branch.Needs ?? usual).GetValueOrDefault(g.Industry)).ToArray(),
-                    goods.ToList().FindIndex(g => g.Industry == record.Industry), electricity * branch.Power);
+                    goods.Select(g => Index(d, g.Industry)).ToArray(), goods.ToList().FindIndex(g => g.Industry == record.Industry), electricity * branch.Power);
         }
         return lines;
     });
@@ -88,8 +91,11 @@ public static class CompanyModel
     public static CompanyAccounts Accounts(World world, Country country, Company company) =>
         Accounts(world, country, company, TaxRate(world, country));
 
-    /// <summary>То же с готовой ставкой налога (<see cref="TaxRate"/>): она одна на всю страну.</summary>
-    public static CompanyAccounts Accounts(World world, Country country, Company company, double taxRate)
+    /// <summary>
+    /// То же с готовой ставкой налога (<see cref="TaxRate"/>): она одна на всю страну. usual — без директора, цен и найма,
+    /// которые выбрал игрок: сколько компания зарабатывала бы сама.
+    /// </summary>
+    public static CompanyAccounts Accounts(World world, Country country, Company company, double taxRate, bool usual = false)
     {
         var data = world.Data;
         var b = data.CompaniesBalance;
@@ -99,13 +105,14 @@ public static class CompanyModel
         var (i, own, electricity) = (line.Industry, line.Good, line.Electricity);
         var industry = data.Industries.Industries[i];
 
-        // Закупки на единицу выпуска: сколько стоили на старте и сколько стоят сейчас.
+        // Закупки на единицу выпуска: сколько стоили на старте и сколько стоят сейчас. Дешёвый государственный металл дешевле и автозаводу.
+        var managed = world.Companies?.Countries.GetValueOrDefault(country.Id);
         double before = 0, materials = 0;
         for (var g = 0; g < line.Needs.Length; g++)
         {
             var need = line.Needs[g] * world.Industry.Scale[g];
             before += need;
-            materials += need * c.PriceGoods[g];
+            materials += need * c.PriceGoods[g] * (managed is { PriceFactor.Length: > 0 } ? managed.PriceFactor[line.Makers[g]] : 1);
         }
         var power = electricity * (world.Energy?.Countries.GetValueOrDefault(country.Id)?.CostRatio ?? 1);
 
@@ -115,11 +122,18 @@ public static class CompanyModel
         if (own >= 0)
             price = data.Chains.Goods[own].Price != null ? c.PriceGoods[own] : price * (1 + data.IndustryBalance.ShortagePrice * c.MissingGoods[own]);
 
+        var hired = 1.0;
+        if (!usual)
+        {
+            price *= 1 + b.PriceStep * company.Price;
+            hired += b.HireStep * company.Hiring;
+        }
+
         // Людей не увольняют сразу: когда выпуск ниже обычного, зарплаты сокращаются только частью.
         var output = Math.Max(1e-9, e.Output[i]);
         var normal = e.Potential[i] / Math.Max(0.2, Supply.Factor(world, country.Id, i));
         var idle = Math.Clamp(normal / output - 1, -0.5, 1.5);
-        var wages = (1 - industry.Alpha) * (1 + b.StickyWages * idle);
+        var wages = (1 - industry.Alpha) * (1 + b.StickyWages * idle) * hired;
 
         var capital = e.Capital[i] / output;
         var equipment = Math.Min(b.Equipment * industry.Depreciation * capital, b.EquipmentMax * industry.Alpha);
@@ -127,10 +141,10 @@ public static class CompanyModel
         var loans = Math.Min(b.Debt * capital * rate, b.EquipmentMax * industry.Alpha);
 
         var size = company.Share * IndustryUsd(e, i);
-        var cost = 1 - company.Efficiency;
+        var cost = 1 - company.Efficiency - (usual ? 0 : company.Skill);
         var gross = full * price - (materials + power + wages) * cost - equipment - loans;
         var tax = gross > 0 ? gross * taxRate : 0;
-        var workers = e.LaborForce * (1 - e.Unemployment) * e.EmploymentShare[i] * company.Share * b.Labor;
+        var workers = e.LaborForce * (1 - e.Unemployment) * e.EmploymentShare[i] * company.Share * b.Labor * hired;
         return new CompanyAccounts(size * full * price, size * materials * cost, size * power * cost, size * wages * cost,
             size * equipment, size * loans, size * tax, size * (gross - tax), workers, price, before > 0 ? materials / before : 1);
     }
@@ -161,6 +175,7 @@ public static class CompanyModel
             }
             if (world.Date.Month == 1)
                 CloseYear(world, country, c);
+            CompanyControl.Update(world, country, c, tax);
             c.Snapshot = null;
         }
     }
@@ -184,7 +199,9 @@ public static class CompanyModel
             foreach (var x in rivals)
             {
                 var margin = x.YearProfit / Math.Max(1, x.YearSales);
-                x.Share *= 1 + Math.Clamp(b.ShareSpeed * (margin - average), -b.ShareMax, b.ShareMax);
+                // Высокие цены дают прибыль сегодня, но покупатели уходят к соперникам; низкие — наоборот.
+                var pull = margin - average - b.PriceRivals * b.PriceStep * x.Price;
+                x.Share *= 1 + Math.Clamp(b.ShareSpeed * pull, -b.ShareMax, b.ShareMax);
                 x.LossYears = margin < b.LossMargin ? x.LossYears + 1 : 0;
                 x.Efficiency = CompanyFactory.Efficiency(world, country, x, r, b.EfficiencyMemory);
                 (x.LastSales, x.LastProfit) = (Math.Round(x.YearSales), Math.Round(x.YearProfit));
@@ -204,6 +221,8 @@ public static class CompanyModel
         c.List.Remove(old);
         var branch = world.Data.Companies.Branch(record.Industry, old.Branch);
         var fresh = CompanyFactory.Create(world, country, c, record, branch, old.Share, canBeState: false);
+        // Бывшая государственная: бюджет по-прежнему недополучает её прибыль.
+        fresh.Origin = old.Origin;
         if (world.PlayerCountry == country.Id)
             world.Log(country.Id, "company",
                 $"Разорилась компания {Fmt.Quote(old.Name)} ({branch.Name}): {Fmt.Plural(old.LossYears, "год", "года", "лет")} подряд с убытком. Её предприятия и работников забрала новая компания {Fmt.Quote(fresh.Name)}.");

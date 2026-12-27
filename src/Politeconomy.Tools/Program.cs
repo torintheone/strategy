@@ -23,7 +23,7 @@ using static Politeconomy.Tools.Checks;
 //   politics [--country ISO] [--years N] — партии, опросы, места в парламенте и взгляды классов
 //   intelligence [--years N] [--country ISO] — разведка: силы служб, сети, досье и проверки министров (IntelligenceReport.cs)
 //   industry [--years N] [--country ISO] — отрасли и цепочки поставок: где не хватает сырья и деталей (IndustryReport.cs)
-//   companies [--years N] [--country ISO] — крупные компании: рентабельность, убыточные, разорения (CompanyReport.cs)
+//   companies [--years N] [--country ISO] — крупные компании: рентабельность, убыточные, разорения (CompanyReport.cs); с --deal buy|take|sell_home|sell_abroad [--count N] — что меняют сделки игрока (CompanyDealReport.cs)
 //   perf [--years N]    — замер шага (по умолчанию 3 года): типичный месяц ≤ 200 мс, средний день ≤ 10 мс (Perf.cs)
 //   scenarios [--scenario ID] [--country ISO] [--years N] [--candidates] [--player [--yearly]] — сценарии с целями: прогон
 //                         без действий игрока (на события — ответ по умолчанию) до итога или срока; ошибка, если какой-то
@@ -99,7 +99,9 @@ switch (command)
     case "infrastructure":
         return InfrastructureReport();
     case "companies":
-        return CompanyReport.Run(data, Option("--country") ?? "BRA", Option("--years") is null ? 5 : years);
+        return Option("--deal") is { } deal
+            ? CompanyDealReport.Run(data, Option("--country") ?? "BRA", deal, int.TryParse(Option("--count"), out var count) ? count : 6, Option("--years") is null ? 5 : years)
+            : CompanyReport.Run(data, Option("--country") ?? "BRA", Option("--years") is null ? 5 : years);
     case "industry":
         return IndustryReport.Run(data, Option("--country") ?? "BRA", Option("--years") is null ? 5 : years);
     case "science":
