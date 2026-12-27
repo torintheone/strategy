@@ -160,6 +160,7 @@ public partial class Main : Node
             _data = GameData.Load(dir);
             _dataDirectory = dir;
             Portrait.Data = _data.Portraits;
+            PartyBadge.Data = _data;
         }
         catch (DataException e)
         {
@@ -339,6 +340,8 @@ public partial class Main : Node
         _characters.Closed += CloseScreens;
         _characters.ScreenRequested += screen => OpenSibling(screen, _characters.CountryId);
         _characters.GovernmentRequested += OpenGovernment;
+        _characters.PartyRequested += OpenParty;
+        _government.PartyRequested += OpenParty;
 
         _ministries = new MinistryScreen { Visible = false };
         _uiRoot.AddChild(_ministries);
@@ -366,6 +369,12 @@ public partial class Main : Node
         _politicsScreen.Setup(_data);
         _politicsScreen.Closed += CloseScreens;
         _politicsScreen.ScreenRequested += screen => OpenSibling(screen, _politicsScreen.CountryId);
+        _politicsScreen.PersonRequested += OpenPerson;
+        _politicsScreen.LawRequested += (country, law, variant) =>
+        {
+            OpenLaws(country);
+            _laws.SelectLaw(law, variant);
+        };
         _politicsScreen.ResultsRequested += id => ShowLastElection(id);
         _politicsScreen.TalksRequested += id =>
         {
@@ -907,6 +916,7 @@ public partial class Main : Node
                 // покажется окно события: иначе, пока строятся экраны ниже, у события успевает выйти срок решения (30 дней).
                 _host.SetPaused(true);
                 _smokeScreens = SmokeScreens(_host.Snapshot);
+                _smokeParties = SmokeParties(_host.Snapshot);
                 foreach (var mode in _data.MapModes.Modes)
                     SetMode(mode);
                 foreach (var factor in new[] { 2f, 4f, 8f, 0.1f })
@@ -1093,6 +1103,7 @@ public partial class Main : Node
                     ("повестка", SmokeAgenda(snapshot)),
                     ("главный экран", SmokeHud(snapshot)),
                     ("законы и карточка страны", SmokeDossier(snapshot)),
+                    ("партии", _smokeParties),
                     ("остальные экраны", _smokeScreens),
                     ("экран войны", SmokeWar(snapshot)),
                     ("вокруг фронта", SmokeWarSupport(snapshot)),
@@ -2188,12 +2199,14 @@ public partial class Main : Node
         SetHovered(null, null);
     }
 
-    void OpenPolitics(string countryId)
+    void OpenParty(string countryId, string party) => OpenPolitics(countryId, party);
+
+    void OpenPolitics(string countryId, string? party = null)
     {
         if (_host == null)
             return;
         HideUnderScreens();
-        _politicsScreen.ShowCountry(countryId, _host.Snapshot);
+        _politicsScreen.ShowCountry(countryId, _host.Snapshot, party);
         _dock.SetActive("politics");
         SetHovered(null, null);
     }
@@ -2261,6 +2274,15 @@ public partial class Main : Node
         _characters.ShowCountry(countryId, _host.Snapshot, tab);
         _dock.SetActive("characters");
         SetHovered(null, null);
+    }
+
+    /// <summary>Досье человека на экране «Персонажи».</summary>
+    void OpenPerson(string countryId, int person)
+    {
+        if (_host == null)
+            return;
+        OpenCharacters(countryId);
+        _characters.ShowPerson(countryId, _host.Snapshot, person);
     }
 
     void OpenLaws(string countryId)

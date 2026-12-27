@@ -24,7 +24,7 @@ public partial class CoalitionDialog : ModalDialog
     public void Setup(GameData data)
     {
         _data = data;
-        InitDialog(680);
+        InitDialog(860);
         AddButton("Решить позже", false, () => Visible = false);
         AddButton("Собрать коалицию", true, () =>
         {
@@ -66,12 +66,14 @@ public partial class CoalitionDialog : ModalDialog
             row.AddChild(column);
             var top = new HBoxContainer();
             top.AddThemeConstantOverride("separation", 8);
-            top.AddChild(Dot(party.Color));
+            top.AddChild(new PartyBadge(party, 28));
             var name = UiTheme.Text(party.Name, 17, UiTheme.SemiBold, offer.Refuses ? UiTheme.TextMuted : UiTheme.TextPrimary);
             name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             top.AddChild(name);
             top.AddChild(UiTheme.Text($"{Fmt.Number(offer.Seats, 0)} мест", 16, UiTheme.Numbers, UiTheme.TextPrimary));
             column.AddChild(top);
+            column.AddChild(Line(_data.Family(party.Family).Name + (party.Leader is { } leader ? $", лидер — {leader.Name}" : ""), 15, UiTheme.TextMuted));
+            card.TooltipText = _data.Family(party.Family).About;
             column.AddChild(Line(Terms(offer), 15, offer.Refuses ? UiTheme.Critical : UiTheme.TextSecondary));
             Content.AddChild(card);
             _rows.Add((box, offer));

@@ -29,12 +29,12 @@ public partial class Main
                       && StatisticsModel.Series(snapshot.Countries["RUS"], "unrest_index").Now != null;
 
         OpenCharacters("RUS", "government");
-        OpenCharacters("RUS", "opposition");
-        OpenCharacters("DEU", "opposition");
+        OpenCharacters("RUS", "parties");
+        OpenCharacters("DEU", "parties");
         OpenCharacters("RUS", "world");
         var characters = _characters.Visible && _characters.Tab == "world"
                          && CharactersModel.Government(_data, snapshot, "RUS").Count == 1 + _data.Government.Posts.Count
-                         && CharactersModel.Opposition(snapshot, "DEU").Count >= 2
+                         && CharactersModel.PartyLeaders(snapshot, "DEU").Count >= 2
                          && CharactersModel.WorldLeaders(snapshot, "RUS").Count > 150;
         ToggleScreen("characters");
         var closed = !_characters.Visible && !ScreenOpen;

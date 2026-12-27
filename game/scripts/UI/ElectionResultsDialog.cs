@@ -14,7 +14,7 @@ public partial class ElectionResultsDialog : ModalDialog
 
     public void Setup()
     {
-        InitDialog(640);
+        InitDialog(760);
         AddButton("Карта выборов", false, () =>
         {
             Visible = false;
@@ -39,7 +39,7 @@ public partial class ElectionResultsDialog : ModalDialog
 
         var winner = p.Party(r.Winner);
         var outcome = r.Kind == "president"
-            ? $"Избран{(Female(country, r) ? "а" : "")} {r.Candidates.GetValueOrDefault(r.Winner ?? "", "")} ({winner?.Short})."
+            ? $"Избран{(Female(country, r) ? "а" : "")} {r.Candidates.GetValueOrDefault(r.Winner ?? "", "")} ({winner?.Name})."
             : $"Больше всех мест у {Fmt.Quote(winner?.Name ?? "")}.";
         outcome += r.PowerChanged ? " Власть сменилась." : " Власть осталась у прежней партии.";
         Content.AddChild(Line(outcome, 15, r.PowerChanged ? UiTheme.Accent : UiTheme.TextPrimary, UiTheme.Medium));
@@ -89,12 +89,8 @@ public partial class ElectionResultsDialog : ModalDialog
     {
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 8);
-        row.AddChild(Dot(party.Color));
-        var name = UiTheme.Text(candidate != null ? $"{candidate} ({party.Short})" : party.Name, 14, null, UiTheme.TextSecondary);
-        name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        name.ClipText = true;
-        name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-        row.AddChild(name);
+        row.AddChild(new PartyBadge(party, 24));
+        row.AddChild(Kit.Line(candidate != null ? $"{candidate}, {party.Name}" : party.Name, 15, UiTheme.TextSecondary));
         return row;
     }
 
@@ -102,7 +98,7 @@ public partial class ElectionResultsDialog : ModalDialog
     {
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 8);
-        row.AddChild(new Control { CustomMinimumSize = new Vector2(10, 0) });
+        row.AddChild(new Control { CustomMinimumSize = new Vector2(24, 0) });
         var name = UiTheme.Text(first.ToUpperInvariant(), 10, UiTheme.CaptionFont, UiTheme.TextMuted);
         name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         row.AddChild(name);

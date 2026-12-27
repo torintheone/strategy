@@ -251,12 +251,12 @@ public static class Elections
             var name = r.Candidates.GetValueOrDefault(r.Winner ?? "", "");
             var share = (r.Runoff ?? r.Votes).GetValueOrDefault(r.Winner ?? "") * 100;
             var round = r.Runoff != null ? " во втором туре" : "";
-            return $"Президентские выборы: победил{(world.Government![country.Id].Leader.Female ? "а" : "")} {name} ({winner?.Short}){round} " +
+            return $"Президентские выборы: победил{(world.Government![country.Id].Leader.Female ? "а" : "")} {name} ({winner?.Name}){round} " +
                    $"с {Text.Fmt.Value("percent", share)}, явка {turnout}." + (r.PowerChanged ? " Власть сменилась." : "");
         }
         var parliament = world.Government![country.Id].Parliament.Name;
         var first = p.Parties.OrderByDescending(x => r.Votes.GetValueOrDefault(x.Id)).Take(3)
-            .Select(x => $"{x.Short} {Text.Fmt.Value("percent", r.Votes.GetValueOrDefault(x.Id) * 100)}");
+            .Select(x => $"{x.Name} {Text.Fmt.Value("percent", r.Votes.GetValueOrDefault(x.Id) * 100)}");
         return $"Выборы в {parliament.ToLowerInvariant()}: {string.Join(", ", first)}; явка {turnout}." +
                (r.PowerChanged ? $" К власти приходит {Text.Fmt.Quote(winner?.Name ?? "")}." : "");
     }
