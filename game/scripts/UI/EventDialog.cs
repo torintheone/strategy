@@ -1,4 +1,5 @@
 using Godot;
+using Politeconomy.Sim.Data;
 using Politeconomy.Sim.Engine;
 using Politeconomy.Sim.Text;
 using Politeconomy.Sim.Voice;
@@ -8,7 +9,7 @@ namespace Politeconomy.Game.UI;
 /// <summary>
 /// Событие в вашей стране: иллюстрация (у крупных событий), министр-докладчик с портретом, что случилось и почему именно сейчас, варианты решения —
 /// у каждого написано, что будет. Закрытый вариант объясняет, чего для него не хватает. Если не решить в срок,
-/// сработает вариант по умолчанию. Если озвучка включена, доклад читается вслух; «Прослушать» — в любом случае.
+/// сработает вариант по умолчанию. Если озвучка включена, ведущая называет, что это за новость.
 /// </summary>
 public partial class EventDialog : ModalDialog
 {
@@ -20,10 +21,16 @@ public partial class EventDialog : ModalDialog
     /// <summary>Показана ли иллюстрация у последнего события (для дымового теста).</summary>
     public bool ImageShown { get; private set; }
 
-    /// <summary>Голос игры: читает доклад о событии.</summary>
+    GameData _data = null!;
+
+    /// <summary>Голос игры: называет вид события.</summary>
     public Narrator? Narrator { get; set; }
 
-    public void Setup() => InitDialog(760);
+    public void Setup(GameData data)
+    {
+        _data = data;
+        InitDialog(760);
+    }
 
     public void Show(PendingEventSnapshot e)
     {
@@ -66,13 +73,10 @@ public partial class EventDialog : ModalDialog
             Content.AddChild(Card(e, option));
         ClearButtons();
         AddButton("Решить позже", false, () => Visible = false);
-        AddButton("Прослушать", false, () => Narrator?.Say(this, Narration.Event(e), e.Reporter?.Female, force: true, role: EventRole(e)));
         Visible = true;
-        Narrator?.Say(this, Narration.Event(e), e.Reporter?.Female, role: EventRole(e));
+        if (_data.Events.Event(e.Event) is { } record)
+            Narrator?.SayLine(this, VoiceLines.Event(record.Category));
     }
-
-    /// <summary>Событие с докладчиком читает голос министра, без него — голос за кадром.</summary>
-    static string EventRole(PendingEventSnapshot e) => e.Reporter != null ? VoiceSpeakers.Minister : VoiceSpeakers.Narrator;
 
     Control Card(PendingEventSnapshot e, EventOptionSnapshot option)
     {

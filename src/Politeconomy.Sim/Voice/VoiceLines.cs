@@ -1,19 +1,16 @@
 namespace Politeconomy.Sim.Voice;
 
-/// <summary>Кто говорит заранее записанную фразу: голос за кадром или ведущий новостей.</summary>
+/// <summary>Кто говорит записанную реплику: рассказчик или ведущая новостей.</summary>
 public static class VoiceSpeakers
 {
     public const string Narrator = "narrator";
     public const string Anchor = "anchor";
-    /// <summary>Министр с докладом — только для выбора встроенного голоса, в фразах voice.json его нет.</summary>
-    public const string Minister = "minister";
 
     public static readonly IReadOnlyList<string> All = [Narrator, Anchor];
-    public static readonly IReadOnlyList<string> Roles = [Narrator, Anchor, Minister];
 }
 
 /// <summary>
-/// Фразы из data/voice.json, которые игра произносит в определённых местах. Проверка данных требует, чтобы все они
+/// Реплики из data/voice.json, которые игра произносит в определённых местах. Проверка данных требует, чтобы все они
 /// были в файле. MODEL.md, «Озвучка».
 /// </summary>
 public static class VoiceLines
@@ -29,8 +26,18 @@ public static class VoiceLines
     public const string PeaceOffer = "peace_offer";
     public const string ReignSummary = "reign_summary";
     public const string Newspaper = "newspaper";
-    public const string Test = "voice_test";
+    public const string BroadcastClose = "broadcast_close";
 
+    static readonly string[] BroadcastOpenings = ["broadcast_open_1", "broadcast_open_2"];
+
+    /// <summary>Все реплики, кроме событий: у тех по одной на категорию (<see cref="Event"/>).</summary>
     public static readonly IReadOnlyList<string> Used =
-        [Welcome, TakePower, ElectionResults, PowerLost, CoalitionTalks, CampaignStart, DebateStart, Protest, PeaceOffer, ReignSummary, Newspaper, Test];
+        [Welcome, TakePower, ElectionResults, PowerLost, CoalitionTalks, CampaignStart, DebateStart, Protest, PeaceOffer, ReignSummary, Newspaper,
+         .. BroadcastOpenings, BroadcastClose];
+
+    /// <summary>Реплика к событию — по его категории из events.json.</summary>
+    public static string Event(string category) => "event_" + category;
+
+    /// <summary>Начало телевыпуска: приветствия чередуются по номеру выпуска.</summary>
+    public static string BroadcastOpen(int broadcast) => BroadcastOpenings[Math.Abs(broadcast) % BroadcastOpenings.Length];
 }

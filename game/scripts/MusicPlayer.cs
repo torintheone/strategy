@@ -25,8 +25,12 @@ public partial class MusicPlayer : Node
     readonly Dictionary<string, (string Track, float? Position)> _heard = new(StringComparer.Ordinal);
     int _current;
     float _fade = 1;
+    float _level = 1;
     double _wait = -1;
     readonly RandomNumberGenerator _random = new();
+
+    /// <summary>Звучит реплика: музыка играет на доле <see cref="MusicBalance.VoiceLevel"/> громкости.</summary>
+    public bool UnderVoice { get; set; }
 
     /// <summary>Какое настроение звучит и какая запись (null — записи этого настроения нет).</summary>
     public string? Mood { get; private set; }
@@ -103,7 +107,7 @@ public partial class MusicPlayer : Node
         _current = 1 - _current;
         var player = _players[_current];
         player.Stream = stream;
-        player.VolumeDb = crossfade ? -80 : 0;
+        player.VolumeDb = crossfade ? -80 : Mathf.LinearToDb(_level);
         player.Play(from);
         _playerMoods[_current] = Mood;
         _heard[Mood!] = (next.Id, null);
@@ -128,16 +132,19 @@ public partial class MusicPlayer : Node
             if (_wait < 0)
                 PlayNext(crossfade: false);
         }
-        if (_fade >= 1)
+        var level = UnderVoice ? (float)_balance.VoiceLevel : 1;
+        if (_fade >= 1 && Mathf.IsEqualApprox(_level, level))
             return;
+        // Под реплику музыка затихает и возвращается плавно, примерно за полсекунды.
+        _level = Mathf.MoveToward(_level, level, (float)delta * 1.5f);
         _fade = Math.Min(1, _fade + (float)(delta / Math.Max(_balance.Crossfade, 0.01)));
         var incoming = _players[_current];
         var outgoing = _players[1 - _current];
         if (incoming.Playing)
-            incoming.VolumeDb = Mathf.LinearToDb(Math.Max(_fade, 0.0001f));
+            incoming.VolumeDb = Mathf.LinearToDb(Math.Max(_fade * _level, 0.0001f));
         if (outgoing.Playing)
         {
-            outgoing.VolumeDb = Mathf.LinearToDb(Math.Max(1 - _fade, 0.0001f));
+            outgoing.VolumeDb = Mathf.LinearToDb(Math.Max((1 - _fade) * _level, 0.0001f));
             if (_fade >= 1)
                 outgoing.Stop();
         }

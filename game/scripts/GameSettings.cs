@@ -91,25 +91,12 @@ public static class GameSettings
 
     public static void SetVolume(string bus, float value) => Set("sound", bus.ToLowerInvariant(), Math.Clamp(value, 0, 1));
 
-    /// <summary>Озвучка: телевыпуск, события и фразы в окнах читаются сами. Выключена по умолчанию (D-231).</summary>
+    /// <summary>Озвучка: записанные реплики в окнах, событиях и телевыпуске. Включена по умолчанию (D-428).</summary>
     public static bool Voice
     {
-        get => File.GetValue("voice", "enabled", false).AsBool();
-        set => Set("voice", "enabled", value);
+        get => File.GetValue("voice", "recorded", true).AsBool();
+        set => Set("voice", "recorded", value);
     }
-
-    /// <summary>Голос системы, выбранный игроком; пусто — «автоматически» (по полу говорящего).</summary>
-    public static string VoiceId
-    {
-        get => File.GetValue("voice", "voice", "").AsString();
-        set => Set("voice", "voice", value);
-    }
-
-    /// <summary>Скорость речи; пока игрок её не менял — из balance.json, в пределах rate_min…rate_max.</summary>
-    public static double VoiceRate(VoiceBalance balance) =>
-        Math.Clamp(File.GetValue("voice", "rate", balance.Rate).AsDouble(), balance.RateMin, balance.RateMax);
-
-    public static void SetVoiceRate(double value) => Set("voice", "rate", value);
 
     /// <summary>Громкость голоса от 0 до 1 (поверх общей).</summary>
     public static float VoiceVolume

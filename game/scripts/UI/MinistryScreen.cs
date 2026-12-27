@@ -2,7 +2,6 @@ using Godot;
 using Politeconomy.Sim.Data;
 using Politeconomy.Sim.Engine;
 using Politeconomy.Sim.Text;
-using Politeconomy.Sim.Voice;
 
 namespace Politeconomy.Game.UI;
 
@@ -28,9 +27,6 @@ public partial class MinistryScreen : SheetScreen
     Control _minister = null!;
     VBoxContainer _report = null!;
     (PostRecord Post, CharacterSnapshot? Minister, IReadOnlyList<string> Lines)? _spoken;
-
-    /// <summary>Голос игры: читает доклад по кнопке «Прослушать доклад».</summary>
-    public Narrator? Narrator { get; set; }
 
     /// <summary>Строки доклада, который сейчас на экране (для дымового теста).</summary>
     public IReadOnlyList<string> ReportLines => _spoken?.Lines ?? [];
@@ -128,14 +124,6 @@ public partial class MinistryScreen : SheetScreen
         _replace.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
         about.AddChild(_replace);
         left.AddChild(_report = Kit.Column(8));
-        var listen = Kit.Push("Прослушать доклад", () =>
-        {
-            if (_spoken is { } report)
-                Narrator?.Say(this, Narration.Report(report.Post, report.Minister, report.Lines, _data.VoiceBalance), report.Minister?.Female, force: true, role: VoiceSpeakers.Minister);
-        });
-        listen.TooltipText = "Министр прочтёт доклад вслух.";
-        listen.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
-        left.AddChild(listen);
 
         var right = Kit.Column(8, 3);
         columns.AddChild(right);

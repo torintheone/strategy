@@ -29,4 +29,6 @@ public sealed class MusicBalance
     public int ElectionDaysAfter { get; init; } = 3;
     public double Crossfade { get; init; } = 4;
     public IReadOnlyList<double> Pause { get; init; } = [6, 20];
+    /// <summary>Громкость музыки, пока звучит реплика: доля от обычной.</summary>
+    public double VoiceLevel { get; init; } = 0.35;
 }
