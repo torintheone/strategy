@@ -184,6 +184,9 @@ public static class NewsModel
         return (int)Math.Round(weight + bonus);
     }
 
+    /// <summary>Важная ли новость: своя — от HomeImportant, чужая — от WorldImportant. Сводка на экране по умолчанию показывает только важные.</summary>
+    public static bool Important(NewsBalance b, NewsItem item) => item.Weight >= (item.Home ? b.HomeImportant : b.WorldImportant);
+
     static double Rank(World world, NewsBalance b, string id) =>
         world.ById(id)?.Stats.GetValueOrDefault("power_rank")?.Value is { } rank && double.IsFinite(rank) && b.RankSpan > 0
             ? b.RankBonus * Math.Max(0, 1 - (rank - 1) / b.RankSpan)

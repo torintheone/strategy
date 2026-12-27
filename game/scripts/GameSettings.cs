@@ -47,6 +47,13 @@ public static class GameSettings
         set => Set("news", "broadcast_window", value);
     }
 
+    /// <summary>Сводка в углу и список новостей показывают только важные новости (по умолчанию) или все (D-400).</summary>
+    public static bool ImportantNews
+    {
+        get => File.GetValue("news", "important_only", true).AsBool();
+        set => Set("news", "important_only", value);
+    }
+
     /// <summary>Масштаб интерфейса: 1 — обычный (на 4K всё и так вдвое крупнее, чем на 1080p).</summary>
     public static float UiScale
     {

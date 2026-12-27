@@ -252,6 +252,15 @@ public partial class Main : Node
         _newsPanel.SetBroadcastWindow(GameSettings.BroadcastWindow);
         _newsPanel.BroadcastWindowToggled += on => GameSettings.BroadcastWindow = on;
         _newsPanel.BroadcastChosen += ShowBroadcast;
+        _newsTicker.ImportantOnly = GameSettings.ImportantNews;
+        _newsPanel.SetImportantOnly(GameSettings.ImportantNews);
+        _newsPanel.ImportantOnlyToggled += on =>
+        {
+            GameSettings.ImportantNews = on;
+            _newsTicker.ImportantOnly = on;
+            if (_host != null)
+                _newsTicker.Show(_host.Snapshot.News, _host.Snapshot.PlayerCountry);
+        };
 
         _countryPanel = new CountryPanel { Visible = false };
         _uiRoot.AddChild(_countryPanel);
@@ -1064,7 +1073,8 @@ public partial class Main : Node
                                       && snapshot.Diplomacy!.Partners.Any(p => p.Id == _smokeTreaty && p.Treaties.Contains("investment"))
                                       && _data.Events.Events.Any(e => e.Options.Any(o => o.Fund))),
                     ("новости", snapshot.News.Items.Any(n => n.Home && n.Source.StartsWith("event:")) && snapshot.News.Items.Any(n => !n.Home)
-                                && snapshot.News.Items.All(n => _data.News.Topic(n.Topic) != null) && _newsTicker.Current != null),
+                                && snapshot.News.Items.All(n => _data.News.Topic(n.Topic) != null)),
+                    ("важные новости", SmokeImportantNews(snapshot)),
                     ("телевыпуск", SmokeBroadcast(snapshot)),
                     ("темп", SmokePace(snapshot)),
                     ("газета", SmokeNewspaper(snapshot)),
@@ -1118,6 +1128,25 @@ public partial class Main : Node
                 _smokeStep++;
                 break;
         }
+    }
+
+    /// <summary>
+    /// Важные новости в дымовом тесте: по умолчанию сводка и список показывают только важные, переключатель в списке
+    /// открывает все — и в списке, и в сводке, — а потом возвращает как было.
+    /// </summary>
+    bool SmokeImportantNews(WorldSnapshot snapshot)
+    {
+        bool Important(Politeconomy.Sim.News.NewsItem n) => Politeconomy.Sim.News.NewsModel.Important(_data.NewsBalance, n);
+        var byDefault = _newsPanel.ImportantOnly && _newsTicker.ImportantOnly && (_newsTicker.Current is not { } now || Important(now));
+        _newsPanel.SetFilter("all");
+        _newsPanel.Refresh(snapshot.News, snapshot.PlayerCountry);
+        var important = _newsPanel.Rows;
+        _newsPanel.ImportantOnly = false;
+        var all = _newsPanel.Rows;
+        var switched = !_newsTicker.ImportantOnly && !GameSettings.ImportantNews && _newsTicker.Current != null;
+        _newsPanel.ImportantOnly = true;
+        return byDefault && switched && all > important && important == Math.Min(80, snapshot.News.Items.Count(Important)) && _newsPanel.Rows == important
+               && _newsTicker.ImportantOnly && GameSettings.ImportantNews;
     }
 
     /// <summary>

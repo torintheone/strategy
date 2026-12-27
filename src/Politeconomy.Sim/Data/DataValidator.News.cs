@@ -96,6 +96,9 @@ public static partial class DataValidator
             || b.EnemyBonus < 0 || b.TradeBonus < 0 || b.TradeShare < 0)
             add("balance.json", "news: поправки не могут быть отрицательными, rank_span — больше нуля");
 
+        if (b.HomeImportant < b.HomeBonus || b.WorldImportant < b.WorldMin)
+            add("balance.json", "news: home_important — не ниже home_bonus, world_important — не ниже world_min, иначе важными будут все новости");
+
         if (news.Broadcast is not { } tv)
             add(file, "нет раздела broadcast (тексты телевыпуска)");
         else

@@ -112,6 +112,9 @@ public sealed class NewsBalance
     public int WorldKeep { get; init; } = 250;
     /// <summary>Чужая новость попадает в ленту, если её важность с поправками не ниже WorldMin.</summary>
     public int WorldMin { get; init; } = 60;
+    /// <summary>С какой важности (с поправками) новость считается важной: своя и чужая. Остальные сводка по умолчанию прячет.</summary>
+    public int HomeImportant { get; init; } = 60;
+    public int WorldImportant { get; init; } = 80;
     /// <summary>Новость о своей стране важнее на HomeBonus.</summary>
     public int HomeBonus { get; init; } = 25;
     /// <summary>Державы: первая по мощи получает RankBonus, дальше поправка убывает до нуля к месту RankSpan.</summary>
