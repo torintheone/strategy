@@ -1,5 +1,5 @@
 {
-  "_comment": "Главный экран (MODEL.md, «Интерфейс»). sections — разделы нижней панели: id, name, icon (значок) и screens — экраны раздела: id, name, hint (одна строка в меню), key (клавиша). status — показатели справа вверху: indicator (из indicators.json), name, short (подпись в строке; есть только у трёх главных) и levels — слова о значении по порядку: below — верхняя граница (у последнего её нет), text, tone (good, bad, neutral). dossier — карточка страны: stats — четыре показателя наверху (слова берутся из status), relations — слова об отношениях с нами, levels как в status.",
+  "_comment": "Главный экран (MODEL.md, «Интерфейс»). sections — разделы нижней панели: id, name, icon (значок) и screens — экраны раздела: id, name, hint (одна строка в меню), key (клавиша). status — показатели справа вверху: indicator (из indicators.json), name, short (подпись в строке; есть только у трёх главных) и levels — слова о значении по порядку: below — верхняя граница (у последнего её нет), text, tone (good, bad, neutral). dossier — карточка страны: stats — четыре показателя наверху (слова берутся из status), relations — слова об отношениях с нами, levels как в status. journal — вид записи журнала (kind) и экран, который открывает щелчок по всплывшему уведомлению.",
   "sections": [
     {
       "id": "power", "name": "Власть", "icon": "government",
@@ -91,6 +91,16 @@
       ]
     }
   ],
+  "journal": {
+    "appointment": "government", "resignation": "government", "leader": "government", "power": "politics",
+    "election": "politics", "campaign": "politics", "coalition": "politics", "fraud": "politics",
+    "protest": "society", "repression": "society", "group": "society",
+    "bill": "laws", "law": "laws", "budget": "budget", "rate": "budget",
+    "company": "industry", "nationalization": "industry", "industry": "industry", "industry_shortage": "industry", "supply": "industry", "supply_break": "industry",
+    "program": "ministries", "project": "ministries", "science": "science",
+    "diplomacy": "diplomacy", "council": "diplomacy", "fund": "diplomacy", "peace": "diplomacy",
+    "war": "war", "intelligence": "intelligence"
+  },
   "dossier": {
     "stats": ["gdp_per_capita_usd", "gdp_growth_pct", "inflation_pct", "gov_debt_pct_gdp"],
     "relations": [

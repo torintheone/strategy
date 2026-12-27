@@ -177,7 +177,7 @@ public partial class WarScreen
     }
 
     void CountryRow(string country, string text, string? button, string command, Color? color = null) =>
-        Content.AddChild(Kit.ActionRow(CountryName(country), text, button != null ? Kit.Push(button, () => Command?.Invoke(command), 110) : null, color));
+        Content.AddChild(CountryLink.Attach(Kit.ActionRow(CountryName(country), text, button != null ? Kit.Push(button, () => Command?.Invoke(command), 110) : null, color), country));
 
     static string Capital(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 }

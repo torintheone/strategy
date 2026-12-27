@@ -134,6 +134,13 @@ public static class GameSettings
     /// <summary>Открыть ли окно события сразу (и поставить паузу) — по настройке <see cref="EventPause"/>.</summary>
     public static bool EventStops(bool urgent) => EventPause switch { "all" => true, "never" => false, _ => urgent };
 
+    /// <summary>Игрок уже открывал меню правой кнопкой — подсказку о нём у курсора больше не показываем.</summary>
+    public static bool MapMenuKnown
+    {
+        get => File.GetValue("tutorial", "map_menu", false).AsBool();
+        set => Set("tutorial", "map_menu", value);
+    }
+
     /// <summary>Обучение пройдено или пропущено — в новых партиях подсказки не показываются.</summary>
     public static bool TutorialDone
     {

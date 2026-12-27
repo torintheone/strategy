@@ -184,6 +184,8 @@ public partial class CharactersScreen : SheetScreen
                 line.AddChild(Kit.Value(Fmt.Value("percent", poll * 100), null, 17));
             row.TooltipText = r.Person.Name;
             row.PassMouse();
+            if (_tab == "world")
+                CountryLink.Attach(row, r.Country);
             _list.AddChild(row);
         }
     }

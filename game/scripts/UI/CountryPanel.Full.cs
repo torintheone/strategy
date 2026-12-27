@@ -39,7 +39,7 @@ public partial class CountryPanel
     Button _diplomacy = null!;
     Button _intelligence = null!;
     readonly Dictionary<string, FoldSection> _folds = new();
-    readonly Dictionary<string, (Control Row, Label Value)> _rows = new();
+    readonly Dictionary<string, (Control Row, Label Value, string Hint)> _rows = new();
     AgePyramid _pyramid = null!;
     ClassTable _classes = null!;
     VBoxContainer _decisions = null!;
@@ -149,7 +149,7 @@ public partial class CountryPanel
         value.HorizontalAlignment = HorizontalAlignment.Right;
         row.AddChild(value);
         content.AddChild(row);
-        _rows[statId] = (row, value);
+        _rows[statId] = (row, value, StatRow(row, statId) ? StatHint : "");
     }
 
     void RefreshFull(CountrySnapshot country, bool isPlayer, WorldSnapshot snapshot)
@@ -160,12 +160,12 @@ public partial class CountryPanel
         _pyramid.Show(country.Ages);
         _classes.Show(country.Classes);
         ShowDecisions(country, isPlayer, snapshot.Events);
-        foreach (var (id, (row, value)) in _rows)
+        foreach (var (id, (row, value, hint)) in _rows)
         {
             var def = _data.Indicator(id);
             var stat = country.Stat(id);
             value.Text = stat == null ? "—" : Fmt.Value(def.Format, stat.Value, def.Unit);
-            row.TooltipText = Explain.Stat(def, stat);
+            row.TooltipText = Explain.Stat(def, stat) + hint;
         }
     }
 

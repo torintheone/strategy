@@ -7,6 +7,7 @@ public partial class HoverCard : CardPanel
 {
     Label _title = null!;
     Label _line = null!;
+    Label _hint = null!;
 
     public void Setup()
     {
@@ -20,13 +21,16 @@ public partial class HoverCard : CardPanel
         _line = UiTheme.Text("", 13, null, UiTheme.TextSecondary);
         column.AddChild(_title);
         column.AddChild(_line);
+        _hint = UiTheme.Text("Правая кнопка — что можно сделать", 13, null, UiTheme.Accent);
+        column.AddChild(_hint);
     }
 
-    public void ShowAt(Vector2 mouse, string title, string line)
+    public void ShowAt(Vector2 mouse, string title, string line, bool hint = false)
     {
         _title.Text = title;
         _line.Text = line;
         _line.Visible = line.Length > 0;
+        _hint.Visible = hint;
         var appearing = !Visible;
         Visible = true;
         ResetSize();

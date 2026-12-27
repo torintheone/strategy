@@ -10,9 +10,15 @@ public partial class Toasts : VBoxContainer
     const int MaxShown = 3;
     const double Lifetime = 8;
     readonly HashSet<JournalEntry> _seen = [];
+    IReadOnlyDictionary<string, string> _links = new Dictionary<string, string>();
 
-    public void Setup()
+    /// <summary>Щелчок по уведомлению: экран, о котором оно.</summary>
+    public event Action<string>? ScreenRequested;
+
+    /// <summary>links — вид записи журнала и экран, который открывает щелчок по ней.</summary>
+    public void Setup(IReadOnlyDictionary<string, string> links)
     {
+        _links = links;
         SetAnchorsPreset(LayoutPreset.CenterTop);
         GrowHorizontal = GrowDirection.Both;
         OffsetTop = Hud.Top;
@@ -32,7 +38,7 @@ public partial class Toasts : VBoxContainer
         {
             if (!_seen.Add(e) || silent || e.Country != snapshot.PlayerCountry || OnTheLeft(snapshot, e))
                 continue;
-            Push(e.Text);
+            Push(e.Text, _links.GetValueOrDefault(e.Kind));
         }
     }
 
@@ -43,7 +49,7 @@ public partial class Toasts : VBoxContainer
         _ => false,
     };
 
-    public void Push(string text)
+    public void Push(string text, string? screen = null)
     {
         while (GetChildCount() >= MaxShown)
         {
@@ -53,6 +59,11 @@ public partial class Toasts : VBoxContainer
         }
         var toast = new Toast();
         AddChild(toast);
-        toast.Setup(text, Lifetime);
+        toast.Setup(text, Lifetime, screen != null);
+        toast.Pressed += () =>
+        {
+            if (screen != null)
+                ScreenRequested?.Invoke(screen);
+        };
     }
 }

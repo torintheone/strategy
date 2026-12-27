@@ -277,7 +277,8 @@ public partial class Main : Node
 
         _countryPanel.BuildRequested += region => OpenSites(region);
         _countryPanel.ScreenRequested += OpenFromDossier;
-        _countryPanel.ActionChosen += (id, action) => PostDiplomacy(id, action);
+        _countryPanel.ActionChosen += (id, action) => ChooseDiplomacy(id, action);
+        _countryPanel.StatRequested += ShowStat;
 
         _government = new GovernmentScreen { Visible = false };
         _uiRoot.AddChild(_government);
@@ -298,18 +299,7 @@ public partial class Main : Node
         _uiRoot.AddChild(_diplomacy);
         _diplomacy.Setup(_data);
         _diplomacy.Closed += CloseScreens;
-        _diplomacy.ActionChosen += (partner, action) =>
-        {
-            if (action == "declare")
-            {
-                _confirmDialog.Show($"Объявить войну стране «{CountryName(partner)}»?",
-                    "Война начнётся сразу. За неё вступятся союзники; отношения со всеми ухудшатся. Армия мобилизуется, расходы на оборону вырастут, " +
-                    "экономика замедлится; сначала народ сплотится, потом устанет. Закончить войну можно перемирием по линии фронта или мирным договором — если противник согласится.",
-                    "Объявить войну", () => PostDiplomacy(partner, action));
-                return;
-            }
-            PostDiplomacy(partner, action);
-        };
+        _diplomacy.ActionChosen += ChooseDiplomacy;
 
         _science = new ScienceScreen { Visible = false };
         _uiRoot.AddChild(_science);
@@ -504,10 +494,16 @@ public partial class Main : Node
         BuildWar();
         BuildIntelligence();
         BuildSectionMenu();
+        BuildMapMenu();
 
         _toasts = new Toasts();
         _uiRoot.AddChild(_toasts);
-        _toasts.Setup();
+        _toasts.Setup(_data.Interface.Journal);
+        _toasts.ScreenRequested += screen =>
+        {
+            if (!DialogOpen && OpenScreenName() != screen)
+                ToggleScreen(screen);
+        };
 
         _hoverCard = new HoverCard();
         _uiRoot.AddChild(_hoverCard);
@@ -537,6 +533,7 @@ public partial class Main : Node
         }
         var snapshot = _host.Snapshot;
         LayoutHud();
+        HideHoverUnderPanels();
         UpdateTutorial(snapshot);
         // Окно закрыли — следующее (например, дебаты после начала кампании) показываем сразу: на паузе нового снимка не будет.
         if (_dialogWasOpen && !DialogOpen)
@@ -662,6 +659,11 @@ public partial class Main : Node
                 _camera.ZoomAt(wheel.Position, 1 / 1.15f);
                 break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left or MouseButton.Middle or MouseButton.Right } button:
+                if (button is { Pressed: true, DoubleClick: true, ButtonIndex: MouseButton.Left } && !ScreenOpen && Pick(button.Position).Country is { } near)
+                {
+                    FlyToCountry(near.Id);
+                    break;
+                }
                 if (button.Pressed)
                 {
                     CloseMenus();
@@ -670,10 +672,16 @@ public partial class Main : Node
                     _dragStart = button.Position;
                     _camera.StartDrag();
                 }
-                else
+                // Отпускание без нажатия на карте — конец щелчка по панели, которая уже закрылась: это не щелчок по карте.
+                else if (_dragging)
                 {
                     if (!_dragMoved && button.ButtonIndex == MouseButton.Left)
+                    {
+                        (_clickedCountry, _clickedAt) = (Pick(button.Position).Country?.Id, button.Position);
                         ClickAt(button.Position);
+                    }
+                    else if (!_dragMoved && button.ButtonIndex == MouseButton.Right)
+                        OpenMapMenu(button.Position);
                     else if (_dragMoved)
                         _camera.ReleaseDrag();
                     _dragging = false;
@@ -688,6 +696,9 @@ public partial class Main : Node
                     if (_dragMoved)
                         _camera.PanByScreen(motion.Relative);
                 }
+                // Пока открыто меню, подсвечена страна, о которой оно.
+                if (_mapMenu.Visible)
+                    break;
                 var (region, country) = Pick(motion.Position);
                 SetHovered(region, country);
                 break;
@@ -745,6 +756,8 @@ public partial class Main : Node
                 _host!.SetSpeed((int)(key - Key.Key1) + 1);
                 return;
             case Key.Escape:
+                if (_mapMenu.Visible && _mapMenu.Back())
+                    return;
                 if (MenusOpen)
                     CloseMenus();
                 else if (ScreenOpen)
@@ -819,7 +832,7 @@ public partial class Main : Node
     {
         if (_hoverCard == null)
             return;
-        if (_host == null || (_hoveredRegion == null && _hoveredCountry == null))
+        if (_host == null || _mapMenu.Visible || (_hoveredRegion == null && _hoveredCountry == null))
         {
             _hoverCard.Visible = false;
             return;
@@ -846,10 +859,12 @@ public partial class Main : Node
             lines.Add("Под контролем: " + _countryNames[controller]);
         if (_hoveredRegion != null)
             lines.AddRange(CountryPanel.SiteLines(snapshot, region.Id, region.Country));
+        if (snapshot.Diplomacy?.Partners.FirstOrDefault(p => p.Id == owner) is { } partner)
+            lines.Add($"Отношения с нами: {Politeconomy.Sim.Text.Fmt.Signed(partner.Relations, 0)}, {_data.Interface.Dossier.RelationsLevel(partner.Relations).Text}");
         var value = _mode.ValueText(region, snapshot);
         if (value.Length > 0)
             lines.Add(value);
-        _hoverCard.ShowAt(_mouse, title, string.Join('\n', lines));
+        _hoverCard.ShowAt(_mouse, title, string.Join('\n', lines), hint: !GameSettings.MapMenuKnown);
     }
 
     void SelectRegion(MapRegion? region, bool center = false)
@@ -1103,6 +1118,7 @@ public partial class Main : Node
                     ("повестка", SmokeAgenda(snapshot)),
                     ("главный экран", SmokeHud(snapshot)),
                     ("законы и карточка страны", SmokeDossier(snapshot)),
+                    ("меню карты", SmokeMapMenu(snapshot)),
                     ("партии", _smokeParties),
                     ("остальные экраны", _smokeScreens),
                     ("экран войны", SmokeWar(snapshot)),
@@ -2298,6 +2314,20 @@ public partial class Main : Node
     bool DialogOpen => _scenarioResult.Visible || _resultsDialog.Visible || _coalitionDialog.Visible || _defeatDialog.Visible || _summaryDialog.Visible || _confirmDialog.Visible
                        || _debateDialog.Visible || _protestDialog.Visible || _projectDialog.Visible || _eventDialog.Visible || _broadcastDialog.Visible || _newspaper.Visible
                        || _saveDialog.Visible;
+
+    /// <summary>Действие дипломатии с экрана, из карточки страны или из меню карты; войну сначала переспрашиваем.</summary>
+    void ChooseDiplomacy(string partner, string action)
+    {
+        if (action != "declare")
+        {
+            PostDiplomacy(partner, action);
+            return;
+        }
+        _confirmDialog.Show($"Объявить войну стране «{CountryName(partner)}»?",
+            "Война начнётся сразу. За неё вступятся союзники; отношения со всеми ухудшатся. Армия мобилизуется, расходы на оборону вырастут, " +
+            "экономика замедлится; сначала народ сплотится, потом устанет. Закончить войну можно перемирием по линии фронта или мирным договором — если противник согласится.",
+            "Объявить войну", () => PostDiplomacy(partner, action));
+    }
 
     /// <summary>Дипломатическое действие игрока: выполняется в потоке модели.</summary>
     void PostDiplomacy(string partner, string action) => _host!.Post(w =>

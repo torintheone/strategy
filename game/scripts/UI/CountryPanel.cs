@@ -54,6 +54,9 @@ public partial class CountryPanel : CardPanel
     /// <summary>Построить что-нибудь в этой области своей страны.</summary>
     public event Action<string>? BuildRequested;
 
+    /// <summary>Щелчок по показателю: страна и показатель, который открыть в «Статистике».</summary>
+    public event Action<string, string>? StatRequested;
+
     public string? CountryId => _countryId;
 
     /// <summary>Сколько действий предложено и сколько показателей видно со значением (для дымового теста).</summary>
@@ -210,6 +213,7 @@ public partial class CountryPanel : CardPanel
             foreach (var label in new[] { name, word, value })
                 row.AddChild(label);
             stats.AddChild(row);
+            StatRow(row, id);
             _stats[id] = (row, word, value);
         }
         _actions = Column(0);
@@ -292,12 +296,27 @@ public partial class CountryPanel : CardPanel
             var def = _data.Indicator(id);
             var stat = country.Stat(id);
             value.Text = stat == null ? "—" : Fmt.Value(StatusBar.ShortFormat(def), stat.Value, def.Unit);
-            row.TooltipText = Explain.Stat(def, stat);
+            row.TooltipText = Explain.Stat(def, stat) + StatHint;
             var level = stat == null ? null : _data.Interface.Status.FirstOrDefault(s => s.Indicator == id)?.LevelOf(stat.Value);
             word.Text = level?.Text ?? (id == "gdp_per_capita_usd" ? IncomeName(country).ToLowerInvariant() : "");
             word.AddThemeColorOverride("font_color", level?.Tone switch { "bad" => UiTheme.Critical, "good" => UiTheme.Good, _ => UiTheme.TextMuted });
         }
         ShowActions(partner, isPlayer);
+    }
+
+    const string StatHint = "\n\nЩелчок — сравнить с другими странами.";
+
+    /// <summary>Щелчок по строке показателя открывает его в «Статистике», если он там есть.</summary>
+    bool StatRow(Control row, string stat)
+    {
+        if (!_data.Statistics.Groups.Any(g => g.Stats.Contains(stat)))
+            return false;
+        Kit.Clickable(row, () =>
+        {
+            if (_countryId != null)
+                StatRequested?.Invoke(_countryId, stat);
+        });
+        return true;
     }
 
     static Color ToneColor(string tone) => tone switch { "bad" => UiTheme.Critical, "good" => UiTheme.Good, _ => UiTheme.TextPrimary };
@@ -323,7 +342,18 @@ public partial class CountryPanel : CardPanel
             _actions.RemoveChild(child);
             child.QueueFree();
         }
-        _actions.AddChild(UiTheme.Text("Что можно сделать", 18, UiTheme.SemiBold));
+        var head = new HBoxContainer();
+        _actions.AddChild(head);
+        var caption = UiTheme.Text("Что можно сделать", 18, UiTheme.SemiBold);
+        caption.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        head.AddChild(caption);
+        var all = Kit.Push("Все действия", () =>
+        {
+            if (_countryId != null)
+                CountryLink.Requested?.Invoke(_countryId);
+        });
+        all.TooltipText = "То же меню открывает правая кнопка мыши по стране на карте";
+        head.AddChild(all);
         foreach (var action in actions)
             _actions.AddChild(ActionRow(action));
     }

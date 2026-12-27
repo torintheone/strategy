@@ -15,6 +15,8 @@ public partial class StatusCard : SideCard
     readonly Dictionary<string, (Control Row, Label Word, Label Value)> _rows = new();
 
     public event Action? CompareRequested;
+    /// <summary>Щелчок по показателю: показать его в «Статистике».</summary>
+    public event Action<string>? StatRequested;
 
     /// <summary>Сколько показателей показано со словами (для дымового теста).</summary>
     public int Shown => _rows.Values.Count(r => r.Word.Text.Length > 0);
@@ -36,6 +38,7 @@ public partial class StatusCard : SideCard
             value.HorizontalAlignment = HorizontalAlignment.Right;
             foreach (var label in new[] { name, word, value })
                 row.AddChild(label);
+            Kit.Clickable(row, () => StatRequested?.Invoke(status.Indicator));
             Content.AddChild(row);
             _rows[status.Indicator] = (row, word, value);
         }
@@ -58,7 +61,7 @@ public partial class StatusCard : SideCard
             var (row, word, value) = _rows[status.Indicator];
             var def = _data.Indicator(status.Indicator);
             var stat = player.Stat(status.Indicator);
-            row.TooltipText = Explain.Stat(def, stat);
+            row.TooltipText = Explain.Stat(def, stat) + "\n\nЩелчок — сравнить с другими странами.";
             value.Text = stat == null ? "—" : Fmt.Value(StatusBar.ShortFormat(def), stat.Value);
             var level = stat == null ? null : status.LevelOf(stat.Value);
             word.Text = level?.Text ?? "";

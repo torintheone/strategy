@@ -2,8 +2,9 @@ namespace Politeconomy.Sim.Data;
 
 // Главный экран: разделы нижней панели и показатели справа вверху. Поля описаны в data/README.md.
 
-/// <summary>data/interface.json: разделы и экраны, показатели состояния страны и слова о них, карточка страны.</summary>
-public sealed record InterfaceFile(IReadOnlyList<SectionRecord> Sections, IReadOnlyList<StatusRecord> Status, DossierRecord Dossier);
+/// <summary>data/interface.json: разделы и экраны, показатели состояния страны и слова о них, карточка страны, куда ведут уведомления (вид записи журнала и экран).</summary>
+public sealed record InterfaceFile(IReadOnlyList<SectionRecord> Sections, IReadOnlyList<StatusRecord> Status, DossierRecord Dossier,
+    IReadOnlyDictionary<string, string> Journal);
 
 /// <summary>Карточка страны: показатели наверху и слова об отношениях с нами.</summary>
 public sealed record DossierRecord(IReadOnlyList<string> Stats, IReadOnlyList<StatusLevelRecord> Relations)

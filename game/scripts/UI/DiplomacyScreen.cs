@@ -246,7 +246,7 @@ public partial class DiplomacyScreen : SheetScreen
             }, id == _partner, _byTrade ? Fmt.Value("percent", p.TradeShare * 100) : Fmt.Signed(p.Relations, 0), _byTrade ? UiTheme.TextSecondary : Tone(p.Relations),
                 color: sanctions ? UiTheme.Critical : null);
             row.TooltipText = CountryName(id) + (sanctions ? "\nМежду нами санкции" : "");
-            _list.AddChild(row);
+            _list.AddChild(CountryLink.Attach(row, id));
         }
         if (_list.GetChildCount() == 0)
             _list.AddChild(Kit.Wrapped("Никого не нашли.", Kit.Body, UiTheme.TextMuted));
@@ -396,7 +396,7 @@ public partial class DiplomacyScreen : SheetScreen
         else
             Action(chosen.Accepts ? "Нас готовы принять" : "Нас не примут", chosen.Reason, chosen.Accepts ? "Вступить" : null, null, "join", target: bloc.Id);
         Section("Члены");
-        _detail.AddChild(Kit.Wrapped(chosen.Members.Count > 0 ? string.Join(", ", chosen.Members.Select(CountryName)) + "." : "Никого.", Kit.Body, UiTheme.TextSecondary));
+        _detail.AddChild(Countries(chosen.Members));
         _detail.AddChild(Kit.Muted((bloc.Military ? "Члены военного блока защищают друг друга, соперничающие блоки враждуют. " : "Члены торгового блока торгуют друг с другом свободнее. ") +
                                    $"Чтобы вступить, нужны отношения с членами не ниже +{(bloc.Military ? b.JoinMilitaryRelations : b.JoinRelations):0} и никаких санкций."));
     }
@@ -424,11 +424,13 @@ public partial class DiplomacyScreen : SheetScreen
         columns.AddChild(right);
         _target = left;
         Section("Совет безопасности");
-        left.AddChild(Kit.Wrapped("С правом вето: " + string.Join(", ", council.Permanent.Select(CountryName)) + "."));
-        left.AddChild(Kit.Wrapped("Выборные: " + string.Join(", ", council.Seats.OrderBy(s => s.Until).Select(s => $"{CountryName(s.Country)} (до {s.Until})")) + "."));
+        left.AddChild(Kit.Muted("С правом вето"));
+        left.AddChild(Countries(council.Permanent));
+        left.AddChild(Kit.Muted("Выборные"));
+        left.AddChild(CountryLink.Row(council.Seats.OrderBy(s => s.Until).Select(s => (s.Country, $"{CountryName(s.Country)}, до {s.Until}"))));
         left.AddChild(Kit.Muted($"Вводит и снимает санкции: нужно {_data.DiplomacyBalance.SecurityVotes} голосов из 15 и ни одного вето. Общее собрание осуждает и помогает простым большинством."));
         Section("Под санкциями Совета");
-        left.AddChild(Kit.Wrapped(council.Sanctioned.Count > 0 ? string.Join(", ", council.Sanctioned.Select(CountryName)) + "." : "Никого."));
+        left.AddChild(Countries(council.Sanctioned));
         _target = right;
         Section("Последние резолюции");
         if (council.Resolutions.Count == 0)
@@ -437,8 +439,8 @@ public partial class DiplomacyScreen : SheetScreen
         {
             var record = _data.Diplomacy.Council.Resolution(r.Type);
             var result = r.Passed ? "принята" : r.Vetoes.Count > 0 ? $"вето: {string.Join(", ", r.Vetoes.Select(CountryName))}" : "не принята";
-            right.AddChild(Kit.ActionRow($"{record?.Name}: {CountryName(r.Target)}", $"{Fmt.Date(r.Date)}, предложила страна {Fmt.Quote(CountryName(r.Proposer))}. За {r.Yes}, против {r.No}, воздержались {r.Abstain}.",
-                Kit.Value(result, r.Passed ? Good : UiTheme.TextSecondary)));
+            right.AddChild(CountryLink.Attach(Kit.ActionRow($"{record?.Name}: {CountryName(r.Target)}", $"{Fmt.Date(r.Date)}, предложила страна {Fmt.Quote(CountryName(r.Proposer))}. За {r.Yes}, против {r.No}, воздержались {r.Abstain}.",
+                Kit.Value(result, r.Passed ? Good : UiTheme.TextSecondary)), r.Target));
         }
     }
 
@@ -491,6 +493,7 @@ public partial class DiplomacyScreen : SheetScreen
         {
             var title = $"{string.Join(", ", war.Attackers.Select(CountryName))} против {string.Join(", ", war.Defenders.Select(CountryName))}";
             _wideContent.AddChild(Kit.Wrapped(title, 17, war.Side(me) != 0 ? UiTheme.Critical : null, UiTheme.SemiBold));
+            _wideContent.AddChild(Countries(war.Attackers.Concat(war.Defenders)));
             var front = war.Front.OrderByDescending(kv => kv.Value).Take(6)
                 .Select(kv => $"{_regionNames.GetValueOrDefault(kv.Key, kv.Key)} — {Fmt.Number(kv.Value, 0)}%").ToList();
             _wideContent.AddChild(Kit.Wrapped($"С {Fmt.Date(war.Start)}. Силы {Fmt.Number(war.AttackerStrength / Math.Max(1e-9, war.DefenderStrength), 1)} : 1. " +
@@ -665,6 +668,9 @@ public partial class DiplomacyScreen : SheetScreen
             row.GetChild(0).AddChild(Kit.Wrapped(disabled!, Kit.Note, UiTheme.TextSecondary, UiTheme.Medium));
         _target.AddChild(row);
     }
+
+    /// <summary>Страны, по которым можно щёлкнуть; пусто — «Никого».</summary>
+    Control Countries(IEnumerable<string> ids) => ids.ToList() is { Count: > 0 } list ? CountryLink.Row(list.Select(id => (id, CountryName(id)))) : Kit.Wrapped("Никого.", Kit.Body, UiTheme.TextSecondary);
 
     string CountryName(string id) => _data.Countries.Countries.FirstOrDefault(c => c.Id == id)?.Name ?? id;
 

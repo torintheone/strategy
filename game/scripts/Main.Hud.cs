@@ -92,6 +92,7 @@ public partial class Main
         _uiRoot.AddChild(_statusCard);
         _statusCard.Setup(_data);
         _statusCard.Closed += () => _statusCard.Visible = false;
+        _statusCard.StatRequested += stat => ShowStat(_host!.Snapshot.PlayerCountry!, stat);
         _statusCard.CompareRequested += () => ToggleScreen("statistics");
 
         foreach (var panel in new Control[] { _countryCard, _statusBar, menu, _dock, _statusCard })
@@ -113,11 +114,13 @@ public partial class Main
         };
     }
 
-    bool MenusOpen => _sectionMenu.Visible || _modePanel.MenuOpen;
+    bool MenusOpen => _mapMenu.Visible || _sectionMenu.Visible || _modePanel.MenuOpen;
 
     /// <summary>Закрыть меню раздела и меню карты: выбор сделан, щёлкнули мимо или открылось другое.</summary>
     void CloseMenus(bool keepModes = false)
     {
+        if (_mapMenu.Visible)
+            _mapMenu.Close();
         if (_sectionMenu.Visible)
         {
             _sectionMenu.Close();

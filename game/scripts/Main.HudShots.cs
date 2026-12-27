@@ -182,7 +182,21 @@ public partial class Main
             }),
             View("194_supply_sell", () => { OpenIndustry("BRA"); _industry.OpenTrade(UI.IndustryScreen.TradeSell, "oil_gas"); }),
             View("195_supply_deals", () => { OpenIndustry("BRA"); _industry.OpenTrade(UI.IndustryScreen.TradeDeals); }),
+            View("200_menu_foreign", () => OpenMapMenu(MapPoint("BOL"))),
+            View("201_menu_treaties", () => { OpenMapMenu(MapPoint("ARG")); _mapMenu.Choose(_mapMenu.Items.First(i => i.Text == "Договоры")); }),
+            View("202_menu_own", () => OpenMapMenu(MapPoint("BRA"))),
+            View("203_menu_list", () => { OpenDiplomacy(null, "blocs"); ShowCountryMenu("ARG", null, new Godot.Vector2(900, 420)); }),
+            View("204_menu_map", () => { OpenMapMenu(new Godot.Vector2(1500, 300)); _mapMenu.Choose(_mapMenu.Items[^1]); }),
+            View("205_stat_click", () => ShowStat("BOL", "inflation_pct")),
+            View("206_hover", () => { _mouse = MapPoint("BOL"); var (region, country) = Pick(_mouse); SetHovered(region, country); }),
             View("180_scenarios", () => { _shotDrain = false; _scenarioDialog.Open(_host!.Snapshot); }),
         ];
+    }
+
+    /// <summary>Где на экране подпись страны.</summary>
+    Godot.Vector2 MapPoint(string id)
+    {
+        var country = _map.Country(id)!;
+        return (new Godot.Vector2(country.LabelX, country.LabelY) - _camera.Position) * _camera.ZoomLevel + _camera.GetViewportRect().Size / 2;
     }
 }

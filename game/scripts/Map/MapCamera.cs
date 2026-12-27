@@ -95,6 +95,14 @@ public partial class MapCamera : Camera2D
         _velocity = Vector2.Zero;
     }
 
+    /// <summary>Плавно перелететь к прямоугольнику мира и приблизить его так, чтобы он занял половину экрана.</summary>
+    public void FlyTo(Rect2 area)
+    {
+        var view = GetViewportRect().Size;
+        CenterOn(area.GetCenter());
+        _targetZoom = Mathf.Clamp(0.5f * Mathf.Min(view.X / area.Size.X, view.Y / area.Size.Y), _minZoom, FitZoom() * 14);
+    }
+
     /// <summary>Сразу показать точку мира в центре экрана с масштабом «во столько-то раз ближе, чем весь мир».</summary>
     public void ShowAt(Vector2 world, float closer) =>
         SetView(world, Mathf.Clamp(FitZoom() * closer, _minZoom, MaxZoom));
