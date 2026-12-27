@@ -6,12 +6,12 @@ namespace Politeconomy.Sim.Statistics;
 
 /// <summary>
 /// Человек на экране «Персонажи»: кто он (Role — должность или «Лидер: название партии»), в какой стране, партия (снимок, если
-/// партия есть), доля партии в опросах и места в парламенте (только у оппозиции).
+/// партия есть), доля партии в опросах и места в парламенте (только у лидеров партий).
 /// </summary>
 public sealed record PersonRow(CharacterSnapshot Person, string Country, string Role, PartySnapshot? Party, double? Poll = null, int? Seats = null);
 
 /// <summary>
-/// Экран «Персонажи»: правительство страны, лидеры оппозиции и главы других стран — по снимку мира, ничего не
+/// Экран «Персонажи»: правительство страны, лидеры партий и главы других стран — по снимку мира, ничего не
 /// меняет. MODEL.md, «Статистика и персонажи».
 /// </summary>
 public static class CharactersModel
@@ -29,19 +29,17 @@ public static class CharactersModel
         return rows;
     }
 
-    /// <summary>
-    /// Лидеры партий, которые не входят в правящий блок, — от самой популярной. Партии без отдельного лидера (их
-    /// возглавляет глава власти) не показываются.
-    /// </summary>
-    public static IReadOnlyList<PersonRow> Opposition(WorldSnapshot snapshot, string country)
+    /// <summary>Лидеры всех партий страны, от самой популярной. Партию главы власти возглавляет он сам.</summary>
+    public static IReadOnlyList<PersonRow> PartyLeaders(WorldSnapshot snapshot, string country)
     {
         if (!snapshot.Countries.TryGetValue(country, out var c) || c.Politics is not { } p)
             return [];
         return p.Parties
-            .Where(x => !x.Ruling && x.Leader != null)
-            .OrderByDescending(x => x.Poll)
-            .ThenBy(x => x.Id, StringComparer.Ordinal)
-            .Select(x => new PersonRow(x.Leader!, country, "Лидер: " + x.Name, x, x.Poll, x.Seats))
+            .Select(x => (Party: x, Leader: x.Leader ?? (x.Head ? c.Government?.Leader : null)))
+            .Where(x => x.Leader != null)
+            .OrderByDescending(x => x.Party.Poll)
+            .ThenBy(x => x.Party.Id, StringComparer.Ordinal)
+            .Select(x => new PersonRow(x.Leader!, country, "Лидер: " + x.Party.Name, x.Party, x.Party.Poll, x.Party.Seats))
             .ToList();
     }
 

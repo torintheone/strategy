@@ -24,11 +24,11 @@ public class CharactersTests
     }
 
     [Fact]
-    public void OppositionIsLeadersOfPartiesOutOfPower()
+    public void PartyLeadersAreLeadersOfEveryParty()
     {
-        var rows = CharactersModel.Opposition(Start.Value, "FRA");
-        Assert.NotEmpty(rows);
-        Assert.All(rows, r => Assert.False(r.Party!.Ruling));
+        var rows = CharactersModel.PartyLeaders(Start.Value, "FRA");
+        Assert.Equal(Start.Value.Countries["FRA"].Politics!.Parties.Count, rows.Count);
+        Assert.Contains(rows, r => r.Party!.Head && r.Person.Id == Start.Value.Countries["FRA"].Government!.Leader.Id);
         Assert.All(rows.Zip(rows.Skip(1)), p => Assert.True(p.First.Poll >= p.Second.Poll));
         Assert.All(rows, r => Assert.Equal("Лидер: " + r.Party!.Name, r.Role));
     }

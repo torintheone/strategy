@@ -14,7 +14,7 @@ public sealed class Party
 {
     public string Id { get; set; } = "";
     public string Name { get; set; } = "";
-    /// <summary>Короткое название для графиков и легенд.</summary>
+    /// <summary>Короткое название: отличает партии друг от друга при создании и в консольных отчётах. Игроку не показывается (D-410).</summary>
     public string Short { get; set; } = "";
     public string Family { get; set; } = "";
     public string Color { get; set; } = "";

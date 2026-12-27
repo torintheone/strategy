@@ -7,12 +7,12 @@ using Politeconomy.Sim.Text;
 namespace Politeconomy.Game.UI;
 
 /// <summary>
-/// Экран «Персонажи»: правительство страны, лидеры оппозиции и главы других стран. Слева — список, справа — досье
+/// Экран «Персонажи»: правительство страны, лидеры партий и главы других стран. Слева — список, справа — досье
 /// выбранного человека: должность и срок, партия, качества, черты и взгляды.
 /// </summary>
 public partial class CharactersScreen : SheetScreen
 {
-    static readonly string[] Lists = ["government", "opposition", "world"];
+    static readonly string[] Lists = ["government", "parties", "world"];
 
     GameData _data = null!;
     Dictionary<string, CountryRecord> _countries = null!;
@@ -30,9 +30,13 @@ public partial class CharactersScreen : SheetScreen
 
     /// <summary>Открыть правительство страны (щелчок «Правительство страны» в досье главы другой страны).</summary>
     public event Action<string>? GovernmentRequested;
+    /// <summary>Открыть страницу партии: страна, партия.</summary>
+    public event Action<string, string>? PartyRequested;
 
     public string? CountryId => _countryId;
     public string Tab => _tab;
+    /// <summary>Чьё досье открыто.</summary>
+    public int? Person => _person;
 
     public void Setup(GameData data)
     {
@@ -45,7 +49,7 @@ public partial class CharactersScreen : SheetScreen
         left.SizeFlagsHorizontal = SizeFlags.Fill;
         left.CustomMinimumSize = new Vector2(430, 0);
         split.AddChild(left);
-        _tabs = new TabRow([("government", "Правительство"), ("opposition", "Оппозиция"), ("world", "Лидеры мира")], _tab, small: true);
+        _tabs = new TabRow([("government", "Правительство"), ("parties", "Партии"), ("world", "Лидеры мира")], _tab, small: true);
         _tabs.Chosen += ShowTab;
         left.AddChild(_tabs);
         _search = new LineEdit { PlaceholderText = "Найти страну или имя", ClearButtonEnabled = true, Visible = false, CustomMinimumSize = new Vector2(0, 40) };
@@ -58,7 +62,7 @@ public partial class CharactersScreen : SheetScreen
         split.AddChild(Kit.Scroll(0, 14, out _detail));
     }
 
-    /// <summary>Открыть экран для страны; tab — government, opposition или world.</summary>
+    /// <summary>Открыть экран для страны; tab — government, parties или world.</summary>
     public void ShowCountry(string countryId, WorldSnapshot snapshot, string? tab = null)
     {
         if (countryId != _countryId)
@@ -71,6 +75,16 @@ public partial class CharactersScreen : SheetScreen
         _shown = null;
         _snapshot = snapshot;
         Appear(() => Refresh(snapshot));
+    }
+
+    /// <summary>Открыть досье человека; в каком он списке — экран находит сам.</summary>
+    public void ShowPerson(string countryId, WorldSnapshot snapshot, int person)
+    {
+        var government = CharactersModel.Government(_data, snapshot, countryId).Any(r => r.Person.Id == person);
+        ShowCountry(countryId, snapshot, government ? "government" : "parties");
+        _person = person;
+        _shown = null;
+        Refresh(snapshot);
     }
 
     void ShowTabQuiet(string tab)
@@ -109,9 +123,9 @@ public partial class CharactersScreen : SheetScreen
         Info = (_countryId == snapshot.PlayerCountry || _tab == "world" ? "" : CountryLabel(_countryId) + ". ") + _tab switch
         {
             "government" => "Глава власти и министры",
-            "opposition" => rows.Count == 0
-                ? "Оппозиции нет"
-                : "Лидеры партий вне власти, от самой популярной",
+            "parties" => rows.Count == 0
+                ? "Партий в стране нет"
+                : "Лидеры всех партий, от самой популярной",
             _ => "Главы всех стран, от самой мощной",
         };
         if (_person == null || rows.All(r => r.Person.Id != _person))
@@ -126,8 +140,8 @@ public partial class CharactersScreen : SheetScreen
         {
             case "government":
                 return CharactersModel.Government(_data, snapshot, _countryId!);
-            case "opposition":
-                return CharactersModel.Opposition(snapshot, _countryId!);
+            case "parties":
+                return CharactersModel.PartyLeaders(snapshot, _countryId!);
             default:
                 var query = _search.Text.Trim();
                 var all = CharactersModel.WorldLeaders(snapshot, _countryId);
@@ -164,7 +178,9 @@ public partial class CharactersScreen : SheetScreen
             line.AddChild(text);
             text.AddChild(Kit.Line(r.Person.Name, 17, null, UiTheme.Medium));
             text.AddChild(Kit.Line(_tab == "world" ? $"{CountryLabel(r.Country)}, {r.Role.ToLowerInvariant()}" : r.Role, Kit.Note, UiTheme.TextMuted));
-            if (_tab == "opposition" && r.Poll is { } poll)
+            if (_tab != "world" && r.Party is { } party)
+                line.AddChild(new PartyBadge(party, 28));
+            if (_tab == "parties" && r.Poll is { } poll)
                 line.AddChild(Kit.Value(Fmt.Value("percent", poll * 100), null, 17));
             row.TooltipText = r.Person.Name;
             row.PassMouse();
@@ -188,11 +204,16 @@ public partial class CharactersScreen : SheetScreen
         top.AddChild(head);
         head.AddChild(Kit.Title(p.Name));
         head.AddChild(Kit.Wrapped(row.Role + (row.Country != _countryId || _tab == "world" ? ", " + CountryLabel(row.Country) : ""), 17, UiTheme.Accent));
-        var post = _tab == "opposition" ? "во главе партии" : "на посту";
+        var post = _tab == "parties" ? "во главе партии" : "на посту";
         head.AddChild(Kit.Wrapped($"{Fmt.Age(p.Age)}, {post} {CharactersModel.Tenure(p.Since, snapshot.Date)}", Kit.Body, UiTheme.TextSecondary));
-        head.AddChild(Kit.Wrapped(row.Party is { } party ? "Партия: " + party.Name
-            : snapshot.Countries[row.Country].Politics is { Parties.Count: > 0 } ? (p.Female ? "Беспартийная" : "Беспартийный") : "Партий в стране нет", Kit.Body, UiTheme.TextSecondary));
-        if (_tab == "opposition" && row.Poll is { } poll)
+        if (row.Party is { } party)
+        {
+            var home = row.Country;
+            head.AddChild(PartyBadge.Link(party, () => PartyRequested?.Invoke(home, party.Id)));
+        }
+        else
+            head.AddChild(Kit.Wrapped(snapshot.Countries[row.Country].Politics is { Parties.Count: > 0 } ? (p.Female ? "Беспартийная" : "Беспартийный") : "Партий в стране нет", Kit.Body, UiTheme.TextSecondary));
+        if (_tab == "parties" && row.Poll is { } poll)
             head.AddChild(Kit.Wrapped($"В опросах {Fmt.Value("percent", poll * 100)}, мест в парламенте {row.Seats ?? 0}", Kit.Body, UiTheme.TextSecondary));
         if (_tab == "world")
         {

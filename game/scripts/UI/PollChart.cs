@@ -5,7 +5,7 @@ namespace Politeconomy.Game.UI;
 
 /// <summary>
 /// Опросы по месяцам: линия 2 px на каждую партию её цветом, сетка через 10%, справа у конца каждой линии —
-/// короткое название и последнее значение (подписи раздвигаются, чтобы не налезать). Под курсором — вертикальная
+/// последнее значение и полное название (подписи раздвигаются, чтобы не налезать). Под курсором — вертикальная
 /// линия и табличка со всеми партиями в этом месяце.
 /// </summary>
 public partial class PollChart : Control
@@ -19,8 +19,10 @@ public partial class PollChart : Control
     const float Top = 10;
     const float Bottom = 26;
     const float Left = 50;
-    const float Right = 178;
     const int FontSize = 15;
+
+    /// <summary>Место под подписи: по самому длинному названию, но не больше половины графика.</summary>
+    float Right => Math.Min(Size.X * 0.48f, 80 + _series.Select(s => UiTheme.Medium.GetStringSize(s.Label, HorizontalAlignment.Left, -1, FontSize).X).DefaultIfEmpty(100).Max());
 
     public PollChart()
     {
@@ -90,8 +92,8 @@ public partial class PollChart : Control
             placed.Add(y);
             var x = Size.X - Right + 14;
             DrawCircle(new Vector2(x, y), 4.5f, s.Color);
-            DrawString(UiTheme.Medium, new Vector2(x + 12, y + 5), $"{Short(s.Label)} {Fmt.Number(value * 100, 0)}%", HorizontalAlignment.Left,
-                Right - 30, FontSize, UiTheme.TextSecondary);
+            DrawString(UiTheme.Numbers, new Vector2(x + 12, y + 5), Fmt.Number(value * 100, 0) + "%", HorizontalAlignment.Left, -1, FontSize, UiTheme.TextPrimary);
+            DrawString(UiTheme.Medium, new Vector2(x + 52, y + 5), Fit(s.Label, UiTheme.Medium, FontSize, Right - 68), HorizontalAlignment.Left, -1, FontSize, UiTheme.TextSecondary);
         }
 
         var marks = new SortedSet<int> { 0, _dates.Count - 1 };
@@ -109,7 +111,16 @@ public partial class PollChart : Control
             DrawHover(_hover, max);
     }
 
-    static string Short(string label) => label.Length > 12 ? label[..11] + "…" : label;
+    /// <summary>Текст, обрезанный с многоточием, чтобы поместиться в ширину.</summary>
+    public static string Fit(string text, Font font, int size, float width)
+    {
+        if (font.GetStringSize(text, HorizontalAlignment.Left, -1, size).X <= width)
+            return text;
+        var length = text.Length - 1;
+        while (length > 1 && font.GetStringSize(text[..length] + "…", HorizontalAlignment.Left, -1, size).X > width)
+            length--;
+        return text[..length].TrimEnd() + "…";
+    }
 
     void DrawHover(int i, double max)
     {
@@ -123,7 +134,7 @@ public partial class PollChart : Control
             DrawCircle(new Vector2(x, y), 4.5f, s.Color);
         }
         const float lineHeight = 22;
-        var width = 230f;
+        var width = Math.Min(360f, Size.X * 0.6f);
         var height = 14 + lineHeight * (rows.Count + 1);
         var left = x + 12 + width > Size.X ? x - 12 - width : x + 12;
         var box = new Rect2(left, Top, width, height);
@@ -133,7 +144,7 @@ public partial class PollChart : Control
         {
             var y = Top + 20 + lineHeight * (r + 1);
             DrawCircle(new Vector2(left + 14, y - 5), 4.5f, rows[r].Color);
-            DrawString(UiTheme.Regular, new Vector2(left + 24, y), Short(rows[r].Label), HorizontalAlignment.Left, 140, 15, UiTheme.TextSecondary);
+            DrawString(UiTheme.Regular, new Vector2(left + 24, y), Fit(rows[r].Label, UiTheme.Regular, 15, width - 100), HorizontalAlignment.Left, -1, 15, UiTheme.TextSecondary);
             var value = Fmt.Number(rows[r].Values[i] * 100, 1) + "%";
             var w = UiTheme.Numbers.GetStringSize(value, HorizontalAlignment.Left, -1, 15).X;
             DrawString(UiTheme.Numbers, new Vector2(left + width - 10 - w, y), value, HorizontalAlignment.Left, -1, 15, UiTheme.TextPrimary);
