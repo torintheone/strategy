@@ -19,6 +19,7 @@ public partial class Main
             case "ministries": OpenMinistries(country); break;
             case "politics": OpenPolitics(country); break;
             case "characters": OpenCharacters(country); break;
+            case "population": OpenPopulation(country); break;
             case "society": OpenSociety(country); break;
             case "science": OpenScience(country); break;
             case "budget": OpenBudget(); break;
@@ -56,8 +57,11 @@ public partial class Main
         foreach (var tab in new[] { "government", "parties", "world" })
             Page("персонажи " + tab, _characters, () => OpenCharacters(player, tab));
         OpenSociety(player);
-        foreach (var page in (politics.Groups ?? []).Select(g => g.Id).Prepend(UI.SocietyScreen.Classes).Prepend(UI.SocietyScreen.Order))
+        foreach (var page in (politics.Groups ?? []).Select(g => g.Id).Prepend(UI.SocietyScreen.Order))
             Page("общество " + page, _society, () => _society.Open(page));
+        OpenPopulation(player);
+        foreach (var page in _data.Classes.Classes.Select(c => c.Id).Prepend(UI.PopulationScreen.Incomes).Prepend(UI.PopulationScreen.Overview))
+            Page("население " + page, _population, () => _population.Open(page));
         OpenScience(player);
         foreach (var page in _data.Science.Branches.Select(b => b.Id).Prepend(UI.ScienceScreen.Overview))
             Page("наука " + page, _science, () => _science.Open(page));

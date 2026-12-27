@@ -27,41 +27,36 @@ public sealed class ClassMoodSystem : ISimSystem
         {
             var laws = world.Laws?.Countries.GetValueOrDefault(country.Id);
             var lawMood = laws?.Attitudes.Select(a => a * weight).ToArray();
+            var causes = new double[classes.Count * MoodCauses.Count];
+            for (var k = 0; k < classes.Count && k < lawMood?.Length; k++)
+                causes[k * MoodCauses.Count + MoodCauses.Laws] = lawMood[k];
+            void Add(int cause, double[]? mood)
+            {
+                for (var k = 0; k < lawMood?.Length && k < mood?.Length; k++)
+                {
+                    lawMood[k] += mood[k];
+                    causes[k * MoodCauses.Count + cause] += mood[k];
+                }
+            }
             // Уступки и переговоры с протестующими ненадолго поднимают настроение класса.
-            if (lawMood != null && world.Politics?.Countries.GetValueOrDefault(country.Id)?.Concessions is { Length: > 0 } concessions)
-                for (var k = 0; k < lawMood.Length && k < concessions.Length; k++)
-                    lawMood[k] += concessions[k];
+            Add(MoodCauses.Laws, world.Politics?.Countries.GetValueOrDefault(country.Id)?.Concessions);
             // Нехватка жилья, преступность и грязный воздух; отключения света и тарифы.
-            if (lawMood != null && world.Living?.Countries.GetValueOrDefault(country.Id)?.Mood is { Length: > 0 } living)
-                for (var k = 0; k < lawMood.Length && k < living.Length; k++)
-                    lawMood[k] += living[k];
-            if (lawMood != null && world.Energy?.Countries.GetValueOrDefault(country.Id)?.Mood is { Length: > 0 } power)
-                for (var k = 0; k < lawMood.Length && k < power.Length; k++)
-                    lawMood[k] += power[k];
+            Add(MoodCauses.Conditions, world.Living?.Countries.GetValueOrDefault(country.Id)?.Mood);
+            Add(MoodCauses.Conditions, world.Energy?.Countries.GetValueOrDefault(country.Id)?.Mood);
             // Конкуренция с импортом и мигранты (договоры с другими странами).
-            if (lawMood != null && world.Diplomacy?.Countries.GetValueOrDefault(country.Id)?.Mood is { Length: > 0 } treaties)
-                for (var k = 0; k < lawMood.Length && k < treaties.Length; k++)
-                    lawMood[k] += treaties[k];
+            Add(MoodCauses.Treaties, world.Diplomacy?.Countries.GetValueOrDefault(country.Id)?.Mood);
             // Усталость от войны.
-            if (lawMood != null && world.War?.Armies.GetValueOrDefault(country.Id)?.Mood is { Length: > 0 } war)
-                for (var k = 0; k < lawMood.Length && k < war.Length; k++)
-                    lawMood[k] += war[k];
+            Add(MoodCauses.War, world.War?.Armies.GetValueOrDefault(country.Id)?.Mood);
             // Решения по событиям (на срок).
-            if (lawMood != null && world.Events?.Countries.GetValueOrDefault(country.Id)?.Mood is { Length: > 0 } decisions)
-                for (var k = 0; k < lawMood.Length && k < decisions.Length; k++)
-                    lawMood[k] += decisions[k];
+            Add(MoodCauses.Events, world.Events?.Countries.GetValueOrDefault(country.Id)?.Mood);
             // Плата за пользование дорогами и портами, построенными в концессию.
-            if (lawMood != null && world.Infrastructure?.Countries.GetValueOrDefault(country.Id)?.Mood is { Length: > 0 } fees)
-                for (var k = 0; k < lawMood.Length && k < fees.Length; k++)
-                    lawMood[k] += fees[k];
+            Add(MoodCauses.Conditions, world.Infrastructure?.Countries.GetValueOrDefault(country.Id)?.Mood);
             // Национализация и продажа компаний, их цены и наём.
-            if (lawMood != null && world.Companies?.Countries.GetValueOrDefault(country.Id)?.Mood is { Length: > 0 } companies)
-                for (var k = 0; k < lawMood.Length && k < companies.Length; k++)
-                    lawMood[k] += companies[k];
+            Add(MoodCauses.Companies, world.Companies?.Countries.GetValueOrDefault(country.Id)?.Mood);
             // Скандал (раскрытые фальсификации) радикализирует всех, как закон с поправкой «радикализм».
             var scandal = world.Data.PoliticsBalance.ScandalRadicalism * Politics.PoliticsModel.Scandal(world, country.Id);
             Update(country, world.Economy![country.Id], society[country.Id], classes, b, months: 1,
-                id => Laws.LawModel.Effect(world, country.Id, id) + (id == "radicalism" ? scandal : 0), lawMood);
+                id => Laws.LawModel.Effect(world, country.Id, id) + (id == "radicalism" ? scandal : 0), lawMood, causes);
         }
     }
 
@@ -71,10 +66,12 @@ public sealed class ClassMoodSystem : ISimSystem
     /// </summary>
     /// <remarks>
     /// Effect — поправки законов (страх безработицы, радикализм, организованность); lawMood — сдвиг удовлетворённости
-    /// каждого класса от законов, принятых после старта.
+    /// каждого класса от законов, принятых после старта, и всего остального вокруг него; causes — тот же сдвиг по
+    /// причинам (<see cref="MoodCauses"/>), первые четыре причины метод дописывает сам.
     /// </remarks>
     public static void Update(Country country, CountryEconomy e, CountrySociety s, IReadOnlyList<ClassRecord> classes,
-        SocietyBalance b, int months, Func<string, double>? effect = null, IReadOnlyList<double>? lawMood = null)
+        SocietyBalance b, int months, Func<string, double>? effect = null, IReadOnlyList<double>? lawMood = null,
+        double[]? causes = null)
     {
         const int n = ClassIds.Count;
         effect ??= _ => 0;
@@ -84,6 +81,7 @@ public sealed class ClassMoodSystem : ISimSystem
         var excess = Math.Max(0, e.Inflation * 100 - b.InflationThreshold);
         var inflationExcess = b.InflationScale > 0 ? b.InflationScale * Math.Log(1 + excess / b.InflationScale) : excess;
         double change = 0, level = 0, fear = 0, inflation = 0, fromLaws = 0;
+        causes ??= new double[n * MoodCauses.Count];
         var total = s.Total;
         for (var k = 0; k < n; k++)
         {
@@ -93,6 +91,9 @@ public sealed class ClassMoodSystem : ISimSystem
             var fearPart = b.UnemploymentFear * classes[k].JobRisk * unemploymentGap * fearScale + (k == ClassIds.Unemployed ? b.UnemployedPenalty : 0);
             var inflationPart = b.InflationPain * classes[k].Inflation * inflationExcess;
             var lawPart = lawMood != null && k < lawMood.Count ? lawMood[k] : 0;
+            var cause = k * MoodCauses.Count;
+            (causes[cause + MoodCauses.Change], causes[cause + MoodCauses.Level]) = (changePart, levelPart);
+            (causes[cause + MoodCauses.Fear], causes[cause + MoodCauses.Inflation]) = (-fearPart, -inflationPart);
             var target = Math.Clamp(50 + changePart + levelPart - fearPart - inflationPart + lawPart, 0, 100);
             var calm = classes[k].Radicalism + radicalShift;
             var radicalTarget = Math.Clamp(calm + b.RadicalismSlope * Math.Max(0, b.RadicalismThreshold - target), 0, 100);
@@ -120,6 +121,7 @@ public sealed class ClassMoodSystem : ISimSystem
             }
         }
         (s.MoodChange, s.MoodLevel, s.MoodFear, s.MoodInflation, s.MoodLaws) = (change, level, fear, inflation, fromLaws);
+        s.Mood = causes.Select(x => Math.Round(x, 1)).ToArray();
         UpdateInfluence(country, s, b);
     }
 

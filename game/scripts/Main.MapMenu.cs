@@ -195,7 +195,7 @@ public partial class Main
 
         foreach (var (country, command, screen) in new (string, string, Control)[]
                  {
-                     ("BRA", "card", _countryPanel), ("BRA", "about:government", _government), ("BRA", "about:society", _society), ("BRA", "compare", _statistics),
+                     ("BRA", "card", _countryPanel), ("BRA", "about:government", _government), ("BRA", "about:society", _society), ("BRA", "about:population", _population), ("BRA", "compare", _statistics),
                      ("BRA", "diplomacy:treaties", _diplomacy), ("BRA", "intelligence", _intelligence), ("RUS", "open:budget", _budget), ("RUS", "places", _statistics),
                      ("UKR", "wars", _diplomacy), ("VEN", "abroad", _warScreen),
                  })

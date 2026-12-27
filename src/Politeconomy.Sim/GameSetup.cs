@@ -71,6 +71,7 @@ public static class GameSetup
         LawModel.Ensure(world);
         Industry.IndustryModel.Ensure(world);
         Budget.SocialPayments.Ensure(world);
+        IncomeDetails.Ensure(world);
         Diplomacy.DiplomacyModel.Ensure(world);
         Military.WarModel.Ensure(world);
         Ai.AiModel.Ensure(world);
