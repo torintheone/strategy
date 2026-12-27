@@ -10,8 +10,8 @@ namespace Politeconomy.Game.UI;
 /// <summary>
 /// Телевыпуск «Итоги месяца»: слева — студия с ведущим (портрет-заглушка), справа — текущая страница выпуска: приветствие
 /// со списком сюжетов, по сюжету на страницу, прощание. Кнопка «Дальше» (или Enter, пробел, стрелка вправо) листает
-/// выпуск. Если озвучка включена, ведущий читает каждую страницу голосом (кнопка «Голос» в студии включает и
-/// выключает его); текст на экране — тот же, что читает голос.
+/// выпуск. Если озвучка включена, рассказчик объявляет начало и конец выпуска (кнопка «Голос» в студии включает и
+/// выключает его).
 /// </summary>
 public partial class BroadcastDialog : ModalDialog
 {
@@ -26,7 +26,7 @@ public partial class BroadcastDialog : ModalDialog
     HBoxContainer _dots = null!;
     Button _voice = null!;
 
-    /// <summary>Голос игры: читает страницы выпуска.</summary>
+    /// <summary>Голос игры: объявляет начало и конец выпуска.</summary>
     public Narrator? Narrator { get; set; }
 
     /// <summary>Щелчок «Показать на карте» у мирового сюжета: страна сюжета.</summary>
@@ -76,12 +76,12 @@ public partial class BroadcastDialog : ModalDialog
         _voice = new Button { Flat = true, FocusMode = FocusModeEnum.None, SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
         _voice.AddThemeFontSizeOverride("font_size", 12);
         _voice.AddThemeColorOverride("font_color", UiTheme.Accent);
-        _voice.TooltipText = "Читать выпуск вслух. То же — «Настройки» → «Озвучка».";
+        _voice.TooltipText = "Короткие реплики в игре. То же — «Настройки» → «Озвучка».";
         _voice.Pressed += () =>
         {
             GameSettings.Voice = !GameSettings.Voice;
             if (GameSettings.Voice)
-                Speak(force: true);
+                Speak();
             else
                 Narrator?.Stop();
             UpdateVoice();
@@ -232,11 +232,15 @@ public partial class BroadcastDialog : ModalDialog
         Speak();
     }
 
-    /// <summary>Прочесть текущую страницу голосом ведущего (или ведущей).</summary>
-    void Speak(bool force = false)
+    /// <summary>Первую страницу объявляет приветствие, последнюю — прощание; сюжеты игрок читает сам.</summary>
+    void Speak()
     {
-        if (_show != null)
-            Narrator?.Say(this, Narration.BroadcastPage(_show, _page), _show.Anchor.Female, force, VoiceSpeakers.Anchor);
+        if (_show != null && _page == 0)
+            Narrator?.SayLine(this, VoiceLines.BroadcastOpen(_show.Id));
+        else if (_show != null && _page == Pages - 1)
+            Narrator?.SayLine(this, VoiceLines.BroadcastClose);
+        else
+            Narrator?.Stop();
     }
 
     void UpdateVoice() => _voice.Text = GameSettings.Voice ? "Голос: включён" : "Голос: выключен";

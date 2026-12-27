@@ -131,7 +131,7 @@ public partial class SettingsDialog : ModalDialog
 
         Section("Новости и подсказки");
         _broadcast = Toggle(GameSettings.BroadcastWindow, on => BroadcastWindowToggled?.Invoke(on));
-        Row("Телевыпуск окном", _broadcast, "Окно ставит игру на паузу. Иначе выпуск выходит строкой в ленте, а с озвучкой ведущий читает его на фоне.");
+        Row("Телевыпуск окном", _broadcast, "Окно ставит игру на паузу. Иначе выпуск выходит строкой в ленте, а озвучка объявляет его голосом.");
         var tutorial = new Button { Text = "Пройти обучение заново", FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 32) };
         tutorial.Pressed += () =>
         {
@@ -142,59 +142,22 @@ public partial class SettingsDialog : ModalDialog
 
         _column = right;
         Section("Озвучка");
-        BuildVoice(data, narrator);
+        BuildVoice(narrator);
 
         AddButton("Готово", true, () => Visible = false);
     }
 
-    /// <summary>
-    /// Озвучка: переключатель «читать само», голос (встроенные Piper и русские голоса системы; «автоматически» — по
-    /// роли и полу говорящего), скорость, громкость и «Прослушать». Если голоса нет — подсказка, как его установить.
-    /// </summary>
-    void BuildVoice(GameData data, Narrator narrator)
+    /// <summary>Озвучка: включена ли, громкость и «Прослушать».</summary>
+    void BuildVoice(Narrator narrator)
     {
-        var russian = narrator.Choices;
-        var builtin = russian.Count(v => v.Builtin != null);
-        var voice = Toggle(GameSettings.Voice, on => GameSettings.Voice = on);
-        Row("Читать вслух телевыпуск и доклады министров", voice,
-            "Телевыпуск и события в вашей стране читаются сами, когда открываются (выпуск строкой в ленте — на фоне). Доклад на экране «Ведомства» — кнопкой «Прослушать доклад».");
+        var voice = Toggle(GameSettings.Voice, on =>
+        {
+            GameSettings.Voice = on;
+            if (!on)
+                narrator.Stop();
+        });
+        Row("Реплики рассказчика и ведущей", voice, "Короткие фразы в главные моменты: событие, выборы, протест, телевыпуск. Музыка на это время становится тише.");
         VoiceEnabled = voice;
-
-        var choice = new OptionButton { FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(280, 32), FitToLongestItem = false };
-        choice.AddItem(builtin > 0 ? "Автоматически: встроенные, по полу и роли" : "Автоматически: по полу говорящего");
-        choice.SetItemMetadata(0, "");
-        foreach (var v in russian)
-        {
-            choice.AddItem(v.Name);
-            choice.SetItemMetadata(choice.ItemCount - 1, v.Id);
-            if (v.Id == GameSettings.VoiceId)
-                choice.Select(choice.ItemCount - 1);
-        }
-        choice.Disabled = russian.Count == 0;
-        choice.ItemSelected += index => GameSettings.VoiceId = choice.GetItemMetadata((int)index).AsString();
-        Row("Голос", choice, builtin > 0
-            ? "Встроенные голоса звучат как диктор и работают без интернета. Автоматически: ведущий и голос за кадром — Дмитрий, министры — Денис, женщины — Ирина. Ниже — русские голоса системы."
-            : "Голоса, установленные в системе. Читаем только русскими: другие прочтут текст неверно.");
-
-        var b = data.VoiceBalance;
-        var rateValue = UiTheme.Text("", 14, UiTheme.Numbers, UiTheme.TextSecondary);
-        rateValue.CustomMinimumSize = new Vector2(52, 0);
-        rateValue.HorizontalAlignment = HorizontalAlignment.Right;
-        var rate = new HSlider
-        {
-            MinValue = b.RateMin, MaxValue = b.RateMax, Step = 0.05, Value = GameSettings.VoiceRate(b),
-            CustomMinimumSize = new Vector2(220, 24), FocusMode = FocusModeEnum.None, SizeFlagsVertical = SizeFlags.ShrinkCenter,
-        };
-        rateValue.Text = "×" + Fmt.Number(rate.Value, 2);
-        rate.ValueChanged += v =>
-        {
-            rateValue.Text = "×" + Fmt.Number(v, 2);
-            GameSettings.SetVoiceRate(v);
-        };
-        var rateBox = new HBoxContainer();
-        rateBox.AddChild(rate);
-        rateBox.AddChild(rateValue);
-        Row("Скорость речи", rateBox);
 
         var volumeValue = UiTheme.Text("", 14, UiTheme.Numbers, UiTheme.TextSecondary);
         volumeValue.CustomMinimumSize = new Vector2(52, 0);
@@ -209,27 +172,21 @@ public partial class SettingsDialog : ModalDialog
         {
             volumeValue.Text = $"{v:0} %";
             GameSettings.VoiceVolume = (float)v / 100;
+            narrator.SetVolume(GameSettings.VoiceVolume);
         };
         var volumeBox = new HBoxContainer();
         volumeBox.AddChild(volume);
         volumeBox.AddChild(volumeValue);
         Row("Громкость голоса", volumeBox, "Поверх общей громкости.");
 
-        var listen = new Button { Text = "Прослушать", FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 32), Disabled = russian.Count == 0 };
-        listen.Pressed += () => narrator.SayLine(this, VoiceLines.Test, force: true);
+        var listen = new Button { Text = "Прослушать", FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 32) };
+        listen.Pressed += () => narrator.SayLine(this, VoiceLines.TakePower, force: true);
         Row("Проверить голос", listen);
-
-        VoiceHint = russian.Count == 0
-            ? Line(narrator.Hint, 15, UiTheme.AccentStrong)
-            : Line(builtin > 0
-                ? $"Встроенных голосов: {builtin}, русских голосов системы: {russian.Count - builtin}. Голос работает без интернета."
-                : $"Русских голосов в системе: {russian.Count}. Голос работает без интернета.", 15, UiTheme.TextMuted);
-        _column.AddChild(VoiceHint);
+        _column.AddChild(Line("Голоса созданы искусственным интеллектом.", 15, UiTheme.TextMuted));
     }
 
-    /// <summary>Переключатель озвучки и строка под ней (подсказка, если русского голоса нет) — для дымового теста.</summary>
+    /// <summary>Переключатель озвучки — для дымового теста.</summary>
     public CheckButton VoiceEnabled { get; private set; } = null!;
-    public Label VoiceHint { get; private set; } = null!;
 
     public void Open()
     {

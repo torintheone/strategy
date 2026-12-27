@@ -54,18 +54,4 @@
 
 ## Голоса озвучки
 
-Встроенные голоса (папка `voices` в архиве игры; скачивает `tools/fetch_voices.py`) — модели [Piper](https://github.com/rhasspy/piper) (MIT) в сборке [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models):
-
-| Голос | Модель | Записи, на которых обучен голос |
-| --- | --- | --- |
-| Дмитрий | `ru_RU-dmitri-medium` | [NabuCasa voice-datasets](https://github.com/NabuCasa/voice-datasets) — CC0 1.0 |
-| Денис | `ru_RU-denis-medium` | [NabuCasa voice-datasets](https://github.com/NabuCasa/voice-datasets) — CC0 1.0 |
-| Ирина | `ru_RU-irina-medium` | [RHVoice](https://github.com/RHVoice/RHVoice) — лицензия записей в карточке модели не указана («Unknown»); голос взят по решению автора игры (D-297). Если правообладатель возразит, голос убирается одной записью в `data/voice.json` — женщин тогда читает голос системы |
-
-Словарь произношения `espeak-ng-data` — из [eSpeak NG](https://github.com/espeak-ng/espeak-ng) (GPL-3.0), поставляется отдельными файлами данных вместе с моделями. Движок речи — [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache 2.0) и [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT).
-
-Запасной голос — голоса, установленные в системе игрока (синтез речи Windows, macOS или speech-dispatcher в Linux): в игру они не входят.
-
-## Пока не используется
-
-Заранее записанных фраз озвучки пока нет.
+24 реплики (`game/audio/voice/`) созданы искусственным интеллектом: автор игры записал их голосами OpenAI с помощью ChatGPT, затем они обработаны скриптом `tools/prepare_voice.py` (громкость, тишина по краям). Тексты — `data/voice.json`. По условиям OpenAI созданное принадлежит автору запроса, а о том, что голос создан ИИ, нужно говорить открыто: это написано в настройках игры и в титрах.

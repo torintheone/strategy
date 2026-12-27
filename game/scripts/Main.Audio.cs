@@ -25,6 +25,7 @@ public partial class Main
     void UpdateAudio(WorldSnapshot snapshot)
     {
         _music.SetMood(MoodNow(snapshot));
+        _music.UnderVoice = _narrator.Speaking;
         var screen = ScreenOpen;
         var dialog = _eventDialog.Visible;
         if ((screen && !_screenWasOpen) || (dialog && !_eventWasOpen))

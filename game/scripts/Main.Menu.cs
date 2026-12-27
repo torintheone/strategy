@@ -56,9 +56,9 @@ public partial class Main
         _menu.ExitChosen += () =>
         {
             if (!_menu.InGame)
-                GetTree().Quit();
+                Exit();
             else
-                _menuConfirm.Show("Выйти из игры?", "Текущая партия закончится.", "Выйти", () => GetTree().Quit());
+                _menuConfirm.Show("Выйти из игры?", "Текущая партия закончится.", "Выйти", () => Exit());
         };
 
         _settings = new SettingsDialog();

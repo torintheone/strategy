@@ -223,9 +223,6 @@ public sealed class GameData
     static readonly ReportsBalance DefaultReports = new();
 
     /// <summary>Озвучка; если раздела нет в balance.json — значения по умолчанию.</summary>
-    public VoiceBalance VoiceBalance => Balance.Voice ?? DefaultVoice;
-
-    static readonly VoiceBalance DefaultVoice = new();
 
     /// <summary>Анимации карты; если раздела нет в balance.json — значения по умолчанию.</summary>
     public MapEffectsBalance MapEffectsBalance => Balance.MapEffects ?? DefaultMapEffects;

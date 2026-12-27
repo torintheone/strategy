@@ -101,7 +101,7 @@ public sealed record BalanceFile(TimeBalance Time, EconomyBalance? Economy = nul
     InfrastructureBalance? Infrastructure = null, ScienceBalance? Science = null, DiplomacyBalance? Diplomacy = null,
     AiBalance? Ai = null, SupplyDealsBalance? SupplyDeals = null, AiEconomyBalance? AiEconomy = null, WarBalance? War = null, PeaceBalance? Peace = null, EventsBalance? Events = null, NewsBalance? News = null,
     BroadcastBalance? Broadcast = null, NewspaperBalance? Newspaper = null, ReportsBalance? Reports = null,
-    VoiceBalance? Voice = null, MapEffectsBalance? MapEffects = null,
+    MapEffectsBalance? MapEffects = null,
     MusicBalance? Music = null, AgendaBalance? Agenda = null, WarCommandBalance? WarCommand = null,
     WarSupportBalance? WarSupport = null, IntelligenceBalance? Intelligence = null, CovertBalance? Covert = null,
     IndustryBalance? Industry = null, CompaniesBalance? Companies = null);

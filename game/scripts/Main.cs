@@ -127,6 +127,7 @@ public partial class Main : Node
 
     public override void _Ready()
     {
+        GetTree().AutoAcceptQuit = false; // крестик окна закрывает игру через Exit
         var userArgs = OS.GetCmdlineUserArgs();
         _smoke = userArgs.Contains("--smoke");
         var shots = Array.IndexOf(userArgs, "--screenshots");
@@ -158,7 +159,6 @@ public partial class Main : Node
         try
         {
             _data = GameData.Load(dir);
-            _dataDirectory = dir;
             Portrait.Data = _data.Portraits;
             PartyBadge.Data = _data;
         }
@@ -336,7 +336,6 @@ public partial class Main : Node
         _ministries = new MinistryScreen { Visible = false };
         _uiRoot.AddChild(_ministries);
         _ministries.Setup(_data);
-        _ministries.Narrator = _narrator;
         _ministries.Closed += CloseScreens;
         _ministries.ScreenRequested += screen => OpenSibling(screen, _ministries.CountryId);
         _ministries.ReplaceRequested += (country, post) =>
@@ -471,7 +470,7 @@ public partial class Main : Node
 
         _eventDialog = new EventDialog();
         _uiRoot.AddChild(_eventDialog);
-        _eventDialog.Setup();
+        _eventDialog.Setup(_data);
         _eventDialog.Narrator = _narrator;
         _eventDialog.Decided += (id, option) => _host!.Post(w =>
         {
@@ -1040,7 +1039,6 @@ public partial class Main : Node
                 CloseDialogs();
                 // Экраны строят сотни строк — проверяем их здесь, до замера двух месяцев.
                 _smokeStatistics = SmokeStatistics(_host!.Snapshot);
-                StartSmokeBuiltinVoice();
                 OpenLaws("RUS");
                 OpenBudget();
                 _budget.EnterPayment(Politeconomy.Sim.Budget.SocialPayments.Pension, "21 000");
@@ -1110,7 +1108,6 @@ public partial class Main : Node
                     ("меню и обучение", SmokeMenu(snapshot)),
                     ("сценарии", SmokeScenarios(snapshot)),
                     ("озвучка", SmokeVoice(snapshot)),
-                    ("встроенный голос", SmokeBuiltinVoice()),
                     ("анимации карты", SmokeMapEffects(snapshot)),
                     ("музыка и звуки", SmokeAudio(snapshot)),
                     ("статистика и персонажи", _smokeStatistics),
@@ -1152,7 +1149,7 @@ public partial class Main : Node
                 if (ok && SmokeSaves(snapshot, report))
                     break;
                 GD.Print($"SMOKE FAIL: {report}{(ok ? ", сохранения: нет автосохранения или окно не открылось" : "")}");
-                GetTree().Quit(1);
+                Exit(1);
                 break;
             case SmokeAfterLoadStep when _smokeTime > 0.5:
                 SmokeAfterLoad();
@@ -1793,7 +1790,7 @@ public partial class Main : Node
                 CloseDialogs();
                 OpenMenu(inGame: true);
             }),
-            // Озвучка включена: в настройках — голос, скорость, громкость, «Прослушать» и подсказка, если русского голоса нет.
+            // Озвучка в настройках: переключатель, громкость, «Прослушать».
             ("87_voice_settings", () =>
             {
                 _coach.Reset();
@@ -2053,7 +2050,7 @@ public partial class Main : Node
         }
         if (_shotStep == views.Length)
         {
-            GetTree().Quit();
+            Exit();
             _shotsDir = null;
             return;
         }
@@ -2515,18 +2512,17 @@ public partial class Main : Node
         return false;
     }
 
-    /// <summary>Телевыпуск без окна: строка в ленте, а с озвучкой ведущий читает выпуск на фоне, игра идёт (D-290).</summary>
+    /// <summary>Телевыпуск без окна: строка в ленте, а с озвучкой — ещё и объявление голосом, игра идёт (D-290).</summary>
     void AnnounceBroadcast(Politeconomy.Sim.News.Broadcast show)
     {
         _newsTicker.Announce(show);
-        // Новое окно или фраза прервут чтение.
         if (!DialogOpen)
-            _narrator.Say(null, show.Script(), show.Anchor.Female, role: VoiceSpeakers.Anchor);
+            _narrator.SayLine(null, VoiceLines.BroadcastOpen(show.Id));
     }
 
     /// <summary>
     /// Темп в дымовом тесте (10.1): по умолчанию выпуск не открывает окно, обычное событие не открывает окно и не
-    /// ставит паузу, срочное — открывает; «на всех» открывает и обычное; выпуск без окна читается голосом на фоне.
+    /// ставит паузу, срочное — открывает; «на всех» открывает и обычное; выпуск без окна объявляет голос.
     /// </summary>
     bool SmokePace(WorldSnapshot snapshot)
     {
@@ -2549,7 +2545,7 @@ public partial class Main : Node
         {
             GameSettings.Voice = true;
             AnnounceBroadcast(show);
-            ok &= _newsTicker.Announced == show && _narrator.LastLines.SequenceEqual(show.Script().Where(l => !string.IsNullOrWhiteSpace(l)));
+            ok &= _newsTicker.Announced == show && _narrator.LastLine == VoiceLines.BroadcastOpen(show.Id);
             _narrator.Stop();
         }
         else
@@ -2687,7 +2683,7 @@ public partial class Main : Node
         if (_smoke)
         {
             GD.PrintErr("SMOKE FAIL: " + message);
-            GetTree().Quit(1);
+            Exit(1);
         }
         var layer = new CanvasLayer { Layer = 100 };
         AddChild(layer);
