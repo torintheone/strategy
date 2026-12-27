@@ -127,6 +127,7 @@ public partial class Main : Node
 
     public override void _Ready()
     {
+        GetTree().AutoAcceptQuit = false; // крестик окна закрывает игру через Exit
         var userArgs = OS.GetCmdlineUserArgs();
         _smoke = userArgs.Contains("--smoke");
         var shots = Array.IndexOf(userArgs, "--screenshots");
@@ -1148,7 +1149,7 @@ public partial class Main : Node
                 if (ok && SmokeSaves(snapshot, report))
                     break;
                 GD.Print($"SMOKE FAIL: {report}{(ok ? ", сохранения: нет автосохранения или окно не открылось" : "")}");
-                GetTree().Quit(1);
+                Exit(1);
                 break;
             case SmokeAfterLoadStep when _smokeTime > 0.5:
                 SmokeAfterLoad();
@@ -2049,7 +2050,7 @@ public partial class Main : Node
         }
         if (_shotStep == views.Length)
         {
-            GetTree().Quit();
+            Exit();
             _shotsDir = null;
             return;
         }
@@ -2682,7 +2683,7 @@ public partial class Main : Node
         if (_smoke)
         {
             GD.PrintErr("SMOKE FAIL: " + message);
-            GetTree().Quit(1);
+            Exit(1);
         }
         var layer = new CanvasLayer { Layer = 100 };
         AddChild(layer);

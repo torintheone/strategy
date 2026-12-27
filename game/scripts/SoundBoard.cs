@@ -53,6 +53,17 @@ public partial class SoundBoard : Node
         return stream;
     }
 
+    /// <summary>Перед выходом из игры: замолчать и отпустить звуки.</summary>
+    public void Silence()
+    {
+        foreach (var player in _players)
+        {
+            player.Stop();
+            player.Stream = null;
+        }
+        _streams.Clear();
+    }
+
     public void Play(string id, float volumeDb = 0)
     {
         Last = id;

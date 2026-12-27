@@ -116,6 +116,17 @@ public partial class MusicPlayer : Node
         _fade = crossfade && _balance.Crossfade > 0 ? 0 : 1;
     }
 
+    /// <summary>Перед выходом из игры: замолчать и отпустить записи.</summary>
+    public void Silence()
+    {
+        SetProcess(false);
+        foreach (var player in _players)
+        {
+            player.Stop();
+            player.Stream = null;
+        }
+    }
+
     void OnFinished()
     {
         if (_players[_current].Playing)

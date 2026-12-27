@@ -59,6 +59,13 @@ public partial class Narrator : Node
         _player.Stop();
     }
 
+    /// <summary>Перед выходом из игры: замолчать и отпустить запись.</summary>
+    public void Silence()
+    {
+        Stop();
+        _player.Stream = null;
+    }
+
     public override void _Process(double delta)
     {
         // Окно, к которому относилась реплика, закрыли — голос замолкает.

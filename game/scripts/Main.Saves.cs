@@ -289,6 +289,6 @@ public partial class Main
             return;
         }
         GD.Print($"SMOKE {(ok ? "OK" : "FAIL")}: {_smokeReport}; {(restyled ? "смена стиля" : "загрузка")} {(ok ? "прошла" : $"не прошла (дата {snapshot.Date:yyyy-MM-dd}, страна {snapshot.PlayerCountry}, стиль {UiTheme.Palette.Id}, музыка не прервалась: {music})")}");
-        GetTree().Quit(ok ? 0 : 1);
+        Exit(ok ? 0 : 1);
     }
 }
