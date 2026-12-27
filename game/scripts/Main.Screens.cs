@@ -51,9 +51,9 @@ public partial class Main
             foreach (var page in new[] { "report", "money", "works", "laws" })
                 Page($"ведомство {post.Id} {page}", _ministries, () => { _ministries.SelectPost(post.Id); _ministries.ShowPage(page); });
         OpenPolitics(player);
-        foreach (var page in politics.Parties.Select(p => p.Id).Prepend(UI.PoliticsScreen.Views).Prepend(UI.PoliticsScreen.Overview))
+        foreach (var page in politics.Parties.Select(p => p.Id).Prepend(UI.PoliticsScreen.Views).Prepend(UI.PoliticsScreen.Compare).Prepend(UI.PoliticsScreen.Overview))
             Page("партии " + page, _politicsScreen, () => _politicsScreen.Open(page));
-        foreach (var tab in new[] { "government", "opposition", "world" })
+        foreach (var tab in new[] { "government", "parties", "world" })
             Page("персонажи " + tab, _characters, () => OpenCharacters(player, tab));
         OpenSociety(player);
         foreach (var page in (politics.Groups ?? []).Select(g => g.Id).Prepend(UI.SocietyScreen.Classes).Prepend(UI.SocietyScreen.Order))

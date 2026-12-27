@@ -33,6 +33,8 @@ public partial class GovernmentScreen : SheetScreen
     public event Action<string, string, int>? Appointed;
     /// <summary>Открыть ведомство министра: страна, пост.</summary>
     public event Action<string, string>? MinistryRequested;
+    /// <summary>Открыть страницу партии: страна, партия.</summary>
+    public event Action<string, string>? PartyRequested;
 
     public string? CountryId => _countryId;
 
@@ -170,6 +172,7 @@ public partial class GovernmentScreen : SheetScreen
         {
             var chart = new ParliamentChart { CustomMinimumSize = new Vector2(280, 146) };
             chart.Show(p, country.Politics);
+            chart.PartyPressed += party => PartyRequested?.Invoke(country.Id, party);
             _left.AddChild(chart);
             _left.AddChild(Kit.Wrapped($"У власти {Fmt.Number(p.Ruling, 0)} мест из {Fmt.Number(p.Seats, 0)}", 17, null, UiTheme.SemiBold));
         }
@@ -199,7 +202,9 @@ public partial class GovernmentScreen : SheetScreen
         top.AddChild(head);
         head.AddChild(Kit.Wrapped(person.Name, 24, null, UiTheme.SerifBold));
         head.AddChild(Kit.Wrapped(post?.Name ?? g.LeaderTitle, Kit.Body, UiTheme.Accent));
-        head.AddChild(Kit.Muted(Fmt.Age(person.Age) + PartyText(country, person)));
+        head.AddChild(Kit.Muted(Fmt.Age(person.Age) + (country.Politics?.Party(person.Party) == null ? PartyText(country, person) : "")));
+        if (country.Politics?.Party(person.Party) is { } party)
+            _detail.AddChild(PartyBadge.Link(party, () => PartyRequested?.Invoke(country.Id, party.Id)));
 
         var qualities = _post == null
             ? new[] { ("Компетентность", person.Competence, UiTheme.Accent), ("Популярность", person.Popularity, UiTheme.Good) }
@@ -296,9 +301,9 @@ public partial class GovernmentScreen : SheetScreen
         ("Честность", 100 - c.Corruption, UiTheme.Good),
     ];
 
-    /// <summary>Партия персонажа («, партия «Опора»» или «, беспартийный»); пусто, если партий в стране нет.</summary>
+    /// <summary>Партия персонажа («, Альянс «Опора»» или «, беспартийный»); пусто, если партий в стране нет.</summary>
     static string PartyText(CountrySnapshot country, CharacterSnapshot c) =>
         country.Politics is not { Parties.Count: > 0 } p ? ""
-        : p.Party(c.Party) is { } party ? ", партия " + party.Short
+        : p.Party(c.Party) is { } party ? ", " + party.Name
         : c.Female ? ", беспартийная" : ", беспартийный";
 }

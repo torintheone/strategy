@@ -390,6 +390,8 @@ public partial class LawsScreen : CardPanel
                 _moods.AddChild(new MoodRow(group.Name, shift, MoodScale));
             if (moods.Count == 0)
                 _moods.AddChild(Wrapped("Классы отнесутся равнодушно.", 16, UiTheme.TextMuted));
+            if (PartiesText(country, law, current, chosen) is { Length: > 0 } parties)
+                _moods.AddChild(Wrapped(parties, 15, UiTheme.TextMuted));
             _moods.AddChild(Wrapped(GroupsText(country.Politics?.Groups ?? [], law, current, chosen), 15, UiTheme.TextMuted));
             var lines = LawText.EffectLines(_data, law, current, chosen);
             foreach (var line in lines.DefaultIfEmpty("Сразу — ничего. Закон действует постепенно, как сказано в описании."))
@@ -437,6 +439,20 @@ public partial class LawsScreen : CardPanel
         var factions = p.Factions.Select(f => new FactionSupport(f.Party, f.Seats, f.Ruling,
             Math.Clamp((country.Politics?.Party(f.Party) is { } party ? Legislation.PartySupport(_data, law, from, to, party.Voters) : support) + lobby, 0, 1))).ToList();
         return ParliamentVote.Forecast(_data.GovernmentBalance.Parliament, p.Kind, p.Seats, p.Discipline, factions, law.Constitutional);
+    }
+
+    /// <summary>Какие партии за и какие против: каждая смотрит на своих избирателей.</summary>
+    string PartiesText(CountrySnapshot country, LawRecord law, string from, string to)
+    {
+        var views = (country.Politics?.Parties ?? []).Where(p => p.Seats > 0)
+            .Select(p => (p.Name, p.Seats, Support: Legislation.PartySupport(_data, law, from, to, p.Voters))).OrderByDescending(p => p.Seats).ToList();
+        if (views.Count == 0)
+            return "";
+        var pro = views.Where(v => v.Support >= PartyProfile.For).Select(v => v.Name).ToList();
+        var contra = views.Where(v => v.Support <= 1 - PartyProfile.For).Select(v => v.Name).ToList();
+        if (pro.Count == 0 && contra.Count == 0)
+            return "Партии колеблются: их избирателям закон почти безразличен.";
+        return "Партии: " + string.Join("; ", new[] { pro.Count > 0 ? "за — " + string.Join(", ", pro) : "", contra.Count > 0 ? "против — " + string.Join(", ", contra) : "" }.Where(s => s.Length > 0)) + ".";
     }
 
     /// <summary>Какие группы интересов за, какие против (по силе отношения и влиянию).</summary>

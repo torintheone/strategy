@@ -29,9 +29,15 @@ public static partial class DataValidator
                 add("parties.json", $"{f.Id}: нет частей названия");
             if (f.ByIncome is { Count: not 4 })
                 add("parties.json", $"{f.Id}: by_income — четыре числа по группам дохода");
+            if (string.IsNullOrWhiteSpace(f.Emblem) || string.IsNullOrWhiteSpace(f.About))
+                add("parties.json", $"{f.Id}: нужны эмблема (emblem) и описание (about)");
             if (f.Weight < 0)
                 add("parties.json", $"{f.Id}: вес не может быть отрицательным");
         }
+        foreach (var twin in parties.Families.Append(parties.Power).GroupBy(f => f.Emblem).Where(g => g.Count() > 1))
+            add("parties.json", $"эмблема «{twin.Key}» у нескольких семейств");
+        if (parties.Figures.Count == 0 || parties.Figures.Any(f => string.IsNullOrWhiteSpace(f.Role)) || parties.Figures.Select(f => f.Id).Distinct().Count() != parties.Figures.Count)
+            add("parties.json", "figures: нужны разные id и названия ролей");
         if (parties.Nouns.Count == 0)
             add("parties.json", "нет слов для названий партий");
         foreach (var n in parties.Nouns.Where(n => !Genders.Contains(n.Gender) || n.Weight <= 0))
