@@ -47,7 +47,7 @@ public static class GameSettings
         set => Set("news", "broadcast_window", value);
     }
 
-    /// <summary>Сводка в углу и список новостей показывают только важные новости (по умолчанию) или все (D-399).</summary>
+    /// <summary>Сводка в углу и список новостей показывают только важные новости (по умолчанию) или все (D-400).</summary>
     public static bool ImportantNews
     {
         get => File.GetValue("news", "important_only", true).AsBool();
