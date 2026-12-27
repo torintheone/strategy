@@ -875,6 +875,7 @@ public partial class Main : Node
                 _smokeEventDecided = Politeconomy.Sim.Events.EventModel.Decide(w, "RUS", eventId, "export");
                 _smokeDecisions = w.Journal.Select(e => (e.Country, e.Kind)).ToList();
             });
+            _host.SetPaused(false);
         }
         switch (_smokeStep)
         {
@@ -889,10 +890,10 @@ public partial class Main : Node
                 _smokeStep++;
                 break;
             case 1 when _host!.Snapshot.PlayerCountry == "RUS":
-                // Обход всех страниц идёт секунды — до начала остальных проверок, на стоящем времени.
+                // Обход всех страниц идёт секунды — до начала остальных проверок, на стоящем времени. Время пойдёт, когда
+                // покажется окно события: иначе, пока строятся экраны ниже, у события успевает выйти срок решения (30 дней).
                 _host.SetPaused(true);
                 _smokeScreens = SmokeScreens(_host.Snapshot);
-                _host.SetPaused(false);
                 foreach (var mode in _data.MapModes.Modes)
                     SetMode(mode);
                 foreach (var factor in new[] { 2f, 4f, 8f, 0.1f })
