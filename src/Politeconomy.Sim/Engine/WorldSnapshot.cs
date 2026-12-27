@@ -70,13 +70,15 @@ public sealed class WorldSnapshot
             if (world.Demography?.Countries.GetValueOrDefault(c.Id) is { } d)
                 ages = [.. d.Male, .. d.Female];
             List<ClassSnapshot>? classes = null;
+            IncomeSnapshot? incomes = null;
             if (world.Society?.Countries.GetValueOrDefault(c.Id) is { } s)
             {
                 var total = s.Total;
                 classes = new List<ClassSnapshot>(s.Size.Length);
                 for (var k = 0; k < s.Size.Length; k++)
                     classes.Add(new ClassSnapshot(world.Data.Classes.Classes[k].Id, s.Size[k], total > 0 ? s.Size[k] / total * 100 : 0,
-                        s.Income[k], s.Savings[k], s.StandardOfLiving[k], s.Expectations[k], s.Satisfaction[k], s.Radicalism[k], s.Influence[k]));
+                        s.Income[k], s.Savings[k], s.StandardOfLiving[k], s.Expectations[k], s.Satisfaction[k], s.Radicalism[k], s.Influence[k], ClassDetails.Capture(world, s, k)));
+                incomes = IncomeSnapshot.Capture(world, c, s);
             }
             var government = world.Government?.Countries.GetValueOrDefault(c.Id) is { } g ? GovernmentSnapshot.Capture(world, c, g) : null;
             var laws = world.Laws?.Countries.GetValueOrDefault(c.Id) is { } l ? LawsSnapshot.Capture(world.Date, l) : null;
@@ -101,7 +103,7 @@ public sealed class WorldSnapshot
                 c.Id != world.PlayerCountry && world.Ai?.Countries.GetValueOrDefault(c.Id) is { } ai
                     ? new AiSnapshot(ai.Priorities.ToArray(), ai.Why.ToList(), ai.Decisions.AsEnumerable().Reverse().Take(8).ToList())
                     : null, industry,
-                world.Companies?.Countries.GetValueOrDefault(c.Id) is { } cc ? CompanySnapshot.Capture(world, c, cc) : null);
+                world.Companies?.Countries.GetValueOrDefault(c.Id) is { } cc ? CompanySnapshot.Capture(world, c, cc) : null, incomes);
         }
         var occupied = new Dictionary<string, string>(StringComparer.Ordinal);
         var controllers = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -388,7 +390,7 @@ public sealed record CurrencySnapshot(string Code, bool Floating, string? Anchor
 /// уровень жизни, ожидания, удовлетворённость, радикализм (0–100) и влияние (%).
 /// </summary>
 public sealed record ClassSnapshot(string Id, double Size, double Share, double Income, double Savings,
-    double StandardOfLiving, double Expectations, double Satisfaction, double Radicalism, double Influence);
+    double StandardOfLiving, double Expectations, double Satisfaction, double Radicalism, double Influence, ClassDetails Details);
 
 /// <summary>
 /// Страна в снимке. Ages — численность по пятилетним группам: сначала 17 групп мужчин, затем 17 женщин.
@@ -413,7 +415,8 @@ public sealed record CountrySnapshot(
     ScienceSnapshot? Science = null,
     IReadOnlyList<string>? Blocs = null,
     AiSnapshot? Ai = null,
-    IndustrySnapshot? Industry = null, IReadOnlyList<CompanySnapshot>? Companies = null)
+    IndustrySnapshot? Industry = null, IReadOnlyList<CompanySnapshot>? Companies = null,
+    IncomeSnapshot? Incomes = null)
 {
     public StatValue? Stat(string id) => Stats.GetValueOrDefault(id);
 }

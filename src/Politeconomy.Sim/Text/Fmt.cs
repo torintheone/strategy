@@ -48,7 +48,7 @@ public static class Fmt
         "money" => Number(v, 0) + Nbsp + "$",
         "percent" or "percent_gdp" => Number(v, v == Math.Round(v) ? 0 : 1) + "%",
         "percent_signed" or "percent_gdp_signed" => Signed(v, v == Math.Round(v) ? 0 : 1) + "%",
-        "years" => Number(v, 0),
+        "years" or "number0" => Number(v, 0),
         "rating" => Rating(v),
         _ => Number(v, v == Math.Round(v) ? 0 : 1),
     };

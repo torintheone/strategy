@@ -46,6 +46,8 @@ public static class SocietyModel
                 s.Expectations[k] = s.StandardOfLiving[k];
             }
             ClassMoodSystem.Update(country, e, s, classes, b, months: 0);
+            IncomeDetails.Record(e, s, flows);
+            IncomeDetails.Start(world, country, s);
             society.Countries[country.Id] = s;
         }
         world.Society = society;
@@ -71,6 +73,11 @@ public static class SocietyModel
             Demography.DemographyModel.OlderParticipation(world, country.Id),
             LawModel.Effect(world, country.Id, "small_business"), vocational, growth);
     }
+
+    /// <summary>Доходы классов сейчас: с законами и выплатами, которые назначил игрок.</summary>
+    public static ClassIncome.Flows Flows(World world, Country country, ClassComposition.Result composition) =>
+        ClassIncome.Compute(world.Data, world.Data.Classes.Classes, world.Economy![country.Id], world.Economy, composition,
+            key => LawModel.Effect(world, country.Id, key), Budget.SocialPayments.Shift(world, country.Id));
 
     /// <summary>Во сколько раз реальный ВВП на душу выше стартового.</summary>
     public static double IncomeGrowth(Economy.CountryEconomy e) =>

@@ -5,6 +5,7 @@ using Politeconomy.Sim.Economy;
 using Politeconomy.Sim.Engine;
 using Politeconomy.Sim.Government;
 using Politeconomy.Sim.Model;
+using Politeconomy.Sim.Society;
 using Politeconomy.Sim.Text;
 using Politeconomy.Tools;
 using static Politeconomy.Tools.Checks;
@@ -255,6 +256,10 @@ int Classes()
             Console.WriteLine();
             Console.WriteLine($"{id} {Fmt.Date(world.Date)}: ВВП на душу по ППС {c.Stat("gdp_ppp_per_capita"):F0}, уровень жизни {c.Stat("standard_of_living"):F0}, " +
                 $"удовлетворённость {c.Stat("satisfaction"):F0}, радикализм {c.Stat("radicalism"):F0}, поправка доходов {s.Scale:F2}");
+            var people = PeopleText.OfHundred(s.Levels);
+            var money = Money.Local(data, world.Economy![id].Currency);
+            Console.WriteLine($"  доход на человека {c.Stat("household_income_ppp"):F0} $ ППС в год, {money.Exact(s.Average(s.Income) / SocietyModel.PppFactor(world.Economy![id]) / 12)} в месяц; бедность {c.Stat("poverty_pct"):F1}%, " +
+                $"разрыв {s.Gap:F1}, Джини {IncomeSpread.Gini(s.Size, s.Income, s.Spread):F1} (разброс {s.Spread:F2}); из ста: {string.Join(", ", data.Classes.Levels.Select((l, i) => $"{l.Name.ToLowerInvariant()} {people[i]}"))}");
             Console.WriteLine("  класс                             доля%   доход   потр.  сбереж.  ур.жизни ожид. удовл. радик. влиян.%");
             for (var k = 0; k < s.Size.Length; k++)
                 Console.WriteLine($"  {data.Classes.Classes[k].Name,-32} {s.Size[k] / s.Total * 100,6:F1} {s.Income[k],7:F0} {s.Consumption[k],7:F0} {s.Savings[k],8:F0} {s.StandardOfLiving[k],7:F1} {s.Expectations[k],6:F1} {s.Satisfaction[k],6:F1} {s.Radicalism[k],6:F1} {s.Influence[k],6:F1}");

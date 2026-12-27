@@ -34,6 +34,8 @@ public sealed record UiPalette
     public required Color Dim { get; init; }
     /// <summary>Цвета линий на графиках сравнения; первый — страна экрана.</summary>
     public required Color[] Series { get; init; }
+    /// <summary>Части целого на закрашенных полосах (из чего доход, возрасты): проверены на различимость при дальтонизме.</summary>
+    public required Color[] Sources { get; init; }
 
     public required Color SeaCenter { get; init; }
     public required Color SeaEdge { get; init; }
@@ -70,6 +72,7 @@ public sealed record UiPalette
             C("#c2452a"), C("#2f6fa8"), C("#8a4fa0"), C("#2c7f55"), C("#a8741a"),
             C("#1f8a8a"), C("#b34a78"), C("#5b6b72"), C("#6d7d22"), C("#7a4b2c"),
         ],
+        Sources = [C("#2f6fa8"), C("#a8741a"), C("#8a4fa0"), C("#2c7f55")],
         SeaCenter = C("#d3e4e8"), SeaEdge = C("#bcd4db"), Backdrop = C("#b3cdd5"), BackdropEdge = C("#a5c2cb"),
         Graticule = C("#ffffff59"), Rim = C("#6d98a466"), CoastGlow = C("#6d98a45c"),
         RegionBorder = C("#ffffff80"), Border = C("#fffffff2"),
@@ -92,6 +95,7 @@ public sealed record UiPalette
             C("#ea7653"), C("#7fb8e6"), C("#c9a0dc"), C("#8fd19e"), C("#e8c06a"),
             C("#5fc7c0"), C("#e79abf"), C("#d6d6d6"), C("#b3c66f"), C("#d1a07c"),
         ],
+        Sources = [C("#4f97cf"), C("#c08a28"), C("#b070cc"), C("#3fa56a")],
         SeaCenter = C("#16303a"), SeaEdge = C("#0e2129"), Backdrop = C("#0c1c23"), BackdropEdge = C("#08141a"),
         Graticule = C("#a5cddb12"), Rim = C("#5fa3b34d"), CoastGlow = C("#5fa3b340"),
         RegionBorder = C("#16282f85"), Border = C("#16282fe6"),

@@ -6,14 +6,13 @@ using Politeconomy.Sim.Text;
 namespace Politeconomy.Game.UI;
 
 /// <summary>
-/// Экран «Жизнь людей»: слева — протесты и силовики, классы и группы интересов со словом о настроении, справа — выбранное.
+/// Экран «Протесты и группы»: слева — протесты и силовики, группы интересов со словом о настроении, справа — выбранное.
 /// У группы — влияние, одобрение и из чего оно сложилось, чем она давит или помогает, и требования с переходом к закону
 /// или бюджету.
 /// </summary>
 public partial class SocietyScreen : SheetScreen
 {
     public const string Order = "order";
-    public const string Classes = "classes";
     /// <summary>Вклад в одобрение, при котором полоса доходит до края.</summary>
     const double ReasonScale = 20;
 
@@ -22,7 +21,7 @@ public partial class SocietyScreen : SheetScreen
     VBoxContainer _page = null!;
     ScrollContainer _pageScroll = null!;
     string? _countryId;
-    /// <summary>Что открыто справа: order, classes или id группы интересов.</summary>
+    /// <summary>Что открыто справа: order или id группы интересов.</summary>
     string _open = Order;
     CountrySnapshot? _country;
     bool _player;
@@ -57,7 +56,7 @@ public partial class SocietyScreen : SheetScreen
         if (_countryId == null || !snapshot.Countries.TryGetValue(_countryId, out var country))
             return;
         var player = snapshot.PlayerCountry == _countryId;
-        if (_country != null && ReferenceEquals(country.Politics, _country.Politics) && ReferenceEquals(country.Classes, _country.Classes) && player == _player)
+        if (_country != null && ReferenceEquals(country.Politics, _country.Politics) && player == _player)
             return;
         (_country, _player) = (country, player);
         var angry = country.Politics?.Groups?.Count(g => g.Approval < 40) ?? 0;
@@ -67,7 +66,7 @@ public partial class SocietyScreen : SheetScreen
         Render();
     }
 
-    /// <summary>Открыть страницу: order (протесты и силовики), classes или группу интересов по id.</summary>
+    /// <summary>Открыть страницу: order (протесты и силовики) или группу интересов по id.</summary>
     public void Open(string page)
     {
         _open = page;
@@ -80,14 +79,12 @@ public partial class SocietyScreen : SheetScreen
         if (_country is not { } country)
             return;
         var groups = country.Politics?.Groups ?? [];
-        if (_open is not (Order or Classes) && groups.All(g => g.Id != _open))
+        if (_open != Order && groups.All(g => g.Id != _open))
             _open = Order;
         RenderList(country, groups);
         Kit.Clear(_page);
         if (_open == Order)
             RenderOrder(country);
-        else if (_open == Classes)
-            RenderClasses(country);
         else
             RenderGroup(_data.InterestGroups.Groups.First(r => r.Id == _open), groups.First(g => g.Id == _open));
     }
@@ -98,7 +95,6 @@ public partial class SocietyScreen : SheetScreen
         var protests = country.Politics?.Protests?.Count ?? 0;
         _list.AddChild(Kit.ListRow("Протесты и порядок", () => Open(Order), _open == Order, protests > 0 ? Fmt.Plural(protests, "протест", "протеста", "протестов") : "спокойно",
             protests > 0 ? UiTheme.Critical : UiTheme.TextMuted));
-        _list.AddChild(Kit.ListRow("Классы", () => Open(Classes), _open == Classes));
         if (groups.Count == 0)
             return;
         _list.AddChild(new HSeparator());
@@ -307,49 +303,6 @@ public partial class SocietyScreen : SheetScreen
         < 75 => ("довольна", UiTheme.Good),
         _ => ("лояльна", UiTheme.Good),
     };
-
-    void RenderClasses(CountrySnapshot country)
-    {
-        _page.AddChild(Kit.Title("Классы"));
-        if (country.Classes is not { Count: > 0 } classes)
-            return;
-        var records = _data.Classes.Classes;
-        var bar = new ClassShareBar { CustomMinimumSize = new Vector2(0, 22) };
-        bar.Setup(records.Select(c => UiTheme.Hex(c.Color)).ToArray());
-        bar.Show(classes.Select(c => c.Share).ToArray(), records.Select(c => c.Name).ToArray());
-        _page.AddChild(bar);
-        var grid = new GridContainer { Columns = 6, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        grid.AddThemeConstantOverride("h_separation", 30);
-        grid.AddThemeConstantOverride("v_separation", 8);
-        _page.AddChild(grid);
-        grid.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
-        foreach (var (text, hint) in new[]
-                 {
-                     ("Доля людей", ""), ("Доход в год", "На человека"), ("Уровень жизни", "0–100"), ("Настроение", "0–100: ниже 35 класс недоволен"),
-                     ("Радикализм", "0–100: чем выше, тем скорее класс выйдет на улицу"),
-                 })
-            grid.AddChild(Kit.Hint(Kit.Value(text, UiTheme.TextMuted, Kit.Note), hint));
-        for (var k = 0; k < records.Count && k < classes.Count; k++)
-        {
-            var (r, c) = (records[k], classes[k]);
-            var name = Kit.Row(10);
-            name.AddChild(Kit.Dot(r.Color));
-            var label = Kit.Line(r.Name, 17);
-            var speakers = _data.InterestGroups.Groups
-                .Where(g => g.Classes.GetValueOrDefault(r.Id) >= 0.3 || (r.Id == "capitalists" && g.Industries is { Count: > 0 }))
-                .Select(g => g.Name.ToLowerInvariant());
-            label.TooltipText = $"{r.Name}\nИнтересы: {string.Join(", ", r.Interests).ToLowerInvariant()}\nВлияние на политику: {Fmt.Value("percent", c.Influence)}\n" +
-                                $"Говорят от его имени: {string.Join(", ", speakers)}";
-            name.AddChild(label);
-            grid.AddChild(name);
-            grid.AddChild(Kit.Value(Fmt.Value("percent", c.Share), null, 17));
-            grid.AddChild(Kit.Value(Fmt.Value("money", c.Income), null, 17));
-            grid.AddChild(Kit.Value(Fmt.Number(c.StandardOfLiving, 0), null, 17));
-            grid.AddChild(Kit.Value(Fmt.Number(c.Satisfaction, 0), ClassTable.MoodColor(c.Satisfaction), 17));
-            grid.AddChild(Kit.Value(Fmt.Number(c.Radicalism, 0), c.Radicalism >= 30 ? UiTheme.Critical : c.Radicalism >= 15 ? UiTheme.Accent : null, 17));
-        }
-        _page.AddChild(Kit.Muted("Наведите на класс, чтобы узнать, чего он хочет и кто говорит от его имени."));
-    }
 
     static string Capital(string text) => text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];
 
