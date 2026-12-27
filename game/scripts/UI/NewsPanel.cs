@@ -7,9 +7,10 @@ using Politeconomy.Sim.Text;
 namespace Politeconomy.Game.UI;
 
 /// <summary>
-/// Список новостей справа внизу: все, только свои («Дома») или только чужие («В мире»), свежие сверху; на вкладке
+/// Список новостей справа внизу: отовсюду, только свои («Дома») или только чужие («В мире»), свежие сверху; на вкладке
 /// «Выпуски» — прошлые телевыпуски. Щелчок по новости показывает её страну на карте, по выпуску — открывает его.
-/// Переключатель «Выпуск окном» — показывать телевыпуск окном (с паузой) или только строкой в ленте.
+/// Переключатель «Только важные» — прятать ли остальные новости (здесь и в сводке в углу); на вкладке «Выпуски» его
+/// место занимает «Выпуск окном» — показывать телевыпуск окном (с паузой) или только строкой в ленте.
 /// </summary>
 public partial class NewsPanel : CardPanel
 {
@@ -34,12 +35,16 @@ public partial class NewsPanel : CardPanel
     /// <summary>Переключатель «Выпуск окном»: новое значение.</summary>
     public event Action<bool>? BroadcastWindowToggled;
 
+    /// <summary>Переключатель «Только важные»: новое значение.</summary>
+    public event Action<bool>? ImportantOnlyToggled;
+
     /// <summary>Открыть газету.</summary>
     public event Action? PaperRequested;
 
     Button _tv = null!;
     Button _paper = null!;
     CheckButton _window = null!;
+    CheckButton _important = null!;
     IReadOnlyList<Politeconomy.Sim.News.Broadcast> _broadcasts = [];
     public event Action? Closed;
 
@@ -82,7 +87,7 @@ public partial class NewsPanel : CardPanel
         var group = new ButtonGroup();
         foreach (var (id, name, tip) in new[]
                  {
-                     ("all", "Все", "Все новости"), ("home", "Дома", "Новости вашей страны и то, что её касается"),
+                     ("all", "Везде", "Новости вашей страны и мира вместе"), ("home", "Дома", "Новости вашей страны и то, что её касается"),
                      ("world", "В мире", "Важное в других странах и на мировых рынках"),
                      ("tv", "Выпуски", "Телевыпуски «Итоги месяца» — 1-го числа"),
                  })
@@ -109,6 +114,19 @@ public partial class NewsPanel : CardPanel
         _window.AddThemeFontSizeOverride("font_size", 13);
         _window.Toggled += on => BroadcastWindowToggled?.Invoke(on);
         filters.AddChild(_window);
+        _important = new CheckButton
+        {
+            Text = "Только важные", FocusMode = FocusModeEnum.None, ButtonPressed = true,
+            TooltipText = "Включено — здесь и в сводке в углу экрана только важные новости: выборы, войны, кризисы, катастрофы. " +
+                          "Выключено — все новости.",
+        };
+        _important.AddThemeFontSizeOverride("font_size", 13);
+        _important.Toggled += on =>
+        {
+            Rebuild();
+            ImportantOnlyToggled?.Invoke(on);
+        };
+        filters.AddChild(_important);
         column.AddChild(new HSeparator());
 
         _scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
@@ -140,6 +158,15 @@ public partial class NewsPanel : CardPanel
     /// <summary>Поставить переключатель «Выпуск окном», не вызывая событие.</summary>
     public void SetBroadcastWindow(bool on) => _window.SetPressedNoSignal(on);
 
+    /// <summary>Поставить переключатель «Только важные», не вызывая событие.</summary>
+    public void SetImportantOnly(bool on) => _important.SetPressedNoSignal(on);
+
+    /// <summary>Переключатель «Только важные», как если бы его нажал игрок.</summary>
+    public bool ImportantOnly { get => _important.ButtonPressed; set => _important.ButtonPressed = value; }
+
+    /// <summary>Сколько новостей сейчас в списке.</summary>
+    public int Rows { get; private set; }
+
     public void Refresh(NewsSnapshot news, string? player)
     {
         if (news.Version == _version && player == _player && _shownFilter == _filter)
@@ -155,6 +182,8 @@ public partial class NewsPanel : CardPanel
     void Rebuild()
     {
         _shownFilter = _filter;
+        _window.Visible = _filter == "tv";
+        _important.Visible = _filter != "tv";
         foreach (var child in _list.GetChildren())
         {
             _list.RemoveChild(child);
@@ -177,22 +206,31 @@ public partial class NewsPanel : CardPanel
         }
         var shown = 0;
         var total = 0;
+        var hidden = 0;
         for (var i = _items.Count - 1; i >= 0; i--)
         {
             var item = _items[i];
             if ((_filter == "home" && !item.Home) || (_filter == "world" && item.Home))
                 continue;
+            if (_important.ButtonPressed && !NewsModel.Important(_data.NewsBalance, item))
+            {
+                hidden++;
+                continue;
+            }
             total++;
             if (shown >= MaxRows)
                 continue;
             _list.AddChild(Row(item));
             shown++;
         }
-        _count.Text = total == 0 ? "" : shown < total ? $"последние {shown} из {total}" : Fmt.Plural(total, "новость", "новости", "новостей");
+        Rows = shown;
+        _count.Text = hidden > 0 ? $"{total} из {total + hidden}" : total == 0 ? "" : shown < total ? $"последние {shown} из {total}" : Fmt.Plural(total, "новость", "новости", "новостей");
         if (total == 0)
         {
             var empty = UiTheme.Text(_filter == "home" && _player == null
                 ? "Вы ещё не выбрали страну: домашних новостей нет."
+                : hidden > 0
+                ? "Важных новостей пока нет. Чтобы увидеть остальные, выключите «Только важные»."
                 : "Новостей пока нет. Запустите время — они появятся здесь.", 14, null, UiTheme.TextMuted);
             empty.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             _list.AddChild(empty);

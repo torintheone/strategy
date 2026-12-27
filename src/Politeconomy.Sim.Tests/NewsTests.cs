@@ -185,6 +185,23 @@ public class NewsTests
     }
 
     [Fact]
+    public void OnlyBigNewsIsImportant()
+    {
+        var world = NewWorld();
+        var b = TestData.Game.NewsBalance;
+        bool Important(NewsItem? item) => NewsModel.Important(b, item!);
+        // Дома: выборы, бедствие и падение уровня жизни важны, отставка министра и рядовое событие — нет.
+        Assert.True(Important(NewsModel.Report(world, "FRA", "election", "Выборы")));
+        Assert.True(Important(NewsModel.Publish(world, "FRA", "disaster", "Наводнение", TestData.Game.News.Events["disaster"].Weight)));
+        Assert.False(Important(NewsModel.Report(world, "FRA", "resignation", "Министр ушёл в отставку")));
+        Assert.False(Important(NewsModel.Publish(world, "FRA", "diplomacy", "Инцидент", TestData.Game.News.Events["international"].Weight)));
+        // В мире: начало войны важно из любой страны, выборы в державе — тоже, а её рядовой закон — нет.
+        Assert.True(Important(NewsModel.Report(world, "TUV", "war_start", "Началась война")));
+        Assert.True(Important(NewsModel.Report(world, "USA", "election", "Выборы")));
+        Assert.False(Important(NewsModel.Report(world, "USA", "law", "Принят закон")));
+    }
+
+    [Fact]
     public void YearOfNewsAtHomeAndAbroadSurvivesSaving()
     {
         var sim = GameSetup.NewGame(TestData.Game, 3).Simulation;
@@ -202,6 +219,8 @@ public class NewsTests
         }
         var home = seen.Values.Count(i => i.Home);
         var abroad = seen.Values.Count(i => !i.Home);
+        // Важных — единицы в месяц: их успеваешь прочитать.
+        Assert.InRange(seen.Values.Count(i => NewsModel.Important(TestData.Game.NewsBalance, i)), 5, 60);
         Assert.InRange(home, 5, 120);
         // С 80 законами (часть 9.2) ИИ стран принимает их чаще — чужих новостей о законах стало больше.
         Assert.InRange(abroad, 30, 450);

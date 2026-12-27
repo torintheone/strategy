@@ -8,7 +8,8 @@ namespace Politeconomy.Game.UI;
 
 /// <summary>
 /// Последняя новость — карточка в правом нижнем углу: одна фраза, цвет значка — хорошая она или плохая. Новые новости
-/// сменяют друг друга (важные — первыми), в затишье карточка листает последние. Щелчок раскрывает список всех новостей.
+/// сменяют друг друга (важные — первыми), в затишье карточка листает последние. По умолчанию сюда попадают только важные
+/// новости, все — если так выбрано в списке (ImportantOnly). Щелчок раскрывает список новостей.
 /// О новом телевыпуске (если он не открылся окном) сообщает она же: щелчок открывает выпуск. Точка на значке —
 /// вышел свежий номер газеты, он — в списке новостей.
 /// </summary>
@@ -39,6 +40,7 @@ public partial class NewsTicker : CardButton
     int _replay;
     double _since;
     bool _first = true;
+    bool _importantOnly = true;
 
     /// <summary>Щелчок по ленте: раскрыть или свернуть список новостей.</summary>
     public event Action? ListRequested;
@@ -47,6 +49,20 @@ public partial class NewsTicker : CardButton
 
     /// <summary>Выпуск, о котором сейчас сообщает лента (null — лента показывает новость).</summary>
     public Politeconomy.Sim.News.Broadcast? Announced => _announced;
+
+    /// <summary>Показывать только важные новости. После переключения карточка начинает с последней подходящей.</summary>
+    public bool ImportantOnly
+    {
+        get => _importantOnly;
+        set
+        {
+            if (_importantOnly == value)
+                return;
+            _importantOnly = value;
+            _first = true;
+            _version = -1;
+        }
+    }
 
     /// <summary>Новость, которая сейчас на ленте.</summary>
     public NewsItem? Current => _shown;
@@ -59,7 +75,7 @@ public partial class NewsTicker : CardButton
         GrowHorizontal = GrowDirection.Begin;
         GrowVertical = GrowDirection.Begin;
         (OffsetRight, OffsetBottom, OffsetTop) = (-Hud.Margin, -Hud.Margin, -Hud.Margin - Hud.CardHeight);
-        TooltipText = "Новости дома и в мире. Щелчок — все новости (J).";
+        TooltipText = "Новости дома и в мире. Щелчок — список новостей (J).";
         Setup(padH: 22, padV: 8);
 
         var line = new HBoxContainer();
@@ -104,21 +120,22 @@ public partial class NewsTicker : CardButton
             return;
         _version = news.Version;
         _player = player;
-        _items = news.Items;
-        if (_first || (_items.Count > 0 && _items[^1].Id < _lastId))
+        _items = _importantOnly ? news.Items.Where(i => NewsModel.Important(_data.NewsBalance, i)).ToList() : news.Items;
+        var newest = news.Items.Count > 0 ? news.Items[^1].Id : 0;
+        if (_first || newest < _lastId)
         {
             // Первый снимок или загруженная партия: показываем последнюю новость, старые в очередь не ставим.
             _first = false;
             _queue.Clear();
-            _lastId = _items.Count > 0 ? _items[^1].Id : 0;
+            _replay = 0;
+            _lastId = newest;
             Display(_items.Count > 0 ? _items[^1] : null);
             return;
         }
         foreach (var item in _items)
             if (item.Id > _lastId)
                 _queue.Add(item);
-        if (_items.Count > 0)
-            _lastId = Math.Max(_lastId, _items[^1].Id);
+        _lastId = newest;
         if (_shown == null && _queue.Count > 0 && _announced == null)
             Next();
     }
@@ -190,15 +207,17 @@ public partial class NewsTicker : CardButton
         if (item == null)
         {
             _icon.SetColor(UiTheme.TextMuted);
-            _text.Text = "Пока тихо. Запустите время — новости появятся здесь.";
+            TooltipText = "Щелчок — список новостей (J).";
+            _text.Text = _importantOnly ? "Важных новостей пока нет." : "Пока тихо. Запустите время — новости появятся здесь.";
             _text.AddThemeColorOverride("font_color", UiTheme.TextMuted);
             return;
         }
         var (tag, _, tone) = Describe(_data, _names, item, _player);
         _icon.SetColor(item.Tone is "good" or "bad" ? tone : UiTheme.TextPrimary);
-        _text.Text = item.Text;
+        // О чужой стране без её названия не понять, где это случилось.
+        _text.Text = item.Country == null || item.Country == _player || item.Text.Contains(tag, StringComparison.Ordinal) ? item.Text : $"{tag}: {item.Text}";
         _text.AddThemeColorOverride("font_color", UiTheme.TextPrimary);
-        TooltipText = $"{tag}, {Fmt.Date(item.Date)}\n{item.Text}\n\nЩелчок — все новости (J).";
+        TooltipText = $"{tag}, {Fmt.Date(item.Date)}\n{item.Text}\n\nЩелчок — список новостей (J).";
         FadeIn(replay ? 0.35f : 0);
     }
 

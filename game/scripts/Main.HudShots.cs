@@ -22,6 +22,7 @@ public partial class Main
             CloseScreens();
             CloseMenus();
             HideSideCards();
+            _newsPanel.ImportantOnly = true;
             SelectRegion(null);
             SetMode(_data.MapModes.Modes[0]);
             if (!ready)
@@ -53,7 +54,8 @@ public partial class Main
             View("125_agenda", ToggleAgenda),
             View("126_country", () => SelectCountry(_map.Country("BRA"))),
             View("127_budget", OpenBudget),
-            View("128_news", ToggleNews),
+            View("128_news", () => { _newsPanel.SetFilter("all"); ToggleNews(); }),
+            View("196_news_all", () => { _newsPanel.SetFilter("all"); ToggleNews(); _newsPanel.ImportantOnly = false; }),
             View("129_decision", () =>
             {
                 _shotDrain = false;
