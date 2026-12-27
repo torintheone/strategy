@@ -59,6 +59,8 @@ public partial class MinistryScreen : SheetScreen
     public event Action<string, string>? ProgramToggled;
     /// <summary>Игрок хочет начать стройку: страна, стройка.</summary>
     public event Action<string, string>? ProjectRequested;
+    /// <summary>Завод или станция: страна и объект, с которого начать выбор на странице «Стройки».</summary>
+    public event Action<string, string>? SitesRequested;
 
     public string? CountryId => _countryId;
 
@@ -387,16 +389,24 @@ public partial class MinistryScreen : SheetScreen
             var how = p.Financing switch
             {
                 "loan" => "в кредит: " + (_data.Countries.Countries.FirstOrDefault(c => c.Id == p.Lender)?.Name ?? p.Lender),
-                "ppp" => "концессия",
+                "ppp" => p.Industry != null ? "частный инвестор" : "концессия",
                 _ => "из бюджета",
             };
             var state = p.Done
                 ? $"Построено; люди платят за пользование до {Fmt.Date(p.Concession!.Value)}"
                 : $"Срок — {Fmt.Date(p.Ends)}";
-            _projects.AddChild(Kit.ActionRow(p.Name, $"{state}; {how}, {Fmt.Number(p.Cost, 2)}% ВВП.",
+            var name = p.Region is { } region ? $"{p.Name}, {_data.Regions.Regions.First(r => r.Id == region).Name}" : p.Name;
+            _projects.AddChild(Kit.ActionRow(name, $"{state}; {how}, {Fmt.Number(p.Cost, 2)}% ВВП.",
                 Kit.Value(p.Done ? "построено" : "готово " + Fmt.Value("percent", p.Progress(date) * 100), UiTheme.Good)));
         }
-        foreach (var o in offers.OrderBy(o => o.Unavailable != null))
+        if (offers.FirstOrDefault(o => o.Placed) is { } site)
+            _projects.AddChild(Kit.ActionRow(post.Id == "energy" ? "Новая электростанция" : "Новый завод или шахта",
+                "Выберите область, размер и как платить. Готовый объект появится на карте.", Kit.Push("Выбрать", () =>
+                {
+                    if (_countryId != null)
+                        SitesRequested?.Invoke(_countryId, site.Id);
+                }, 120)));
+        foreach (var o in offers.Where(o => !o.Placed).OrderBy(o => o.Unavailable != null))
             _projects.AddChild(o.Unavailable is { } why
                 ? Kit.ActionRow(o.Name, why, null, UiTheme.TextMuted)
                 : Kit.ActionRow(o.Name, $"{o.Effect}. {Fmt.Number(o.Cost, 2)}% ВВП, {Fmt.Plural(o.Months, "месяц", "месяца", "месяцев")}.", Kit.Push("Начать", () =>

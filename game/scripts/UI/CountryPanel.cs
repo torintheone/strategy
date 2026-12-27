@@ -26,6 +26,8 @@ public partial class CountryPanel : CardPanel
     Label _regionTitle = null!;
     Label _regionLine = null!;
     Label _regionControl = null!;
+    Label _regionSites = null!;
+    Button _regionBuild = null!;
     ScrollContainer _scroll = null!;
     VBoxContainer _scrollBody = null!;
     VBoxContainer _brief = null!;
@@ -48,6 +50,9 @@ public partial class CountryPanel : CardPanel
     public event Action<string, string>? ScreenRequested;
     /// <summary>Действие дипломатии: страна и команда (visit, aid, propose:вид, lift).</summary>
     public event Action<string, string>? ActionChosen;
+
+    /// <summary>Построить что-нибудь в этой области своей страны.</summary>
+    public event Action<string>? BuildRequested;
 
     public string? CountryId => _countryId;
 
@@ -158,8 +163,21 @@ public partial class CountryPanel : CardPanel
         _regionLine = Wrapped("", 15, UiTheme.TextSecondary);
         _regionLine.MouseFilter = MouseFilterEnum.Stop;
         _regionControl = Wrapped("", 15, UiTheme.Critical);
-        foreach (var label in new[] { _regionTitle, _regionLine, _regionControl })
+        _regionSites = Wrapped("", 15, UiTheme.TextPrimary);
+        foreach (var label in new[] { _regionTitle, _regionLine, _regionControl, _regionSites })
             region.AddChild(label);
+        _regionBuild = Kit.Push("Построить здесь", () =>
+        {
+            if (_regionId != null)
+                BuildRequested?.Invoke(_regionId);
+        }, primary: true);
+        _regionBuild.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+        // Отступ сверху прячется вместе с кнопкой.
+        var air = new MarginContainer();
+        air.AddThemeConstantOverride("margin_top", 6);
+        air.AddChild(_regionBuild);
+        _regionBuild.VisibilityChanged += () => air.Visible = _regionBuild.Visible;
+        region.AddChild(air);
     }
 
     void BuildBrief()
@@ -355,12 +373,23 @@ public partial class CountryPanel : CardPanel
         _regionLine.TooltipText = RegionTooltip(region);
         var controller = snapshot.ControllerOf(region.Id, region.Country);
         var owner = snapshot.OwnerOf(region.Id, region.Country);
+        var sites = SiteLines(snapshot, region.Id);
+        _regionSites.Text = string.Join('\n', sites);
+        _regionSites.Visible = sites.Count > 0;
+        _regionBuild.Visible = snapshot.PlayerCountry != null && owner == snapshot.PlayerCountry && controller == owner;
         _regionControl.Visible = controller != owner || owner != region.Country;
         if (controller != owner)
             _regionControl.Text = "Под контролем: " + _data.Countries.Countries.First(c => c.Id == controller).Name;
         else if (owner != region.Country)
             _regionControl.Text = "Передан по мирному договору: прежде — " + _data.Countries.Countries.First(c => c.Id == region.Country).Name;
     }
+
+    /// <summary>Заводы и станции области по строкам: что стоит и что строится (только в стране игрока).</summary>
+    public static IReadOnlyList<string> SiteLines(WorldSnapshot snapshot, string region) =>
+        snapshot.PlayerCountry is { } player && snapshot.Countries.GetValueOrDefault(player)?.Infrastructure is { } infrastructure
+            ? infrastructure.Projects.Where(p => p.Region == region).OrderByDescending(p => p.Done)
+                .Select(p => p.Done ? $"{p.Name}: работает" : $"{p.Name}: готово {Fmt.Number(p.Progress(snapshot.Date) * 100, 0)}%, до {Fmt.Date(p.Ends)}").ToList()
+            : [];
 
     /// <summary>
     /// Высота карточки: сколько нужно содержимому, но не больше места на экране — остальное прокручивается.

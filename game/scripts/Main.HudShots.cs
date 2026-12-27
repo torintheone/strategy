@@ -127,6 +127,36 @@ public partial class Main
                 _industry.ShowCompanyPage(UI.IndustryScreen.CompanyControlPage);
             }),
             View("188_state_companies", () => { OpenIndustry("BRA"); _industry.Open(UI.IndustryScreen.Overview); _industry.ShowTab(UI.IndustryScreen.StateTab); }),
+            View("189_sites", () =>
+            {
+                // Стройки разного возраста: на кадре карты видны и кольцо, и готовые объекты.
+                _host!.Post(w =>
+                {
+                    var regions = w.Regions.Where(r => r.Owner == "BRA").OrderByDescending(r => r.Info.Population).ToList();
+                    foreach (var (site, k, age) in new[] { ("car_plant", 0, 40), ("steel_mill", 1, 20), ("nuclear_plant", 2, 30), ("hydro_plant", 4, 90), ("oil_field", 2, 25), ("renewable_park", 3, 8) })
+                        if (Sim.Infrastructure.InfrastructureModel.Start(w, "BRA", site, "budget", region: regions[k].Id))
+                        {
+                            var p = w.Infrastructure!["BRA"].Projects[^1];
+                            (p.Started, p.Ends) = (p.Started.AddMonths(-age), p.Ends.AddMonths(-age));
+                        }
+                });
+                OpenSites(null);
+                _industry.ChooseSite("car_plant", 1);
+            }),
+            View("192_sites_list", () => { OpenSites(null); _industry.ShowSiteList(true); }),
+            View("190_site_dialog", () =>
+            {
+                _shotDrain = false;
+                OpenSites(null);
+                var region = _data.Regions.Regions.Where(r => r.Country == "BRA").MaxBy(r => r.Population)!.Id;
+                ShowSite("BRA", "electronics_plant", region, 1);
+            }),
+            View("191_sites_map", () =>
+            {
+                _shotDrain = true;
+                SelectRegion(_map.Region(_data.Regions.Regions.Where(r => r.Country == "BRA").MaxBy(r => r.Population)!.Id));
+                ShowAt("BRA", 3.4f);
+            }),
             View("180_scenarios", () => { _shotDrain = false; _scenarioDialog.Open(_host!.Snapshot); }),
         ];
     }

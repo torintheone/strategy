@@ -48,6 +48,18 @@ public static class CompanyFactory
         return company;
     }
 
+    /// <summary>Новая компания построенного государством завода: названа по главному городу области, вся прибыль — новая для бюджета.</summary>
+    internal static void MakeState(World world, Country country, CountryCompanies c, Company company, RegionRecord region)
+    {
+        var word = world.Data.Companies.Branch(company.Industry, company.Branch).Words[0];
+        var name = $"{(string.IsNullOrEmpty(region.Capital) ? region.Name : region.Capital)} {word}";
+        (company.Ownership, company.Holder, company.Origin, company.Nationalized) = (Company.State, "", Company.Public, world.Date);
+        company.Name = name;
+        for (var n = 2; c.List.Any(x => x != company && x.Name == company.Name); n++)
+            company.Name = $"{name} {n}";
+        company.Efficiency = Efficiency(world, country, company, CompanyModel.Rng(world, country.Id, "built:" + company.Id), 0);
+    }
+
     /// <summary>Качество управления: часть прошлогоднего плюс случайность; у государственных компаний в среднем хуже.</summary>
     public static double Efficiency(World world, Country country, Company company, DeterministicRandom r, double memory)
     {

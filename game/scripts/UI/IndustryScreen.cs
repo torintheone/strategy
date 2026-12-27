@@ -25,6 +25,7 @@ public partial class IndustryScreen : SheetScreen
     int? _company;
     string? _shown;
     CountrySnapshot? _country;
+    WorldSnapshot? _snapshot;
     Money _money = null!;
     bool _player;
     /// <summary>Первый год партии ещё не кончился: сравнивать рост не с чем.</summary>
@@ -56,7 +57,7 @@ public partial class IndustryScreen : SheetScreen
     public void ShowCountry(string countryId, WorldSnapshot snapshot)
     {
         if (_countryId != countryId)
-            _company = null;
+            (_company, _siteRegion, _siteId) = (null, null, null);
         _countryId = countryId;
         _shown = null;
         Appear(() => Refresh(snapshot));
@@ -76,10 +77,13 @@ public partial class IndustryScreen : SheetScreen
             return;
         var player = snapshot.PlayerCountry == _countryId;
         // Список компаний в снимке новый и после каждого решения о них, а не только раз в месяц.
-        var signature = $"{snapshot.Date:yyyy-MM}|{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(country.Companies)}|{player}|{string.Join(",", industry.Support.Select(s => s.Key + s.Value))}";
+        var signature = $"{snapshot.Date:yyyy-MM}|{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(country.Companies)}|{player}|{string.Join(",", industry.Support.Select(s => s.Key + s.Value))}|{string.Join(",", (country.Infrastructure?.Projects ?? []).Select(p => $"{p.Id}{p.Done}{p.Ends}"))}";
         if (signature == _shown)
             return;
-        (_shown, _country, _player) = (signature, country, player);
+        // Пока открыт список областей, страницу не перерисовываем: он бы закрылся под курсором.
+        if (_shown != null && IsInstanceValid(_regionChoice) && _regionChoice!.GetPopup().Visible)
+            return;
+        (_shown, _country, _player, _snapshot) = (signature, country, player, snapshot);
         _firstYear = snapshot.Date.Year <= _data.Scenario.StartDate.Year;
         _money = Money.OfUsd(_data, snapshot.ExchangeRates, snapshot.Currencies[country.Id].Code, GameSettings.Currency);
         Info = player ? $"Приоритетных отраслей: {industry.Support.Count} из {_data.IndustryBalance.SupportLimit}"
@@ -94,6 +98,7 @@ public partial class IndustryScreen : SheetScreen
         var industries = _data.Industries.Industries;
         Kit.Clear(_list);
         _list.AddChild(Kit.ListRow("Общая картина", () => Open(Overview), _open == Overview));
+        _list.AddChild(Kit.ListRow("Стройки", () => Open(Sites), _open == Sites, Placed.Count(p => !p.Done) is > 0 and var running ? $"идёт {running}" : ""));
         _list.AddChild(new HSeparator());
         foreach (var i in Enumerable.Range(0, industries.Count).OrderByDescending(i => s.Share[i]))
         {
@@ -115,6 +120,8 @@ public partial class IndustryScreen : SheetScreen
         var index = industries.ToList().FindIndex(x => x.Id == _open);
         if (_company is { } companyId && Companies.FirstOrDefault(c => c.Id == companyId) is { } company)
             RenderCompany(company);
+        else if (_open == Sites)
+            RenderSites();
         else if (index >= 0)
             RenderIndustry(s, index);
         else

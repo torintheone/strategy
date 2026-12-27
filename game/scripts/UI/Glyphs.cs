@@ -43,6 +43,48 @@ public static class Glyphs
                 for (var i = 0; i < 3; i++)
                     on.DrawLine(c + new Vector2(-4, -2 + i * 5), c + new Vector2(5, -2 + i * 5), color, w, true);
                 break;
+            case "factory":
+                // Завод: труба и пилообразная крыша.
+                on.DrawPolyline([c + new Vector2(-11, 10), c + new Vector2(-11, -10), c + new Vector2(-6, -10), c + new Vector2(-6, 0), c + new Vector2(2, -5),
+                    c + new Vector2(2, 0), c + new Vector2(11, -5), c + new Vector2(11, 10), c + new Vector2(-11, 10)], color, w, true);
+                on.DrawLine(c + new Vector2(-5, 5), c + new Vector2(6, 5), color, w, true);
+                break;
+            case "mine":
+                // Кирка: изогнутая головка и рукоять.
+                on.DrawArc(c + new Vector2(-5, 7), 15, -Mathf.Pi * 0.48f, -Mathf.Pi * 0.02f, 20, color, w + 0.8f, true);
+                on.DrawLine(c + new Vector2(6, -4), c + new Vector2(-9, 11), color, w + 0.8f, true);
+                break;
+            case "oil":
+                // Капля нефти.
+                on.DrawPolyline([c + new Vector2(-6.2f, 0.5f), c + new Vector2(0, -11), c + new Vector2(6.2f, 0.5f)], color, w, true);
+                on.DrawArc(c + new Vector2(0, 4), 7.1f, -0.52f, Mathf.Pi + 0.52f, 28, color, w, true);
+                break;
+            case "power":
+                // Молния.
+                on.DrawPolyline([c + new Vector2(3, -11), c + new Vector2(-7, 2), c + new Vector2(0, 2), c + new Vector2(-3, 11), c + new Vector2(7, -3),
+                    c + new Vector2(0, -3), c + new Vector2(3, -11)], color, w, true);
+                break;
+            case "atom":
+                // Атом: ядро и три орбиты.
+                on.DrawCircle(c, 2, color, true, -1, true);
+                for (var i = 0; i < 3; i++)
+                {
+                    var turn = i * Mathf.Pi / 3;
+                    on.DrawPolyline(Ellipse(Vector2.Zero, 11, 4.2f).Select(p => c + p.Rotated(turn)).ToArray(), color, w - 0.3f, true);
+                }
+                break;
+            case "dam":
+                // Плотина: наклонная стена и волны.
+                on.DrawPolyline([c + new Vector2(-2, -10), c + new Vector2(3, -10), c + new Vector2(9, 10), c + new Vector2(-2, 10), c + new Vector2(-2, -10)], color, w, true);
+                for (var i = 0; i < 3; i++)
+                    on.DrawLine(c + new Vector2(-11, -5 + i * 6), c + new Vector2(-5, -5 + i * 6), color, w, true);
+                break;
+            case "wind":
+                // Ветряк: мачта и три лопасти.
+                on.DrawLine(c + new Vector2(0, -2), c + new Vector2(0, 11), color, w, true);
+                for (var i = 0; i < 3; i++)
+                    on.DrawLine(c + new Vector2(0, -2), c + new Vector2(0, -2) + Vector2.Up.Rotated(i * Mathf.Tau / 3) * 9.5f, color, w + 0.6f, true);
+                break;
             case "budget":
                 // Круговая диаграмма с выделенным сектором.
                 on.DrawArc(c + new Vector2(-1, 1), 10, 0, Mathf.Tau, 40, color, w, true);

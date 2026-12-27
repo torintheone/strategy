@@ -46,6 +46,14 @@ public sealed class Project
     public double Amount { get; set; }
     public bool Done { get; set; }
     public DateOnly? Concession { get; set; }
+
+    // --- Завод, шахта или электростанция в области (SiteModel); у остальных строек пусто.
+
+    /// <summary>Область, размер (номер в site_sizes), рабочие места и компания, которой достался завод.</summary>
+    public string? Region { get; set; }
+    public int Size { get; set; } = 1;
+    public double Jobs { get; set; }
+    public int? Company { get; set; }
 }
 
 /// <summary>Кредит на стройку: кто дал, сколько (% ВВП на дату), когда, на что. Пригодится дипломатии.</summary>

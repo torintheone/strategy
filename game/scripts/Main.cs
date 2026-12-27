@@ -115,11 +115,14 @@ public partial class Main : Node
     string? _smokeAnnexed;
     int _smokeEvent;
     bool _smokeEventShown;
+    /// <summary>Решение принято моделью. По истории снимка не проверить: в ней 12 последних событий, на медленной машине их успевает накопиться больше.</summary>
+    volatile bool _smokeEventDecided;
     bool _smokeBroadcast;
     const int SmokeAfterLoadStep = 100;
     string? _smokeTreaty;
     // В снимке только последние записи журнала, поэтому смоук-тест копит всё, что успел увидеть.
     readonly HashSet<(string Country, string Kind)> _smokeJournal = [];
+    volatile List<(string Country, string Kind)> _smokeDecisions = [];
 
     public override void _Ready()
     {
@@ -212,6 +215,7 @@ public partial class Main : Node
         _overlay = new MapOverlay();
         overlayLayer.AddChild(_overlay);
         _overlay.Setup(_map, _data);
+        BuildSites(overlayLayer);
         _mapView.SetZoom(_camera.ZoomLevel);
         _overlay.Zoom = _camera.ZoomLevel;
     }
@@ -260,6 +264,7 @@ public partial class Main : Node
         };
         _countryPanel.RegionChosen += id => SelectRegion(_map.Region(id), center: true);
 
+        _countryPanel.BuildRequested += region => OpenSites(region);
         _countryPanel.ScreenRequested += OpenFromDossier;
         _countryPanel.ActionChosen += (id, action) => PostDiplomacy(id, action);
 
@@ -344,6 +349,7 @@ public partial class Main : Node
         _ministries.BudgetRequested += OpenBudget;
         _ministries.ProgramToggled += (country, program) => _host!.Post(w => Politeconomy.Sim.Health.ProgramModel.Toggle(w, country, program));
         _ministries.ProjectRequested += ShowProject;
+        _ministries.SitesRequested += (_, site) => OpenSites(null, site);
 
         _politicsScreen = new PoliticsScreen { Visible = false };
         _uiRoot.AddChild(_politicsScreen);
@@ -450,8 +456,8 @@ public partial class Main : Node
         _projectDialog = new ProjectDialog();
         _uiRoot.AddChild(_projectDialog);
         _projectDialog.Setup(_data);
-        _projectDialog.Chosen += (id, project, financing, lender) =>
-            _host!.Post(w => Politeconomy.Sim.Infrastructure.InfrastructureModel.Start(w, id, project, financing, lender));
+        _projectDialog.Chosen += (id, project, financing, lender, region, size) =>
+            _host!.Post(w => Politeconomy.Sim.Infrastructure.InfrastructureModel.Start(w, id, project, financing, lender, region, size));
 
         _eventDialog = new EventDialog();
         _uiRoot.AddChild(_eventDialog);
@@ -526,6 +532,7 @@ public partial class Main : Node
             foreach (var entry in snapshot.Journal)
                 _smokeJournal.Add((entry.Country, entry.Kind));
         _shownVersion = snapshot.Version;
+        _sitesLayer.Show(snapshot);
         UpdateHud(snapshot);
         UpdateScenario(snapshot);
         if (_government.Visible)
@@ -815,6 +822,8 @@ public partial class Main : Node
         var controller = snapshot.ControllerOf(region.Id, region.Country!);
         if (controller != owner)
             lines.Add("Под контролем: " + _countryNames[controller]);
+        if (_hoveredRegion != null)
+            lines.AddRange(CountryPanel.SiteLines(snapshot, region.Id));
         var value = _mode.ValueText(region, snapshot);
         if (value.Length > 0)
             lines.Add(value);
@@ -861,7 +870,12 @@ public partial class Main : Node
             _smokeEventShown = _eventDialog.Visible;
             _eventDialog.Visible = false;
             var eventId = _smokeEvent;
-            _host.Post(w => Politeconomy.Sim.Events.EventModel.Decide(w, "RUS", eventId, "export"));
+            _host.Post(w =>
+            {
+                _smokeEventDecided = Politeconomy.Sim.Events.EventModel.Decide(w, "RUS", eventId, "export");
+                _smokeDecisions = w.Journal.Select(e => (e.Country, e.Kind)).ToList();
+            });
+            _host.SetPaused(false);
         }
         switch (_smokeStep)
         {
@@ -876,10 +890,10 @@ public partial class Main : Node
                 _smokeStep++;
                 break;
             case 1 when _host!.Snapshot.PlayerCountry == "RUS":
-                // Обход всех страниц идёт секунды — до начала остальных проверок, на стоящем времени.
+                // Обход всех страниц идёт секунды — до начала остальных проверок, на стоящем времени. Время пойдёт, когда
+                // покажется окно события: иначе, пока строятся экраны ниже, у события успевает выйти срок решения (30 дней).
                 _host.SetPaused(true);
                 _smokeScreens = SmokeScreens(_host.Snapshot);
-                _host.SetPaused(false);
                 foreach (var mode in _data.MapModes.Modes)
                     SetMode(mode);
                 foreach (var factor in new[] { 2f, 4f, 8f, 0.1f })
@@ -974,8 +988,11 @@ public partial class Main : Node
                         Politeconomy.Sim.Laws.LawActions.Propose(w, "RUS", Politeconomy.Sim.Military.WarCommand.MartialLaw, Politeconomy.Sim.Military.WarCommand.Martial);
                     }
                     SmokeCompaniesSetup(w);
+                    SmokeSitesSetup(w);
                     SmokeWarSupportSetup(w);
                     SmokeIntelligenceSetup(w);
+                    // В снимок попадают только последние записи журнала, а решений в проверке больше: запоминаем все.
+                    _smokeDecisions = w.Journal.Select(e => (e.Country, e.Kind)).ToList();
                 });
                 _defeatDialog.Show(new Politeconomy.Sim.Politics.Defeat(_data.Scenario.StartDate, "RUS", "А", "Б", "В"), "Россия");
                 _summaryDialog.Show(new Politeconomy.Sim.Politics.ReignSummary("RUS", _data.Scenario.StartDate, _data.Scenario.StartDate.AddYears(3),
@@ -997,6 +1014,7 @@ public partial class Main : Node
                 // проверка началась (например, начало кампании 1 марта), иначе не попала бы в проверки.
                 foreach (var entry in snapshot.Journal)
                     _smokeJournal.Add((entry.Country, entry.Kind));
+                _smokeJournal.UnionWith(_smokeDecisions);
                 OpenDiplomacy("UKR");
                 OpenDiplomacy(null, "wars");
                 CloseScreens();
@@ -1021,12 +1039,13 @@ public partial class Main : Node
                     ("программы", _smokeJournal.Contains(("RUS", "program")) && rus.Programs?.Contains("mortgage_subsidy") == true),
                     ("жизнь", rus.Stat("crime_index") is { Factors.Count: > 0 } && rus.Stat("pollution_index") is { } pollution && double.IsFinite(pollution.Value)),
                     ("энергетика", rus.Energy is { Plants.Count: 6, Demand: > 0 } && rus.Stat("power_shortage_pct") is { Factors.Count: 3 }),
-                    ("инфраструктура", rus.Infrastructure is { Projects.Count: 1, Offers.Count: > 0 } && _smokeJournal.Contains(("RUS", "project"))),
+                    ("инфраструктура", rus.Infrastructure is { Projects.Count: 2, Offers.Count: > 0 } && _smokeJournal.Contains(("RUS", "project"))),
                     ("отрасли", rus.Industry is { } ind && ind.Support.GetValueOrDefault("machinery") == 3 && ind.Offers?.Count == _data.Industries.Industries.Count
                                && Math.Abs(ind.Share.Sum() - 1) < 0.01 && _smokeJournal.Contains(("RUS", "industry"))),
                     ("компании", rus.Companies is { Count: > 30 } companies && companies.Any(c => c.Branch == "cars" && c.Accounts.Sales > 0)
                                  && _data.Companies.Industries.All(i => companies.Where(c => c.Industry == i.Industry).Sum(c => c.Share) < 1)),
                     ("национализация", SmokeCompanies(rus)),
+                    ("стройки", SmokeSites(rus, snapshot)),
                     ("наука", rus.Science is { Researched.Count: > 20, Priority: not null, Progress.Count: > 0 } && snapshot.Adoption.Count > 0),
                     ("дипломатия", snapshot.Diplomacy is { Partners.Count: > 190 } dip && dip.Partners.Any(p => p.Id == "BLR" && p.Treaties.Contains("science"))
                                    && snapshot.Countries["CHN"].Stat("relations_player") is { Factors.Count: > 2 }),
@@ -1037,7 +1056,7 @@ public partial class Main : Node
                                     && snapshot.Countries["PRK"].Stat("sanctions_against") is { Value: > 150 }),
                     ("перевороты", snapshot.Countries["SEN"].System == PoliticalSystem.MilitaryRegime && snapshot.Countries["SAU"].Politics is { Parties.Count: > 0 }),
                     ("события", _smokeEventShown && _smokeJournal.Contains(("RUS", "event")) && snapshot.Events is { } ev
-                               && ev.History.Any(h => h.Event == "record_harvest" && h.Option == "export") && ev.Active.Count > 0
+                               && _smokeEventDecided && ev.History.Count > 0 && ev.Active.Count > 0
                                && snapshot.Countries.Values.Count(c => c.Ai is { } a && a.Decisions.Any(d => d.Kind == "event")) > 5),
                     ("события 35–95", _data.Events.Events.Count(e => !e.Chain) >= 90 && _smokeTreaty != null
                                       && snapshot.Diplomacy!.Partners.Any(p => p.Id == _smokeTreaty && p.Treaties.Contains("investment"))
