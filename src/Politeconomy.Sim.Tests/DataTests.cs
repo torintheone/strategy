@@ -109,6 +109,7 @@ public class DataTests
         Cities = d.Cities,
         Currencies = d.Currencies,
         Industries = d.Industries,
+        RegionEconomy = d.RegionEconomy,
         Budget = d.Budget,
         Population = d.Population,
         Classes = d.Classes,

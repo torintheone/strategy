@@ -1,5 +1,6 @@
 using Politeconomy.Sim.Data;
 using Politeconomy.Sim.Engine;
+using Politeconomy.Sim.Regions;
 
 namespace Politeconomy.Sim.Text;
 
@@ -34,6 +35,7 @@ public static class MapMenu
             return new MenuView(title, prefix + "Столица " + record.Capital, "neutral",
             [
                 new("Карточка страны", "card", "Главное о ней", "statistics"),
+                .. AreaRow(world, region),
                 .. world.PlayerCountry == null ? [new MenuItem("Играть за эту страну", "play", "", "government", Tone: "good")] : Array.Empty<MenuItem>(),
                 About(),
                 new("Показать на карте", "fly", "Приблизить страну", "layers"),
@@ -42,7 +44,7 @@ public static class MapMenu
         var line = $"{prefix}Отношения {Fmt.Signed(partner.Relations, 0)}, {level.Text}";
         return partner.War?.WarId != null
             ? new MenuView(title, prefix + "Мы воюем с этой страной", "bad", Enemy(data, world, partner, region))
-            : new MenuView(title, line, level.Tone, Foreign(data, world, me, partner));
+            : new MenuView(title, line, level.Tone, Foreign(data, world, me, partner, region));
     }
 
     /// <summary>Море или нейтральная земля: движение по карте и что на ней показать.</summary>
@@ -62,6 +64,12 @@ public static class MapMenu
         {
             var sites = world.Countries.GetValueOrDefault(me)?.Infrastructure?.Projects.Count(p => p.Region == area.Id) ?? 0;
             items.Add(new("Построить здесь", "build:" + area.Id, sites > 0 ? $"Уже есть: {Fmt.Plural(sites, "объект", "объекта", "объектов")}" : "Завод, шахта или электростанция", "factory", Tone: "good"));
+            if (world.RegionLife.GetValueOrDefault(area.Id) is { } life)
+            {
+                items.Add(About(life));
+                if (world.Regions is { } room)
+                    items.Add(new("Помочь региону", Icon: "society", Note: "Поездка, рабочие места, дороги, выплаты", Items: RegionText.Help(data, room, life)));
+            }
         }
         foreach (var section in data.Interface.Sections)
             items.Add(new(section.Name, Icon: section.Icon, Note: string.Join(", ", section.Screens.Select((s, i) => i == 0 ? s.Name : s.Name.ToLowerInvariant())),
@@ -71,7 +79,13 @@ public static class MapMenu
         return items;
     }
 
-    static List<MenuItem> Foreign(GameData data, WorldSnapshot world, string me, PartnerSnapshot partner)
+    /// <summary>Как живёт регион под курсором: строка ведёт на его страницу.</summary>
+    static MenuItem About(RegionLife r) => new("О регионе", "region:" + r.Id, $"Доход {RegionText.Income(r.Income)}, люди {PeopleText.Mood(r.Mood)}", "layers");
+
+    static IEnumerable<MenuItem> AreaRow(WorldSnapshot world, string? region) =>
+        region != null && world.RegionLife.GetValueOrDefault(region) is { } life ? [About(life)] : [];
+
+    static List<MenuItem> Foreign(GameData data, WorldSnapshot world, string me, PartnerSnapshot partner, string? region)
     {
         var id = partner.Id;
         var items = new List<MenuItem>
@@ -83,6 +97,7 @@ public static class MapMenu
                 : partner.TheirSanction != null ? "Они ввели против нас" : "Не введены", Tone: partner.OurSanction != null || partner.TheirSanction != null ? "bad" : "neutral",
                 Items: Sanctions(data, partner)),
         };
+        items.AddRange(AreaRow(world, region));
         if (Trade(data, world, id) is { Count: > 0 } trade)
             items.Add(new("Сырьё и детали", Icon: "factory", Note: "Договоры о поставках", Items: trade));
         if (world.Intelligence?.Targets.GetValueOrDefault(id) is { } target)
@@ -204,6 +219,7 @@ public static class MapMenu
         new("Правительство", "about:government", "Глава, министры, парламент"),
         new("Партии и выборы", "about:politics", "Кто у власти и кто популярен"),
         new("Население", "about:population", "Кто сколько получает и чем живёт"),
+        new("Регионы", "about:regions", "Где богато, где бедно и где злятся"),
         new("Протесты и группы", "about:society", "Порядок и группы интересов"),
         new("Законы", "about:laws", "Что у них действует"),
         new("Отрасли и компании", "about:industry", "Что производят и чего не хватает"),

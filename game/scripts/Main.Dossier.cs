@@ -14,6 +14,7 @@ public partial class Main
             case "government": OpenGovernment(country); break;
             case "politics": OpenPolitics(country); break;
             case "population": OpenPopulation(country); break;
+            case "regions": OpenRegions(country); break;
             case "intelligence": OpenIntelligence(country); break;
             case "wars": OpenDiplomacy(null, "wars"); break;
             default: OpenDiplomacy(country); break;

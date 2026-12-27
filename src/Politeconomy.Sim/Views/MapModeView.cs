@@ -55,6 +55,7 @@ public sealed class MapModeView
             "blocs" or "alliances" => Blocs(country).FirstOrDefault()?.Color ?? _palettes.NoData,
             "bins" or "diverging" => ValueColor(country.Stat(Mode.Indicator!)?.Value ?? double.NaN),
             "region_density" => ValueColor(Density(region.Id)),
+            "region_bins" or "region_diverging" => ValueColor(RegionValue(region, snapshot)),
             _ => _palettes.NoData,
         };
     }
@@ -112,6 +113,15 @@ public sealed class MapModeView
         return _palettes.NoData;
     }
 
+    /// <summary>Значение показателя режима в самом регионе: доход, безработица или настроение.</summary>
+    double RegionValue(MapRegion region, WorldSnapshot snapshot) => snapshot.RegionLife.GetValueOrDefault(region.Id) is not { } life ? double.NaN : Mode.Indicator switch
+    {
+        "household_income_ppp" => life.IncomePpp,
+        "unemployment_pct" => life.Unemployment,
+        "satisfaction" => life.Mood,
+        _ => double.NaN,
+    };
+
     /// <summary>Плотность населения региона, чел./км².</summary>
     public double Density(string regionId) =>
         _regions.TryGetValue(regionId, out var r) && r.AreaKm2 > 0 ? r.Population / r.AreaKm2 : double.NaN;
@@ -124,7 +134,7 @@ public sealed class MapModeView
     }
 
     string ClassColor(int k) =>
-        Mode.Kind == "diverging" ? DivergingColor(k, Mode.Thresholds!.Count) : SequentialColor(k, Mode.Thresholds!.Count);
+        Mode.Kind is "diverging" or "region_diverging" ? DivergingColor(k, Mode.Thresholds!.Count) : SequentialColor(k, Mode.Thresholds!.Count);
 
     /// <summary>Номер класса: 0 — меньше первого порога, N — не меньше последнего.</summary>
     public static int ClassOf(double value, IReadOnlyList<double> thresholds)
@@ -174,7 +184,7 @@ public sealed class MapModeView
                     .Select(f => new LegendEntry(f.Color, f.Name))
                     .Append(new LegendEntry(_palettes.NoData, Mode.Kind == "parties" ? "партий нет" : "выборов нет"))
                     .ToList();
-            case "bins" or "diverging" or "region_density" when Mode.Thresholds is { Count: > 0 } t:
+            case "bins" or "diverging" or "region_density" or "region_bins" or "region_diverging" when Mode.Thresholds is { Count: > 0 } t:
             {
                 var list = new List<LegendEntry>();
                 var format = Indicator?.Format ?? "number1";
@@ -216,6 +226,8 @@ public sealed class MapModeView
                 ? $"Правит: {head.Name} ({_data.Family(head.Family).Name.ToLowerInvariant()}), в опросах {Fmt.Value("percent", head.Poll * 100)}"
                 : "Партий нет",
             "bins" or "diverging" when Indicator is not null => ValueLine(country.Stat(Indicator.Id)),
+            "region_bins" or "region_diverging" when Indicator is not null => RegionValue(region, snapshot) is var v && double.IsFinite(v)
+                ? $"{Mode.ShortName}: {Fmt.Value(Indicator.Format, v, Indicator.Unit)}" : "Здесь никто не живёт",
             "region_density" => $"Плотность: {Fmt.Number(Density(region.Id), 0)}{Fmt.Nbsp}{Mode.Unit}",
             "blocs" or "alliances" => Blocs(country).Select(b => b.Name).ToList() is { Count: > 0 } names
                 ? string.Join(", ", names)

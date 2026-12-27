@@ -126,15 +126,7 @@ public partial class PopulationScreen : SheetScreen
 
     string Monthly(double income) => _money.Exact(Rounded(income));
 
-    /// <summary>Доход в месяц в местных единицах, до трёх значащих цифр в выбранной валюте: точнее модель не знает.</summary>
-    double Rounded(double income)
-    {
-        var value = _country.Incomes!.Rate > 0 ? income / _country.Incomes.Rate / 12 * _money.PerUnit : 0;
-        if (value <= 0)
-            return 0;
-        var step = Math.Pow(10, Math.Floor(Math.Log10(value)) - 2);
-        return Math.Round(value / step) * step / _money.PerUnit;
-    }
+    double Rounded(double income) => PeopleText.Monthly(income, _country.Incomes!.Rate, _money);
 
     /// <summary>Перемена за год (в первый год — с начала игры) с поправкой на цены: слова и цвет.</summary>
     (string Text, Color? Color) YearChange(double now, double ago)

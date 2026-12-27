@@ -107,6 +107,8 @@ switch (command)
             : CompanyReport.Run(data, Option("--country") ?? "BRA", Option("--years") is null ? 5 : years);
     case "sites":
         return SiteReport.Run(data, Option("--country") ?? "BRA", Option("--site"), int.TryParse(Option("--size"), out var size) ? size : 1, Option("--financing") ?? "budget", Option("--years") is null ? 6 : years);
+    case "regions":
+        return RegionReport.Run(data, Option("--country") ?? "BRA", Option("--years") is null ? 3 : years, Option("--program"));
     case "industry":
         return IndustryReport.Run(data, Option("--country") ?? "BRA", Option("--years") is null ? 5 : years);
     case "supply":

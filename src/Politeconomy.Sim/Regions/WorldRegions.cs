@@ -1,0 +1,71 @@
+using System.Text.Json.Serialization;
+using Politeconomy.Sim.Model;
+
+namespace Politeconomy.Sim.Regions;
+
+/// <summary>
+/// Как живёт регион сейчас. Share — доля жителей страны; Output — выпуск на жителя, Income — доход людей (оба — к среднему по стране, 1 — средний),
+/// IncomePpp — доход на человека в год, долл. по ППС; Unemployment — %; Mood — 0–100; Trend — рост местных отраслей быстрее страны за последнее
+/// время (доля); Industries — доли отраслей в выпуске региона (порядок industries.json); Known — чем регион отличается от страны; Factors — почему такое настроение.
+/// </summary>
+public sealed record RegionLife(string Id, string Country, double Population, double Share, double Output, double Income, double IncomePpp,
+    double Unemployment, double Mood, double Trend, IReadOnlyList<double> Industries, IReadOnlyList<int> Known, IReadOnlyList<StatFactor> Factors);
+
+/// <summary>Помощь региону, которая идёт сейчас. Cost — % ВВП страны в год на начало; Weight — сила действия (повторная помощь даёт меньше).</summary>
+public sealed record RegionProgram(string Region, string Program, DateOnly Started, DateOnly Ends, double Cost, double Weight)
+{
+    /// <summary>Какая часть срока прошла, 0–1.</summary>
+    public double Progress(DateOnly date) =>
+        Math.Clamp((date.DayNumber - Started.DayNumber) / (double)Math.Max(1, Ends.DayNumber - Started.DayNumber), 0, 1);
+}
+
+/// <summary>Что осталось в регионе от решений игрока: благодарность, рабочие места (п. п. безработицы), прибавка дохода; предупреждали ли о недовольстве.</summary>
+public sealed class RegionMemory
+{
+    public double Goodwill { get; set; }
+    public double Jobs { get; set; }
+    public double Income { get; set; }
+    public bool Alerted { get; set; }
+}
+
+/// <summary>Регион в январе: доход людей (долл. по ППС), безработица, настроение.</summary>
+public sealed record RegionYear(int Year, double IncomePpp, double Unemployment, double Mood);
+
+/// <summary>Регионы одной страны: средние доли отраслей за год и решения игрока.</summary>
+public sealed class CountryRegions
+{
+    /// <summary>Доля каждой отрасли в выпуске страны, сглаженная за год: с ней сравнивается нынешняя.</summary>
+    public double[] Slow { get; set; } = [];
+    /// <summary>Помощь бедным регионам (region_economy.json → support); null — как обычно.</summary>
+    public string? Support { get; set; }
+    public DateOnly? SupportChanged { get; set; }
+    public DateOnly? Visited { get; set; }
+    public List<RegionProgram> Programs { get; set; } = [];
+    /// <summary>Поправки к модели страны (как у законов) и общий сдвиг настроения.</summary>
+    public SortedDictionary<string, double> Effects { get; set; } = new(StringComparer.Ordinal);
+    public double[] Mood { get; set; } = [];
+}
+
+public sealed class WorldRegions
+{
+    public SortedDictionary<string, CountryRegions> Countries { get; set; } = new(StringComparer.Ordinal);
+    /// <summary>Только регионы, которых коснулись решения игрока.</summary>
+    public SortedDictionary<string, RegionMemory> Memory { get; set; } = new(StringComparer.Ordinal);
+    /// <summary>История регионов страны игрока.</summary>
+    public SortedDictionary<string, List<RegionYear>> History { get; set; } = new(StringComparer.Ordinal);
+
+    // Рассчитанное не сохраняется: его можно пересчитать в любой момент.
+    [JsonIgnore]
+    internal Dictionary<string, RegionBase>? Base { get; set; }
+    [JsonIgnore]
+    internal Dictionary<string, IReadOnlyList<RegionLife>> Life { get; } = new(StringComparer.Ordinal);
+    [JsonIgnore]
+    internal IReadOnlyDictionary<string, RegionLife>? All { get; set; }
+}
+
+/// <summary>
+/// Постоянное о регионе: выпуск на жителя на старте (в деньгах, общих для всех стран), доли отраслей в нём, во сколько раз отрасли здесь
+/// больше, чем в среднем по стране, постоянная случайная часть безработицы, отрасли, которыми он
+/// известен по данным.
+/// </summary>
+internal sealed record RegionBase(double Level, double[] Structure, double[] Quotient, double Jobs, IReadOnlyList<int>? Main);

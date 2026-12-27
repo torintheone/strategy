@@ -31,6 +31,7 @@ public sealed class GameData
     public required InfrastructureFile Infrastructure { get; init; }
     public required ChainsFile Chains { get; init; }
     public required CompaniesFile Companies { get; init; }
+    public required RegionEconomyFile RegionEconomy { get; init; }
     public required ScienceFile Science { get; init; }
     public required DiplomacyFile Diplomacy { get; init; }
     public required MilitaryFile Military { get; init; }
@@ -151,6 +152,11 @@ public sealed class GameData
     public CompaniesBalance CompaniesBalance => Balance.Companies ?? DefaultCompanies;
 
     static readonly CompaniesBalance DefaultCompanies = new();
+
+    /// <summary>Коэффициенты регионов (раздел regions в balance.json).</summary>
+    public RegionsBalance RegionsBalance => Balance.Regions ?? DefaultRegions;
+
+    static readonly RegionsBalance DefaultRegions = new();
 
     /// <summary>Коэффициенты науки; если раздела нет в balance.json — значения по умолчанию.</summary>
     public ScienceBalance ScienceBalance => Balance.Science ?? DefaultScience;
@@ -285,6 +291,7 @@ public sealed class GameData
             Infrastructure = Read(directory, "infrastructure.json", ctx.InfrastructureFile),
             Chains = Read(directory, "chains.json", ctx.ChainsFile),
             Companies = Read(directory, "companies.json", ctx.CompaniesFile),
+            RegionEconomy = Read(directory, "region_economy.json", ctx.RegionEconomyFile),
             Science = Read(directory, "technologies.json", ctx.ScienceFile),
             Diplomacy = Read(directory, "diplomacy.json", ctx.DiplomacyFile),
             Military = Read(directory, "military.json", ctx.MilitaryFile),

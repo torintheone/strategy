@@ -20,6 +20,7 @@ public partial class Main
             case "politics": OpenPolitics(country); break;
             case "characters": OpenCharacters(country); break;
             case "population": OpenPopulation(country); break;
+            case "regions": OpenRegions(country); break;
             case "society": OpenSociety(country); break;
             case "science": OpenScience(country); break;
             case "budget": OpenBudget(); break;

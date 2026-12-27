@@ -144,6 +144,9 @@ public static class SiteModel
             .Sum(p => b.SiteHarm * Record(world, p).Harm * b.SiteSizes[p.Size] * Nearby(world, country, p.Region!));
     }
 
+    /// <summary>Насколько объект мешает соседям: вред вида × размер.</summary>
+    internal static double HarmOf(World world, Project p) => Record(world, p).Harm * world.Data.InfrastructureBalance.SiteSizes[p.Size];
+
     /// <summary>Какая доля жителей страны живёт в области.</summary>
     static double Nearby(World world, Country country, string region) =>
         Math.Clamp(Regions(world.Data)[region].Info.Population / Math.Max(1, world.Demography![country.Id].Total), 0, 1);
