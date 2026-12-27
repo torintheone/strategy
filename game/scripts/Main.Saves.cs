@@ -33,6 +33,8 @@ public partial class Main
     // Дымовой тест: после основных проверок загружает автосохранение перезапуском сцены и проверяет партию.
     static string? _smokeReport;
     static DateOnly? _smokeLoadDate;
+    /// <summary>Музыка перед перезапуском сцены: после него играет та же запись и не сначала.</summary>
+    static (MusicPlayer Player, string? Track, int Starts) _smokeMusic;
 
     /// <summary>Папка сохранений: user://saves (в папке данных Godot), у дымового теста и скриншотов — своя, пустая.</summary>
     string SavesDirectory()
@@ -261,6 +263,7 @@ public partial class Main
         }
         _smokeReport = report;
         _smokeLoadDate = autos[0].Date;
+        _smokeMusic = (_music, _music.Track, _music.FreshStarts);
         Load(autos[0]);
         return true;
     }
@@ -274,6 +277,8 @@ public partial class Main
         var snapshot = _host!.Snapshot;
         var restyled = GameSettings.Style == "dark";
         var ok = snapshot.Date == _smokeLoadDate && snapshot.PlayerCountry == "RUS" && snapshot.Paused && _host.Error == null;
+        var music = _smokeMusic == (_music, _music.Track, _music.FreshStarts);
+        ok &= music;
         if (restyled)
             ok &= UiTheme.Palette.Id == "dark" && MenuOpen && _settings.Visible && _mode.Mode.Id == "growth";
         if (ok && !restyled)
@@ -283,7 +288,7 @@ public partial class Main
             ChangeStyle("dark");
             return;
         }
-        GD.Print($"SMOKE {(ok ? "OK" : "FAIL")}: {_smokeReport}; {(restyled ? "смена стиля" : "загрузка")} {(ok ? "прошла" : $"не прошла (дата {snapshot.Date:yyyy-MM-dd}, страна {snapshot.PlayerCountry}, стиль {UiTheme.Palette.Id})")}");
+        GD.Print($"SMOKE {(ok ? "OK" : "FAIL")}: {_smokeReport}; {(restyled ? "смена стиля" : "загрузка")} {(ok ? "прошла" : $"не прошла (дата {snapshot.Date:yyyy-MM-dd}, страна {snapshot.PlayerCountry}, стиль {UiTheme.Palette.Id}, музыка не прервалась: {music})")}");
         GetTree().Quit(ok ? 0 : 1);
     }
 }

@@ -7,7 +7,9 @@ namespace Politeconomy.Game;
 /// <summary>
 /// Фоновая музыка (часть 8.3): записи классики из game/audio/music/&lt;id&gt;.ogg по настроению — меню, мирное время,
 /// кризис, война, ночь выборов (<see cref="MusicMoods"/>). Смена настроения — плавный переход за Crossfade секунд;
-/// запись доиграла — пауза и следующая того же настроения. Записи, которых нет, пропускаются. Шина «Music».
+/// запись доиграла — пауза и следующая того же настроения. Вернулось прежнее настроение — его запись продолжается с того же
+/// места (D-399). Записи, которых нет, пропускаются. Шина «Music». Проигрыватель один на всю игру и живёт рядом со сценой, а не
+/// в ней: загрузка, новая игра и смена стиля перезапускают сцену, а музыка не прерывается.
 /// </summary>
 public partial class MusicPlayer : Node
 {
@@ -15,7 +17,12 @@ public partial class MusicPlayer : Node
 
     MusicFile _music = null!;
     MusicBalance _balance = null!;
+    static MusicPlayer? _shared;
+
     readonly AudioStreamPlayer[] _players = new AudioStreamPlayer[2];
+    readonly string?[] _playerMoods = new string?[2];
+    /// <summary>Последняя запись каждого настроения и место, где её прервали (null — доиграла до конца).</summary>
+    readonly Dictionary<string, (string Track, float? Position)> _heard = new(StringComparer.Ordinal);
     int _current;
     float _fade = 1;
     double _wait = -1;
@@ -26,11 +33,25 @@ public partial class MusicPlayer : Node
     public string? Track { get; private set; }
     /// <summary>Сколько раз сменилось настроение — для дымового теста.</summary>
     public int MoodChanges { get; private set; }
+    /// <summary>Сколько раз запись начиналась с самого начала — для дымового теста.</summary>
+    public int FreshStarts { get; private set; }
 
-    public void Setup(GameData data)
+    /// <summary>Общий проигрыватель: при первом запуске сцены создаётся, после перезапуска — тот же самый.</summary>
+    public static MusicPlayer Shared(SceneTree tree, GameData data)
     {
-        _music = data.Music;
-        _balance = data.MusicBalance;
+        if (_shared == null || !IsInstanceValid(_shared))
+        {
+            _shared = new MusicPlayer { Name = "Music" };
+            _shared.CreatePlayers();
+            tree.Root.CallDeferred(Node.MethodName.AddChild, _shared); // корень ещё собирает сцену
+        }
+        _shared._music = data.Music;
+        _shared._balance = data.MusicBalance;
+        return _shared;
+    }
+
+    void CreatePlayers()
+    {
         _random.Randomize();
         for (var i = 0; i < 2; i++)
         {
@@ -45,17 +66,33 @@ public partial class MusicPlayer : Node
     /// <summary>Настроение изменилось — новая запись этого настроения плавно сменяет прежнюю.</summary>
     public void SetMood(string mood)
     {
-        if (mood == Mood)
+        if (mood == Mood || !IsInsideTree())
             return;
+        if (Mood != null && Track != null && _players[_current].Playing)
+            _heard[Mood] = (Track, _players[_current].GetPlaybackPosition());
         Mood = mood;
         MoodChanges++;
+        var other = 1 - _current;
+        if (_players[other].Playing && _playerMoods[other] == mood)
+        {
+            // Прежняя запись этого настроения ещё не затихла — она снова набирает громкость.
+            _current = other;
+            Track = _heard[mood].Track;
+            _wait = -1;
+            _fade = 1 - _fade;
+            return;
+        }
         PlayNext(crossfade: true);
     }
 
     void PlayNext(bool crossfade)
     {
         _wait = -1;
-        var next = MusicMoods.Next(_music, Mood!, Track, _random.RandiRange(0, 99), Has);
+        var heard = _heard.TryGetValue(Mood!, out var last);
+        var next = heard && last.Position != null && Has(last.Track)
+            ? _music.Tracks.FirstOrDefault(t => t.Id == last.Track)
+            : MusicMoods.Next(_music, Mood!, heard ? last.Track : null, _random.RandiRange(0, 99), Has);
+        var from = heard && next?.Id == last.Track ? last.Position ?? 0 : 0;
         Track = next?.Id;
         if (next == null || ResourceLoader.Load<AudioStream>(Folder + next.Id + ".ogg") is not { } stream)
         {
@@ -67,7 +104,11 @@ public partial class MusicPlayer : Node
         var player = _players[_current];
         player.Stream = stream;
         player.VolumeDb = crossfade ? -80 : 0;
-        player.Play();
+        player.Play(from);
+        _playerMoods[_current] = Mood;
+        _heard[Mood!] = (next.Id, null);
+        if (from <= 0)
+            FreshStarts++;
         _fade = crossfade && _balance.Crossfade > 0 ? 0 : 1;
     }
 
