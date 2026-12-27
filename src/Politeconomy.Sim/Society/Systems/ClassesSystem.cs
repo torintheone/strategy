@@ -30,9 +30,10 @@ public sealed class ClassesSystem : ISimSystem
             var composition = SocietyModel.Compose(world, country);
             Move(s, composition.Sizes);
             s.Heads = composition.Heads;
-            var flows = ClassIncome.Compute(data, classes, e, economy, composition, key => Laws.LawModel.Effect(world, country.Id, key),
-                Budget.SocialPayments.Shift(world, country.Id));
+            var flows = SocietyModel.Flows(world, country, composition);
             UpdateLiving(world, e, s, flows.Disposable, classes, b);
+            IncomeDetails.Record(e, s, flows);
+            IncomeDetails.Advance(world, s);
             for (var k = 0; k < ClassIds.Count; k++)
                 s.Savings[k] = Math.Max(0, s.Savings[k] + (s.Income[k] * classes[k].Saving - s.Savings[k] * b.SavingsDecay) / 12);
         }
@@ -100,11 +101,22 @@ public sealed class ClassesSystem : ISimSystem
     /// </summary>
     public static double StandardOfLiving(double consumption, double foodPrice, SocietyBalance b)
     {
-        var basic = b.BasicBasket * (1 + b.FoodShare * b.FoodPassThrough * (foodPrice - 1));
+        var (basicPart, everydayPart, prestigePart) = Baskets(consumption, foodPrice, b);
+        return b.BasicWeight * basicPart + b.EverydayWeight * everydayPart + b.PrestigeWeight * prestigePart;
+    }
+
+    /// <summary>Сколько стоит базовая корзина: дорожает с мировыми ценами на еду.</summary>
+    public static double BasicBasket(double foodPrice, SocietyBalance b) =>
+        b.BasicBasket * (1 + b.FoodShare * b.FoodPassThrough * (foodPrice - 1));
+
+    /// <summary>Насколько заполнены три корзины (0–1): базовая, повседневная, престижная.</summary>
+    public static (double Basic, double Everyday, double Prestige) Baskets(double consumption, double foodPrice, SocietyBalance b)
+    {
+        var basic = BasicBasket(foodPrice, b);
         var basicPart = Math.Clamp(consumption / basic, 0, 1);
         var everydayPart = Math.Clamp((consumption - basic) / b.EverydayBasket, 0, 1);
         var extra = Math.Max(0, consumption - basic - b.EverydayBasket);
         var prestigePart = Math.Clamp(Math.Log(1 + extra / b.PrestigeBasket) / Math.Log(1 + b.PrestigeMax / b.PrestigeBasket), 0, 1);
-        return b.BasicWeight * basicPart + b.EverydayWeight * everydayPart + b.PrestigeWeight * prestigePart;
+        return (basicPart, everydayPart, prestigePart);
     }
 }

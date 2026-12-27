@@ -36,6 +36,10 @@ public sealed class SocietyStatsSystem : ISimSystem
                 new StatFactor("Инфляция", -s.MoodInflation, "number1_signed"),
                 new StatFactor("Законы", s.MoodLaws, "number1_signed"));
             Set("radicalism", s.Average(s.Radicalism));
+            Set("household_income_ppp", s.Average(s.Income),
+                new StatFactor("Год назад", s.Average(s.IncomeAgo), "money"));
+            Set("poverty_pct", world.Data.Classes.Levels.Select((l, i) => l.Poor ? s.Levels[i] : 0).Sum() * 100);
+            Set("income_gap", s.Gap);
         }
     }
 }

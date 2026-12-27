@@ -62,6 +62,7 @@ public partial class CountryPanel
         _full.AddChild(links);
         Link(links, "Правительство", "government");
         Link(links, "Партии и опросы", "politics");
+        Link(links, "Население", "population");
         _diplomacy = Link(links, "Дипломатия", "diplomacy");
         _intelligence = Link(links, "Разведка", "intelligence");
         _full.AddChild(new Control { CustomMinimumSize = new Vector2(0, 8) });

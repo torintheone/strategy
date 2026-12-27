@@ -39,6 +39,7 @@ public partial class Main : Node
     MinistryScreen _ministries = null!;
     PoliticsScreen _politicsScreen = null!;
     SocietyScreen _society = null!;
+    PopulationScreen _population = null!;
     ElectionResultsDialog _resultsDialog = null!;
     CoalitionDialog _coalitionDialog = null!;
     DefeatDialog _defeatDialog = null!;
@@ -391,6 +392,7 @@ public partial class Main : Node
             "продолжать за новое правительство или закончить партию.", "Распустить",
             () => _host!.Post(w => Politeconomy.Sim.Politics.PoliticsActions.CallEarlyElection(w, id)));
 
+        SetupPopulation();
         _society = new SocietyScreen { Visible = false };
         _uiRoot.AddChild(_society);
         _society.Setup(_data);
@@ -559,6 +561,8 @@ public partial class Main : Node
             _ministries.Refresh(snapshot);
         if (_politicsScreen.Visible)
             _politicsScreen.Refresh(snapshot);
+        if (_population.Visible)
+            _population.Refresh(snapshot);
         if (_society.Visible)
             _society.Refresh(snapshot);
         if (_laws.Visible)
@@ -718,12 +722,12 @@ public partial class Main : Node
             ShowNewspaper();
             return;
         }
-        if (physical is Key.G or Key.M or Key.P or Key.O or Key.L or Key.B or Key.N or Key.I or Key.T or Key.C or Key.V or Key.R or Key.E)
+        if (physical is Key.G or Key.M or Key.P or Key.O or Key.L or Key.B or Key.N or Key.I or Key.T or Key.C or Key.V or Key.R or Key.E or Key.H)
         {
             ToggleScreen(physical switch
             {
                 Key.G => "government", Key.M => "ministries", Key.P => "politics", Key.O => "society", Key.L => "laws", Key.N => "science", Key.I => "diplomacy",
-                Key.T => "statistics", Key.C => "characters", Key.V => "war", Key.R => "intelligence", Key.E => "industry", _ => "budget",
+                Key.T => "statistics", Key.C => "characters", Key.V => "war", Key.R => "intelligence", Key.E => "industry", Key.H => "population", _ => "budget",
             });
             return;
         }
@@ -2043,7 +2047,7 @@ public partial class Main : Node
     }
 
     /// <summary>Открыть или закрыть экран: страны игрока, а если игрок ещё не выбрал страну — выбранной на карте.</summary>
-    bool ScreenOpen => _government.Visible || _ministries.Visible || _politicsScreen.Visible || _society.Visible || _laws.Visible || _budget.Visible
+    bool ScreenOpen => _government.Visible || _ministries.Visible || _politicsScreen.Visible || _population.Visible || _society.Visible || _laws.Visible || _budget.Visible
                        || _science.Visible || _industry.Visible || _diplomacy.Visible || _statistics.Visible || _characters.Visible || _warScreen.Visible || _intelligence.Visible;
 
     void ToggleScreen(string screen)
@@ -2053,6 +2057,7 @@ public partial class Main : Node
             "government" => _government.Visible,
             "ministries" => _ministries.Visible,
             "politics" => _politicsScreen.Visible,
+            "population" => _population.Visible,
             "society" => _society.Visible,
             "laws" => _laws.Visible,
             "science" => _science.Visible,
@@ -2095,7 +2100,7 @@ public partial class Main : Node
             _toasts.Push("Выберите страну на карте или начните игру за неё — тогда откроется её " +
                          (screen switch
                          {
-                             "government" => "правительство.", "ministries" => "ведомства.", "politics" => "партии.", "society" => "общество.",
+                             "government" => "правительство.", "ministries" => "ведомства.", "politics" => "партии.", "population" => "население.", "society" => "общество.",
                              "science" => "наука.", "industry" => "отрасли.", "statistics" => "статистика.", "characters" => "персонажи.", _ => "законодательство.",
                          }));
             _dock.SetActive(null);
@@ -2107,6 +2112,8 @@ public partial class Main : Node
             OpenMinistries(id);
         else if (screen == "politics")
             OpenPolitics(id);
+        else if (screen == "population")
+            OpenPopulation(id);
         else if (screen == "society")
             OpenSociety(id);
         else if (screen == "science")
@@ -2145,6 +2152,7 @@ public partial class Main : Node
         _government.Visible = false;
         _ministries.Visible = false;
         _politicsScreen.Visible = false;
+        _population.Visible = false;
         _society.Visible = false;
         _laws.Visible = false;
         _budget.Visible = false;
@@ -2619,6 +2627,7 @@ public partial class Main : Node
         _government.Visible = false;
         _ministries.Visible = false;
         _politicsScreen.Visible = false;
+        _population.Visible = false;
         _society.Visible = false;
         _laws.Visible = false;
         _budget.Visible = false;

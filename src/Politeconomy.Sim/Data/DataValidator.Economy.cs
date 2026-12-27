@@ -169,9 +169,19 @@ public static partial class DataValidator
                 add("classes.json", $"{c.Id}: радикализм вне 0…100");
             if (c.Saving is < 0 or > 0.6)
                 add("classes.json", $"{c.Id}: норма сбережений вне 0…0,6");
+            if (string.IsNullOrWhiteSpace(c.About))
+                add("classes.json", $"{c.Id}: нужно пояснение about");
             if (c.Property < 0 || c.JobRisk < 0 || c.Inflation < 0)
                 add("classes.json", $"{c.Id}: property, job_risk и inflation не могут быть отрицательными");
         }
+        var levels = data.Classes.Levels;
+        if (levels.Count != 5 || levels[^1].Upto != null || levels.SkipLast(1).Any(l => l.Upto is not > 0))
+            add("classes.json", "levels: нужно пять ступеней достатка, граница upto — у всех, кроме последней");
+        for (var i = 1; i < levels.Count - 1; i++)
+            if (levels[i].Upto <= levels[i - 1].Upto)
+                add("classes.json", $"levels: граница ступени «{levels[i].Name}» должна быть выше предыдущей");
+        foreach (var l in levels.Where(l => string.IsNullOrWhiteSpace(l.Name) || string.IsNullOrWhiteSpace(l.Text)))
+            add("classes.json", $"levels: у ступени «{l.Name}» нужны название и пояснение");
         var society = data.Society;
         if (data.Balance.Society is null)
             add("balance.json", "нет раздела society с коэффициентами классов");
