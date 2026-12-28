@@ -55,7 +55,10 @@ public static class RegionModel
         var r = world.RegionLife!;
         r.All = null;
         if (country == null)
+        {
             r.Life.Clear();
+            r.Held = null;
+        }
         else
             r.Life.Remove(country);
     }
@@ -72,6 +75,8 @@ public static class RegionModel
                 slow[i] += (now[i] - slow[i]) / b.TrendMonths;
         }
         Forget(world);
+        if (world.Date.Month == 1)
+            regions.Luck.Clear();
         GovernorModel.Month(world);
         ClosureModel.Month(world);
         RegionActions.Month(world);
@@ -211,7 +216,15 @@ public static class RegionModel
         var start = world.Data.Scenario.StartDate;
         var years = Math.Max(0, (date.DayNumber - start.DayNumber) / 365.25);
         var year = (int)years;
-        double At(int y) => y == 0 ? 0 : Noise(region, $"{world.Seed}/{y}");
+        var known = world.RegionLife!.Luck;
+        double At(int y)
+        {
+            if (y == 0)
+                return 0;
+            if (!known.TryGetValue((region, y), out var value))
+                known[(region, y)] = value = Noise(region, $"{world.Seed}/{y}");
+            return value;
+        }
         return world.Data.RegionsBalance.LocalSwing * (At(year) + (At(year + 1) - At(year)) * (years - year));
     }
 
@@ -223,7 +236,8 @@ public static class RegionModel
         var b = data.RegionsBalance;
         var bases = Bases(world);
         var state = world.RegionLife!.Countries[country.Id];
-        var regions = world.Regions.Where(r => r.Controller == country.Id && r.Info.Population > 0 && bases.ContainsKey(r.Id)).ToList();
+        var held = world.RegionLife!.Held ??= world.Regions.ToLookup(r => r.Controller, StringComparer.Ordinal);
+        var regions = held[country.Id].Where(r => r.Info.Population > 0 && bases.ContainsKey(r.Id)).ToList();
         if (regions.Count == 0)
             return [];
         var e = world.Economy![country.Id];
@@ -321,8 +335,10 @@ public static class RegionModel
         for (var k = 0; k < n; k++)
         {
             var x = bases[regions[k].Id];
-            var factors = new List<StatFactor> { new("Настроение по всей стране", common, "number0") };
-            factors.AddRange(causes.Where(c => Math.Abs(c.Value[k]) >= 0.5).Select(c => new StatFactor(c.Label, c.Value[k], "number1_signed")));
+            var factors = new List<StatFactor>(causes.Length + 1) { new("Настроение по всей стране", common, "number0") };
+            foreach (var (label, value) in causes)
+                if (Math.Abs(value[k]) >= 0.5)
+                    factors.Add(new StatFactor(label, value[k], "number1_signed"));
             var mix = industries[k];
             var knownFor = x.Main?.Take(3).ToList() ?? Enumerable.Range(0, mix.Length).Where(i => mix[i] >= 0.025 && x.Quotient[i] >= 1.3)
                 .OrderByDescending(i => mix[i] * Math.Min(5, x.Quotient[i])).Take(3).ToList();

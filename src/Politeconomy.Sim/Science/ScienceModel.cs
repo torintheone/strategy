@@ -235,7 +235,7 @@ public static class ScienceModel
     /// <summary>Вклад освоенных технологий по ключам: у относительных — × (1 − доля мира, которая её освоила).</summary>
     static Dictionary<string, double> Contributions(World world, CountryScience c)
     {
-        var sum = new Dictionary<string, double>(StringComparer.Ordinal);
+        var sum = new Dictionary<string, double>(64, StringComparer.Ordinal);
         foreach (var t in world.Data.Science.Technologies)
         {
             if (!c.Researched.Contains(t.Id))

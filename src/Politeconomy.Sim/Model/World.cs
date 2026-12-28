@@ -64,6 +64,9 @@ public sealed class Country
 
     public string Name => Info.Name;
 
+    /// <summary>Где лежат поправки страны к модели: рассчитанное, не сохраняется.</summary>
+    internal Laws.EffectSources? EffectSources { get; set; }
+
     public double Stat(string id) => Stats.TryGetValue(id, out var v) ? v.Value : double.NaN;
 }
 

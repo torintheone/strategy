@@ -76,6 +76,12 @@ public sealed class WorldRegions
     internal Dictionary<string, IReadOnlyList<RegionLife>> Life { get; } = new(StringComparer.Ordinal);
     [JsonIgnore]
     internal IReadOnlyDictionary<string, RegionLife>? All { get; set; }
+    /// <summary>Регионы по стране, которая ими управляет: чтобы не искать их среди всех регионов мира для каждой страны.</summary>
+    [JsonIgnore]
+    internal ILookup<string, Region>? Held { get; set; }
+    /// <summary>Удачи и неудачи региона на начало года: меняются раз в год, а нужны каждый месяц.</summary>
+    [JsonIgnore]
+    internal Dictionary<(string Region, int Year), double> Luck { get; } = [];
 }
 
 /// <summary>

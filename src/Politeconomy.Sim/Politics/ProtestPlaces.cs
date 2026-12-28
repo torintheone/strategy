@@ -24,7 +24,7 @@ public static class ProtestPlaces
             var regions = RegionModel.Of(world, country.Id);
             if (regions.Count == 0)
                 return;
-            region = Pick(Rng(world, country, protest), regions, r => Weight(world, r, protest.Class)).Id;
+            region = Pick(Rng(world, country, protest), regions, Weight(world, country.Id, protest.Class)).Id;
         }
         if (region != null && !protest.Regions.Contains(region))
             protest.Regions.Add(region);
@@ -56,18 +56,8 @@ public static class ProtestPlaces
             }
             var goal = b.Reach[Math.Clamp(protest.Stage, 0, b.Reach.Count - 1)];
             var covered = protest.Regions.Sum(r => life[r].Share);
-            var rng = Rng(world, country, protest);
-            for (var step = Math.Max(1, regions.Count / b.SpreadSteps); step > 0 && covered < goal; step--)
-            {
-                var near = protest.Regions.SelectMany(r => map?.Neighbors(r) ?? []).Select(n => n.Id).ToHashSet(StringComparer.Ordinal);
-                var free = regions.Where(r => !protest.Regions.Contains(r.Id)).ToList();
-                if (free.Count == 0)
-                    break;
-                var next = Pick(rng, free, r => Weight(world, r, protest.Class) * (near.Contains(r.Id) ? b.Neighbor : 1));
-                protest.Regions.Add(next.Id);
-                covered += next.Share;
-                changed = true;
-            }
+            if (covered < goal)
+                Spread(world, country, protest, regions, map, goal, ref covered, ref changed);
             while (protest.Regions.Count > 1 && covered - life[protest.Regions[^1]].Share >= goal)
             {
                 covered -= life[protest.Regions[^1]].Share;
@@ -77,6 +67,27 @@ public static class ProtestPlaces
         }
         if (changed)
             RegionModel.Forget(world, country.Id);
+    }
+
+    /// <summary>Протест доходит до новых регионов: до соседних вероятнее, чем до дальних.</summary>
+    static void Spread(World world, Country country, Protest protest, IReadOnlyList<RegionLife> regions, Military.WarMap? map, double goal,
+        ref double covered, ref bool changed)
+    {
+        var b = world.Data.RegionTroubleBalance;
+        var rng = Rng(world, country, protest);
+        var weigh = Weight(world, country.Id, protest.Class);
+        var weights = regions.ToDictionary(r => r.Id, weigh, StringComparer.Ordinal);
+        for (var step = Math.Max(1, regions.Count / b.SpreadSteps); step > 0 && covered < goal; step--)
+        {
+            var near = protest.Regions.SelectMany(r => map?.Neighbors(r) ?? []).Select(n => n.Id).ToHashSet(StringComparer.Ordinal);
+            var free = regions.Where(r => !protest.Regions.Contains(r.Id)).ToList();
+            if (free.Count == 0)
+                break;
+            var next = Pick(rng, free, r => weights[r.Id] * (near.Contains(r.Id) ? b.Neighbor : 1));
+            protest.Regions.Add(next.Id);
+            covered += next.Share;
+            changed = true;
+        }
     }
 
     /// <summary>
@@ -97,25 +108,26 @@ public static class ProtestPlaces
     }
 
     /// <summary>Насколько вероятно, что класс выйдет именно здесь: людей много, они злы, и таких, как он, здесь больше.</summary>
-    static double Weight(World world, RegionLife r, int k)
+    static Func<RegionLife, double> Weight(World world, string country, int k)
     {
         var b = world.Data.RegionTroubleBalance;
-        var e = world.Economy![r.Country];
-        var total = Math.Max(1e-9, e.Output.Sum());
-        double Local(params string[] ids)
+        var e = world.Economy![country];
+        string[] ids = k switch
         {
-            var at = ids.Select(id => CompanyModel.Index(world.Data, id)).ToList();
-            return at.Sum(i => r.Industries[i]) / Math.Max(0.005, at.Sum(i => e.Output[i]) / total);
-        }
-        var kin = k switch
-        {
-            ClassIds.Farmers => Local("agriculture"),
-            ClassIds.Skilled => Local("coal_ores", "metallurgy", "machinery", "chemicals", "electronics", "light"),
-            ClassIds.Unemployed => r.Unemployment / Math.Max(0.1, e.Unemployment * 100),
-            ClassIds.Professionals => Local("it_comm", "finance", "education"),
-            _ => 1,
+            ClassIds.Farmers => ["agriculture"],
+            ClassIds.Skilled => ["coal_ores", "metallurgy", "machinery", "chemicals", "electronics", "light"],
+            ClassIds.Professionals => ["it_comm", "finance", "education"],
+            _ => [],
         };
-        return r.Share * Math.Exp((50 - r.Mood) / b.MoodScale) * Math.Clamp(kin, 0.1, 5);
+        var at = ids.Select(id => CompanyModel.Index(world.Data, id)).ToArray();
+        var total = Math.Max(1e-9, e.Output.Sum());
+        var usual = Math.Max(0.005, at.Sum(i => e.Output[i]) / total);
+        return r =>
+        {
+            var kin = at.Length > 0 ? at.Sum(i => r.Industries[i]) / usual
+                : k == ClassIds.Unemployed ? r.Unemployment / Math.Max(0.1, e.Unemployment * 100) : 1;
+            return r.Share * Math.Exp((50 - r.Mood) / b.MoodScale) * Math.Clamp(kin, 0.1, 5);
+        };
     }
 
     /// <summary>Случайный регион: чем больше вес, тем вероятнее.</summary>
