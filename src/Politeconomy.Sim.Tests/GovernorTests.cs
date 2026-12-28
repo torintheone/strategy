@@ -145,6 +145,33 @@ public class GovernorTests
     }
 
     [Fact]
+    public void LoadingDoesNotChangeTheFuture()
+    {
+        var sim = GameSetup.NewGame(TestData.Game, 5).Simulation;
+        Politics.PoliticsActions.PlayAs(sim.World, Home);
+        GovernorActions.Talk(sim.World, Home, Big(sim.World), "praise");
+        using var file = new MemoryStream();
+        SaveGame.Write(sim.World, file);
+        file.Position = 0;
+        var copy = GameSetup.Resume(SaveGame.Read(TestData.Game, file));
+        sim.RunUntil(sim.World.Date.AddMonths(3));
+        copy.RunUntil(sim.World.Date);
+        Assert.Equal(SaveGame.Hash(sim.World), SaveGame.Hash(copy.World));
+    }
+
+    [Fact]
+    public void OldSaveGetsGovernorsNextMonth()
+    {
+        var world = New();
+        using var file = new MemoryStream();
+        SaveGame.Write(SaveGame.Restore(TestData.Game, SaveGame.Capture(world) with { RegionLife = null }), file);
+        file.Position = 0;
+        var copy = GameSetup.Resume(SaveGame.Read(TestData.Game, file));
+        copy.RunUntil(copy.World.Date.AddMonths(1));
+        Assert.NotEmpty(All(copy.World));
+    }
+
+    [Fact]
     public void MapMenuNamesTheGovernor()
     {
         var world = New();

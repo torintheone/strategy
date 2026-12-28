@@ -24,12 +24,14 @@ public static class RegionModel
             world.RegionLife.Countries[country.Id] = new CountryRegions { Slow = Shares(world.Economy![country.Id].Output) };
     }
 
-    /// <summary>Сохранение прежней версии: регионы начинают жить с этого дня.</summary>
+    /// <summary>
+    /// Сохранение прежней версии: регионы начинают жить с этого дня. Губернаторы появятся в начале месяца: загрузка не должна менять
+    /// будущее партии.
+    /// </summary>
     public static void Ensure(World world)
     {
         if (world.RegionLife == null)
             Setup(world);
-        GovernorModel.Ensure(world);
     }
 
     /// <summary>Регионы, которыми управляет страна, — от самого населённого.</summary>
