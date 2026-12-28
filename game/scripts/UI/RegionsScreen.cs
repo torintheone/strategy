@@ -13,7 +13,7 @@ namespace Politeconomy.Game.UI;
 public partial class RegionsScreen : SheetScreen
 {
     public const string Overview = "overview";
-    static readonly (string Id, string Name)[] Orders = [("mood", "Настроение"), ("income", "Доход"), ("people", "Жители")];
+    static readonly (string Id, string Name)[] Orders = [("mood", "Настроение"), ("income", "Доход"), ("people", "Жители"), ("loyalty", "Верность")];
 
     GameData _data = null!;
     Dictionary<string, RegionRecord> _records = null!;
@@ -51,7 +51,7 @@ public partial class RegionsScreen : SheetScreen
         _records = data.Regions.Regions.ToDictionary(r => r.Id, StringComparer.Ordinal);
         InitSheet(data, "regions");
         var split = Split();
-        var left = new VBoxContainer { CustomMinimumSize = new Vector2(380, 0) };
+        var left = new VBoxContainer { CustomMinimumSize = new Vector2(400, 0) };
         left.AddThemeConstantOverride("separation", 8);
         split.AddChild(left);
         _order = new TabRow(Orders, Orders[0].Id, small: true);
@@ -61,7 +61,7 @@ public partial class RegionsScreen : SheetScreen
             Render();
         };
         left.AddChild(_order);
-        left.AddChild(Kit.Scroll(380, 1, out _list));
+        left.AddChild(Kit.Scroll(400, 1, out _list));
         split.AddChild(new VSeparator());
         _pageScroll = Kit.Scroll(0, 16, out _page);
         split.AddChild(_pageScroll);
@@ -92,7 +92,7 @@ public partial class RegionsScreen : SheetScreen
             return;
         var room = snapshot.Regions?.Country == _countryId ? snapshot.Regions : null;
         var regions = snapshot.RegionLife.Values.Where(r => r.Country == _countryId).ToList();
-        var signature = $"{snapshot.Date:yyyy-MM}|{room?.Support}|{room?.WhyNoVisit}|{room?.WhyNoSupport}|{string.Join(',', room?.Programs.Select(p => p.Region + p.Program) ?? [])}|{regions.Sum(r => r.Mood * r.Share):F3}|{regions.Count}";
+        var signature = $"{snapshot.Date:yyyy-MM}|{room?.Support}|{room?.WhyNoVisit}|{room?.WhyNoSupport}|{Governors(room)}|{string.Join(',', room?.Programs.Select(p => p.Region + p.Program) ?? [])}|{regions.Sum(r => r.Mood * r.Share):F3}|{regions.Count}";
         if (signature == _shown)
             return;
         (_shown, _world, _country, _regions, _room) = (signature, snapshot, country, regions, room);
@@ -134,15 +134,23 @@ public partial class RegionsScreen : SheetScreen
         {
             "income" => _regions.OrderByDescending(r => r.Income),
             "people" => _regions.OrderByDescending(r => r.Share),
+            "loyalty" => _regions.OrderBy(r => Governor(r)?.Person.Loyalty ?? 100),
             _ => _regions.OrderBy(r => r.Mood),
         };
         foreach (var r in ordered)
         {
-            var right = _order.Active switch { "income" => Monthly(r), "people" => Fmt.People(r.Population), _ => PeopleText.Mood(r.Mood) };
-            var color = _order.Active == "mood" ? ClassTable.MoodColor(r.Mood) : (Color?)null;
+            var right = _order.Active switch { "income" => Monthly(r), "people" => Fmt.People(r.Population), "loyalty" => Governor(r) is { } g ? GovernorText.Loyalty(g) : "—", _ => PeopleText.Mood(r.Mood) };
+            var color = _order.Active switch
+            {
+                "mood" => ClassTable.MoodColor(r.Mood),
+                "loyalty" when Governor(r) is { } g => ClassTable.MoodColor(g.Person.Loyalty),
+                _ => (Color?)null,
+            };
             _list.AddChild(Kit.ListRow(NameOf(r), () => Open(r.Id), _open == r.Id, right, color));
         }
     }
+
+    GovernorSnapshot? Governor(RegionLife r) => _room?.Governors.GetValueOrDefault(r.Id);
 
     string NameOf(RegionLife r) => _records[r.Id].Name;
 
@@ -176,6 +184,7 @@ public partial class RegionsScreen : SheetScreen
 
         if (_room != null)
         {
+            RenderGovernors();
             RenderPrograms();
             RenderSupport();
         }
@@ -268,6 +277,8 @@ public partial class RegionsScreen : SheetScreen
         facts.AddChild(Kit.Fact("Безработица", Fmt.Value("percent", r.Unemployment), $"по стране {Fmt.Value("percent", national)}", r.Unemployment > national * 1.4 && r.Unemployment > 5 ? UiTheme.Critical : null));
         facts.AddChild(Kit.Fact("Люди", PeopleText.Mood(r.Mood), $"настроение {Fmt.Number(r.Mood, 0)} из 100", r.Mood < 35 ? UiTheme.Critical : null, "50 — спокойствие. Ниже 35 люди злятся на власть."));
 
+        if (_room?.Governors.GetValueOrDefault(r.Id) is { } governor)
+            RenderGovernor(r, governor);
         _page.AddChild(Kit.Heading("Чем живёт"));
         _page.AddChild(Economy(r));
 
@@ -308,7 +319,7 @@ public partial class RegionsScreen : SheetScreen
             var why = _room.WhyNoProgram(_data, r.Id, id);
             var start = Kit.Push("Начать", () => HelpChosen?.Invoke(r.Id, id, true), 120);
             start.Disabled = why != null;
-            right.AddChild(Kit.ActionRow(p.Name, why ?? $"{p.Text}. {Fmt.Plural(p.Months, "месяц", "месяца", "месяцев")}, {Yearly(RegionActions.Cost(r, p))}: {RegionText.Gains(p)}. {RegionText.Keeps(p)}", start));
+            right.AddChild(Kit.ActionRow(p.Name, why ?? $"{p.Text}. {Fmt.Plural(p.Months, "месяц", "месяца", "месяцев")}, {Yearly(RegionActions.Cost(r, p))}: {RegionText.Gains(p, _room.Governors.GetValueOrDefault(r.Id)?.Quality ?? 1)}. {RegionText.Keeps(p)}", start));
         }
     }
 

@@ -52,6 +52,8 @@ public partial class Main
         _smokeSite = w.Regions.Where(r => r.Owner == "RUS" && r.Controller == "RUS").MaxBy(r => r.Info.Population)!.Id;
         InfrastructureModel.Start(w, "RUS", "car_plant", "budget", region: _smokeSite);
         Sim.Regions.RegionActions.Help(w, "RUS", _smokeSite, "roads");
+        w.RegionLife!.Countries["RUS"].Governors[_smokeSite].Election = null;
+        Sim.Regions.GovernorActions.RequestCandidates(w, "RUS", _smokeSite);
     }
 
     /// <summary>Стройка идёт, видна на карте и в карточке области, а окно оплаты открывается со страницы строек.</summary>

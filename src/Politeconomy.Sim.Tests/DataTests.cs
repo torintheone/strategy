@@ -110,6 +110,7 @@ public class DataTests
         Currencies = d.Currencies,
         Industries = d.Industries,
         RegionEconomy = d.RegionEconomy,
+        Governors = d.Governors,
         Budget = d.Budget,
         Population = d.Population,
         Classes = d.Classes,

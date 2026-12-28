@@ -27,15 +27,15 @@ public static class RegionActions
             : [];
 
     internal static double IncomeGain(World world, string region) =>
-        (world.RegionLife!.Memory.GetValueOrDefault(region)?.Income ?? 0) + Running(world, region).Sum(p => p.Record.Income * p.Program.Weight * p.Program.Progress(world.Date));
+        (world.RegionLife!.Memory.GetValueOrDefault(region)?.Income ?? 0) + Running(world, region).Sum(p => p.Record.Income * p.Program.Weight * p.Program.Progress(world.Date)) * GovernorModel.Quality(world, region);
 
     internal static double JobsGain(World world, string region) =>
-        (world.RegionLife!.Memory.GetValueOrDefault(region)?.Jobs ?? 0) + Running(world, region).Sum(p => p.Record.Unemployment * p.Program.Progress(world.Date));
+        (world.RegionLife!.Memory.GetValueOrDefault(region)?.Jobs ?? 0) + Running(world, region).Sum(p => p.Record.Unemployment * p.Program.Progress(world.Date)) * GovernorModel.Quality(world, region);
 
     internal static double Goodwill(World world, string region) => Math.Min(world.Data.RegionsBalance.GoodwillMax,
         (world.RegionLife!.Memory.GetValueOrDefault(region)?.Goodwill ?? 0) + Running(world, region).Sum(p => p.Record.Mood));
 
-    static RegionMemory Memory(World world, string region)
+    internal static RegionMemory Memory(World world, string region)
     {
         var all = world.RegionLife!.Memory;
         return all.TryGetValue(region, out var m) ? m : all[region] = new RegionMemory();
@@ -82,6 +82,7 @@ public static class RegionActions
         world.RegionLife.Countries[country].Visited = world.Date;
         var memory = Memory(world, region);
         memory.Goodwill = Math.Min(world.Data.RegionsBalance.GoodwillMax, memory.Goodwill + world.Data.RegionsBalance.VisitMood);
+        GovernorModel.Visited(world, country, region);
         world.Log(country, "region", $"Поездка в регион: {world.RegionById(region)!.Name}. Вы выслушали жителей, настроение там стало лучше.", News.NewsModel.None);
         Changed(world, country);
         return true;
@@ -97,6 +98,7 @@ public static class RegionActions
         var cost = Cost(life, record);
         world.RegionLife.Countries[country].Programs.Add(new RegionProgram(region, program, world.Date, world.Date.AddMonths(record.Months), cost, weight));
         world.Log(country, "region", $"{world.RegionById(region)!.Name}: началась программа {Fmt.Quote(record.Name)} на {Fmt.Plural(record.Months, "месяц", "месяца", "месяцев")}, {Fmt.Number(cost, 3)}% ВВП в год.", News.NewsModel.None);
+        GovernorModel.Helped(world, country, region, program);
         Changed(world, country);
         return true;
     }
@@ -108,6 +110,7 @@ public static class RegionActions
             return false;
         Finish(world, c, running);
         Memory(world, region).Goodwill -= Record(world, running).Mood;
+        GovernorModel.Stopped(world, country, region);
         world.Log(country, "region", $"{world.RegionById(region)!.Name}: программа {Fmt.Quote(Record(world, running).Name)} свёрнута раньше срока. Жители недовольны.", News.NewsModel.None);
         Changed(world, country);
         return true;
@@ -137,7 +140,7 @@ public static class RegionActions
         }
         foreach (var (country, c) in regions.Countries)
         {
-            if (c.Programs.Count == 0 && c.Support == null && c.Effects.Count == 0 && regions.Memory.Count == 0)
+            if (c.Programs.Count == 0 && c.Support == null && c.Effects.Count == 0 && c.Governors.Count == 0 && regions.Memory.Count == 0)
                 continue;
             foreach (var p in c.Programs.ToList())
             {
@@ -157,7 +160,7 @@ public static class RegionActions
     static void Finish(World world, CountryRegions c, RegionProgram p)
     {
         var record = Record(world, p);
-        var part = p.Progress(world.Date) * record.Keep;
+        var part = p.Progress(world.Date) * record.Keep * GovernorModel.Quality(world, p.Region);
         var memory = Memory(world, p.Region);
         memory.Income = Math.Min(world.Data.RegionsBalance.IncomeMax, memory.Income + record.Income * p.Weight * part);
         memory.Jobs += record.Unemployment * part;
@@ -165,7 +168,7 @@ public static class RegionActions
         c.Programs.Remove(p);
     }
 
-    static void Changed(World world, string country)
+    internal static void Changed(World world, string country)
     {
         RegionModel.Forget(world, country);
         Effects(world, country, world.RegionLife!.Countries[country]);
@@ -189,7 +192,7 @@ public static class RegionActions
             var record = Record(world, p);
             Add("spending." + record.Item, p.Cost);
             if (list.FirstOrDefault(r => r.Id == p.Region) is { } region)
-                Add("potential_growth", b.GrowthShare * region.Share * region.Output * record.Income * p.Weight * 100 * 12 / record.Months);
+                Add("potential_growth", b.GrowthShare * region.Share * region.Output * record.Income * p.Weight * GovernorModel.Quality(world, p.Region) * 100 * 12 / record.Months);
         }
         var support = Support(world, country);
         Add("spending.social", support.Cost);
@@ -203,7 +206,8 @@ public static class RegionActions
             return list.Select((r, k) => r.Share * b.MoodIncome * Math.Log(incomes[k])).Sum();
         }
         var usual = data.RegionEconomy.Support.First(s => s.Id == UsualSupport);
-        var mood = list.Sum(r => r.Share * Goodwill(world, r.Id)) + (support.Id == UsualSupport ? 0 : Level(support.Equal) - Level(usual.Equal));
+        var mood = list.Sum(r => r.Share * Goodwill(world, r.Id)) + (support.Id == UsualSupport ? 0 : Level(support.Equal) - Level(usual.Equal))
+                   + GovernorModel.NationalShift(world, country, list);
         c.Mood = mood == 0 ? [] : Enumerable.Repeat(mood, ClassIds.Count).ToArray();
     }
 
