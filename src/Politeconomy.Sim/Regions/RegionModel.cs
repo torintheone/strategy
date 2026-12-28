@@ -29,6 +29,7 @@ public static class RegionModel
     {
         if (world.RegionLife == null)
             Setup(world);
+        GovernorModel.Ensure(world);
     }
 
     /// <summary>Регионы, которыми управляет страна, — от самого населённого.</summary>
@@ -69,6 +70,7 @@ public static class RegionModel
                 slow[i] += (now[i] - slow[i]) / b.TrendMonths;
         }
         Forget(world);
+        GovernorModel.Month(world);
         RegionActions.Month(world);
         if (world.PlayerCountry is not { } me || world.ById(me) == null)
             return;
@@ -291,7 +293,7 @@ public static class RegionModel
         {
             ("Доход, если сравнить со страной", new double[n]), ("Работа", new double[n]), ("Дела местных предприятий", new double[n]),
             ("Грязные и опасные объекты рядом", new double[n]), ("Помощь и внимание власти", new double[n]), ("Партия, за которую здесь голосовали", new double[n]),
-            ("Рядом идёт война", new double[n]),
+            ("Рядом идёт война", new double[n]), ("Губернатор", new double[n]),
         };
         double Limit(double x) => Math.Clamp(x, -b.MoodMax, b.MoodMax);
         for (var k = 0; k < n; k++)
@@ -304,6 +306,7 @@ public static class RegionModel
             causes[4].Value[k] = RegionActions.Goodwill(world, id);
             causes[5].Value[k] = votes != null && ruling.Count > 0 && votes.TryGetValue(id, out var winner) ? ruling.Contains(winner) ? b.MoodVote : -b.MoodVote : 0;
             causes[6].Value[k] = world.War?.Wars.Any(w => w.Front.GetValueOrDefault(id) > 0) == true ? -b.MoodWar : 0;
+            causes[7].Value[k] = GovernorModel.Mood(world, id);
         }
         var national = country.Stat("satisfaction") is var m && double.IsFinite(m) ? m : 50;
         var common = national - causes.Sum(c => Mean(c.Value));

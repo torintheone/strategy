@@ -67,6 +67,8 @@ public static class MapMenu
             if (world.RegionLife.GetValueOrDefault(area.Id) is { } life)
             {
                 items.Add(About(life));
+                if (world.Regions?.Governors.GetValueOrDefault(area.Id) is { } governor)
+                    items.Add(new($"Губернатор {governor.Person.Name}", "region:" + area.Id, GovernorText.Short(data, governor), "government", Tone: governor.Rebel ? "bad" : "neutral"));
                 if (world.Regions is { } room)
                     items.Add(new("Помочь региону", Icon: "society", Note: "Поездка, рабочие места, дороги, выплаты", Items: RegionText.Help(data, room, life)));
             }

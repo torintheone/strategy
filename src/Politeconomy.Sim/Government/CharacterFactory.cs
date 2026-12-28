@@ -9,8 +9,8 @@ namespace Politeconomy.Sim.Government;
 /// </summary>
 public static class CharacterFactory
 {
-    /// <summary>Random — чей генератор брать (по умолчанию общий генератор мира).</summary>
-    public static Character Create(World world, Country country, PostRecord? post, bool leader, DeterministicRandom? random = null)
+    /// <summary>Random — чей генератор брать (по умолчанию общий генератор мира); id — свой номер, чтобы не сбивать номера политиков.</summary>
+    public static Character Create(World world, Country country, PostRecord? post, bool leader, DeterministicRandom? random = null, int? id = null)
     {
         var data = world.Data;
         var b = data.GovernmentBalance;
@@ -21,7 +21,7 @@ public static class CharacterFactory
         var ages = leader ? b.LeaderAge : b.MinisterAge;
         var c = new Character
         {
-            Id = NextId(world),
+            Id = id ?? NextId(world),
             Female = female,
             Culture = culture.Id,
             Name = Name(culture, female, r),

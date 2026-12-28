@@ -112,6 +112,30 @@ public partial class Main
             View("234_map_region_income", () => { SetMode(_data.MapModes.Modes.First(m => m.Id == "region_income")); _camera.FitWorld(instant: true); }),
             View("235_region_menu", () => { OpenMapMenu(MapPoint("BRA")); if (_mapMenu.Items.FirstOrDefault(i => i.Text == "Помочь региону") is { } help) _mapMenu.Choose(help); }),
             View("236_region_card", () => SelectRegion(_map.Region("BRA-593"))),
+            View("237_governor", () =>
+            {
+                _host!.Post(w =>
+                {
+                    var all = w.RegionLife!.Countries["BRA"].Governors;
+                    var poor = Sim.Regions.RegionModel.Of(w, "BRA").Where(r => r.Share > 0.02).MinBy(r => r.Income)!.Id;
+                    all[poor].Wish = new Sim.Regions.GovernorWish("factory", w.Date, w.Date.AddMonths(6));
+                    all["BRA-593"].Rebel = false;
+                    foreach (var g in all.Values.Skip(3).Take(1))
+                        (g.Rebel, g.Person.Loyalty) = (true, 18);
+                });
+                OpenRegion(_host!.Snapshot.RegionLife.Values.Where(r => r.Country == "BRA" && r.Share > 0.02).MinBy(r => r.Income)!.Id);
+            }),
+            View("238_governors", () => { OpenRegions("BRA"); _regionsScreen.Open(UI.RegionsScreen.Overview); }),
+            View("239_governor_candidates", () =>
+            {
+                var region = _host!.Snapshot.RegionLife.Values.Where(r => r.Country == "BRA").MaxBy(r => r.Share)!.Id;
+                _host.Post(w =>
+                {
+                    w.RegionLife!.Countries["BRA"].Governors[region].Election = null;
+                    Sim.Regions.GovernorActions.RequestCandidates(w, "BRA", region);
+                });
+                OpenRegion(region);
+            }),
             View("161_society_group", () => { OpenSociety("BRA"); _society.Open(_host!.Snapshot.Countries["BRA"].Politics!.Groups![0].Id); }),
             View("162_science", () => { OpenScience("BRA"); _science.Open(UI.ScienceScreen.Overview); }),
             View("163_science_branch", () => { OpenScience("BRA"); _science.Open(_data.Science.Branches[0].Id); }),

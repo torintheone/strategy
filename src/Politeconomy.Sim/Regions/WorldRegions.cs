@@ -44,11 +44,17 @@ public sealed class CountryRegions
     /// <summary>Поправки к модели страны (как у законов) и общий сдвиг настроения.</summary>
     public SortedDictionary<string, double> Effects { get; set; } = new(StringComparer.Ordinal);
     public double[] Mood { get; set; } = [];
+    /// <summary>Губернаторы по регионам — только в стране, которой управляет игрок.</summary>
+    public SortedDictionary<string, Governor> Governors { get; set; } = new(StringComparer.Ordinal);
+    /// <summary>Настроение, которое губернаторы давали при вступлении игрока в должность: на страну влияет только перемена.</summary>
+    public double GovernorBase { get; set; }
 }
 
 public sealed class WorldRegions
 {
     public SortedDictionary<string, CountryRegions> Countries { get; set; } = new(StringComparer.Ordinal);
+    /// <summary>Номер следующего губернатора: по нему подбирается портрет.</summary>
+    public int NextGovernor { get; set; }
     /// <summary>Только регионы, которых коснулись решения игрока.</summary>
     public SortedDictionary<string, RegionMemory> Memory { get; set; } = new(StringComparer.Ordinal);
     /// <summary>История регионов страны игрока.</summary>

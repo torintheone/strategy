@@ -24,14 +24,14 @@ public static class RegionText
     public static string Known(GameData data, RegionLife r) =>
         string.Join(", ", r.Known.Select(i => data.Industries.Industries[i].Name).Select(n => n.StartsWith("ИТ", StringComparison.Ordinal) ? n : char.ToLowerInvariant(n[0]) + n[1..]));
 
-    /// <summary>Что даст помощь к концу срока.</summary>
-    public static string Gains(RegionProgramRecord p)
+    /// <summary>Что даст помощь к концу срока; quality — сколько из неё доведёт до людей губернатор.</summary>
+    public static string Gains(RegionProgramRecord p, double quality = 1)
     {
         var parts = new List<string> { $"настроение +{Fmt.Number(p.Mood, 0)}" };
         if (p.Unemployment > 0)
-            parts.Add($"безработица {Fmt.Minus}{Fmt.Number(p.Unemployment, 1)}{Fmt.Nbsp}п.{Fmt.Nbsp}п.");
+            parts.Add($"безработица {Fmt.Minus}{Fmt.Number(p.Unemployment * quality, 1)}{Fmt.Nbsp}п.{Fmt.Nbsp}п.");
         if (p.Income > 0)
-            parts.Add($"доход +{Fmt.Number(p.Income * 100, 1)}%");
+            parts.Add($"доход +{Fmt.Number(p.Income * quality * 100, 1)}%");
         return string.Join(", ", parts);
     }
 
@@ -52,6 +52,6 @@ public static class RegionText
         new("Съездить в регион", "visit:" + region.Id, room.WhyNoVisit ?? $"Настроение +{Fmt.Number(data.RegionsBalance.VisitMood, 0)}", Enabled: room.WhyNoVisit == null, Tone: "good"),
         .. data.RegionEconomy.Programs.Select(p => room.WhyNoProgram(data, region.Id, p.Id) is { } why
             ? new MenuItem(p.Name, $"help:{p.Id}:{region.Id}", why, Enabled: false)
-            : new MenuItem(p.Name, $"help:{p.Id}:{region.Id}", $"{Cost(RegionActions.Cost(region, p))}: {Gains(p)}")),
+            : new MenuItem(p.Name, $"help:{p.Id}:{region.Id}", $"{Cost(RegionActions.Cost(region, p))}: {Gains(p, room.Governors.GetValueOrDefault(region.Id)?.Quality ?? 1)}")),
     ];
 }

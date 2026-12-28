@@ -30,7 +30,7 @@ public sealed class RegionsBalance
     /// <summary>Во сколько раз больше обычного отрасли, которыми регион известен (по порядку), и добывающей отрасли, которой он не известен.</summary>
     public IReadOnlyList<double> Main { get; init; } = [4, 3, 2.2, 1.8];
     public double MainEverywhere { get; init; } = 0.3;
-    public double MiningIncome { get; init; } = 0.3;
+    public double MiningIncome { get; init; } = 2;
     public double NoDeposit { get; init; } = 0.1;
     /// <summary>Оценка дохода региона, о котором нет данных: густонаселённость, столица, добыча, случайная часть.</summary>
     public double DensityScale { get; init; } = 1.5;

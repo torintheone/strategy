@@ -25,6 +25,11 @@ public partial class Main
         _regionsScreen.VisitChosen += VisitRegion;
         _regionsScreen.HelpChosen += HelpRegion;
         _regionsScreen.SupportChosen += support => _host!.Post(w => RegionActions.SetSupport(w, w.PlayerCountry!, support));
+        _regionsScreen.TalkChosen += (region, talk) => _host!.Post(w => GovernorActions.Talk(w, w.PlayerCountry!, region, talk));
+        _regionsScreen.WishRefused += region => _host!.Post(w => GovernorActions.Refuse(w, w.PlayerCountry!, region));
+        _regionsScreen.CandidatesRequested += region => _host!.Post(w => GovernorActions.RequestCandidates(w, w.PlayerCountry!, region));
+        _regionsScreen.AppointChosen += (region, index) => _host!.Post(w => GovernorActions.Appoint(w, w.PlayerCountry!, region, index));
+        _regionsScreen.PartyRequested += OpenParty;
         _regionsScreen.ModeRequested += mode =>
         {
             var country = _regionsScreen.CountryId;
@@ -92,10 +97,12 @@ public partial class Main
             colors &= _map.Country("RUS")!.Regions.Select(r => _regionColors[r.Id]).Distinct().Count() >= 2;
         }
         SetMode(_data.MapModes.Modes[0]);
+        var governors = snapshot.Regions is { } room && room.Governors.Count == snapshot.RegionLife.Values.Count(r => r.Country == "RUS" && snapshot.OwnerOf(r.Id, _data.Regions.Regions.First(x => x.Id == r.Id).Country) == "RUS")
+                        && room.Governors[own].Candidates.Count > 0;
         var help = snapshot.Regions?.Programs.Any(p => p.Region == own && p.Program == "roads") == true;
-        var ok = all && overview && page && foreign && menu && colors && help;
+        var ok = all && overview && page && foreign && menu && colors && help && governors;
         if (!ok)
-            GD.PrintErr($"SMOKE регионы: все страны {all}, обзор {overview}, регион {page}, чужой {foreign}, меню {menu}, цвета {colors}, помощь {help}");
+            GD.PrintErr($"SMOKE регионы: все страны {all}, обзор {overview}, регион {page}, чужой {foreign}, меню {menu}, цвета {colors}, помощь {help}, губернаторы {governors}");
         return ok;
     }
 }
