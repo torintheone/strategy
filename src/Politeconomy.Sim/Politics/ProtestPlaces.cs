@@ -37,10 +37,13 @@ public static class ProtestPlaces
         if (world.RegionLife == null || p.Protests.Count == 0)
             return;
         var b = world.Data.RegionTroubleBalance;
+        // Как и в начале протеста: выбор регионов зависит только от состояния мира, а не от того, когда их считали в последний раз.
+        RegionModel.Forget(world, country.Id);
         var regions = RegionModel.Of(world, country.Id);
         if (regions.Count == 0)
             return;
         var life = regions.ToDictionary(r => r.Id, StringComparer.Ordinal);
+        var map = world.War is { } war ? Military.WarModel.MapOf(world, war) : null;
         var changed = false;
         foreach (var protest in p.Protests)
         {
@@ -56,7 +59,7 @@ public static class ProtestPlaces
             var rng = Rng(world, country, protest);
             for (var step = Math.Max(1, regions.Count / b.SpreadSteps); step > 0 && covered < goal; step--)
             {
-                var near = protest.Regions.SelectMany(r => world.War?.Map.Neighbors(r) ?? []).Select(n => n.Id).ToHashSet(StringComparer.Ordinal);
+                var near = protest.Regions.SelectMany(r => map?.Neighbors(r) ?? []).Select(n => n.Id).ToHashSet(StringComparer.Ordinal);
                 var free = regions.Where(r => !protest.Regions.Contains(r.Id)).ToList();
                 if (free.Count == 0)
                     break;

@@ -189,6 +189,8 @@ public static class AiEconomy
         var e = world.Economy![turn.Id];
         if (world.RegionLife is not { } all || all.Countries[turn.Id].Programs.Count >= b.RegionMax || e.Debt / Math.Max(1, e.NominalGdp) > b.RegionDebt)
             return;
+        // Ход страны бывает и посреди месяца: регионы считаются заново, чтобы загрузка сохранения не меняла решение.
+        RegionModel.Forget(world, turn.Id);
         var regions = RegionModel.Of(world, turn.Id);
         if (regions.Count < 3)
             return;
