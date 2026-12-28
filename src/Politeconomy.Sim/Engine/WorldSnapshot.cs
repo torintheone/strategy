@@ -45,6 +45,10 @@ public sealed class WorldSnapshot
     public WarRoomSnapshot? WarRoom { get; init; }
     /// <summary>Экран «Разведка» страны игрока: служба, сети, досье, проверки министров; null — игрок не выбрал страну.</summary>
     public IntelligenceSnapshot? Intelligence { get; init; }
+    /// <summary>Доход, безработица и настроение каждого региона мира.</summary>
+    public IReadOnlyDictionary<string, Regions.RegionLife> RegionLife { get; init; } = new Dictionary<string, Regions.RegionLife>();
+    /// <summary>Решения игрока о регионах; null — игрок не выбрал страну.</summary>
+    public RegionsSnapshot? Regions { get; init; }
     /// <summary>Доля мира (по ВВП по ППС), которая освоила каждую технологию.</summary>
     public IReadOnlyDictionary<string, double> Adoption { get; init; } = new Dictionary<string, double>();
     /// <summary>Валюта каждой страны: код, режим курса, якорь и сколько стран ею пользуются.</summary>
@@ -151,6 +155,8 @@ public sealed class WorldSnapshot
             Wars = WarsSnapshot.Capture(world),
             WarRoom = WarRoomSnapshot.Capture(world),
             Intelligence = IntelligenceSnapshot.Capture(world),
+            RegionLife = world.RegionLife != null ? Sim.Regions.RegionModel.All(world) : new Dictionary<string, Regions.RegionLife>(),
+            Regions = RegionsSnapshot.Capture(world),
             Supply = SupplySnapshot.Capture(world),
             Events = EventsSnapshot.Capture(world),
             News = NewsSnapshot.Capture(world),

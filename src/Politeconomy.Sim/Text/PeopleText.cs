@@ -79,4 +79,17 @@ public static class PeopleText
             .Take(count)
             .ToList();
     }
+
+    /// <summary>
+    /// Доход в месяц в местных единицах: income — долл. по ППС в год, rate — сколько их в местной единице. До трёх значащих цифр в
+    /// выбранной валюте: точнее модель не знает.
+    /// </summary>
+    public static double Monthly(double income, double rate, Money money)
+    {
+        var value = rate > 0 ? income / rate / 12 * money.PerUnit : 0;
+        if (value <= 0)
+            return 0;
+        var step = Math.Pow(10, Math.Floor(Math.Log10(value)) - 2);
+        return Math.Round(value / step) * step / money.PerUnit;
+    }
 }

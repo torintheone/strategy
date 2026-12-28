@@ -51,6 +51,8 @@ public sealed class ClassMoodSystem : ISimSystem
             Add(MoodCauses.Events, world.Events?.Countries.GetValueOrDefault(country.Id)?.Mood);
             // Плата за пользование дорогами и портами, построенными в концессию.
             Add(MoodCauses.Conditions, world.Infrastructure?.Countries.GetValueOrDefault(country.Id)?.Mood);
+            // Помощь регионам и поездки по стране.
+            Add(MoodCauses.Conditions, world.RegionLife?.Countries.GetValueOrDefault(country.Id)?.Mood);
             // Национализация и продажа компаний, их цены и наём.
             Add(MoodCauses.Companies, world.Companies?.Countries.GetValueOrDefault(country.Id)?.Mood);
             // Скандал (раскрытые фальсификации) радикализирует всех, как закон с поправкой «радикализм».

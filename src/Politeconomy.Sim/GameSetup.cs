@@ -52,6 +52,7 @@ public static class GameSetup
         Politics.ProtestModel.Setup(world);
         world.Budgets = new Budget.WorldBudgets();
         Budget.SocialPayments.Ensure(world);
+        Regions.RegionModel.Setup(world);
         History.HistoryModel.Setup(world);
         return new Start(new Simulation(world, Systems()), report);
     }
@@ -60,7 +61,7 @@ public static class GameSetup
     public static IReadOnlyList<ISimSystem> Systems() =>
         [.. LawModel.Systems(), .. EconomyModel.Systems(), .. Industry.IndustryModel.Systems(), .. Energy.EnergyModel.Systems(), .. Infrastructure.InfrastructureModel.Systems(), .. Science.ScienceModel.Systems(), .. Companies.CompanyModel.Systems(), .. Diplomacy.DiplomacyModel.Systems(), .. Military.WarModel.Systems(), .. Intelligence.IntelligenceModel.Systems(), new Budget.Systems.BudgetCycleSystem(), .. DemographyModel.Systems(),
             .. Education.EducationModel.Systems(), .. Health.HealthModel.Systems(), .. Living.LivingModel.Systems(),
-            .. SocietyModel.Systems(), .. GovernmentModel.Systems(), .. Politics.PoliticsModel.Systems(),
+            .. SocietyModel.Systems(), .. Regions.RegionModel.Systems(), .. GovernmentModel.Systems(), .. Politics.PoliticsModel.Systems(),
             .. Ai.AiModel.Systems(), .. History.HistoryModel.Systems(), .. News.NewsModel.Systems(), .. Events.EventModel.Systems(),
             .. Agenda.AgendaModel.Systems(), .. Scenarios.ScenarioModel.Systems()];
 
@@ -80,6 +81,7 @@ public static class GameSetup
         Events.EventModel.Ensure(world);
         News.NewsModel.Ensure(world);
         Agenda.AgendaModel.Ensure(world);
+        Regions.RegionModel.Ensure(world);
         History.HistoryModel.Ensure(world);
         return new(world, Systems());
     }

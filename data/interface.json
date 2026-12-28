@@ -22,6 +22,7 @@
       "id": "society", "name": "Общество", "icon": "society",
       "screens": [
         { "id": "population", "name": "Население", "hint": "сколько нас, кто сколько получает и чем живёт", "key": "H" },
+        { "id": "regions", "name": "Регионы", "hint": "где богато, где бедно и как помочь", "key": "U" },
         { "id": "society", "name": "Протесты и группы", "hint": "протесты, порядок, группы интересов", "key": "O" },
         { "id": "science", "name": "Наука", "hint": "технологии и научные очки", "key": "N" }
       ]
@@ -91,7 +92,7 @@
       ]
     }
   ],
-  "journal": {
+  "journal": { "region": "regions",
     "appointment": "government", "resignation": "government", "leader": "government", "power": "politics",
     "election": "politics", "campaign": "politics", "coalition": "politics", "fraud": "politics",
     "protest": "society", "repression": "society", "group": "society",

@@ -18,6 +18,8 @@ public partial class Main
             _ministries.RefreshCurrency();
         if (_population.Visible)
             _population.RefreshCurrency();
+        if (_regionsScreen.Visible)
+            _regionsScreen.RefreshCurrency();
     }
 
     void WatchSmokePension(WorldSnapshot snapshot)

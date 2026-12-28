@@ -213,7 +213,7 @@ public partial class Main
     }
 
     string? OpenScreenId() =>
-        _government.Visible ? "government" : _ministries.Visible ? "ministries" : _politicsScreen.Visible ? "politics" : _population.Visible ? "population" : _society.Visible ? "society"
+        _government.Visible ? "government" : _ministries.Visible ? "ministries" : _politicsScreen.Visible ? "politics" : _population.Visible ? "population" : _regionsScreen.Visible ? "regions" : _society.Visible ? "society"
         : _laws.Visible ? "laws" : _budget.Visible ? "budget" : _science.Visible ? "science" : _industry.Visible ? "industry" : _diplomacy.Visible ? "diplomacy" : null;
 
     /// <summary>

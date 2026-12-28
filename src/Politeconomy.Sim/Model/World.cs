@@ -130,6 +130,9 @@ public sealed class World
     /// <summary>Крупные компании отраслей; создаются <see cref="Companies.CompanyModel.Setup"/>.</summary>
     public Companies.WorldCompanies? Companies { get; set; }
 
+    /// <summary>Доход, безработица и настроение регионов, помощь им; создаётся <see cref="Regions.RegionModel.Setup"/>.</summary>
+    public Regions.WorldRegions? RegionLife { get; set; }
+
     /// <summary>Наука и технологии; создаётся <see cref="Science.ScienceModel.Setup"/>.</summary>
     public Science.WorldScience? Science { get; set; }
 
@@ -229,6 +232,14 @@ public sealed class World
         if (ById(controller) is null)
             throw new KeyNotFoundException($"Нет страны {controller}");
         region.Controller = controller;
+        ForgetRegionLife();
+    }
+
+    /// <summary>Границы сменились: доход и настроение регионов, посчитанные в этом месяце, больше не верны.</summary>
+    void ForgetRegionLife()
+    {
+        if (RegionLife != null)
+            Sim.Regions.RegionModel.Forget(this);
     }
 
     /// <summary>Передать регион другой стране насовсем (мирный договор): она и владеет, и контролирует.</summary>
@@ -239,5 +250,6 @@ public sealed class World
             throw new KeyNotFoundException($"Нет страны {owner}");
         region.Owner = owner;
         region.Controller = owner;
+        ForgetRegionLife();
     }
 }

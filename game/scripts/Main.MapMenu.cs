@@ -68,6 +68,9 @@ public partial class Main
             case "war": WarCommandChosen(rest); return;
             case "intel": IntelligenceCommand(rest); return;
             case "build": OpenSites(rest); return;
+            case "region": OpenRegion(rest); return;
+            case "visit": VisitRegion(rest); return;
+            case "help" when rest.Split(':', 2) is [var program, var place]: HelpRegion(place, program, true); return;
             case "open":
                 if (OpenScreenName() != rest)
                     ToggleScreen(rest);
@@ -214,7 +217,7 @@ public partial class Main
         Check("отпускание кнопки не закрывает экран", _statistics.Visible);
         CloseScreens();
         ShowCountryMenu("RUS", _smokeSite, center);
-        Check("своя страна", _mapMenu.Items.Any(i => i.Command == "build:" + _smokeSite) && _mapMenu.Items.Count(i => i.Items != null) == _data.Interface.Sections.Count);
+        Check("своя страна", _mapMenu.Items.Any(i => i.Command == "build:" + _smokeSite) && _mapMenu.Items.Count(i => i.Items != null) == _data.Interface.Sections.Count + 1);
         ShowCountryMenu("UKR", null, center);
         Check("противник", _mapMenu.Items.Any(i => i.Command.StartsWith("do:ceasefire:", StringComparison.Ordinal)));
         CloseMenus();

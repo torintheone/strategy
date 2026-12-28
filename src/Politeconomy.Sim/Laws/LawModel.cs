@@ -132,6 +132,7 @@ public static class LawModel
         + (world.Infrastructure?.Countries.GetValueOrDefault(country)?.Effects.GetValueOrDefault(key) ?? 0)
         + (world.Industry?.Countries.GetValueOrDefault(country)?.Effects.GetValueOrDefault(key) ?? 0)
         + (world.Companies?.Countries.GetValueOrDefault(country)?.Effects.GetValueOrDefault(key) ?? 0)
+        + (world.RegionLife?.Countries.GetValueOrDefault(country)?.Effects.GetValueOrDefault(key) ?? 0)
         + (world.Science?.Countries.GetValueOrDefault(country)?.Effects.GetValueOrDefault(key) ?? 0)
         + (world.Diplomacy?.Countries.GetValueOrDefault(country)?.Effects.GetValueOrDefault(key) ?? 0)
         + (world.War?.Armies.GetValueOrDefault(country)?.Effects.GetValueOrDefault(key) ?? 0)

@@ -2,7 +2,7 @@ namespace Politeconomy.Sim.Data;
 
 public static partial class DataValidator
 {
-    static readonly HashSet<string> MapKinds = ["political", "bins", "diverging", "politics", "income", "region_density", "parties", "elections", "blocs", "alliances", "war"];
+    static readonly HashSet<string> MapKinds = ["political", "bins", "diverging", "politics", "income", "region_density", "region_bins", "region_diverging", "parties", "elections", "blocs", "alliances", "war"];
 
     /// <summary>Режимы карты (map_modes.json): палитры светлого и тёмного стиля, разделы меню, пороги.</summary>
     static void ValidateMapModes(GameData data, IReadOnlySet<string> indicators, Action<string, string> add)
@@ -22,9 +22,9 @@ public static partial class DataValidator
             foreach (var m in modes.Modes)
             {
                 var count = m.Thresholds?.Count ?? 0;
-                if (m.Kind is "bins" or "region_density" && count + 1 > pal.Sequential.Count)
+                if (m.Kind is "bins" or "region_density" or "region_bins" && count + 1 > pal.Sequential.Count)
                     add(file, $"режим {m.Id}: классов {count + 1}, а цветов в sequential палитры {style} — {pal.Sequential.Count}");
-                if (m.Kind == "diverging" && (count % 2 != 0 || count / 2 != pal.DivergingNegative.Count || count / 2 != pal.DivergingPositive.Count))
+                if (m.Kind is "diverging" or "region_diverging" && (count % 2 != 0 || count / 2 != pal.DivergingNegative.Count || count / 2 != pal.DivergingPositive.Count))
                     add(file, $"режим {m.Id}: число порогов не совпадает с плечами расходящейся палитры {style}");
             }
         }
@@ -49,10 +49,12 @@ public static partial class DataValidator
                 add(file, $"режим {m.Id}: нет раздела меню «{m.Group}»");
             if (!MapKinds.Contains(m.Kind))
                 add(file, $"режим {m.Id}: неизвестный вид «{m.Kind}»");
-            if (m.Kind is not ("bins" or "diverging" or "region_density"))
+            if (m.Kind is not ("bins" or "diverging" or "region_density" or "region_bins" or "region_diverging"))
                 continue;
             if (m.Kind != "region_density" && (m.Indicator is null || !indicators.Contains(m.Indicator)))
                 add(file, $"режим {m.Id}: показатель «{m.Indicator}» не описан в indicators.json");
+            if (m.Kind.StartsWith("region_", StringComparison.Ordinal) && m.Kind != "region_density" && m.Indicator is not ("household_income_ppp" or "unemployment_pct" or "satisfaction"))
+                add(file, $"режим {m.Id}: по регионам есть только доход, безработица и настроение");
             var t = m.Thresholds ?? [];
             if (t.Count == 0)
                 add(file, $"режим {m.Id}: нет порогов");

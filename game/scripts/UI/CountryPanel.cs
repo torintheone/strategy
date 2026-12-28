@@ -27,7 +27,9 @@ public partial class CountryPanel : CardPanel
     Label _regionLine = null!;
     Label _regionControl = null!;
     Label _regionSites = null!;
+    Label _regionLife = null!;
     Button _regionBuild = null!;
+    Control _regionButtons = null!;
     ScrollContainer _scroll = null!;
     VBoxContainer _scrollBody = null!;
     VBoxContainer _brief = null!;
@@ -53,6 +55,9 @@ public partial class CountryPanel : CardPanel
 
     /// <summary>Построить что-нибудь в этой области своей страны.</summary>
     public event Action<string>? BuildRequested;
+
+    /// <summary>Открыть страницу региона.</summary>
+    public event Action<string>? RegionRequested;
 
     /// <summary>Щелчок по показателю: страна и показатель, который открыть в «Статистике».</summary>
     public event Action<string, string>? StatRequested;
@@ -167,7 +172,8 @@ public partial class CountryPanel : CardPanel
         _regionLine.MouseFilter = MouseFilterEnum.Stop;
         _regionControl = Wrapped("", 15, UiTheme.Critical);
         _regionSites = Wrapped("", 15, UiTheme.TextPrimary);
-        foreach (var label in new[] { _regionTitle, _regionLine, _regionControl, _regionSites })
+        _regionLife = Wrapped("", 15, UiTheme.TextPrimary);
+        foreach (var label in new[] { _regionTitle, _regionLine, _regionLife, _regionControl, _regionSites })
             region.AddChild(label);
         _regionBuild = Kit.Push("Построить здесь", () =>
         {
@@ -175,11 +181,17 @@ public partial class CountryPanel : CardPanel
                 BuildRequested?.Invoke(_regionId);
         }, primary: true);
         _regionBuild.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
-        // Отступ сверху прячется вместе с кнопкой.
         var air = new MarginContainer();
         air.AddThemeConstantOverride("margin_top", 6);
-        air.AddChild(_regionBuild);
-        _regionBuild.VisibilityChanged += () => air.Visible = _regionBuild.Visible;
+        var buttons = Kit.Row(8);
+        air.AddChild(buttons);
+        buttons.AddChild(_regionBuild);
+        buttons.AddChild(Kit.Push("О регионе", () =>
+        {
+            if (_regionId != null)
+                RegionRequested?.Invoke(_regionId);
+        }));
+        _regionButtons = air;
         region.AddChild(air);
     }
 
@@ -403,6 +415,9 @@ public partial class CountryPanel : CardPanel
         _regionLine.TooltipText = RegionTooltip(region);
         var controller = snapshot.ControllerOf(region.Id, region.Country);
         var owner = snapshot.OwnerOf(region.Id, region.Country);
+        var life = snapshot.RegionLife.GetValueOrDefault(region.Id);
+        _regionLife.Visible = _regionButtons.Visible = life != null;
+        _regionLife.Text = life == null ? "" : RegionText.Life(life);
         var sites = SiteLines(snapshot, region.Id, region.Country);
         _regionSites.Text = string.Join('\n', sites);
         _regionSites.Visible = sites.Count > 0;
