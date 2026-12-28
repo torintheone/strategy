@@ -1054,6 +1054,12 @@ public partial class Main : Node
                 _smokeStep++;
                 break;
             case 2 when _smokeTime > 3 && (_host!.Snapshot.Date >= _data.Scenario.StartDate.AddMonths(2) || _smokeTime > 20):
+                // Дальше время стоит: иначе, пока идут проверки, мир уходит вперёд от снимка — протест, например, успевает закончиться.
+                if (!_host.Snapshot.Paused)
+                {
+                    _host.SetPaused(true);
+                    break;
+                }
                 // Экономика должна прожить хотя бы два месяца: показатели пересчитаны моделью и с разбором «почему».
                 var snapshot = _host!.Snapshot;
                 // Журнал свежего снимка: в _Process он собирается уже после шага дымового теста, и запись дня, когда
