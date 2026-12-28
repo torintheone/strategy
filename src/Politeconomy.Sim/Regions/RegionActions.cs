@@ -1,12 +1,14 @@
 using Politeconomy.Sim.Data;
+using Politeconomy.Sim.Diplomacy;
 using Politeconomy.Sim.Model;
+using Politeconomy.Sim.Politics;
 using Politeconomy.Sim.Society;
 using Politeconomy.Sim.Text;
 
 namespace Politeconomy.Sim.Regions;
 
 /// <summary>
-/// Решения игрока о регионах: поездка, помощь на срок (рабочие места, дороги, школы, выплаты) и правило, сколько богатые регионы
+/// Решения игрока (и правительства страны под управлением ИИ в его ход) о регионах: поездка, помощь на срок (рабочие места, дороги, школы, выплаты) и правило, сколько богатые регионы
 /// отдают бедным. Помощь стоит денег бюджета и действует на страну в меру того, сколько людей живёт в регионе.
 /// </summary>
 public static class RegionActions
@@ -34,6 +36,9 @@ public static class RegionActions
 
     internal static double Goodwill(World world, string region) => Math.Min(world.Data.RegionsBalance.GoodwillMax,
         (world.RegionLife!.Memory.GetValueOrDefault(region)?.Goodwill ?? 0) + Running(world, region).Sum(p => p.Record.Mood));
+
+    internal static double Closed(World world, string region) =>
+        -Math.Min(world.Data.RegionsBalance.MoodMax, world.RegionLife!.Memory.GetValueOrDefault(region)?.Closed ?? 0);
 
     internal static RegionMemory Memory(World world, string region)
     {
@@ -82,6 +87,7 @@ public static class RegionActions
         world.RegionLife.Countries[country].Visited = world.Date;
         var memory = Memory(world, region);
         memory.Goodwill = Math.Min(world.Data.RegionsBalance.GoodwillMax, memory.Goodwill + world.Data.RegionsBalance.VisitMood);
+        ProtestPlaces.Ease(world, country, region, world.Data.RegionTroubleBalance.VisitCalm);
         GovernorModel.Visited(world, country, region);
         world.Log(country, "region", $"Поездка в регион: {world.RegionById(region)!.Name}. Вы выслушали жителей, настроение там стало лучше.", News.NewsModel.None);
         Changed(world, country);
@@ -90,14 +96,15 @@ public static class RegionActions
 
     public static bool Help(World world, string country, string region, string program)
     {
-        if (world.PlayerCountry != country || world.RegionLife == null || world.Data.RegionEconomy.Programs.FirstOrDefault(p => p.Id == program) is not { } record
+        if (!DiplomacyModel.Acts(world, country) || world.RegionLife == null || world.Data.RegionEconomy.Programs.FirstOrDefault(p => p.Id == program) is not { } record
             || WhyNoProgram(world, country, region, program) != null || RegionModel.Find(world, region) is not { } life)
             return false;
         var b = world.Data.RegionsBalance;
         var weight = Math.Clamp(1 - (world.RegionLife.Memory.GetValueOrDefault(region)?.Income ?? 0) / b.IncomeMax, 0, 1);
         var cost = Cost(life, record);
         world.RegionLife.Countries[country].Programs.Add(new RegionProgram(region, program, world.Date, world.Date.AddMonths(record.Months), cost, weight));
-        world.Log(country, "region", $"{world.RegionById(region)!.Name}: началась программа {Fmt.Quote(record.Name)} на {Fmt.Plural(record.Months, "месяц", "месяца", "месяцев")}, {Fmt.Number(cost, 3)}% ВВП в год.", News.NewsModel.None);
+        DiplomacyModel.Announce(world, country, "region", $"{world.RegionById(region)!.Name}: началась программа {Fmt.Quote(record.Name)} на {Fmt.Plural(record.Months, "месяц", "месяца", "месяцев")}, {Fmt.Number(cost, 3)}% ВВП в год.", News.NewsModel.None);
+        ProtestPlaces.Ease(world, country, region, world.Data.RegionTroubleBalance.HelpCalm);
         GovernorModel.Helped(world, country, region, program);
         Changed(world, country);
         return true;
@@ -136,11 +143,13 @@ public static class RegionActions
         foreach (var m in regions.Memory.Values)
         {
             m.Goodwill = Math.Abs(m.Goodwill * b.GoodwillDecay) < 0.05 ? 0 : m.Goodwill * b.GoodwillDecay;
+            m.Closed = m.Closed * b.GoodwillDecay < 0.05 ? 0 : m.Closed * b.GoodwillDecay;
             m.Jobs = Math.Abs(m.Jobs * b.JobsDecay) < 0.005 ? 0 : m.Jobs * b.JobsDecay;
         }
+        var touched = regions.Memory.Keys.Select(r => world.RegionById(r)?.Controller).ToHashSet();
         foreach (var (country, c) in regions.Countries)
         {
-            if (c.Programs.Count == 0 && c.Support == null && c.Effects.Count == 0 && c.Governors.Count == 0 && regions.Memory.Count == 0)
+            if (c.Programs.Count == 0 && c.Support == null && c.Effects.Count == 0 && c.Governors.Count == 0 && c.Closures.Count == 0 && !touched.Contains(country))
                 continue;
             foreach (var p in c.Programs.ToList())
             {
@@ -194,6 +203,8 @@ public static class RegionActions
             if (list.FirstOrDefault(r => r.Id == p.Region) is { } region)
                 Add("potential_growth", b.GrowthShare * region.Share * region.Output * record.Income * p.Weight * GovernorModel.Quality(world, p.Region) * 100 * 12 / record.Months);
         }
+        foreach (var x in c.Closures)
+            Add("spending.industry", x.Cost);
         var support = Support(world, country);
         Add("spending.social", support.Cost);
         Add("potential_growth", support.Growth);
@@ -206,7 +217,7 @@ public static class RegionActions
             return list.Select((r, k) => r.Share * b.MoodIncome * Math.Log(incomes[k])).Sum();
         }
         var usual = data.RegionEconomy.Support.First(s => s.Id == UsualSupport);
-        var mood = list.Sum(r => r.Share * Goodwill(world, r.Id)) + (support.Id == UsualSupport ? 0 : Level(support.Equal) - Level(usual.Equal))
+        var mood = list.Sum(r => r.Share * (Goodwill(world, r.Id) + Closed(world, r.Id))) + (support.Id == UsualSupport ? 0 : Level(support.Equal) - Level(usual.Equal))
                    + GovernorModel.NationalShift(world, country, list);
         c.Mood = mood == 0 ? [] : Enumerable.Repeat(mood, ClassIds.Count).ToArray();
     }

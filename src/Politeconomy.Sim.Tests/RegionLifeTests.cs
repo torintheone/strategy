@@ -82,7 +82,10 @@ public class RegionLifeTests
         var world = Year.Value.World;
         Assert.All(RegionModel.Of(world, Home), r => Assert.NotEmpty(world.RegionLife!.History[r.Id]));
         Assert.DoesNotContain(RegionModel.Of(world, "ARG"), r => world.RegionLife!.History.ContainsKey(r.Id));
-        Assert.All(world.RegionLife!.Countries.Values, c => Assert.Empty(c.Effects));
+        // Бюджет меняют только решения: своих мы не принимали, а ИИ каждое записывает.
+        Assert.DoesNotContain(world.RegionLife!.Countries[Home].Effects.Keys, k => k.StartsWith("spending.", StringComparison.Ordinal));
+        Assert.All(world.RegionLife.Countries.Where(c => c.Key != Home && world.Ai!.Countries.GetValueOrDefault(c.Key)?.Decisions.Any(d => d.Kind == "region") != true),
+            c => Assert.Empty(c.Value.Effects));
     }
 
     [Fact]

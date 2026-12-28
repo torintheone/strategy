@@ -136,6 +136,30 @@ public partial class Main
                 });
                 OpenRegion(region);
             }),
+            // Окна о заводе и протесте открываются сами.
+            View("240_closure", () =>
+            {
+                _shotDrain = false;
+                _seenEvents.UnionWith((_host!.Snapshot.Events?.Pending ?? []).Select(e => $"BRA/{e.Id}"));
+                _host!.Post(w => Sim.Regions.ClosureModel.Announce(w, "BRA", w.Companies!["BRA"].List.First(x => x.Industry == "machinery" && x.Ownership != Sim.Companies.Company.State)));
+            }),
+            View("241_protest_place", () =>
+            {
+                _shotDrain = false;
+                _seenEvents.UnionWith((_host!.Snapshot.Events?.Pending ?? []).Select(e => $"BRA/{e.Id}"));
+                _host!.Post(w =>
+                {
+                    var closure = w.RegionLife!.Countries["BRA"].Closures[0];
+                    var p = w.Politics!["BRA"];
+                    var protest = Sim.Politics.ProtestModel.Start(w, w["BRA"], p, Sim.Society.ClassIds.Skilled, "closure", 2, region: closure.Region);
+                    foreach (var near in w.War!.Map.Neighbors(closure.Region).Select(n => n.Id).Where(id => w.RegionById(id)!.Controller == "BRA").Take(3))
+                        protest.Regions.Add(near);
+                });
+            }),
+            View("242_region_trouble", () => { _shotDrain = true; OpenRegion(_host!.Snapshot.Regions!.Closures[0].Region); }),
+            View("243_regions_trouble", () => { OpenRegions("BRA"); _regionsScreen.Open(UI.RegionsScreen.Overview); }),
+            View("244_map_trouble", () => { CloseScreens(); SelectRegion(_map.Region(_host!.Snapshot.Regions!.Closures[0].Region)); ShowAt("BRA", 3f); }),
+            View("245_society_places", () => { OpenSociety("BRA"); _society.Open(UI.SocietyScreen.Order); }),
             View("161_society_group", () => { OpenSociety("BRA"); _society.Open(_host!.Snapshot.Countries["BRA"].Politics!.Groups![0].Id); }),
             View("162_science", () => { OpenScience("BRA"); _science.Open(UI.ScienceScreen.Overview); }),
             View("163_science_branch", () => { OpenScience("BRA"); _science.Open(_data.Science.Branches[0].Id); }),

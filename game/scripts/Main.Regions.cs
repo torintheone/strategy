@@ -38,7 +38,27 @@ public partial class Main
             if (country != null)
                 FlyToCountry(country);
         };
+        _regionsScreen.ClosureRequested += ShowClosure;
+        _regionsScreen.ProtestRequested += ShowProtest;
         _countryPanel.RegionRequested += OpenRegion;
+    }
+
+    readonly HashSet<string> _seenClosures = new();
+
+    void SetupClosures()
+    {
+        _closureDialog = new UI.ClosureDialog();
+        _uiRoot.AddChild(_closureDialog);
+        _closureDialog.Setup(_data);
+        _closureDialog.RegionRequested += OpenRegion;
+        _closureDialog.Answered += (id, choice) => _host!.Post(w => ClosureModel.Answer(w, w.PlayerCountry!, id, choice));
+    }
+
+    /// <summary>Окно «Закрывают завод».</summary>
+    void ShowClosure(int id)
+    {
+        if (_host?.Snapshot is { } snapshot && snapshot.Regions?.Closures.FirstOrDefault(x => x.Id == id && x.Decision == null) is { } closure)
+            _closureDialog.Show(closure, snapshot);
     }
 
     void OpenRegions(string countryId, string? region = null)
@@ -84,6 +104,7 @@ public partial class Main
         var page = _regionsScreen.Current == own && Labels(_regionsScreen) > 20;
         OpenRegion(_data.Regions.Regions.First(r => r.Country == "BRA").Id);
         var foreign = _regionsScreen.CountryId == "BRA" && _regionsScreen.Current != UI.RegionsScreen.Overview;
+        var trouble = SmokeTrouble(snapshot);
         CloseScreens();
         SelectRegion(_map.Region(own));
         ShowCountryMenu("RUS", own, _camera.GetViewportRect().Size / 2);
@@ -100,9 +121,27 @@ public partial class Main
         var governors = snapshot.Regions is { } room && room.Governors.Count == snapshot.RegionLife.Values.Count(r => r.Country == "RUS" && snapshot.OwnerOf(r.Id, _data.Regions.Regions.First(x => x.Id == r.Id).Country) == "RUS")
                         && room.Governors[own].Candidates.Count > 0;
         var help = snapshot.Regions?.Programs.Any(p => p.Region == own && p.Program == "roads") == true;
-        var ok = all && overview && page && foreign && menu && colors && help && governors;
+        var ok = all && overview && page && foreign && menu && colors && help && governors && trouble;
         if (!ok)
-            GD.PrintErr($"SMOKE регионы: все страны {all}, обзор {overview}, регион {page}, чужой {foreign}, меню {menu}, цвета {colors}, помощь {help}, губернаторы {governors}");
+            GD.PrintErr($"SMOKE регионы: все страны {all}, обзор {overview}, регион {page}, чужой {foreign}, меню {menu}, цвета {colors}, помощь {help}, губернаторы {governors}, беды {trouble}");
         return ok;
+    }
+
+    /// <summary>Завод под угрозой и протест из-за него: окна, страница региона и меню карты о них знают.</summary>
+    bool SmokeTrouble(WorldSnapshot snapshot)
+    {
+        if (snapshot.Regions?.Closures.FirstOrDefault(x => x.Decision == null) is not { } closure
+            || snapshot.Countries["RUS"].Politics!.Protests!.FirstOrDefault(p => p.Cause == "closure") is not { } protest)
+            return false;
+        ShowClosure(closure.Id);
+        var dialog = _closureDialog.Visible && Labels(_closureDialog) >= 8;
+        CloseDialogs();
+        OpenRegion(closure.Region);
+        var page = Labels(_regionsScreen) > 20;
+        CloseScreens();
+        ShowCountryMenu("RUS", closure.Region, _camera.GetViewportRect().Size / 2);
+        var menu = _mapMenu.Items.Any(i => i.Command == $"closure:{closure.Id}") && _mapMenu.Items.Any(i => i.Command.StartsWith("protest:", StringComparison.Ordinal));
+        CloseMenus();
+        return dialog && page && menu && protest.Regions[0] == closure.Region;
     }
 }

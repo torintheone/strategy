@@ -99,6 +99,9 @@ public static class GovernorActions
         var old = g.Person;
         // Снимать любимца жителей дорого; остальные губернаторы примеряют отставку на себя.
         RegionActions.Memory(world, region).Goodwill -= Upset(b, old.Popularity);
+        // Снять того, на кого злится регион, — частый ответ протесту, который начался там.
+        if (old.Popularity < 50)
+            ProtestPlaces.Ease(world, country, region, world.Data.RegionTroubleBalance.GovernorCalm);
         GovernorModel.Take(world, g, g.Candidates[index]);
         g.Replaced = world.Date;
         GovernorModel.Change(g, b.AppointmentLoyalty);

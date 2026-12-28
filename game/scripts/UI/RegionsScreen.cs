@@ -92,7 +92,7 @@ public partial class RegionsScreen : SheetScreen
             return;
         var room = snapshot.Regions?.Country == _countryId ? snapshot.Regions : null;
         var regions = snapshot.RegionLife.Values.Where(r => r.Country == _countryId).ToList();
-        var signature = $"{snapshot.Date:yyyy-MM}|{room?.Support}|{room?.WhyNoVisit}|{room?.WhyNoSupport}|{Governors(room)}|{string.Join(',', room?.Programs.Select(p => p.Region + p.Program) ?? [])}|{regions.Sum(r => r.Mood * r.Share):F3}|{regions.Count}";
+        var signature = $"{snapshot.Date:yyyy-MM}|{room?.Support}|{room?.WhyNoVisit}|{room?.WhyNoSupport}|{Governors(room)}|{string.Join(',', room?.Programs.Select(p => p.Region + p.Program) ?? [])}|{regions.Sum(r => r.Mood * r.Share):F3}|{regions.Count}|{Trouble(room, country)}";
         if (signature == _shown)
             return;
         (_shown, _world, _country, _regions, _room) = (signature, snapshot, country, regions, room);
@@ -139,10 +139,11 @@ public partial class RegionsScreen : SheetScreen
         };
         foreach (var r in ordered)
         {
-            var right = _order.Active switch { "income" => Monthly(r), "people" => Fmt.People(r.Population), "loyalty" => Governor(r) is { } g ? GovernorText.Loyalty(g) : "—", _ => PeopleText.Mood(r.Mood) };
+            var right = _order.Active switch { "income" => Monthly(r), "people" => Fmt.People(r.Population), "loyalty" => Governor(r) is { } g ? GovernorText.Loyalty(g) : "—",
+                _ => TroubleMark(r) is { Length: > 0 } mark ? mark : PeopleText.Mood(r.Mood) };
             var color = _order.Active switch
             {
-                "mood" => ClassTable.MoodColor(r.Mood),
+                "mood" => TroubleMark(r).Length > 0 ? UiTheme.Critical : ClassTable.MoodColor(r.Mood),
                 "loyalty" when Governor(r) is { } g => ClassTable.MoodColor(g.Person.Loyalty),
                 _ => (Color?)null,
             };
@@ -173,6 +174,8 @@ public partial class RegionsScreen : SheetScreen
         facts.AddChild(Kit.Fact("Где злятся", angry.Count == 0 ? "нигде" : Fmt.Plural(angry.Count, "регион", "региона", "регионов"),
             angry.Count == 0 ? $"хуже всего: {NameOf(worst)}" : $"{Fmt.People(angry.Sum(r => r.Population))} человек", angry.Count > 0 ? UiTheme.Critical : null));
 
+        RenderTroubles();
+        RenderForeignHelp(null);
         var maps = Kit.Row(10);
         maps.AddChild(UiTheme.Text("На карте", Kit.Body, null, UiTheme.TextSecondary));
         foreach (var mode in _data.MapModes.Modes.Where(m => m.Kind is "region_bins" or "region_diverging"))
@@ -277,6 +280,8 @@ public partial class RegionsScreen : SheetScreen
         facts.AddChild(Kit.Fact("Безработица", Fmt.Value("percent", r.Unemployment), $"по стране {Fmt.Value("percent", national)}", r.Unemployment > national * 1.4 && r.Unemployment > 5 ? UiTheme.Critical : null));
         facts.AddChild(Kit.Fact("Люди", PeopleText.Mood(r.Mood), $"настроение {Fmt.Number(r.Mood, 0)} из 100", r.Mood < 35 ? UiTheme.Critical : null, "50 — спокойствие. Ниже 35 люди злятся на власть."));
 
+        RenderTroubles(r);
+        RenderForeignHelp(r.Id);
         if (_room?.Governors.GetValueOrDefault(r.Id) is { } governor)
             RenderGovernor(r, governor);
         _page.AddChild(Kit.Heading("Чем живёт"));

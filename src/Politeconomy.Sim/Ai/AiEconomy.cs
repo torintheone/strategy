@@ -3,13 +3,14 @@ using Politeconomy.Sim.Data;
 using Politeconomy.Sim.Diplomacy;
 using Politeconomy.Sim.Industry;
 using Politeconomy.Sim.Infrastructure;
+using Politeconomy.Sim.Regions;
 using Politeconomy.Sim.Text;
 
 namespace Politeconomy.Sim.Ai;
 
 /// <summary>
 /// Хозяйство страны под управлением ИИ: договоры о поставках того, что она ввозит, национализация и продажа компаний по взглядам
-/// правящей партии, управление крупнейшими государственными компаниями, заводы и электростанции. Правила и цены — те же, что у игрока.
+/// правящей партии, управление крупнейшими государственными компаниями, заводы и электростанции, помощь своим регионам. Правила и цены — те же, что у игрока.
 /// Случайность своя (<see cref="CompanyModel.Rng(Model.World, string, string)"/>), месяцы решений разнесены по странам. MODEL.md, «ИИ стран: хозяйство».
 /// </summary>
 public static class AiEconomy
@@ -41,6 +42,11 @@ public static class AiEconomy
             {
                 world.Diplomacy.OnNote = text => turn.Record("project", text);
                 Build(turn, b);
+            }
+            if ((month + 7) % b.RegionMonths == 0)
+            {
+                world.Diplomacy.OnNote = text => turn.Record("region", text);
+                Regions(turn, b);
             }
         }
         finally
@@ -174,5 +180,35 @@ public static class AiEconomy
             return;
         turn.Why = dark ? $"не хватает {Fmt.Number(shortage * 100, 0)}% электричества" : $"этого товара страна ввозит на {Fmt.Number(Need(record) * 100, 1)}% ВВП";
         InfrastructureModel.Start(world, turn.Id, record.Id, poor ? "ppp" : "budget", region: region.Id, size: size);
+    }
+
+    /// <summary>Помощь региону: сначала тому, где начался протест, потом самому недовольному. Чем помочь, решает его главная беда.</summary>
+    static void Regions(AiTurn turn, AiEconomyBalance b)
+    {
+        var world = turn.World;
+        var e = world.Economy![turn.Id];
+        if (world.RegionLife is not { } all || all.Countries[turn.Id].Programs.Count >= b.RegionMax || e.Debt / Math.Max(1, e.NominalGdp) > b.RegionDebt)
+            return;
+        var regions = RegionModel.Of(world, turn.Id);
+        if (regions.Count < 3)
+            return;
+        var jobless = e.Unemployment * 100;
+        var average = regions.Sum(r => r.Share * r.Mood);
+        var protests = world.Politics?.Countries.GetValueOrDefault(turn.Id)?.Protests.Where(p => p is { Stage: >= 1, Regions.Count: > 0 }).Select(p => p.Regions[0]).ToHashSet(StringComparer.Ordinal) ?? [];
+        bool Jobless(RegionLife r) => r.Unemployment > jobless * b.RegionJobs && r.Unemployment > jobless + b.RegionJobsGap;
+        foreach (var r in regions.Where(r => protests.Contains(r.Id) || r.Mood < average - b.RegionMood || Jobless(r))
+                     .OrderByDescending(r => protests.Contains(r.Id)).ThenBy(r => r.Mood).ThenBy(r => r.Id, StringComparer.Ordinal))
+        {
+            var work = Jobless(r);
+            var id = work ? "jobs" : r.Income < 0.85 ? "roads" : protests.Contains(r.Id) ? "payments" : "services";
+            var program = world.Data.RegionEconomy.Programs.First(p => p.Id == id);
+            if (RegionActions.Cost(r, program) > b.RegionCost)
+                continue;
+            turn.Why = protests.Contains(r.Id) ? "здесь начался протест"
+                : work ? $"безработица здесь {Fmt.Value("percent", r.Unemployment)}, а по стране {Fmt.Value("percent", jobless)}"
+                : $"люди здесь злее, чем по стране: настроение {Fmt.Number(r.Mood, 0)} против {Fmt.Number(average, 0)}";
+            if (RegionActions.Help(world, turn.Id, r.Id, id))
+                return;
+        }
     }
 }

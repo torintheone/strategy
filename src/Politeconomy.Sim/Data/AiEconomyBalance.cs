@@ -33,4 +33,16 @@ public sealed class AiEconomyBalance
     public double SiteGrowth { get; init; } = 0.2;
     /// <summary>Нехватка электричества (доля спроса), при которой вместо завода строят станцию.</summary>
     public double SiteShortage { get; init; } = 0.01;
+
+    /// <summary>
+    /// Помощь своим регионам: раз в RegionMonths месяцев, сразу не больше RegionMax программ, каждая не дороже RegionCost % ВВП в год, при долге
+    /// до RegionDebt ВВП. Помогают, если в регионе начался протест или он хуже страны: настроение ниже на RegionMood, безработица выше в RegionJobs раз и на RegionJobsGap п. п.
+    /// </summary>
+    public int RegionMonths { get; init; } = 24;
+    public int RegionMax { get; init; } = 2;
+    public double RegionCost { get; init; } = 0.08;
+    public double RegionDebt { get; init; } = 1;
+    public double RegionMood { get; init; } = 6;
+    public double RegionJobs { get; init; } = 1.3;
+    public double RegionJobsGap { get; init; } = 1.5;
 }

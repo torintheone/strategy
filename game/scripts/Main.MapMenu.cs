@@ -69,6 +69,8 @@ public partial class Main
             case "intel": IntelligenceCommand(rest); return;
             case "build": OpenSites(rest); return;
             case "region": OpenRegion(rest); return;
+            case "closure": ShowClosure(int.Parse(rest, System.Globalization.CultureInfo.InvariantCulture)); return;
+            case "protest" when _host?.Snapshot.PlayerCountry is { } mine: ShowProtest(mine, int.Parse(rest, System.Globalization.CultureInfo.InvariantCulture)); return;
             case "visit": VisitRegion(rest); return;
             case "help" when rest.Split(':', 2) is [var program, var place]: HelpRegion(place, program, true); return;
             case "open":

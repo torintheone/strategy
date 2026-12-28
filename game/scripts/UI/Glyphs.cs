@@ -150,6 +150,12 @@ public static class Glyphs
                     on.DrawArc(head + new Vector2(0, r + 8), r + 3.5f, Mathf.Pi, Mathf.Tau, 24, color, w, true);
                 }
                 break;
+            case "protest":
+                // Рупор.
+                on.DrawPolyline([c + new Vector2(-9, -3), c + new Vector2(-4, -3), c + new Vector2(6, -9), c + new Vector2(6, 9), c + new Vector2(-4, 3), c + new Vector2(-9, 3), c + new Vector2(-9, -3)], color, w, true);
+                on.DrawPolyline([c + new Vector2(-6, 3), c + new Vector2(-5, 9), c + new Vector2(-2, 9), c + new Vector2(-3, 4)], color, w, true);
+                on.DrawArc(c + new Vector2(6, 0), 5, -0.9f, 0.9f, 12, color, w, true);
+                break;
             case "menu":
                 for (var i = -1; i <= 1; i++)
                     on.DrawLine(c + new Vector2(-9, i * 6), c + new Vector2(9, i * 6), color, w + 0.3f, true);

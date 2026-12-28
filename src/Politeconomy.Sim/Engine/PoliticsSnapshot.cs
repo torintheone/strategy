@@ -113,7 +113,7 @@ public sealed record GroupSnapshot(
 
 /// <summary>
 /// Протест в снимке: класс (индекс), стадия и её название, повод словами, требование (закон и вариант), сколько человек
-/// на улицах, ответила ли власть в этом месяце, шансы переговоров и разгона.
+/// на улицах, ответила ли власть в этом месяце, шансы переговоров и разгона; регионы, где он идёт (первый — где начался).
 /// </summary>
 public sealed record ProtestSnapshot(
     int Id,
@@ -131,7 +131,8 @@ public sealed record ProtestSnapshot(
     string? Response,
     double NegotiateChance,
     double DisperseChance,
-    bool Army);
+    bool Army,
+    IReadOnlyList<string> Regions);
 
 /// <summary>
 /// Силовики: лояльность полиции и армии, репрессии (0–100), можно ли сейчас арестовать оппозицию и кого; угрозы власти —
@@ -232,7 +233,7 @@ public sealed record PoliticsSnapshot(
         return p.Protests.Select(x => new ProtestSnapshot(x.Id, x.Class, x.Stage, ProtestModel.StageName(data, x), x.Cause, ProtestModel.CauseText(data, x),
             x.Law, x.Variant, x.Started, x.Months, ProtestModel.Participants(data, s, x), x.Answered == world.Date, x.Response,
             ProtestModel.NegotiateChance(data.UnrestBalance, s, x), ProtestModel.DisperseChance(world, country, p, x),
-            x.Stage >= data.UnrestBalance.ArmyStage)).ToList();
+            x.Stage >= data.UnrestBalance.ArmyStage, x.Regions.ToList())).ToList();
     }
 
     static List<GroupSnapshot> CaptureGroups(World world, Country country, CountryPolitics p)

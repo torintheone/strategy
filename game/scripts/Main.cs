@@ -47,6 +47,7 @@ public partial class Main : Node
     ConfirmDialog _confirmDialog = null!;
     DebateDialog _debateDialog = null!;
     ProtestDialog _protestDialog = null!;
+    ClosureDialog _closureDialog = null!;
     EventDialog _eventDialog = null!;
     NewsTicker _newsTicker = null!;
     NewsPanel _newsPanel = null!;
@@ -395,6 +396,7 @@ public partial class Main : Node
         };
         _society.BudgetRequested += _ => OpenBudget();
         _society.ProtestRequested += ShowProtest;
+        _society.RegionRequested += OpenRegion;
         _society.ArrestRequested += id =>
         {
             var p = _host?.Snapshot.Countries.GetValueOrDefault(id)?.Politics;
@@ -461,6 +463,8 @@ public partial class Main : Node
         _protestDialog = new ProtestDialog();
         _uiRoot.AddChild(_protestDialog);
         _protestDialog.Setup(_data);
+        _protestDialog.RegionRequested += OpenRegion;
+        SetupClosures();
         _protestDialog.Answered += (id, protest, response) =>
             _host!.Post(w => Politeconomy.Sim.Politics.PoliticsActions.RespondToProtest(w, id, protest, response));
         _projectDialog = new ProjectDialog();
@@ -2319,7 +2323,7 @@ public partial class Main : Node
     }
 
     bool DialogOpen => _scenarioResult.Visible || _resultsDialog.Visible || _coalitionDialog.Visible || _defeatDialog.Visible || _summaryDialog.Visible || _confirmDialog.Visible
-                       || _debateDialog.Visible || _protestDialog.Visible || _projectDialog.Visible || _eventDialog.Visible || _broadcastDialog.Visible || _newspaper.Visible
+                       || _debateDialog.Visible || _protestDialog.Visible || _closureDialog.Visible || _projectDialog.Visible || _eventDialog.Visible || _broadcastDialog.Visible || _newspaper.Visible
                        || _saveDialog.Visible;
 
     /// <summary>Действие дипломатии с экрана, из карточки страны или из меню карты; войну сначала переспрашиваем.</summary>
@@ -2472,6 +2476,12 @@ public partial class Main : Node
             _sounds.Play(Sounds.Crowd);
             PauseForDialog();
         }
+        else if (snapshot.Regions?.Closures.FirstOrDefault(x => x.Decision == null && !_seenClosures.Contains($"{player}/{x.Id}/{x.Announced}")) is { } closure)
+        {
+            _seenClosures.Add($"{player}/{closure.Id}/{closure.Announced}");
+            ShowClosure(closure.Id);
+            PauseForDialog();
+        }
         else if (snapshot.Events?.Pending.FirstOrDefault(p => !_seenEvents.Contains($"{player}/{p.Id}")) is { } pending)
         {
             _seenEvents.Add($"{player}/{pending.Id}");
@@ -2581,6 +2591,7 @@ public partial class Main : Node
         _confirmDialog.Visible = false;
         _debateDialog.Visible = false;
         _protestDialog.Visible = false;
+        _closureDialog.Visible = false;
         _eventDialog.Visible = false;
         _projectDialog.Visible = false;
         _broadcastDialog.Visible = false;
@@ -2630,7 +2641,7 @@ public partial class Main : Node
     void ShowProtest(string countryId, int protestId)
     {
         if (_host?.Snapshot.Countries.GetValueOrDefault(countryId)?.Politics is { } p && p.Protests?.FirstOrDefault(x => x.Id == protestId) is { Answered: false } protest)
-            _protestDialog.Show(countryId, CountryName(countryId), protest, p.Security);
+            _protestDialog.Show(countryId, CountryName(countryId), protest, p.Security, _host.Snapshot);
     }
 
     void ShowDebate(string countryId)

@@ -6,7 +6,8 @@ public sealed record RegionEconomyFile(
     IReadOnlyList<RegionIndustryRecord> Industries,
     IReadOnlyList<RegionProgramRecord> Programs,
     IReadOnlyList<RegionSupportRecord> Support,
-    IReadOnlyList<RegionProfileRecord> Regions);
+    IReadOnlyList<RegionProfileRecord> Regions,
+    ClosuresRecord Closures);
 
 /// <summary>Где обычно размещается отрасль: тяга к густонаселённым местам, неравномерность, во сколько раз её больше в столице.</summary>
 public sealed record RegionIndustryRecord(string Id, double Urban, double Spread, double Capital);

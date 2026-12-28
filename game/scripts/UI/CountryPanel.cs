@@ -418,7 +418,7 @@ public partial class CountryPanel : CardPanel
         var life = snapshot.RegionLife.GetValueOrDefault(region.Id);
         _regionLife.Visible = _regionButtons.Visible = life != null;
         _regionLife.Text = life == null ? "" : RegionText.Life(life);
-        var sites = SiteLines(snapshot, region.Id, region.Country);
+        var sites = TroubleLines(snapshot, region.Id, controller).Concat(SiteLines(snapshot, region.Id, region.Country)).ToList();
         _regionSites.Text = string.Join('\n', sites);
         _regionSites.Visible = sites.Count > 0;
         _regionBuild.Visible = snapshot.PlayerCountry != null && owner == snapshot.PlayerCountry && controller == owner;
@@ -435,6 +435,12 @@ public partial class CountryPanel : CardPanel
             ? infrastructure.Projects.Where(p => p.Region == region).OrderByDescending(p => p.Done)
                 .Select(p => p.Done ? $"{p.Name}: работает" : $"{p.Name}: готово {Fmt.Number(p.Progress(snapshot.Date) * 100, 0)}%, до {Fmt.Date(p.Ends)}").ToList()
             : [];
+
+    /// <summary>Закрытие завода и протесты в регионе, коротко.</summary>
+    static IEnumerable<string> TroubleLines(WorldSnapshot snapshot, string region, string controller) =>
+        (snapshot.Regions?.Closures ?? []).Where(x => x.Region == region && x.Decision == null).Select(x => $"{TroubleText.Plant(x)}: хотят закрыть")
+            .Concat((snapshot.Countries.GetValueOrDefault(controller)?.Politics?.Protests ?? []).Where(p => p.Regions.Contains(region))
+                .Select(p => $"Протест: {p.StageName}{(p.Regions[0] == region ? ", начался здесь" : "")}"));
 
     /// <summary>
     /// Высота карточки: сколько нужно содержимому, но не больше места на экране — остальное прокручивается.

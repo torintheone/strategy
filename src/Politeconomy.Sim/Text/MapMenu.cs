@@ -62,6 +62,10 @@ public static class MapMenu
         var items = new List<MenuItem> { new("Карточка страны", "card", "Одобрение и главные показатели", "statistics") };
         if (area != null && world.ControllerOf(area.Id, area.Country) == me)
         {
+            foreach (var x in (world.Regions?.Closures ?? []).Where(x => x.Region == area.Id && x.Decision == null))
+                items.Add(new($"Спасти {x.Object}", $"closure:{x.Id}", $"{TroubleText.Plant(x)}: решить до {Fmt.Date(x.Deadline)}", "factory", Tone: "bad"));
+            foreach (var p in (world.Countries.GetValueOrDefault(me)?.Politics?.Protests ?? []).Where(p => p.Regions.Contains(area.Id)))
+                items.Add(new("Ответить на протест", $"protest:{p.Id}", $"{data.Classes.Classes[p.Class].Name}: {p.StageName}", "protest", Enabled: !p.Answered, Tone: "bad"));
             var sites = world.Countries.GetValueOrDefault(me)?.Infrastructure?.Projects.Count(p => p.Region == area.Id) ?? 0;
             items.Add(new("Построить здесь", "build:" + area.Id, sites > 0 ? $"Уже есть: {Fmt.Plural(sites, "объект", "объекта", "объектов")}" : "Завод, шахта или электростанция", "factory", Tone: "good"));
             if (world.RegionLife.GetValueOrDefault(area.Id) is { } life)

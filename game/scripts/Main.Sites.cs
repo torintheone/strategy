@@ -54,6 +54,10 @@ public partial class Main
         Sim.Regions.RegionActions.Help(w, "RUS", _smokeSite, "roads");
         w.RegionLife!.Countries["RUS"].Governors[_smokeSite].Election = null;
         Sim.Regions.GovernorActions.RequestCandidates(w, "RUS", _smokeSite);
+        // Закрывается завод, и там же начинается протест.
+        var closure = Sim.Regions.ClosureModel.Announce(w, "RUS", w.Companies!["RUS"].List.First(x => x.Industry == "metallurgy" && x.Ownership != Sim.Companies.Company.State))!;
+        closure.Deadline = w.Date.AddYears(5);
+        Sim.Politics.ProtestModel.Start(w, w["RUS"], w.Politics!["RUS"], Sim.Society.ClassIds.Skilled, "closure", 2, region: closure.Region);
     }
 
     /// <summary>Стройка идёт, видна на карте и в карточке области, а окно оплаты открывается со страницы строек.</summary>
@@ -63,7 +67,7 @@ public partial class Main
         ShowSite("RUS", "gas_plant", _smokeSite!, 1);
         var dialog = _projectDialog.Visible;
         _projectDialog.Visible = false;
-        return dialog && _sitesLayer.Count == 1 && UI.CountryPanel.SiteLines(snapshot, _smokeSite!, "RUS").Count == 1
+        return dialog && _sitesLayer.Count == 1 && _sitesLayer.Troubles >= 2 && UI.CountryPanel.SiteLines(snapshot, _smokeSite!, "RUS").Count == 1
                && country.Infrastructure!.Projects.Any(p => p.Region == _smokeSite && p.Template == "car_plant");
     }
 }
