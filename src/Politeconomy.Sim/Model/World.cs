@@ -135,6 +135,8 @@ public sealed class World
 
     /// <summary>Доход, безработица и настроение регионов, помощь им; создаётся <see cref="Regions.RegionModel.Setup"/>.</summary>
     public Regions.WorldRegions? RegionLife { get; set; }
+    /// <summary>Окружение игрока: амбиции, дружба, вражда и бывшие соратники; null — игрок ещё не выбрал страну.</summary>
+    public Entourage.WorldEntourage? Entourage { get; set; }
 
     /// <summary>Наука и технологии; создаётся <see cref="Science.ScienceModel.Setup"/>.</summary>
     public Science.WorldScience? Science { get; set; }

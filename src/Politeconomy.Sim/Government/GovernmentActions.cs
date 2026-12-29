@@ -21,6 +21,7 @@ public static class GovernmentActions
         }
         g.Candidates[postId] = list;
         g.Version++;
+        Entourage.EntourageModel.Sync(world);
     }
 
     /// <summary>Назначить на пост кандидата с номером index; прежний министр уходит.</summary>
@@ -38,6 +39,7 @@ public static class GovernmentActions
         g.Candidates.Remove(postId);
         g.Version++;
         world.Log(countryId, "appointment", $"{post.Name} {old.Name} отправлен{(old.Female ? "а" : "")} в отставку. Новый человек на посту — {chosen.Name}.");
+        Entourage.EntourageModel.Fired(world, countryId, old, postId);
         return true;
     }
 }

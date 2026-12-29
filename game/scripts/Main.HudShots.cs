@@ -89,6 +89,27 @@ public partial class Main
             View("214_party_leaders", () => OpenCharacters("DEU", "parties")),
             View("215_election_results", () => { _shotDrain = false; ShowLastElection("DEU"); }),
             View("158_characters", () => OpenCharacters("BRA")),
+            View("250_entourage", () =>
+            {
+                _host!.Post(w =>
+                {
+                    // Один министр метит на ваше место, другой уже ушёл в оппозицию.
+                    var g = w.Government!["BRA"];
+                    var (star, angry) = (g.Ministers["finance"], g.Ministers["energy"]);
+                    (star.Popularity, w.Entourage!.People[star.Id].Ambition) = (74, 82);
+                    (w.Entourage.People[star.Id].Goal, w.Entourage.People[star.Id].GoalPost) = ("top", null);
+                    (angry.Popularity, w.Entourage.People[angry.Id].Ambition) = (70, 90);
+                    Sim.Government.GovernmentActions.RequestCandidates(w, "BRA", "energy");
+                    Sim.Government.GovernmentActions.Appoint(w, "BRA", "energy", 0);
+                });
+                OpenEntourage();
+                _entourage.ClearChoice();
+            }),
+            View("251_entourage_star", () => { OpenEntourage(); _entourage.Select(_host!.Snapshot.Countries["BRA"].Government!.Minister("finance")!.Id); }),
+            View("252_entourage_former", () => { OpenEntourage(); _entourage.Select(_host!.Snapshot.Entourage!.People.First(p => p.Former != null).Person.Id); }),
+            View("253_entourage_swap", () => { OpenEntourage(); _entourage.Select(_host!.Snapshot.Countries["BRA"].Government!.Minister("health")!.Id); _entourage.ChooseSwap(); }),
+            View("254_government_ties", () => { OpenGovernment("BRA"); _government.Select("finance"); }),
+            View("255_candidates_ties", () => { OpenGovernment("BRA"); _government.ChooseReplacement("health"); }),
             View("159_society", () => { OpenSociety("BRA"); _society.Open(UI.SocietyScreen.Order); }),
             View("220_population", () => { OpenPopulation("BRA"); _population.Open(UI.PopulationScreen.Overview); }),
             View("221_incomes", () => { OpenPopulation("BRA"); _population.Open(UI.PopulationScreen.Incomes); }),

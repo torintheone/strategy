@@ -18,6 +18,7 @@ public static class PoliticsActions
         if (world.Intelligence != null)
             Intelligence.IntelligenceModel.Publish(world);
         Regions.GovernorModel.Ensure(world);
+        Entourage.EntourageModel.Sync(world);
     }
 
     static Dictionary<string, double> Stats(World world, string countryId)

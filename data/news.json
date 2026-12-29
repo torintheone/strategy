@@ -150,6 +150,7 @@
     "fraud": { "topic": "politics", "weight": 70, "tone": "bad" },
     "group": { "topic": "politics", "weight": 30 },
     "appointment": { "topic": "politics", "weight": 15 },
+    "entourage": { "topic": "politics", "weight": 42, "tone": "bad" },
     "retirement": { "topic": "politics", "weight": 10 },
     "resignation": { "topic": "politics", "weight": 15 },
     "science": { "topic": "science", "weight": 25, "tone": "good" },

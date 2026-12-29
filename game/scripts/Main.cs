@@ -333,6 +333,7 @@ public partial class Main : Node
         _characters.GovernmentRequested += OpenGovernment;
         _characters.PartyRequested += OpenParty;
         _government.PartyRequested += OpenParty;
+        SetupEntourage();
 
         _ministries = new MinistryScreen { Visible = false };
         _uiRoot.AddChild(_ministries);
@@ -581,6 +582,8 @@ public partial class Main : Node
             _statistics.Refresh(snapshot);
         if (_characters.Visible)
             _characters.Refresh(snapshot);
+        if (_entourage.Visible)
+            _entourage.Refresh(snapshot);
         if (_diplomacy.Visible)
             _diplomacy.Refresh(snapshot);
         if (_warScreen.Visible)
@@ -739,12 +742,12 @@ public partial class Main : Node
             ShowNewspaper();
             return;
         }
-        if (physical is Key.G or Key.M or Key.P or Key.O or Key.L or Key.B or Key.N or Key.I or Key.T or Key.C or Key.V or Key.R or Key.E or Key.H or Key.U)
+        if (physical is Key.G or Key.M or Key.P or Key.O or Key.L or Key.B or Key.N or Key.I or Key.T or Key.C or Key.V or Key.R or Key.E or Key.H or Key.U or Key.F)
         {
             ToggleScreen(physical switch
             {
                 Key.G => "government", Key.M => "ministries", Key.P => "politics", Key.O => "society", Key.L => "laws", Key.N => "science", Key.I => "diplomacy",
-                Key.T => "statistics", Key.C => "characters", Key.V => "war", Key.R => "intelligence", Key.E => "industry", Key.H => "population", Key.U => "regions", _ => "budget",
+                Key.T => "statistics", Key.C => "characters", Key.V => "war", Key.R => "intelligence", Key.E => "industry", Key.H => "population", Key.U => "regions", Key.F => "entourage", _ => "budget",
             });
             return;
         }
@@ -940,6 +943,7 @@ public partial class Main : Node
                 _host.SetPaused(true);
                 _smokeScreens = SmokeScreens(_host.Snapshot);
                 _smokeParties = SmokeParties(_host.Snapshot);
+                _smokeEntourage = SmokeEntourage(_host.Snapshot);
                 foreach (var mode in _data.MapModes.Modes)
                     SetMode(mode);
                 foreach (var factor in new[] { 2f, 4f, 8f, 0.1f })
@@ -1038,6 +1042,7 @@ public partial class Main : Node
                     SmokeSupplySetup(w);
                     SmokeWarSupportSetup(w);
                     SmokeIntelligenceSetup(w);
+                    SmokeEntourageSetup(w);
                     // В снимок попадают только последние записи журнала, а решений в проверке больше: запоминаем все.
                     _smokeDecisions = w.Journal.Select(e => (e.Country, e.Kind)).ToList();
                 });
@@ -1133,6 +1138,7 @@ public partial class Main : Node
                     ("меню карты", SmokeMapMenu(snapshot)),
                     ("регионы", SmokeRegions(snapshot)),
                     ("партии", _smokeParties),
+                    ("окружение", _smokeEntourage && SmokeEntourageDone(snapshot)),
                     ("остальные экраны", _smokeScreens),
                     ("экран войны", SmokeWar(snapshot)),
                     ("вокруг фронта", SmokeWarSupport(snapshot)),
@@ -2077,7 +2083,7 @@ public partial class Main : Node
 
     /// <summary>Открыть или закрыть экран: страны игрока, а если игрок ещё не выбрал страну — выбранной на карте.</summary>
     bool ScreenOpen => _government.Visible || _ministries.Visible || _politicsScreen.Visible || _population.Visible || _regionsScreen.Visible || _society.Visible || _laws.Visible || _budget.Visible
-                       || _science.Visible || _industry.Visible || _diplomacy.Visible || _statistics.Visible || _characters.Visible || _warScreen.Visible || _intelligence.Visible;
+                       || _science.Visible || _industry.Visible || _diplomacy.Visible || _statistics.Visible || _characters.Visible || _entourage.Visible || _warScreen.Visible || _intelligence.Visible;
 
     void ToggleScreen(string screen)
     {
@@ -2094,6 +2100,7 @@ public partial class Main : Node
             "industry" => _industry.Visible,
             "statistics" => _statistics.Visible,
             "characters" => _characters.Visible,
+            "entourage" => _entourage.Visible,
             "diplomacy" => _diplomacy.Visible,
             "war" => _warScreen.Visible,
             "intelligence" => _intelligence.Visible,
@@ -2131,7 +2138,7 @@ public partial class Main : Node
                          (screen switch
                          {
                              "government" => "правительство.", "ministries" => "ведомства.", "politics" => "партии.", "population" => "население.", "regions" => "регионы.", "society" => "общество.",
-                             "science" => "наука.", "industry" => "отрасли.", "statistics" => "статистика.", "characters" => "персонажи.", _ => "законодательство.",
+                             "science" => "наука.", "industry" => "отрасли.", "statistics" => "статистика.", "characters" => "персонажи.", "entourage" => "окружение.", _ => "законодательство.",
                          }));
             _dock.SetActive(null);
             return;
@@ -2156,6 +2163,8 @@ public partial class Main : Node
             OpenStatistics(id);
         else if (screen == "characters")
             OpenCharacters(id);
+        else if (screen == "entourage")
+            OpenEntourage();
         else
             OpenLaws(id);
     }
@@ -2194,6 +2203,7 @@ public partial class Main : Node
         _diplomacy.Visible = false;
         _statistics.Visible = false;
         _characters.Visible = false;
+        _entourage.Visible = false;
         if (_warScreen.Visible)
         {
             _warScreen.Visible = false;
@@ -2690,6 +2700,7 @@ public partial class Main : Node
         _diplomacy.Visible = false;
         _statistics.Visible = false;
         _characters.Visible = false;
+        _entourage.Visible = false;
         if (_warScreen.Visible)
         {
             _warScreen.Visible = false;

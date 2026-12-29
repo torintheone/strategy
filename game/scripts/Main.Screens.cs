@@ -19,6 +19,7 @@ public partial class Main
             case "ministries": OpenMinistries(country); break;
             case "politics": OpenPolitics(country); break;
             case "characters": OpenCharacters(country); break;
+            case "entourage": OpenEntourage(); break;
             case "population": OpenPopulation(country); break;
             case "regions": OpenRegions(country); break;
             case "society": OpenSociety(country); break;
