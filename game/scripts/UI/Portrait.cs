@@ -83,8 +83,10 @@ public partial class Portrait : Control
             var scale = Mathf.Max(s.X / t.X, s.Y / t.Y);
             var src = new Vector2(s.X / scale, s.Y / scale);
             var region = new Rect2((t.X - src.X) / 2, Mathf.Min((t.Y - src.Y) * 0.3f, t.Y - src.Y), src);
-            DrawTextureRectRegion(_texture, new Rect2(Vector2.Zero, s), region);
-            DrawRect(new Rect2(Vector2.Zero, s), new Color(1, 1, 1, 0.10f), false, 1);
+            // Скруглённые углы — как у карточек вокруг; тонкая линия сглаживает край.
+            var points = Rounded(s, Mathf.Min(s.X, s.Y) * 0.12f);
+            DrawPolygon(points, [Colors.White], points.Select(p => (region.Position + p / scale) / t).ToArray(), _texture);
+            DrawPolyline([.. points, points[0]], new Color(0, 0, 0, 0.35f), 1, true);
             return;
         }
         var hue = 0.55f + (_seed * 0.6180339f % 1) * 0.12f;
@@ -112,6 +114,20 @@ public partial class Portrait : Control
             DrawColoredPolygon(Cap(new Vector2(cx, headY), headR), hair);
         // Тонкая рамка.
         DrawRect(new Rect2(Vector2.Zero, s), new Color(1, 1, 1, 0.08f), false, 1);
+    }
+
+    /// <summary>Прямоугольник со скруглёнными углами.</summary>
+    static Vector2[] Rounded(Vector2 size, float r)
+    {
+        var points = new List<Vector2>();
+        Vector2[] centers = [new(size.X - r, r), new(size.X - r, size.Y - r), new(r, size.Y - r), new(r, r)];
+        for (var c = 0; c < 4; c++)
+            for (var i = 0; i <= 6; i++)
+            {
+                var a = Mathf.Pi / 2 * (c - 1 + i / 6f);
+                points.Add(centers[c] + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r);
+            }
+        return points.ToArray();
     }
 
     /// <summary>Верхняя часть головы — сегмент круга чуть выше середины.</summary>

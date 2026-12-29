@@ -109,7 +109,7 @@ public partial class MinistryScreen : SheetScreen
         var minister = Kit.Row(16);
         left.AddChild(minister);
         _minister = minister;
-        _portrait = new Portrait { CustomMinimumSize = new Vector2(84, 108), SizeFlagsVertical = SizeFlags.ShrinkBegin };
+        _portrait = new Portrait { CustomMinimumSize = new Vector2(100, 130), SizeFlagsVertical = SizeFlags.ShrinkBegin };
         minister.AddChild(_portrait);
         var about = Kit.Column(4);
         about.SizeFlagsVertical = SizeFlags.ShrinkCenter;

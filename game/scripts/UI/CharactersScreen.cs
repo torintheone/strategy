@@ -170,7 +170,7 @@ public partial class CharactersScreen : SheetScreen
             }, id == _person, 5);
             var line = Kit.Row(12);
             row.Body.AddChild(line);
-            var portrait = new Portrait { CustomMinimumSize = new Vector2(40, 52), SizeFlagsVertical = SizeFlags.ShrinkCenter };
+            var portrait = new Portrait { CustomMinimumSize = new Vector2(48, 62), SizeFlagsVertical = SizeFlags.ShrinkCenter };
             portrait.Show(snapshot, r.Country, r.Person);
             line.AddChild(portrait);
             var text = Kit.Column(0);
@@ -198,7 +198,7 @@ public partial class CharactersScreen : SheetScreen
         var p = row.Person;
         var top = Kit.Row(24);
         _detail.AddChild(top);
-        var portrait = new Portrait { CustomMinimumSize = new Vector2(140, 184) };
+        var portrait = new Portrait { CustomMinimumSize = new Vector2(156, 204) };
         portrait.Show(snapshot, row.Country, p);
         top.AddChild(portrait);
         var head = Kit.Column(4);

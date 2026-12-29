@@ -157,7 +157,7 @@ public partial class GovernmentScreen : SheetScreen
         var leader = Kit.ListRow(() => Select(null), _post == null, padV: 10);
         var row = Kit.Row(14);
         leader.Body.AddChild(row);
-        var portrait = new Portrait { CustomMinimumSize = new Vector2(72, 94) };
+        var portrait = new Portrait { CustomMinimumSize = new Vector2(90, 118) };
         portrait.Show(country.Id, country.System, null, g.Leader);
         row.AddChild(portrait);
         var text = Kit.Column(0);
@@ -199,7 +199,7 @@ public partial class GovernmentScreen : SheetScreen
             return;
         var top = Kit.Row(18);
         _detail.AddChild(top);
-        var portrait = new Portrait { CustomMinimumSize = new Vector2(112, 146) };
+        var portrait = new Portrait { CustomMinimumSize = new Vector2(138, 180) };
         portrait.Show(country.Id, country.System, _post, person);
         top.AddChild(portrait);
         var head = Kit.Column(4);
@@ -284,7 +284,7 @@ public partial class GovernmentScreen : SheetScreen
             card.AddChild(column);
             var top = Kit.Row(14);
             column.AddChild(top);
-            var portrait = new Portrait { CustomMinimumSize = new Vector2(84, 108) };
+            var portrait = new Portrait { CustomMinimumSize = new Vector2(108, 140) };
             portrait.Show(country.Id, country.System, post, c);
             top.AddChild(portrait);
             var head = Kit.Column(2);

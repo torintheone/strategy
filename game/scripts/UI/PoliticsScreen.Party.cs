@@ -91,7 +91,7 @@ public partial class PoliticsScreen
                 card.AddThemeStyleboxOverride(state, Kit.CardBox(0, 0));
             var row = Kit.Row(12);
             card.Body.AddChild(row);
-            var portrait = new Portrait { CustomMinimumSize = new Vector2(56, 72) };
+            var portrait = new Portrait { CustomMinimumSize = new Vector2(66, 86) };
             face(portrait);
             row.AddChild(portrait);
             var text = Kit.Column(0);

@@ -11,10 +11,10 @@ namespace Politeconomy.Game.UI;
 /// </summary>
 public partial class EntourageWeb : Control
 {
-    static readonly Vector2 Face = new(46, 58);
+    static readonly Vector2 Face = new(54, 68);
     const int FontSize = 14;
     /// <summary>Место одного человека: портрет и две строки под ним.</summary>
-    const float NodeHeight = 96;
+    const float NodeHeight = 106;
 
     GameData _data = null!;
     CountrySnapshot _country = null!;
@@ -42,7 +42,7 @@ public partial class EntourageWeb : Control
         (_data, _country, _all, _selected, _hover) = (data, country, all, selected, -1);
         Kit.Clear(this);
         _nodes.Clear();
-        _leader = new Portrait { Size = new Vector2(76, 98) };
+        _leader = new Portrait { Size = new Vector2(96, 124) };
         _leader.Show(country.Id, country.System, null, country.Government!.Leader);
         AddChild(_leader);
         // По кругу: министры, губернаторы, лидеры партий, ушедшие. Кандидаты на пост ещё не в окружении.

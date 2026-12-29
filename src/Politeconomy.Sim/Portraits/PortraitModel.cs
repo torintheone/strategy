@@ -17,7 +17,8 @@ public static class PortraitRoles
 
 /// <summary>
 /// Подбор портрета персонажу (MODEL.md, «Портреты»): регион внешности по стране, роль, пол и возраст; из подходящих —
-/// один по номеру человека, поэтому у человека всегда одно и то же лицо. Нет точного совпадения — ближайший возраст той же
+/// один по номеру человека, поэтому на всех экранах у человека одно лицо. Номера членов правительства идут подряд, поэтому лица
+/// берутся по порядку, а не вперемешку: соседи по правительству не похожи (D-472). Нет точного совпадения — ближайший возраст той же
 /// роли, затем портрет политика; нет и такого — null (игра рисует силуэт).
 /// </summary>
 public static class PortraitModel
@@ -55,20 +56,9 @@ public static class PortraitModel
             // Сначала точный возраст, затем соседние группы (сперва старше: седина лучше, чем слишком молодое лицо).
             foreach (var a in Ages.Select((_, i) => i).OrderBy(i => Math.Abs(i - wanted) * 2 - (i > wanted ? 1 : 0)))
                 if (index.Groups.TryGetValue((region, r, gender, Ages[a]), out var list))
-                    return list[(int)(Mix((uint)seed) % (uint)list.Count)];
+                    return list[(int)((uint)seed % (uint)list.Count)];
         }
         return null;
-    }
-
-    /// <summary>Перемешивание номера, чтобы соседние номера не брали соседние портреты.</summary>
-    static uint Mix(uint x)
-    {
-        x ^= x >> 16;
-        x *= 0x7feb352d;
-        x ^= x >> 15;
-        x *= 0x846ca68b;
-        x ^= x >> 16;
-        return x;
     }
 
     sealed class Index

@@ -179,7 +179,7 @@ public partial class EntourageScreen : SheetScreen
         var row = Kit.ListRow(() => Select(id), false);
         var line = Kit.Row(12);
         row.Body.AddChild(line);
-        var portrait = new Portrait { CustomMinimumSize = new Vector2(36, 46), SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        var portrait = new Portrait { CustomMinimumSize = new Vector2(46, 60), SizeFlagsVertical = SizeFlags.ShrinkCenter };
         portrait.Show(country.Id, country.System, a.Kind == "minister" ? a.Place : "", a.Person);
         line.AddChild(portrait);
         var text = Kit.Column(0);
@@ -208,7 +208,7 @@ public partial class EntourageScreen : SheetScreen
         _detail.AddChild(Back("← Все люди", ClearChoice));
         var top = Kit.Row(18);
         _detail.AddChild(top);
-        var portrait = new Portrait { CustomMinimumSize = new Vector2(96, 124) };
+        var portrait = new Portrait { CustomMinimumSize = new Vector2(120, 156) };
         portrait.Show(country.Id, country.System, a.Kind == "minister" ? a.Place : "", p);
         top.AddChild(portrait);
         var head = Kit.Column(4);

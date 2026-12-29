@@ -31,6 +31,15 @@ public class PortraitTests
         Assert.True(faces >= 3, $"лиц {faces}");
     }
 
+    /// <summary>Номера в правительстве идут подряд, поэтому соседи по нему не должны быть на одно лицо (D-472).</summary>
+    [Fact]
+    public void NeighboursByNumberHaveDifferentFaces()
+    {
+        var count = File.Portraits.Count(p => (p.Region, p.Role, p.Gender, p.Age) == ("latin_america", "pol", "m", "mid"));
+        foreach (var first in new[] { 1, 977, 2_000_000 })
+            Assert.Equal(count, Enumerable.Range(first, count).Select(s => PortraitModel.Pick(File, "BRA", PortraitRoles.Politician, false, 50, s)).Distinct().Count());
+    }
+
     [Fact]
     public void EveryCountryGetsPortraitForEveryRoleGenderAndAge()
     {

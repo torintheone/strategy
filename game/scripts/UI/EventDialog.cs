@@ -56,7 +56,7 @@ public partial class EventDialog : ModalDialog
         var report = new HBoxContainer();
         report.AddThemeConstantOverride("separation", 14);
         Content.AddChild(report);
-        var portrait = new Portrait { CustomMinimumSize = new Vector2(72, 94), SizeFlagsVertical = SizeFlags.ShrinkBegin };
+        var portrait = new Portrait { CustomMinimumSize = new Vector2(90, 118), SizeFlagsVertical = SizeFlags.ShrinkBegin };
         if (e.Reporter is { } who)
             portrait.Show(e.Country, e.ReporterRole, who.Female, who.Age, who.Id);
         report.AddChild(portrait);

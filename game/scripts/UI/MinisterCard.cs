@@ -8,7 +8,7 @@ namespace Politeconomy.Game.UI;
 /// <summary>Карточка министра в общем списке: портрет, пост, имя и одно слово о том, как он справляется. Подробности — справа, по щелчку.</summary>
 public partial class MinisterCard : CardButton
 {
-    readonly Portrait _portrait = new() { CustomMinimumSize = new Vector2(42, 54), SizeFlagsVertical = SizeFlags.ShrinkCenter };
+    readonly Portrait _portrait = new() { CustomMinimumSize = new Vector2(60, 78), SizeFlagsVertical = SizeFlags.ShrinkCenter };
     readonly Label _name = Kit.Line("", 17, null, UiTheme.SemiBold);
     readonly Label _verdict = Kit.Line("", Kit.Note);
 
@@ -16,9 +16,9 @@ public partial class MinisterCard : CardButton
     {
         ToggleMode = true;
         SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        Setup(padH: 6, padV: 6, radius: 12, flat: true);
+        Setup(padH: 6, padV: 4, radius: 12, flat: true);
         UiTheme.Row(this, 12);
-        var row = Kit.Row(8);
+        var row = Kit.Row(12);
         Body.AddChild(row);
         row.AddChild(_portrait);
         var column = Kit.Column(0);
