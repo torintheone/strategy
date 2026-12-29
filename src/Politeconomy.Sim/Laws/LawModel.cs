@@ -119,25 +119,7 @@ public static class LawModel
     /// Поправка к модели по ключу эффекта: от законов, давления групп интересов, протестов и репрессий, человеческого
     /// капитала, здоровья и старения, программ ведомств, жилья, преступности, коррупции и загрязнения, энергетики, компаний, строек и водопровода, технологий, договоров с другими странами, войны, бюджета разведки, решений по событиям (0, если поправок нет).
     /// </summary>
-    public static double Effect(World world, string country, string key) =>
-        (world.Laws?.Countries.GetValueOrDefault(country)?.Effect(key) ?? 0)
-        + (world.Politics?.Countries.GetValueOrDefault(country) is { } p
-            ? p.GroupEffects.GetValueOrDefault(key) + p.ProtestEffects.GetValueOrDefault(key)
-            : 0)
-        + (world.Education?.Countries.GetValueOrDefault(country)?.Effects.GetValueOrDefault(key) ?? 0)
-        + (world.Health?.Countries.GetValueOrDefault(country)?.Effects.GetValueOrDefault(key) ?? 0)
-        + (world.Programs?.Countries.GetValueOrDefault(country)?.Effects.GetValueOrDefault(key) ?? 0)
-        + (world.Living?.Countries.GetValueOrDefault(country)?.Effects.GetValueOrDefault(key) ?? 0)
-        + (world.Energy?.Countries.GetValueOrDefault(country)?.Effects.GetValueOrDefault(key) ?? 0)
-        + (world.Infrastructure?.Countries.GetValueOrDefault(country)?.Effects.GetValueOrDefault(key) ?? 0)
-        + (world.Industry?.Countries.GetValueOrDefault(country)?.Effects.GetValueOrDefault(key) ?? 0)
-        + (world.Companies?.Countries.GetValueOrDefault(country)?.Effects.GetValueOrDefault(key) ?? 0)
-        + (world.RegionLife?.Countries.GetValueOrDefault(country)?.Effects.GetValueOrDefault(key) ?? 0)
-        + (world.Science?.Countries.GetValueOrDefault(country)?.Effects.GetValueOrDefault(key) ?? 0)
-        + (world.Diplomacy?.Countries.GetValueOrDefault(country)?.Effects.GetValueOrDefault(key) ?? 0)
-        + (world.War?.Armies.GetValueOrDefault(country)?.Effects.GetValueOrDefault(key) ?? 0)
-        + (world.Intelligence?.Countries.GetValueOrDefault(country)?.Effects.GetValueOrDefault(key) ?? 0)
-        + (world.Events?.Countries.GetValueOrDefault(country)?.Effects.GetValueOrDefault(key) ?? 0);
+    public static double Effect(World world, string country, string key) => EffectSources.Of(world, country).Sum(key);
 
     /// <summary>
     /// Пересчитать поправки страны: для каждого закона — эффект нынешнего варианта (в переходный период — между

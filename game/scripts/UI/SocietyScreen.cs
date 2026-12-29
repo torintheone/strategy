@@ -29,6 +29,9 @@ public partial class SocietyScreen : SheetScreen
     public event Action<string, string, string>? LawRequested;
     public event Action<string>? BudgetRequested;
     public event Action<string, int>? ProtestRequested;
+    /// <summary>Регион, где протест начался.</summary>
+    public event Action<string>? RegionRequested;
+    WorldSnapshot? _world;
     public event Action<string>? ArrestRequested;
 
     public string? CountryId => _countryId;
@@ -58,7 +61,7 @@ public partial class SocietyScreen : SheetScreen
         var player = snapshot.PlayerCountry == _countryId;
         if (_country != null && ReferenceEquals(country.Politics, _country.Politics) && player == _player)
             return;
-        (_country, _player) = (country, player);
+        (_country, _player, _world) = (country, player, snapshot);
         var angry = country.Politics?.Groups?.Count(g => g.Approval < 40) ?? 0;
         Info = !player ? _data.Countries.Countries.First(c => c.Id == _countryId).ShortName + ". Это не ваша страна, можно только смотреть"
             : angry == 0 ? "Все влиятельные группы терпят власть"
@@ -129,9 +132,14 @@ public partial class SocietyScreen : SheetScreen
                 answer.Disabled = x.Answered;
                 answer.TooltipText = x.Answered ? "На протест можно ответить раз в месяц" : "Уступить, договориться, промолчать или разогнать";
             }
+            var buttons = Kit.Row(8);
+            if (x.Regions.Count > 0)
+                buttons.AddChild(Kit.Push("Где это", () => RegionRequested?.Invoke(x.Regions[0]), 110));
+            if (answer != null)
+                buttons.AddChild(answer);
             _page.AddChild(Kit.ActionRow($"{_data.Classes.Classes[x.Class].Name}: {x.StageName}",
-                $"{x.CauseText}. Около {Fmt.People(x.Participants)} человек, {Fmt.Plural(Math.Max(1, x.Months), "месяц", "месяца", "месяцев")}" +
-                (x.Response != null ? $", ответ власти: {ResponseName(x.Response)}" : "") + ".", answer,
+                $"{char.ToUpperInvariant(x.CauseText[0])}{x.CauseText[1..]}. Около {Fmt.People(x.Participants)} человек, {Fmt.Plural(Math.Max(1, x.Months), "месяц", "месяца", "месяцев")}" +
+                (x.Response != null ? $", ответ власти: {ResponseName(x.Response)}" : "") + ". " + TroubleText.Where(_data, _world!, x), buttons,
                 x.Stage >= 3 ? UiTheme.Critical : x.Stage >= 2 ? UiTheme.Accent : null));
         }
         if (p.Security is not { } sec)

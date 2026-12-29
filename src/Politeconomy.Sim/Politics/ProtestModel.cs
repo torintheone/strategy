@@ -74,6 +74,7 @@ public static class ProtestModel
             if (!player && protest.Answered != world.Date)
                 Respond(world, country, p, protest, AiResponse(world, country, p, protest));
         }
+        ProtestPlaces.Month(world, country, p);
         Effects(world, country, p);
         Strike(world, country, p);
         p.Version++;
@@ -134,9 +135,11 @@ public static class ProtestModel
         s.Heads[protest.Class] * data.UnrestBalance.Turnout[Math.Clamp(protest.Stage, 0, Stages.Length - 1)];
 
     /// <summary>
-    /// Начать протест класса (или подогреть идущий): повод, требование (закон и прежний вариант), стадия.
+    /// Начать протест класса (или подогреть идущий): повод, требование (закон и прежний вариант), стадия;
+    /// region — где он начинается, если это известно.
     /// </summary>
-    public static Protest Start(World world, Country country, CountryPolitics p, int k, string cause, int stage, string? law = null, string? variant = null)
+    public static Protest Start(World world, Country country, CountryPolitics p, int k, string cause, int stage, string? law = null, string? variant = null,
+        string? region = null)
     {
         var data = world.Data;
         var existing = p.Protests.FirstOrDefault(x => x.Class == k);
@@ -146,6 +149,7 @@ public static class ProtestModel
             existing.Stage = Math.Max(existing.Stage, stage);
             if (law != null)
                 (existing.Cause, existing.Law, existing.Variant) = (cause, law, variant);
+            ProtestPlaces.Begin(world, country, existing, region);
             Announce(world, country, existing);
             Effects(world, country, p);
             p.Version++;
@@ -163,6 +167,7 @@ public static class ProtestModel
             Heat = cause == "mood" ? 0 : data.UnrestBalance.CauseHeat,
         };
         p.Protests.Add(protest);
+        ProtestPlaces.Begin(world, country, protest, region);
         Announce(world, country, protest);
         Effects(world, country, p);
         p.Version++;
@@ -172,7 +177,7 @@ public static class ProtestModel
     static void Announce(World world, Country country, Protest protest)
     {
         if (world.PlayerCountry == country.Id || protest.Stage >= 2)
-            world.Log(country.Id, "protest", $"{Title(world.Data, protest)}: {StageName(world.Data, protest)} — {CauseText(world.Data, protest)}.");
+            world.Log(country.Id, "protest", $"{Title(world.Data, protest)}: {StageName(world.Data, protest)} — {CauseText(world.Data, protest)}.{(protest.Regions.Count > 0 ? $" Где началось: {world.RegionById(protest.Regions[0])!.Name}." : "")}");
     }
 
     /// <summary>Закон принят: классы, которым он сильно не нравится, выходят на митинги с требованием его отменить.</summary>
@@ -476,6 +481,7 @@ public static class ProtestModel
         "law" when protest.Law != null => $"против закона «{data.Law(protest.Law).Name}»",
         "fraud" => "против фальсификаций на выборах",
         "arrests" => "против арестов оппозиции",
+        "closure" => "из-за закрытия предприятия",
         _ => "недовольство жизнью",
     };
 }

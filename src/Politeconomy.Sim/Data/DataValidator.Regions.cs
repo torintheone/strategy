@@ -40,6 +40,18 @@ public static partial class DataValidator
             add(file, "support: нужно правило usual без цены и поправок");
         foreach (var s in f.Support.Where(s => s.Equal is <= 0 or > 1 || string.IsNullOrWhiteSpace(s.Name) || string.IsNullOrWhiteSpace(s.Text)))
             add(file, $"support {s.Id}: equal — от 0 до 1, нужны название и пояснение");
+        foreach (var p in f.Closures.Plants.Where(p => string.IsNullOrWhiteSpace(p.Name) || string.IsNullOrWhiteSpace(p.Object) || data.Companies.Industries.All(i => i.Industry != p.Industry)))
+            add(file, $"closures: {p.Industry} — нет такой отрасли с компаниями или названия предприятия");
+        if (f.Closures.Plants.Select(p => p.Industry).Distinct(StringComparer.Ordinal).Count() != f.Closures.Plants.Count || f.Closures.Plants.Count == 0)
+            add(file, "closures: отрасли должны быть разными");
+        foreach (var id in new[] { Sim.Regions.ClosureModel.Buy, Sim.Regions.ClosureModel.Ignore }.Where(id => f.Closures.Choices.Count(c => c.Id == id) != 1))
+            add(file, $"closures: решение {id} нужно ровно одно");
+        foreach (var c in f.Closures.Choices.Where(c => string.IsNullOrWhiteSpace(c.Name) || string.IsNullOrWhiteSpace(c.Text) || string.IsNullOrWhiteSpace(c.Done)
+                     || c.Cost < 0 || c.Months < 0 || c.Cost > 0 != c.Months > 0 || c.Jobs is < 0 or > 1 || c.Protest is < 0 or > 1))
+            add(file, $"closures: решение {c.Id} — нужны тексты и верные числа");
+        if (data.RegionTroubleBalance is var t && (t.Reach.Count != 5 || t.Reach.Any(x => x is < 0 or > 1) || t.SpreadSteps < 1 || t.SafeMargin <= 0 || t.MoodScale <= 0
+                || t.PlantMin <= 0 || t.PlantMax < t.PlantMin || t.PointsMax <= 0 || t.AnswerMonths < 1 || t.Recover is < 0 or > 1))
+            add("balance.json", "region_trouble: неверные пределы");
         if (data.RegionsBalance is var b && (b.Main.Count == 0 || b.TrendMonths < 1 || b.JobsMin >= 1 || b.JobsMax <= 1 || b.AlertReset <= b.AlertBelow))
             add("balance.json", "regions: неверные пределы");
     }

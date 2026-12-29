@@ -92,7 +92,7 @@
       ]
     }
   ],
-  "journal": { "region": "regions",
+  "journal": { "region": "regions", "closure": "regions",
     "appointment": "government", "resignation": "government", "leader": "government", "power": "politics",
     "election": "politics", "campaign": "politics", "coalition": "politics", "fraud": "politics",
     "protest": "society", "repression": "society", "group": "society",

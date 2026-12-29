@@ -26,6 +26,8 @@ public sealed class RegionMemory
     public double Jobs { get; set; }
     public double Income { get; set; }
     public bool Alerted { get; set; }
+    /// <summary>Обида за закрытый завод, пункты настроения.</summary>
+    public double Closed { get; set; }
 }
 
 /// <summary>Регион в январе: доход людей (долл. по ППС), безработица, настроение.</summary>
@@ -48,6 +50,13 @@ public sealed class CountryRegions
     public SortedDictionary<string, Governor> Governors { get; set; } = new(StringComparer.Ordinal);
     /// <summary>Настроение, которое губернаторы давали при вступлении игрока в должность: на страну влияет только перемена.</summary>
     public double GovernorBase { get; set; }
+    /// <summary>Заводы под угрозой и те, которым помогают, — только в стране, которой управляет игрок.</summary>
+    public List<PlantClosure> Closures { get; set; } = [];
+    public int NextClosure { get; set; } = 1;
+    /// <summary>Когда о закрытии объявляли в последний раз.</summary>
+    public DateOnly? LastClosure { get; set; }
+    /// <summary>Какая компания в каком году уже собиралась закрыть завод: сразу второй раз она этого не делает.</summary>
+    public SortedDictionary<int, int> Closers { get; set; } = [];
 }
 
 public sealed class WorldRegions
@@ -67,6 +76,12 @@ public sealed class WorldRegions
     internal Dictionary<string, IReadOnlyList<RegionLife>> Life { get; } = new(StringComparer.Ordinal);
     [JsonIgnore]
     internal IReadOnlyDictionary<string, RegionLife>? All { get; set; }
+    /// <summary>Регионы по стране, которая ими управляет: чтобы не искать их среди всех регионов мира для каждой страны.</summary>
+    [JsonIgnore]
+    internal ILookup<string, Region>? Held { get; set; }
+    /// <summary>Удачи и неудачи региона на начало года: меняются раз в год, а нужны каждый месяц.</summary>
+    [JsonIgnore]
+    internal Dictionary<(string Region, int Year), double> Luck { get; } = [];
 }
 
 /// <summary>

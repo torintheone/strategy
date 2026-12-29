@@ -14,6 +14,8 @@ public partial class ProtestDialog : ModalDialog
     GameData _data = null!;
 
     public event Action<string, int, string>? Answered;
+    /// <summary>Открыть регион, где протест начался.</summary>
+    public event Action<string>? RegionRequested;
 
     public void Setup(GameData data)
     {
@@ -21,7 +23,7 @@ public partial class ProtestDialog : ModalDialog
         InitDialog(640);
     }
 
-    public void Show(string countryId, string countryName, ProtestSnapshot protest, SecuritySnapshot? security)
+    public void Show(string countryId, string countryName, ProtestSnapshot protest, SecuritySnapshot? security, WorldSnapshot world)
     {
         var record = _data.Classes.Classes[protest.Class];
         Title.Text = $"{record.Name}: {protest.StageName}";
@@ -29,6 +31,8 @@ public partial class ProtestDialog : ModalDialog
                         (protest.Months > 0 ? $" · {Fmt.Plural(protest.Months, "месяц", "месяца", "месяцев")}" : "");
         ClearContent();
         Content.AddChild(Line(Stakes(protest), 14, UiTheme.TextPrimary));
+        if (TroubleText.Where(_data, world, protest) is { Length: > 0 } where)
+            Content.AddChild(Line(where, 14, UiTheme.TextPrimary));
         var law = protest.Law != null && protest.Variant != null ? _data.Law(protest.Law) : null;
         var concede = law != null
             ? $"Вернуть закон «{law.Name}» к варианту «{law.Variant(protest.Variant!).Name.ToLowerInvariant()}». Протест закончится, но закон пропадёт."
@@ -43,6 +47,16 @@ public partial class ProtestDialog : ModalDialog
                             (loyalty is { } l ? $", лояльность {Fmt.Number(l, 0)}" : "") +
                             ". Даже удачный разгон злит людей (радикализм растёт), бьёт по свободам и легитимности и изматывает силовиков; " +
                             "неудачный — разжигает протест.", "disperse", countryId, protest);
+        if (protest.Regions.Count > 0)
+        {
+            var start = protest.Regions[0];
+            Content.AddChild(new ChoiceCard("Помочь региону, где всё началось",
+                $"{TroubleText.Name(_data, start)}: поездка, рабочие места, дороги, выплаты или новый губернатор. Протест остынет, а силу применять не придётся.", () =>
+                {
+                    Visible = false;
+                    RegionRequested?.Invoke(start);
+                }));
+        }
         ClearButtons();
         AddButton("Решить позже", false, () => Visible = false);
         Visible = true;
@@ -57,34 +71,11 @@ public partial class ProtestDialog : ModalDialog
         _ => "Восстание: власть под угрозой. Если армия не встанет на её сторону, режим может пасть.",
     };
 
-    void Option(string title, string text, string response, string countryId, ProtestSnapshot protest)
+    void Option(string title, string text, string response, string countryId, ProtestSnapshot protest) => Content.AddChild(new ChoiceCard(title, text, () =>
     {
-        // Карточка, а не кнопка: её высота следует за текстом.
-        var normal = UiTheme.Box(UiTheme.Tint(0.04f), UiTheme.Hairline, 10, 14, 8);
-        var hover = UiTheme.Box(new Color(UiTheme.Accent, 0.12f), UiTheme.Accent, 10, 14, 8);
-        var card = new PanelContainer { MouseFilter = MouseFilterEnum.Stop, MouseDefaultCursorShape = CursorShape.PointingHand };
-        card.AddThemeStyleboxOverride("panel", normal);
-        card.MouseEntered += () => card.AddThemeStyleboxOverride("panel", hover);
-        card.MouseExited += () => card.AddThemeStyleboxOverride("panel", normal);
-        var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        column.AddThemeConstantOverride("separation", 1);
-        card.AddChild(column);
-        var name = UiTheme.Text(title, 15, UiTheme.SemiBold, response == "disperse" ? UiTheme.Critical : UiTheme.TextPrimary);
-        name.MouseFilter = MouseFilterEnum.Ignore;
-        column.AddChild(name);
-        var label = UiTheme.Text(text, 12, null, UiTheme.TextSecondary);
-        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        label.MouseFilter = MouseFilterEnum.Ignore;
-        column.AddChild(label);
-        card.GuiInput += e =>
-        {
-            if (e is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
-                return;
-            Visible = false;
-            Answered?.Invoke(countryId, protest.Id, response);
-        };
-        Content.AddChild(card);
-    }
+        Visible = false;
+        Answered?.Invoke(countryId, protest.Id, response);
+    }, response == "disperse" ? UiTheme.Critical : null));
 
     static string Percent(double chance) => $"{Fmt.Number(chance * 100, 0)}%";
 

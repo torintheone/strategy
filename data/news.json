@@ -140,6 +140,7 @@
     "industry": { "topic": "economy", "weight": 25 },
     "industry_shortage": { "topic": "economy", "weight": 55, "tone": "bad" },
     "company": { "topic": "economy", "weight": 35 },
+    "closure": { "topic": "economy", "weight": 35, "tone": "bad" },
     "supply": { "topic": "economy", "weight": 20 },
     "supply_break": { "topic": "economy", "weight": 45, "tone": "bad" },
     "nationalization": { "topic": "economy", "weight": 65 },

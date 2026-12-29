@@ -27,17 +27,23 @@ public static class WarModel
         Publish(world);
     }
 
+    /// <summary>Карта соседства: не сохраняется, поэтому после загрузки строится при первом обращении.</summary>
+    internal static WarMap MapOf(World world, WorldWar w)
+    {
+        if (!ReferenceEquals(w.Map, WarMap.Empty))
+            return w.Map;
+        w.Map = WarMap.Build(world.Data);
+        w.Map.Recount(world);
+        return w.Map;
+    }
+
     /// <summary>Армии для стран, у которых их нет, и то, что не сохраняется: карта (с населением стран по нынешним владениям), сила.</summary>
     public static void Ensure(World world)
     {
         var w = world.War ??= new WorldWar();
         var data = world.Data;
         var b = data.WarBalance;
-        if (ReferenceEquals(w.Map, WarMap.Empty))
-        {
-            w.Map = WarMap.Build(data);
-            w.Map.Recount(world);
-        }
+        MapOf(world, w);
         var overrides = data.Military.Armies.ToDictionary(a => a.Country, a => a.Soldiers, StringComparer.Ordinal);
         foreach (var country in world.Countries)
         {

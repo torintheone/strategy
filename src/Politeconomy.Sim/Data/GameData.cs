@@ -163,6 +163,11 @@ public sealed class GameData
 
     static readonly GovernorsBalance DefaultGovernors = new();
 
+    /// <summary>Коэффициенты протестов по регионам и закрытия заводов (раздел region_trouble).</summary>
+    public RegionTroubleBalance RegionTroubleBalance => Balance.RegionTrouble ?? DefaultRegionTrouble;
+
+    static readonly RegionTroubleBalance DefaultRegionTrouble = new();
+
     /// <summary>Коэффициенты науки; если раздела нет в balance.json — значения по умолчанию.</summary>
     public ScienceBalance ScienceBalance => Balance.Science ?? DefaultScience;
 

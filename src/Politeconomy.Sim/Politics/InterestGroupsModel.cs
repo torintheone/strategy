@@ -187,6 +187,23 @@ public static class InterestGroupsModel
         }
     }
 
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<InterestGroupRecord, Dictionary<(string Law, string Variant), (string? Variant, double Gain)>> Wishes = new();
+
+    /// <summary>Какой вариант закона группе нравится больше всего вместо нынешнего и насколько. Зависит только от данных и тоже считается один раз.</summary>
+    static (string? Variant, double Gain) Best(GameData data, InterestGroupRecord r, LawRecord law, string current)
+    {
+        var cache = Wishes.GetValue(r, _ => []);
+        lock (cache)
+        {
+            if (cache.TryGetValue((law.Id, current), out var best))
+                return best;
+            var now = Attitude(data, r, law, current);
+            return cache[(law.Id, current)] = law.Variants.Where(v => v.Id != current)
+                .Select(v => ((string?)v.Id, Attitude(data, r, law, v.Id) - now))
+                .OrderByDescending(x => x.Item2).ThenBy(x => x.Item1, StringComparer.Ordinal).FirstOrDefault();
+        }
+    }
+
     /// <summary>Насколько группе лучше (больше нуля) или хуже от смены варианта закона from → to.</summary>
     public static double Stance(GameData data, InterestGroupRecord r, LawRecord law, string from, string to) =>
         Attitude(data, r, law, to) - Attitude(data, r, law, from);
@@ -197,12 +214,34 @@ public static class InterestGroupsModel
     /// </summary>
     public static double Lobby(GameData data, IEnumerable<(string Id, double Influence)> groups, LawRecord law, string from, string to)
     {
-        var b = data.GroupsBalance;
+        var records = data.InterestGroups.Groups;
+        var pulls = Pulls(data, law, from, to);
         var shift = 0.0;
+        var next = 0;
         foreach (var (id, influence) in groups)
-            if (data.InterestGroups.Groups.FirstOrDefault(g => g.Id == id) is { } r)
-                shift += influence * Math.Tanh(Stance(data, r, law, from, to) / b.LobbyScale);
-        return b.LobbyWeight * shift;
+        {
+            // Группы страны обычно идут в том же порядке, что и в данных.
+            var i = next < records.Count && records[next].Id == id ? next : records.FindIndex(g => g.Id == id);
+            next = i + 1;
+            if (i >= 0)
+                shift += influence * pulls[i];
+        }
+        return data.GroupsBalance.LobbyWeight * shift;
+    }
+
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<GameData, Dictionary<(string Law, string From, string To), double[]>> AllPulls = new();
+
+    /// <summary>Как сильно каждая группа (в порядке данных) за смену варианта закона: от −1 до 1. Зависит только от данных, поэтому считается один раз.</summary>
+    static double[] Pulls(GameData data, LawRecord law, string from, string to)
+    {
+        var cache = AllPulls.GetValue(data, _ => []);
+        lock (cache)
+        {
+            if (!cache.TryGetValue((law.Id, from, to), out var pulls))
+                cache[(law.Id, from, to)] = pulls = data.InterestGroups.Groups
+                    .Select(r => Math.Tanh(Stance(data, r, law, from, to) / data.GroupsBalance.LobbyScale)).ToArray();
+            return pulls;
+        }
     }
 
     public static double Lobby(World world, string countryId, LawRecord law, string from, string to) =>
@@ -340,10 +379,7 @@ public static class InterestGroupsModel
                     .Where(l => g.Demands.All(d => d.Target != l.Id) && laws.Bills.All(x => x.Law != l.Id))
                     .Select(l =>
                     {
-                        var now = Attitude(data, r, l, laws.Current[l.Id]);
-                        var best = l.Variants.Where(v => v.Id != laws.Current[l.Id])
-                            .Select(v => (Variant: v.Id, Gain: Attitude(data, r, l, v.Id) - now))
-                            .OrderByDescending(x => x.Gain).ThenBy(x => x.Variant, StringComparer.Ordinal).FirstOrDefault();
+                        var best = Best(data, r, l, laws.Current[l.Id]);
                         return (Law: l.Id, best.Variant, best.Gain);
                     })
                     .Where(x => x.Variant != null && x.Gain >= b.DemandThreshold)
