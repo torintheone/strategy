@@ -2339,7 +2339,7 @@ public partial class Main : Node
     }
 
     bool DialogOpen => _scenarioResult.Visible || _resultsDialog.Visible || _coalitionDialog.Visible || _defeatDialog.Visible || _summaryDialog.Visible || _confirmDialog.Visible
-                       || _debateDialog.Visible || _protestDialog.Visible || _closureDialog.Visible || _projectDialog.Visible || _eventDialog.Visible || _broadcastDialog.Visible || _newspaper.Visible
+                       || _debateDialog.Visible || _protestDialog.Visible || _closureDialog.Visible || _intrigueDialog.Visible || _projectDialog.Visible || _eventDialog.Visible || _broadcastDialog.Visible || _newspaper.Visible
                        || _saveDialog.Visible;
 
     /// <summary>Действие дипломатии с экрана, из карточки страны или из меню карты; войну сначала переспрашиваем.</summary>
@@ -2498,6 +2498,12 @@ public partial class Main : Node
             ShowClosure(closure.Id);
             PauseForDialog();
         }
+        else if (snapshot.Entourage?.Intrigues.FirstOrDefault(x => !_seenIntrigues.Contains($"{player}/{x.Id}/{x.Since}/{x.Stage}")) is { } intrigue)
+        {
+            _seenIntrigues.Add($"{player}/{intrigue.Id}/{intrigue.Since}/{intrigue.Stage}");
+            ShowIntrigue(intrigue.Id);
+            PauseForDialog();
+        }
         else if (snapshot.Events?.Pending.FirstOrDefault(p => !_seenEvents.Contains($"{player}/{p.Id}")) is { } pending)
         {
             _seenEvents.Add($"{player}/{pending.Id}");
@@ -2608,6 +2614,7 @@ public partial class Main : Node
         _debateDialog.Visible = false;
         _protestDialog.Visible = false;
         _closureDialog.Visible = false;
+        _intrigueDialog.Visible = false;
         _eventDialog.Visible = false;
         _projectDialog.Visible = false;
         _broadcastDialog.Visible = false;

@@ -2,8 +2,11 @@ namespace Politeconomy.Sim.Data;
 
 // Окружение игрока (data/entourage.json). Смысл полей — в _comment файла и в MODEL.md, «Окружение».
 
-public sealed record EntourageFile(IReadOnlyList<string> Prestige, IReadOnlyList<PersonGoalRecord> Goals, IReadOnlyList<TieReasonRecord> Ties)
+public sealed record EntourageFile(IReadOnlyList<string> Prestige, IReadOnlyList<PersonGoalRecord> Goals, IReadOnlyList<TieReasonRecord> Ties,
+    IReadOnlyList<IntrigueRecord> Intrigues)
 {
+    public IntrigueRecord Intrigue(string id) => Intrigues.First(i => i.Id == id);
+
     public PersonGoalRecord Goal(string id) => Goals.First(g => g.Id == id);
 
     public TieReasonRecord Tie(string id) => Ties.First(t => t.Id == id);
@@ -14,6 +17,15 @@ public sealed record PersonGoalRecord(string Id, string Name, string Text);
 
 /// <summary>Почему двое дружат (Kind = friend) или враждуют (rival); When — кому причина подходит.</summary>
 public sealed record TieReasonRecord(string Id, string Kind, string When, double Weight, string Text);
+
+/// <summary>Интрига: plot (заговор), leak (утечка), alliance (союз против министра). Name — заголовок, Text — что происходит, Choices — что можно сделать.</summary>
+public sealed record IntrigueRecord(string Id, string Name, string Text, IReadOnlyList<IntrigueChoiceRecord> Choices)
+{
+    public IntrigueChoiceRecord Choice(string id) => Choices.First(c => c.Id == id);
+}
+
+/// <summary>Решение по интриге: {who} — человек или компания, о которых идёт речь.</summary>
+public sealed record IntrigueChoiceRecord(string Id, string Name, string Text);
 
 /// <summary>Коэффициенты окружения из data/balance.json (раздел entourage).</summary>
 public sealed class EntourageBalance

@@ -159,7 +159,7 @@ public static class PowerModel
         }
         var old = g.Leader.Name;
         var head = PoliticsModel.HeadParty(world, country.Id);
-        var successor = head != null ? PartyFactory.PartyLeader(world, country, head) : CharacterFactory.Create(world, country, null, leader: true, rng);
+        var successor = Entourage.HeirModel.Nominate(world, country.Id) is { } heir ? heir : head != null ? PartyFactory.PartyLeader(world, country, head) : CharacterFactory.Create(world, country, null, leader: true, rng);
         Replace(world, country, p, successor);
         Record(world, country, p, "impeachment", old, $"Импичмент: {parliament.Name.ToLowerInvariant()} отстранил {old} ({against} из {parliament.Seats}). " +
                                                      $"Страну возглавил {successor.Name}" + (head != null ? $" из той же партии." : "."));
@@ -177,6 +177,25 @@ public static class PowerModel
         Replace(world, country, p, insider);
         Appease(world, p, world.Data.PowerBalance.Elites);
         Record(world, country, p, "palace_coup", old, $"Дворцовый переворот: элиты отстранили {old}. Власть взял {insider.Name}.");
+    }
+
+    /// <summary>Заговор в правительстве игрока удался: во главе страны — главный заговорщик; партия, режим и министры остаются.</summary>
+    internal static void Plot(World world, Country country, Character plotter)
+    {
+        var p = world.Politics![country.Id];
+        var old = world.Government![country.Id].Leader.Name;
+        Replace(world, country, p, plotter);
+        Record(world, country, p, "plot", old, $"Заговор удался: министры вынудили {old} уйти. Страну возглавил{(plotter.Female ? "а" : "")} {plotter.Name}.");
+    }
+
+    /// <summary>Глава сам передаёт власть преемнику: игрок продолжает править, это не поражение.</summary>
+    internal static void HandToHeir(World world, Country country, Character heir)
+    {
+        var p = world.Politics![country.Id];
+        var old = world.Government![country.Id].Leader;
+        Replace(world, country, p, heir);
+        p.Version++;
+        world.Log(country.Id, "leader", $"{old.Name} передаёт власть. Страну возглавил{(heir.Female ? "а" : "")} преемник — {heir.Name}.");
     }
 
     /// <summary>

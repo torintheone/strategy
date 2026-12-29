@@ -1,3 +1,4 @@
+using Politeconomy.Sim.Entourage;
 using Politeconomy.Sim.Events;
 
 namespace Politeconomy.Game;
@@ -110,6 +111,34 @@ public partial class Main
             View("253_entourage_swap", () => { OpenEntourage(); _entourage.Select(_host!.Snapshot.Countries["BRA"].Government!.Minister("health")!.Id); _entourage.ChooseSwap(); }),
             View("254_government_ties", () => { OpenGovernment("BRA"); _government.Select("finance"); }),
             View("255_candidates_ties", () => { OpenGovernment("BRA"); _government.ChooseReplacement("health"); }),
+            View("256_heir", () =>
+            {
+                _host!.Post(w =>
+                {
+                    // Преемник набирается опыта, а двое министров и директор компании сговорились.
+                    var m = w.Government!["BRA"].Ministers;
+                    var e = w.Entourage!;
+                    HeirModel.Name(w, "BRA", m["health"].Id);
+                    e.Heir!.Ready = 62;
+                    m["finance"].Loyalty = 31;
+                    var state = w.Companies!["BRA"].List.First(c => c.Ownership == Sim.Companies.Company.State);
+                    e.Intrigues.Add(new Intrigue { Id = e.NextIntrigue++, Leader = m["finance"].Id, Members = [m["labor"].Id, m["defense"].Id], Companies = [state.Id], Since = w.Date, Stage = 2, Strength = 57, Proof = 73 });
+                });
+                OpenEntourage();
+                _entourage.ClearChoice();
+            }),
+            View("257_heir_person", () => { OpenEntourage(); _entourage.Select(_host!.Snapshot.Countries["BRA"].Government!.Minister("health")!.Id); }),
+            View("258_plot", () => { _shotDrain = false; OpenEntourage(); ShowIntrigue(_host!.Snapshot.Entourage!.Intrigues.First(x => x.Kind == Intrigue.Plot).Id); }),
+            View("259_leak", () =>
+            {
+                _shotDrain = false;
+                OpenEntourage();
+                _entourage.ClearChoice();
+                var m = _host!.Snapshot.Entourage!.People.Where(p => p.Kind == "minister").Select(p => p.Person.Id).ToList();
+                _intrigueDialog.Show(new Sim.Engine.IntrigueSnapshot(9, Intrigue.Leak, 1, _host.Snapshot.Date, _host.Snapshot.Date.AddMonths(2), [], [], false, m[3], [m[1], m[5], m[8]], false, 0, 0, 0, 0,
+                    [new("search", null, null, 0.61, null), new("accuse", m[1], null, null, null), new("accuse", m[5], null, null, null), new("accuse", m[8], null, null, null), new("ignore", null, null, null, null)]),
+                    _host.Snapshot.Entourage, CountryName("BRA"));
+            }),
             View("159_society", () => { OpenSociety("BRA"); _society.Open(UI.SocietyScreen.Order); }),
             View("220_population", () => { OpenPopulation("BRA"); _population.Open(UI.PopulationScreen.Overview); }),
             View("221_incomes", () => { OpenPopulation("BRA"); _population.Open(UI.PopulationScreen.Incomes); }),

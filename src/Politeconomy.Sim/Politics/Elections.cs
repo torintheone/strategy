@@ -165,7 +165,8 @@ public static class Elections
         Character? successor = null;
         if (head != null && TermLimited(world, country, g.Leader))
         {
-            successor = PartyFactory.PartyLeader(world, country, head);
+            // Игрок мог подготовить преемника; иначе партия выдвигает своего человека.
+            successor = Entourage.HeirModel.Nominate(world, country.Id) ?? PartyFactory.PartyLeader(world, country, head);
             candidates[head] = successor;
         }
         double Extra(Party x) => b.CandidateWeight * (candidates[x].Popularity - 50) / 50;

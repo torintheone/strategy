@@ -7,7 +7,7 @@ namespace Politeconomy.Game.UI;
 
 /// <summary>
 /// Карта отношений: вы в середине, вокруг — люди окружения. Зелёная линия — дружба, красная — вражда; оранжевая рамка — метит на ваше
-/// место, красная — ушёл в оппозицию. Щелчок по портрету выбирает человека: его линии становятся яркими, остальные гаснут.
+/// место, синяя — преемник, красная — в заговоре или ушёл в оппозицию. Щелчок по портрету выбирает человека: его линии становятся яркими, остальные гаснут.
 /// </summary>
 public partial class EntourageWeb : Control
 {
@@ -108,18 +108,22 @@ public partial class EntourageWeb : Control
             var near = active == null || active == p.Id || _all.Ties.Any(t => t.Has(p.Id) && t.Has(active.Value));
             _nodes[i].Face.Modulate = new Color(1, 1, 1, near ? 1 : 0.45f);
             var frame = new Rect2(place - new Vector2(Face.X / 2, NodeHeight / 2), Face);
-            Color? border = p.Id == _selected ? UiTheme.Selected : person.Former != null ? UiTheme.Critical : person.Goal == "top" ? UiTheme.Accent : null;
+            Color? border = p.Id == _selected ? UiTheme.Selected : person.Former != null || Plots(p.Id) ? UiTheme.Critical
+                : _all.Heir?.Person == p.Id ? UiTheme.Info : person.Goal == "top" ? UiTheme.Accent : null;
             if (border is { } ring)
                 DrawStyleBox(UiTheme.Box(ring, null, 5, 0, 0), frame.Grow(4));
             // Непрозрачная подложка: под погасшим портретом не просвечивают линии и рамка.
             DrawRect(frame, UiTheme.Panel);
             var ink = near ? UiTheme.TextPrimary : UiTheme.TextMuted;
             Caption(EntourageText.Surname(_data, _country.Id, p.Name), place + new Vector2(0, 28), UiTheme.SemiBold, ink);
-            Caption(EntourageText.ShortRole(_data, person), place + new Vector2(0, 44), UiTheme.Regular, near ? UiTheme.TextSecondary : UiTheme.TextMuted, 13);
+            Caption(Plots(p.Id) ? "в заговоре" : _all.Heir?.Person == p.Id ? "преемник" : EntourageText.ShortRole(_data, person), place + new Vector2(0, 44), UiTheme.Regular, Plots(p.Id) ? UiTheme.Critical : near ? UiTheme.TextSecondary : UiTheme.TextMuted, 13);
         }
         DrawStyleBox(UiTheme.Box(UiTheme.Panel, UiTheme.PanelBorder, 14, 0, 0), new Rect2(_leader.Position - new Vector2(12, 12), _leader.Size + new Vector2(24, 44)));
         Caption("Вы", _leader.Position + new Vector2(_leader.Size.X / 2, _leader.Size.Y + 20), UiTheme.SemiBold, UiTheme.TextPrimary, 16);
     }
+
+    /// <summary>Вы знаете, что этот человек в заговоре.</summary>
+    bool Plots(int person) => _all!.Intrigues.Any(x => x.Kind == Sim.Entourage.Intrigue.Plot && x.Known.Contains(person));
 
     void Caption(string text, Vector2 at, Font font, Color color, int size = FontSize)
     {

@@ -169,6 +169,11 @@ public sealed class GameData
 
     static readonly EntourageBalance DefaultEntourage = new();
 
+    /// <summary>Коэффициенты преемника и интриг (раздел intrigues).</summary>
+    public IntriguesBalance IntriguesBalance => Balance.Intrigues ?? DefaultIntrigues;
+
+    static readonly IntriguesBalance DefaultIntrigues = new();
+
     /// <summary>Коэффициенты протестов по регионам и закрытия заводов (раздел region_trouble).</summary>
     public RegionTroubleBalance RegionTroubleBalance => Balance.RegionTrouble ?? DefaultRegionTrouble;
 

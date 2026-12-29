@@ -71,6 +71,9 @@ public static class EntourageModel
     {
         if (world.PlayerCountry is not { } me || world.ById(me) == null || world.Government?.Countries.GetValueOrDefault(me) is not { } g)
             return;
+        // Преемник у власти: команда, дружба и вражда остаются.
+        if (world.Entourage is { Heir: { } heir } before && before.Country == me && before.Leader != g.Leader.Id && heir.Person == g.Leader.Id)
+            HeirModel.TakeOver(world, before, g.Leader);
         var fresh = world.Entourage is not { } old || old.Country != me || old.Leader != g.Leader.Id;
         if (fresh)
             world.Entourage = new WorldEntourage { Country = me, Leader = g.Leader.Id };
@@ -84,6 +87,8 @@ public static class EntourageModel
                 Join(world, e, contacts, c);
             else if (c.Kind == "minister" && e.People[c.Person.Id] is { GoalPost: { } wanted } a && wanted == c.Place)
                 (a.Goal, a.GoalPost) = ("service", null);
+        HeirModel.Check(world, me, e, contacts);
+        IntrigueModel.Check(world, e, contacts);
         if (fresh)
             e.TeamBase = TeamRaw(world, me, e);
     }
@@ -250,7 +255,7 @@ public static class EntourageModel
         foreach (var c in Contacts(world, me).Where(c => c.Kind == "minister"))
         {
             var (p, a) = (c.Person, e.People[c.Person.Id]);
-            var target = a.Anchor + b.LoyaltyApproval * (approval - 50) + (a.Goal == "top" ? b.TopLoyalty : 0);
+            var target = a.Anchor + b.LoyaltyApproval * (approval - 50) + (a.Goal == "top" && e.Heir?.Person != p.Id ? b.TopLoyalty : 0);
             p.Loyalty = Math.Clamp(p.Loyalty + b.LoyaltySpeed * (target - p.Loyalty), 1, 99);
             p.Popularity = Math.Clamp(p.Popularity + b.PopularitySpeed * (45 + b.PopularitySkill * (p.Competence - 50) + b.PopularityApproval * (approval - 50) - p.Popularity), 1, 99);
             if (a.Goal != "top" && a.Ambition >= b.TopAmbition && p.Popularity >= b.TopPopularity)
@@ -261,6 +266,8 @@ public static class EntourageModel
         }
         Moods(world, me, e);
         EntourageFallout.Month(world, me, e);
+        HeirModel.Month(world, me, e);
+        IntrigueModel.Month(world, me, e);
         world.Government![me].Version++;
     }
 

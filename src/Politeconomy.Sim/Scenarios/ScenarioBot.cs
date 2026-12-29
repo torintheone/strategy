@@ -47,6 +47,7 @@ public static class ScenarioBot
             DiplomacyModel.Flush(world);
             if (world.Date.Month == world.Data.BudgetCycleBalance.DraftMonth)
                 GrowthBudget(world, id);
+            Intrigues(world, id);
         }
         if (world.Events?.Countries.GetValueOrDefault(id) is { } ce)
             foreach (var pending in ce.Pending.ToList())
@@ -56,6 +57,18 @@ public static class ScenarioBot
         if (world.Defeat != null)
             PoliticsActions.ContinueAfterDefeat(world);
     }
+
+    /// <summary>Заговор разумный игрок не пускает на самотёк: расследует и разоблачает, когда улик достаточно.</summary>
+    static void Intrigues(World world, string id)
+    {
+        if (Entourage.EntourageModel.Of(world)?.Intrigues.FirstOrDefault(x => x is { Kind: Entourage.Intrigue.Plot, Stage: > 0 }) is not { } plot)
+            return;
+        Entourage.IntrigueActions.Decide(world, id, plot.Id, "search");
+        if (plot.Proof >= EnoughProof)
+            Entourage.IntrigueActions.Decide(world, id, plot.Id, "expose");
+    }
+
+    const double EnoughProof = 70;
 
     static string? GoalKind(World world) =>
         world.Goal is { Active: true } goal ? world.Data.Scenarios.Scenario(goal.Scenario)?.Goal : null;

@@ -5,7 +5,8 @@ namespace Politeconomy.Sim.Politics;
 
 /// <summary>
 /// Смена власти без выборов: kind — no_confidence (вотум недоверия), impeachment (импичмент), palace_coup (дворцовый
-/// переворот), military_coup (военный переворот), handover (хунта передала власть гражданским), revolution (революция).
+/// переворот), military_coup (военный переворот), handover (хунта передала власть гражданским), revolution (революция),
+/// plot (заговор министров против игрока).
 /// </summary>
 public sealed record PowerChange(DateOnly Date, string Kind, string OldLeader, string NewLeader, string? NewParty);
 

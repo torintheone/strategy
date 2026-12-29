@@ -43,6 +43,13 @@ public sealed class WorldEntourage
     public List<Tie> Ties { get; set; } = [];
     /// <summary>Каким было дело с командой в начале правления: на одобрение влияет только перемена.</summary>
     public double TeamBase { get; set; }
+    /// <summary>Преемник: кого вы готовите на своё место; HeirChanged — когда вы в последний раз решали, кто это.</summary>
+    public Heir? Heir { get; set; }
+    public DateOnly? HeirChanged { get; set; }
+    /// <summary>Идущие интриги, не больше одной каждого вида; Quiet — до какого дня новой интриги этого вида не будет.</summary>
+    public List<Intrigue> Intrigues { get; set; } = [];
+    public int NextIntrigue { get; set; } = 1;
+    public SortedDictionary<string, DateOnly> Quiet { get; set; } = new(StringComparer.Ordinal);
     public DateOnly? Reconciled { get; set; }
     public DateOnly? Swapped { get; set; }
 }

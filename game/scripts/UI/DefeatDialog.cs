@@ -37,6 +37,7 @@ public partial class DefeatDialog : ModalDialog
                 $"Парламент выразил недоверие правительству. {defeat.OldLeader} уходит, новое правительство возглавил {defeat.NewLeader}{party}."),
             "impeachment" => ("Импичмент", $"Парламент отстранил {defeat.OldLeader} от власти. Страну возглавил {defeat.NewLeader}{party}."),
             "palace_coup" => ("Дворцовый переворот", $"Элиты сговорились за спиной {defeat.OldLeader}. Власть взял {defeat.NewLeader}{party}."),
+            "plot" => ("Заговор удался", $"Ваши же министры сговорились и вынудили {defeat.OldLeader} уйти. Страну возглавил {defeat.NewLeader}{party}."),
             "military_coup" => ("Военный переворот",
                 $"Армия свергла {defeat.OldLeader}. Страной правит военный совет во главе с {defeat.NewLeader}: парламент распущен, выборов нет."),
             "revolution" => ("Революция", $"Восставшие свергли {defeat.OldLeader}. Временное правительство возглавил {defeat.NewLeader}{party}; скоро выборы."),
