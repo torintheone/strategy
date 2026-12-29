@@ -27,6 +27,7 @@ public partial class GovernmentScreen : SheetScreen
     CountrySnapshot? _country;
     GovernmentSnapshot? _shown;
     bool _player;
+    EntourageSnapshot? _entourage;
     IReadOnlyList<CharacterSnapshot>? _shownCandidates;
 
     public event Action<string, string>? CandidatesRequested;
@@ -35,6 +36,9 @@ public partial class GovernmentScreen : SheetScreen
     public event Action<string, string>? MinistryRequested;
     /// <summary>Открыть страницу партии: страна, партия.</summary>
     public event Action<string, string>? PartyRequested;
+
+    /// <summary>Открыть экран «Окружение» на этом человеке.</summary>
+    public event Action<int>? EntourageRequested;
 
     public string? CountryId => _countryId;
 
@@ -112,6 +116,7 @@ public partial class GovernmentScreen : SheetScreen
         if (_countryId == null || !snapshot.Countries.TryGetValue(_countryId, out var country) || country.Government is not { } g)
             return;
         var player = snapshot.PlayerCountry == _countryId;
+        _entourage = player ? snapshot.Entourage : null;
         if (_pickingPost != null && g.Candidates.TryGetValue(_pickingPost, out var candidates) && !ReferenceEquals(candidates, _shownCandidates))
         {
             _shownCandidates = candidates;
@@ -224,6 +229,8 @@ public partial class GovernmentScreen : SheetScreen
                 _detail.AddChild(row);
             }
         _detail.AddChild(Kit.Muted($"На посту с {Fmt.Date(person.Since)}"));
+        if (_post != null && _entourage?.Find(person.Id) is { } known)
+            RenderTies(_entourage, known);
         if (_post is not { } id || _countryId is not { } country1)
             return;
         var buttons = Kit.Row(10);
@@ -234,6 +241,19 @@ public partial class GovernmentScreen : SheetScreen
         open.Text = person.Female ? "Её ведомство" : "Его ведомство";
         open.CustomMinimumSize = new Vector2(0, 46);
         buttons.AddChild(open);
+    }
+
+    /// <summary>Чего министр хочет, с кем дружит и что будет, если его уволить.</summary>
+    void RenderTies(EntourageSnapshot all, AssociateSnapshot known)
+    {
+        var id = known.Person.Id;
+        _detail.AddChild(Kit.ActionRow(_data.Entourage.Goal(known.Goal).Name, EntourageText.Goal(_data, known), null, known.Goal == "top" ? UiTheme.Critical : null));
+        foreach (var line in EntourageText.TieLines(all, id))
+            _detail.AddChild(Kit.Wrapped(line.Text, Kit.Body, line.Friends ? UiTheme.Good : UiTheme.Critical));
+        _detail.AddChild(Kit.Muted(EntourageText.IfFired(_data, all, known, _country?.Politics)));
+        var open = Kit.Push("Отношения", () => EntourageRequested?.Invoke(id));
+        open.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+        _detail.AddChild(open);
     }
 
     /// <summary>Открыть выбор замены на пост: игра подберёт кандидатов.</summary>
@@ -282,6 +302,13 @@ public partial class GovernmentScreen : SheetScreen
             var line = Kit.Line(traits.Count == 0 ? "Без особых черт" : string.Join(", ", traits.Select(t => t.Name)), Kit.Body, UiTheme.TextSecondary);
             line.TooltipText = string.Join('\n', traits.Select(t => $"{t.Name}: {t.Description}"));
             column.AddChild(line);
+            if (_entourage?.Find(c.Id) is { } known)
+            {
+                column.AddChild(Kit.Wrapped(_data.Entourage.Goal(known.Goal).Name, Kit.Body, known.Goal == "top" ? UiTheme.Critical : UiTheme.TextSecondary));
+                foreach (var tie in EntourageText.TieLines(_entourage, c.Id))
+                    column.AddChild(Kit.Wrapped(tie.Text, Kit.Note, tie.Friends ? UiTheme.Good : UiTheme.Critical));
+            }
+            column.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill });
             var appoint = Kit.Push("Назначить", () =>
             {
                 if (_countryId != null)

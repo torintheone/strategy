@@ -97,9 +97,14 @@ public sealed class InstitutionsSystem : ISimSystem
                 var popularity = world.Government?.Countries.GetValueOrDefault(country.Id)?.Leader.Popularity ?? 45;
                 var fromMood = b.ApprovalSatisfaction * (satisfaction - 50);
                 var fromLeader = b.ApprovalPopularity * (popularity - 45);
-                Set("approval_pct", b.ApprovalBase + fromMood + fromLeader,
-                    new StatFactor("Удовлетворённость людей", fromMood, "number1_signed"),
-                    new StatFactor("Популярность главы", fromLeader, "number1_signed"));
+                // Дружная и популярная команда игрока нравится людям, склоки — нет (MODEL.md, «Окружение»).
+                var team = Entourage.EntourageModel.Team(world, country.Id);
+                StatFactor[] factors =
+                [
+                    new("Удовлетворённость людей", fromMood, "number1_signed"),
+                    new("Популярность главы", fromLeader, "number1_signed"),
+                ];
+                Set("approval_pct", b.ApprovalBase + fromMood + fromLeader + team, team == 0 ? factors : [.. factors, new("Ваша команда", team, "number1_signed")]);
             }
         }
     }

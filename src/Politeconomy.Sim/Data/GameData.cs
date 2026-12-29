@@ -33,6 +33,7 @@ public sealed class GameData
     public required CompaniesFile Companies { get; init; }
     public required RegionEconomyFile RegionEconomy { get; init; }
     public required GovernorsFile Governors { get; init; }
+    public required EntourageFile Entourage { get; init; }
     public required ScienceFile Science { get; init; }
     public required DiplomacyFile Diplomacy { get; init; }
     public required MilitaryFile Military { get; init; }
@@ -162,6 +163,11 @@ public sealed class GameData
     public GovernorsBalance GovernorsBalance => Balance.Governors ?? DefaultGovernors;
 
     static readonly GovernorsBalance DefaultGovernors = new();
+
+    /// <summary>Коэффициенты окружения игрока (раздел entourage).</summary>
+    public EntourageBalance EntourageBalance => Balance.Entourage ?? DefaultEntourage;
+
+    static readonly EntourageBalance DefaultEntourage = new();
 
     /// <summary>Коэффициенты протестов по регионам и закрытия заводов (раздел region_trouble).</summary>
     public RegionTroubleBalance RegionTroubleBalance => Balance.RegionTrouble ?? DefaultRegionTrouble;
@@ -303,6 +309,7 @@ public sealed class GameData
             Companies = Read(directory, "companies.json", ctx.CompaniesFile),
             RegionEconomy = Read(directory, "region_economy.json", ctx.RegionEconomyFile),
             Governors = Read(directory, "governors.json", ctx.GovernorsFile),
+            Entourage = Read(directory, "entourage.json", ctx.EntourageFile),
             Science = Read(directory, "technologies.json", ctx.ScienceFile),
             Diplomacy = Read(directory, "diplomacy.json", ctx.DiplomacyFile),
             Military = Read(directory, "military.json", ctx.MilitaryFile),

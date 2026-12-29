@@ -105,7 +105,7 @@ public sealed record BalanceFile(TimeBalance Time, EconomyBalance? Economy = nul
     MusicBalance? Music = null, AgendaBalance? Agenda = null, WarCommandBalance? WarCommand = null,
     WarSupportBalance? WarSupport = null, IntelligenceBalance? Intelligence = null, CovertBalance? Covert = null,
     IndustryBalance? Industry = null, CompaniesBalance? Companies = null, RegionsBalance? Regions = null, GovernorsBalance? Governors = null,
-    RegionTroubleBalance? RegionTrouble = null);
+    RegionTroubleBalance? RegionTrouble = null, EntourageBalance? Entourage = null);
 
 public sealed record TimeBalance(IReadOnlyList<double> DaysPerSecond);
 
@@ -239,6 +239,7 @@ public sealed record CityRecord(
 [JsonSerializable(typeof(CompaniesFile))]
 [JsonSerializable(typeof(RegionEconomyFile))]
 [JsonSerializable(typeof(GovernorsFile))]
+[JsonSerializable(typeof(EntourageFile))]
 [JsonSerializable(typeof(ScienceFile))]
 [JsonSerializable(typeof(DiplomacyFile))]
 [JsonSerializable(typeof(MilitaryFile))]

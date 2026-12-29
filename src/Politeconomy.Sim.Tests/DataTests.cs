@@ -111,6 +111,7 @@ public class DataTests
         Industries = d.Industries,
         RegionEconomy = d.RegionEconomy,
         Governors = d.Governors,
+        Entourage = d.Entourage,
         Budget = d.Budget,
         Population = d.Population,
         Classes = d.Classes,

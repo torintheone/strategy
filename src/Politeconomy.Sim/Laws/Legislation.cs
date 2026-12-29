@@ -11,7 +11,8 @@ public static class Legislation
     public static int DraftingMonths(World world, string countryId, LawRecord law)
     {
         var minister = world.Government?[countryId].Minister(law.Post);
-        return DraftingMonths(world.Data.LawsBalance, law, minister?.Competence ?? 50, minister?.Has("reformer") == true);
+        var months = DraftingMonths(world.Data.LawsBalance, law, minister?.Competence ?? 50, minister?.Has("reformer") == true);
+        return minister == null ? months : Math.Max(1, (int)Math.Round(months * Entourage.EntourageModel.Drafting(world, countryId, minister.Id)));
     }
 
     public static int DraftingMonths(LawsBalance b, LawRecord law, double competence, bool reformer)

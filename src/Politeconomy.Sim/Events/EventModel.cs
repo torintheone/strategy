@@ -394,6 +394,7 @@ public static class EventModel
         if (country.Id == world.PlayerCountry)
             world.Log(country.Id, "resignation", $"{record.Name} {minister.Name} отправлен{(minister.Female ? "а" : "")} в отставку. " +
                                                $"На пост назначен{(successor.Female ? "а" : "")} {successor.Name}.");
+        Entourage.EntourageModel.Fired(world, country.Id, minister, post);
     }
 
     /// <summary>Сумма действующих последствий: поправки к модели и сдвиги удовлетворённости классов.</summary>

@@ -49,6 +49,8 @@ public sealed class WorldSnapshot
     public IReadOnlyDictionary<string, Regions.RegionLife> RegionLife { get; init; } = new Dictionary<string, Regions.RegionLife>();
     /// <summary>Решения игрока о регионах; null — игрок не выбрал страну.</summary>
     public RegionsSnapshot? Regions { get; init; }
+    /// <summary>Окружение игрока: кто с кем дружит и чего хочет; null — игрок не выбрал страну.</summary>
+    public EntourageSnapshot? Entourage { get; init; }
     /// <summary>Какая помощь регионам идёт во всех странах: чужие правительства тоже помогают своим.</summary>
     public IReadOnlyList<Regions.RegionProgram> RegionPrograms { get; init; } = [];
     /// <summary>Доля мира (по ВВП по ППС), которая освоила каждую технологию.</summary>
@@ -159,6 +161,7 @@ public sealed class WorldSnapshot
             Intelligence = IntelligenceSnapshot.Capture(world),
             RegionLife = world.RegionLife != null ? Sim.Regions.RegionModel.All(world) : new Dictionary<string, Regions.RegionLife>(),
             Regions = RegionsSnapshot.Capture(world),
+            Entourage = EntourageSnapshot.Capture(world),
             RegionPrograms = world.RegionLife?.Countries.Values.SelectMany(c => c.Programs).ToList() ?? [],
             Supply = SupplySnapshot.Capture(world),
             Events = EventsSnapshot.Capture(world),

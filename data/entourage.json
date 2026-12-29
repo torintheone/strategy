@@ -1,0 +1,24 @@
+{
+ "_comment": "Окружение игрока (MODEL.md, «Окружение»). goals — чего человек хочет: top — ваше место, post — пост повыше (prestige — какие посты считаются видными, от самого желанного), party — привести к власти свою партию, money — разбогатеть, service — спокойно работать; text — что он думает, {post} — желанный пост. ties — почему люди дружат (friend) или враждуют (rival); when — когда причина подходит: any — всегда, party — одна партия, close и far — близкие или далёкие взгляды, ministers — оба министры, post — не поделили должность (только после перестановки или возвращения), feud — поссорились за время вашего правления (только по ходу игры). weight — как часто встречается.",
+ "prestige": ["finance", "foreign", "chief_of_staff", "interior", "defense", "economy"],
+ "goals": [
+  {"id": "top", "name": "Метит на ваше место", "text": "Помогает, пока это выгодно, и ждёт вашей ошибки."},
+  {"id": "post", "name": "Хочет пост повыше", "text": "Мечтает о должности: {post}. Получит её и станет вернее."},
+  {"id": "party", "name": "Ведёт свою партию к власти", "text": "Думает о следующих выборах."},
+  {"id": "money", "name": "Хочет разбогатеть", "text": "Должность для него — способ заработать."},
+  {"id": "service", "name": "Хочет спокойно работать", "text": "В интриги не лезет и уйдёт без скандала."}
+ ],
+ "ties": [
+  {"id": "school", "kind": "friend", "when": "any", "weight": 1, "text": "вместе учились"},
+  {"id": "family", "kind": "friend", "when": "any", "weight": 0.6, "text": "дружат семьями"},
+  {"id": "career", "kind": "friend", "when": "any", "weight": 1, "text": "вместе начинали карьеру"},
+  {"id": "party", "kind": "friend", "when": "party", "weight": 2, "text": "вместе строили партию"},
+  {"id": "views", "kind": "friend", "when": "close", "weight": 2, "text": "одинаково смотрят на политику"},
+  {"id": "old", "kind": "rival", "when": "any", "weight": 0.8, "text": "давняя ссора"},
+  {"id": "envy", "kind": "rival", "when": "any", "weight": 1, "text": "завидуют друг другу"},
+  {"id": "budget", "kind": "rival", "when": "ministers", "weight": 1.5, "text": "спорят за деньги бюджета"},
+  {"id": "politics", "kind": "rival", "when": "far", "weight": 2.5, "text": "расходятся во взглядах"},
+  {"id": "post", "kind": "rival", "when": "post", "weight": 1, "text": "не поделили пост"},
+  {"id": "feud", "kind": "rival", "when": "feud", "weight": 1, "text": "поссорились на заседании"}
+ ]
+}

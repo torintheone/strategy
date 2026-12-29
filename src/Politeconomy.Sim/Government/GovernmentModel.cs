@@ -8,7 +8,7 @@ namespace Politeconomy.Sim.Government;
 /// <summary>Сборка правительств: глава и министры каждой страны, парламент; системы в порядке MODEL.md.</summary>
 public static class GovernmentModel
 {
-    public static IReadOnlyList<ISimSystem> Systems() => [new CabinetSystem()];
+    public static IReadOnlyList<ISimSystem> Systems() => [new CabinetSystem(), new Entourage.Systems.EntourageSystem()];
 
     public static void Setup(World world)
     {

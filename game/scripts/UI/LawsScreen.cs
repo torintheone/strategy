@@ -37,6 +37,7 @@ public partial class LawsScreen : CardPanel
     Button _propose = null!;
     Button _withdraw = null!;
     string? _countryId;
+    EntourageSnapshot? _entourage;
     string _group = "";
     string _lawId = "";
     string? _variantId;
@@ -287,6 +288,7 @@ public partial class LawsScreen : CardPanel
         if (_countryId == null || !snapshot.Countries.TryGetValue(_countryId, out var country))
             return;
         var player = snapshot.PlayerCountry == _countryId;
+        _entourage = snapshot.Entourage;
         if (ReferenceEquals(country.Laws, _shown?.Laws) && ReferenceEquals(country.Government, _shown?.Government) && player == _shownPlayer)
             return;
         _shown = country;
@@ -423,12 +425,17 @@ public partial class LawsScreen : CardPanel
         var support = Legislation.Support(_data, law, from, to, influence);
         var vote = Forecast(country, law, from, to, support);
         var months = Legislation.DraftingMonths(_data.LawsBalance, law, minister?.Competence ?? 50, minister?.Traits.Contains("reformer") == true);
+        // Друзья и соперники министра в правительстве ускоряют или тормозят работу.
+        months = Math.Max(1, (int)Math.Round(months * DraftingFactor(law.Post)));
         _verdict.Text = LawText.Verdict(vote, months);
         if (vote is { Passed: false, Decree: false })
             _verdict.AddThemeColorOverride("font_color", UiTheme.Critical);
         _verdict.TooltipText = $"Одобрение в обществе: {Fmt.Value("percent", support * 100)}. Каждая фракция смотрит на своих избирателей, группы интересов сдвигают всех.";
         _verdict.MouseFilter = MouseFilterEnum.Stop;
     }
+
+    /// <summary>Поправка к сроку подготовки закона от отношений министра с коллегами (только в своей стране).</summary>
+    double DraftingFactor(string post) => _entourage is { } e && e.Country == _countryId ? e.Drafting.GetValueOrDefault(post, 1) : 1;
 
     /// <summary>Прогноз: каждая фракция смотрит на своих избирателей; блоки без партии — на общество в целом. Лоббисты сдвигают всех.</summary>
     VoteResult? Forecast(CountrySnapshot country, LawRecord law, string from, string to, double support)

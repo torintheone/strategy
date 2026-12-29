@@ -66,7 +66,8 @@ public static class SaveGame
         world.Intelligence,
         world.Industry,
         world.Companies,
-        world.RegionLife);
+        world.RegionLife,
+        world.Entourage);
 
     public static void Write(World world, Stream output)
     {
@@ -185,6 +186,7 @@ public static class SaveGame
             Industry = state.Industry,
             Companies = state.Companies,
             RegionLife = state.RegionLife,
+            Entourage = state.Entourage,
         };
     }
 
@@ -234,7 +236,8 @@ public sealed record SaveState(
     Intelligence.WorldIntelligence? Intelligence = null,
     Industry.WorldIndustry? Industry = null,
     Companies.WorldCompanies? Companies = null,
-    Regions.WorldRegions? RegionLife = null);
+    Regions.WorldRegions? RegionLife = null,
+    Entourage.WorldEntourage? Entourage = null);
 
 /// <summary>Регион, который контролирует не владелец или который сменил владельца по мирному договору (Owner).</summary>
 public sealed record RegionState(string Id, string Controller, string? Owner = null);

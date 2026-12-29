@@ -7,7 +7,8 @@
         { "id": "government", "name": "Правительство", "hint": "министры: назначить и сменить", "key": "G" },
         { "id": "ministries", "name": "Ведомства", "hint": "доклады министров и графики", "key": "M" },
         { "id": "politics", "name": "Партии и выборы", "hint": "опросы, парламент, кампания", "key": "P" },
-        { "id": "characters", "name": "Персонажи", "hint": "кто есть кто в стране и мире", "key": "C" }
+        { "id": "characters", "name": "Персонажи", "hint": "кто есть кто в стране и мире", "key": "C" },
+        { "id": "entourage", "name": "Окружение", "hint": "кто с кем дружит, кто враждует и кто метит на ваше место", "key": "F" }
       ]
     },
     {
@@ -92,7 +93,7 @@
       ]
     }
   ],
-  "journal": { "region": "regions", "closure": "regions",
+  "journal": { "entourage": "entourage", "region": "regions", "closure": "regions",
     "appointment": "government", "resignation": "government", "leader": "government", "power": "politics",
     "election": "politics", "campaign": "politics", "coalition": "politics", "fraud": "politics",
     "protest": "society", "repression": "society", "group": "society",
