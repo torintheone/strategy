@@ -163,7 +163,7 @@ static class Checks
     {
         var changes = world.Politics!.Countries.SelectMany(kv => kv.Value.Changes.Select(c => (Country: kv.Key, Change: c))).ToList();
         var kinds = changes.GroupBy(x => x.Change.Kind).ToDictionary(g => g.Key, g => g.Count());
-        string[] order = ["no_confidence", "impeachment", "palace_coup", "military_coup", "handover", "revolution", "plot"];
+        string[] order = ["no_confidence", "impeachment", "palace_coup", "military_coup", "handover", "revolution"];
         string[] names = ["вотумов недоверия", "импичментов", "дворцовых переворотов", "военных переворотов", "передач власти хунтой", "революций"];
         Console.WriteLine("Смена власти без выборов: " + string.Join(", ", order.Select((k, i) => $"{names[i]} {kinds.GetValueOrDefault(k)}")) + ".");
         var military = world.Countries.Count(c => c.System == PoliticalSystem.MilitaryRegime);
