@@ -29,13 +29,15 @@ static class EntourageReport
             }
             var before = world.Date;
             sim.RunUntil(world.Date.AddMonths(1));
-            foreach (var x in world.Journal.Where(x => x.Country == country && x.Date > before && (x.Kind is "entourage" or "resignation")))
+            foreach (var x in world.Journal.Where(x => x.Country == country && x.Date > before && (x.Kind is "entourage" or "resignation" or "leader" or "power")))
                 Console.WriteLine($"{Fmt.Date(x.Date)}: {x.Text}");
             if (world.Defeat != null)
             {
                 Console.WriteLine($"{Fmt.Date(world.Date)}: власть сменилась");
                 world.Defeat = null;
             }
+            foreach (var i in world.Entourage?.Intrigues.Where(i => i.Kind == Intrigue.Plot && month % 3 == 0) ?? [])
+                Console.WriteLine($"  заговор: сила {i.Strength:F0}, улики {i.Proof:F0}, участников {i.Members.Count + 1}, директоров {i.Companies.Count}, удастся с вероятностью {IntrigueModel.Odds(world, country, i):F2}");
             if (month % 12 == 0)
                 Console.WriteLine($"— {world.Date.Year}: одобрение {world[country].Stat("approval_pct"):F1}, команда {EntourageModel.Team(world, country):F1}, лояльность {world.Government![country].Ministers.Values.Average(m => m.Loyalty):F0}, " +
                                   $"популярность {world.Government[country].Ministers.Values.Average(m => m.Popularity):F0}, связей {world.Entourage!.Ties.Count}, в оппозиции {world.Entourage.People.Values.Count(a => a.FormerPost != null)}");

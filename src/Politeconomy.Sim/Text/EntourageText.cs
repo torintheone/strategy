@@ -1,5 +1,6 @@
 using Politeconomy.Sim.Data;
 using Politeconomy.Sim.Engine;
+using Politeconomy.Sim.Entourage;
 using Politeconomy.Sim.Government;
 
 namespace Politeconomy.Sim.Text;
@@ -57,6 +58,54 @@ public static class EntourageText
         if (friends > 0)
             parts.Add($"{Fmt.Plural(friends, "друг", "друга", "друзей")} {(friends == 1 ? "обидится" : "обидятся")} на вас");
         return "Если уволить: " + string.Join(", ", parts) + ".";
+    }
+
+    /// <summary>Вероятность целым числом процентов.</summary>
+    public static string Percent(double chance) => $"{Fmt.Number(chance * 100, 0)}%";
+
+    /// <summary>Готовность преемника словами.</summary>
+    public static string Ready(double ready) => ready switch
+    {
+        < 40 => "ещё не готов",
+        < 70 => "почти готов",
+        _ => "готов править",
+    };
+
+    /// <summary>О чём интрига: кто, против кого, сколько времени есть.</summary>
+    public static string Intrigue(GameData data, EntourageSnapshot all, IntrigueSnapshot x)
+    {
+        string Names(IEnumerable<int> ids) => string.Join(", ", ids.Select(id => all.Find(id)?.Person.Name).OfType<string>());
+        return x.Kind switch
+        {
+            Entourage.Intrigue.Plot => data.Entourage.Intrigue(x.Kind).Text + " " +
+                (x.Known.Count == 0 ? "Кто в нём участвует, пока неизвестно."
+                    : $"Главный заговорщик — {Names(x.Known.Take(1))}." + (x.Known.Count > 1 ? $" С ним: {Names(x.Known.Skip(1))}." : "")
+                      + (x.Companies.Count > 0 ? $" Деньги дают директора компаний: {string.Join(", ", x.Companies.Select(c => Fmt.Quote(c.Name)))}." : "")
+                      + (x.More ? " Есть и другие, но имён пока нет." : "")),
+            Entourage.Intrigue.Leak => x.Found ? $"Тайну журналистам выдал человек из вашего правительства: {Names(x.Known)}."
+                : data.Entourage.Intrigue(x.Kind).Text + (x.Target is { } hurt ? $" Больше всех пострадала репутация: {Names([hurt])}." : " Пострадала ваша популярность."),
+            _ => $"{Names(x.Known)} требуют уволить министра: {Names([x.Target!.Value])}. {data.Entourage.Intrigue(x.Kind).Text}",
+        };
+    }
+
+    /// <summary>Роль человека в интриге.</summary>
+    public static string Plotter(IntrigueSnapshot x, int person) => x.Kind switch
+    {
+        Entourage.Intrigue.Plot => x.Known[0] == person ? "Это главный заговорщик" : "Помогает главному заговорщику",
+        Entourage.Intrigue.Leak => "Разведка доказала вину",
+        _ => $"Ждёт ответа до {Fmt.Date(x.Deadline!.Value)}",
+    };
+
+    /// <summary>Сила заговора словами.</summary>
+    public static string Plot(IntrigueSnapshot x) => $"{(x.Strength >= 75 ? "Заговорщики готовы действовать" : x.Strength >= 45 ? "Заговор крепнет" : "Заговор ещё слаб")}. " +
+        $"Если они выступят сейчас, вы потеряете власть с вероятностью {Percent(x.Odds)}.";
+
+    /// <summary>Решение словами: название с именем и пояснение с вероятностью успеха.</summary>
+    public static (string Name, string Text) Choice(GameData data, EntourageSnapshot all, IntrigueSnapshot x, IntrigueOption o)
+    {
+        var record = data.Entourage.Intrigue(x.Kind).Choice(o.Choice);
+        var who = o.Person is { } id ? all.Find(id)?.Person.Name : x.Companies.FirstOrDefault(c => c.Id == o.Company).Name is { } name ? Fmt.Quote(name) : "";
+        return (record.Name.Replace("{who}", who), o.WhyNot ?? (o.Chance is { } chance ? $"Вероятность успеха — {Percent(chance)}. " : "") + record.Text);
     }
 
     /// <summary>Как команда влияет на одобрение.</summary>

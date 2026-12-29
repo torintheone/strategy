@@ -93,7 +93,7 @@ dotnet run --project src/Politeconomy.Tools -- validate
 
 ## entourage.json
 
-Окружение игрока (MODEL.md, «Окружение»). `prestige` — видные посты, от самого желанного. `goals[]` — чего человек хочет: `id` (`top`, `post`, `party`, `money`, `service`), `name`, `text` (`{post}` — желанный пост). `ties[]` — почему дружат или враждуют: `id`, `kind` (`friend`, `rival`), `when` (`any`, `party`, `close`, `far`, `ministers`, `post`, `feud`), `weight` (как часто встречается), `text`.
+Окружение игрока (MODEL.md, «Окружение»). `prestige` — видные посты, от самого желанного. `goals[]` — чего человек хочет: `id` (`top`, `post`, `party`, `money`, `service`), `name`, `text` (`{post}` — желанный пост). `ties[]` — почему дружат или враждуют: `id`, `kind` (`friend`, `rival`), `when` (`any`, `party`, `close`, `far`, `ministers`, `post`, `feud`), `weight` (как часто встречается), `text`. `intrigues[]` — интриги: `id` (`plot`, `leak`, `alliance`), `name`, `text`, `choices[]` — что можно сделать: `id`, `name` (`{who}` — о ком речь), `text`.
 
 ## infrastructure.json
 

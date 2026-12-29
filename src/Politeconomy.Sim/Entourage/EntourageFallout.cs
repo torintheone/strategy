@@ -15,7 +15,8 @@ public static class EntourageFallout
     public static double Grudge(World world, Character p, Associate a)
     {
         var b = world.Data.EntourageBalance;
-        return Math.Clamp(b.GrudgeBase + b.GrudgeAmbition * (a.Ambition - 50) + b.GrudgePopularity * (p.Popularity - 45), 0, 100);
+        return Math.Clamp(b.GrudgeBase + b.GrudgeAmbition * (a.Ambition - 50) + b.GrudgePopularity * (p.Popularity - 45)
+                          + (world.Entourage?.Heir?.Person == p.Id ? world.Data.IntriguesBalance.HeirGrudge : 0), 0, 100);
     }
 
     /// <summary>К какой партии примкнёт обиженный: ближайшая по взглядам из настоящей оппозиции; null — такой нет.</summary>
@@ -23,12 +24,13 @@ public static class EntourageFallout
         world.Politics?.Countries.GetValueOrDefault(country)?.Parties.Where(x => !x.Ruling && !x.Loyal)
             .OrderBy(x => PoliticalViews.Distance(p.Views, x.Position, world.Data.PoliticsBalance.Salience)).ThenBy(x => x.Id, StringComparer.Ordinal).FirstOrDefault();
 
-    internal static void Fire(World world, string country, WorldEntourage e, Character p, string post)
+    internal static void Fire(World world, string country, WorldEntourage e, Character p, string post, bool offend = true)
     {
         if (!e.People.TryGetValue(p.Id, out var a))
             return;
         var b = world.Data.EntourageBalance;
-        foreach (var c in EntourageModel.Contacts(world, country).Where(c => c.Kind is "minister" or "governor"))
+        // Пойманного на интриге друзья не защищают.
+        foreach (var c in EntourageModel.Contacts(world, country).Where(c => offend && c.Kind is ("minister" or "governor")))
             if (EntourageModel.Between(e, c.Person.Id, p.Id) is { } tie)
                 EntourageModel.Change(world, e.People[c.Person.Id], c.Person, EntourageModel.Friends(world.Data, tie) ? b.FiredFriends : b.FiredRivals);
         Leave(world, country, e, p, a, post);
@@ -76,16 +78,25 @@ public static class EntourageFallout
             if (g.Minister(post.Id) is not { } p || p.Loyalty >= b.WalkBelow || !e.People.TryGetValue(p.Id, out var a) || a.Joined.AddMonths(b.WalkMonths) > world.Date
                 || !EntourageModel.Rng(world, "walk" + p.Id).Chance(b.WalkChance))
                 continue;
-            var successor = CharacterFactory.Create(world, world[country], post, leader: false, PoliticsModel.Rng(world));
-            PoliticsModel.Affiliate(world, country, successor, p.Party);
-            g.Ministers[post.Id] = successor;
-            g.Candidates.Remove(post.Id);
+            var successor = Fill(world, country, post);
             world.Log(country, "resignation", $"{post.Name} {p.Name} хлопнул{(p.Female ? "а" : "")} дверью и уш{(p.Female ? "ла" : "ёл")} из правительства. " +
                                               $"На пост назначен{(successor.Female ? "а" : "")} {successor.Name}.");
             Leave(world, country, e, p, a, post.Id);
             EntourageModel.Sync(world);
             return;
         }
+    }
+
+    /// <summary>На освободившийся пост приходит новый человек, обычно из той же партии.</summary>
+    internal static Character Fill(World world, string country, Data.PostRecord post)
+    {
+        var g = world.Government![country];
+        var successor = CharacterFactory.Create(world, world[country], post, leader: false, PoliticsModel.Rng(world));
+        PoliticsModel.Affiliate(world, country, successor, g.Minister(post.Id)?.Party);
+        g.Ministers[post.Id] = successor;
+        g.Candidates.Remove(post.Id);
+        g.Version++;
+        return successor;
     }
 
     /// <summary>Обиженный напоминает о себе, пока обида не остынет.</summary>

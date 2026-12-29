@@ -33,6 +33,14 @@ public partial class EntourageScreen : SheetScreen
     public event Action<string>? PartyRequested;
     public event Action<string>? RegionRequested;
 
+    // Преемник и интриги (часть 15.2).
+    public event Action<int>? HeirChosen;
+    public event Action? HeirCancelled;
+    public event Action? HeirTasked;
+    public event Action? HandOverChosen;
+    /// <summary>Открыть окно интриги: её номер.</summary>
+    public event Action<int>? IntrigueRequested;
+
     public string? CountryId => _snapshot?.PlayerCountry;
     public int? Person => _person;
     /// <summary>Сколько людей на карте (для дымового теста).</summary>
@@ -53,11 +61,11 @@ public partial class EntourageScreen : SheetScreen
         left.AddChild(_web);
         var legend = Kit.Row(26);
         legend.Alignment = BoxContainer.AlignmentMode.Center;
-        foreach (var (text, color) in new[] { ("дружат", UiTheme.Good), ("враждуют", UiTheme.Critical), ("метит на ваше место", UiTheme.Accent) })
+        foreach (var (text, color) in new[] { ("дружат", UiTheme.Good), ("враждуют", UiTheme.Critical), ("метит на ваше место", UiTheme.Accent), ("преемник", UiTheme.Info) })
         {
             var item = new HBoxContainer();
             item.AddThemeConstantOverride("separation", 8);
-            item.AddChild(new ColorRect { Color = color, CustomMinimumSize = text.StartsWith("метит", StringComparison.Ordinal) ? new Vector2(14, 14) : new Vector2(26, 3), SizeFlagsVertical = SizeFlags.ShrinkCenter });
+            item.AddChild(new ColorRect { Color = color, CustomMinimumSize = text is not ("дружат" or "враждуют") ? new Vector2(14, 14) : new Vector2(26, 3), SizeFlagsVertical = SizeFlags.ShrinkCenter });
             item.AddChild(UiTheme.Text(text, Kit.Note, null, UiTheme.TextSecondary));
             legend.AddChild(item);
         }
@@ -106,7 +114,8 @@ public partial class EntourageScreen : SheetScreen
             Render();
     }
 
-    static string Signature(WorldSnapshot s) => s.Entourage is not { } e ? $"{s.PlayerCountry}" : $"{s.Date:yyyy-MM}|{e.WhyNoSwap}|" +
+    static string Signature(WorldSnapshot s) => s.Entourage is not { } e ? $"{s.PlayerCountry}" : $"{s.Date:yyyy-MM}|{e.WhyNoSwap}|{e.Heir}|" +
+        string.Join('|', e.Intrigues.Select(x => $"{x.Id}{x.Stage}{x.Strength:F0}{x.Proof:F0}{x.Options.Count}{string.Join(',', x.Known)}")) +
         string.Join('|', e.Ties.Select(t => $"{t.A}{t.B}{t.WhyNoReconcile}")) + string.Join('|', e.People.Select(p => $"{p.Person.Id}{p.Place}{p.Person.Loyalty:F0}{p.Grudge:F0}{p.WhyNoPraise}{p.WhyNoPeace}"));
 
     void Render()
@@ -147,6 +156,8 @@ public partial class EntourageScreen : SheetScreen
     {
         _detail.AddChild(Kit.Title("Ваши люди"));
         _detail.AddChild(Kit.Wrapped("Щёлкните по портрету, чтобы увидеть друзей, соперников и цели человека.", Kit.Body, UiTheme.TextSecondary));
+        RenderIntrigues(all);
+        RenderHeir(country, all);
         void Group(string title, string note, IEnumerable<AssociateSnapshot> people)
         {
             var list = people.ToList();
@@ -168,6 +179,69 @@ public partial class EntourageScreen : SheetScreen
         _detail.AddChild(Kit.Muted(feuds.Count == 0 ? "Министры ладят друг с другом." : "Из-за ссор министры дольше готовят законы, а одобрение падает."));
         foreach (var tie in feuds)
             _detail.AddChild(Kit.ActionRow($"{Surname(all, tie.A)} и {Surname(all, tie.B)}", tie.Text, ReconcileButton(tie)));
+    }
+
+    /// <summary>Идущие интриги: одной строкой каждая, подробности и решения — в окне.</summary>
+    void RenderIntrigues(EntourageSnapshot all)
+    {
+        if (all.Intrigues.Count == 0)
+            return;
+        _detail.AddChild(new HSeparator());
+        _detail.AddChild(Kit.Heading("Интриги"));
+        foreach (var x in all.Intrigues)
+        {
+            var id = x.Id;
+            var plot = x.Kind == Intrigue.Plot;
+            var note = plot ? x.Known.Count == 0 ? "Имена пока неизвестны" : $"Главный — {Surname(all, x.Known[0])}" : $"Решить до {Fmt.Date(x.Deadline!.Value)}";
+            _detail.AddChild(Kit.ActionRow(_data.Entourage.Intrigue(x.Kind).Name, note, Kit.Push("Что делать", () => IntrigueRequested?.Invoke(id)), plot ? UiTheme.Critical : null));
+            if (!plot)
+                continue;
+            foreach (var (label, value, color) in new[] { ("Сила заговора", x.Strength, UiTheme.Critical), ("Улики", x.Proof, UiTheme.Info) })
+            {
+                var meter = new Meter();
+                meter.Show(label, value, color);
+                _detail.AddChild(meter);
+            }
+        }
+    }
+
+    /// <summary>Преемник: кто он, насколько готов и что с ним можно сделать.</summary>
+    void RenderHeir(CountrySnapshot country, EntourageSnapshot all)
+    {
+        _detail.AddChild(new HSeparator());
+        _detail.AddChild(Kit.Heading("Преемник"));
+        if (all.LastTerm is { } election)
+            _detail.AddChild(Kit.Wrapped($"Это ваш последний срок: на выборах {Fmt.Date(election)} вас сменит преемник.", Kit.Body, UiTheme.Accent));
+        if (all.Heir is not { } heir || all.Find(heir.Person) is not { } a)
+        {
+            _detail.AddChild(Kit.Muted("Никто не выбран. Если ваши сроки кончатся, партия выдвинет незнакомого человека. Откройте министра или губернатора и сделайте его преемником."));
+            return;
+        }
+        _detail.AddChild(PersonRow(country, a, EntourageText.Role(_data, a, country.Politics)));
+        HeirDetails(heir);
+    }
+
+    void HeirDetails(HeirSnapshot heir)
+    {
+        var b = _data.IntriguesBalance;
+        var ready = new Meter();
+        ready.Show("Готовность", heir.Ready, UiTheme.Good);
+        _detail.AddChild(ready);
+        _detail.AddChild(Kit.Muted($"Сейчас {EntourageText.Ready(heir.Ready)}. Если возглавит страну, начнёт с популярностью {Fmt.Number(heir.StartPopularity, 0)}."));
+        if (heir.Rushing)
+            _detail.AddChild(Kit.Wrapped("Популярнее вас и не хочет долго ждать. Может возглавить заговор.", Kit.Body, UiTheme.Critical));
+        Action("Поручить важное дело", $"Справится с вероятностью {EntourageText.Percent(heir.TaskChance)}: готовность {Fmt.Signed(b.TaskReady, 0)}, популярность {Fmt.Signed(b.TaskPopularity, 0)}. "
+            + $"Не справится: популярность {Fmt.Signed(b.TaskFailPopularity, 0)}, ваша {Fmt.Signed(b.TaskFailLeader, 0)}", "Поручить", heir.WhyNoTask, () => HeirTasked?.Invoke());
+        Action("Передать власть", "Вы уходите, игра продолжается за преемника. Министры остаются", "Передать", heir.WhyNoHandOver, () => HandOverChosen?.Invoke());
+        Action("Передумать", $"Лояльность {Fmt.Signed(b.HeirDropped, 0)}, и появится ещё один претендент на ваше место", "Отменить", heir.WhyNoCancel, () => HeirCancelled?.Invoke());
+    }
+
+    void Action(string title, string text, string button, string? why, Action pressed)
+    {
+        var push = Kit.Push(button, pressed, 130);
+        push.Disabled = why != null;
+        push.TooltipText = why ?? "";
+        _detail.AddChild(Kit.ActionRow(title, why ?? text, push));
     }
 
     string Surname(EntourageSnapshot all, int id) => EntourageText.Surname(_data, all.Country, all.Find(id)!.Person.Name);
@@ -258,13 +332,6 @@ public partial class EntourageScreen : SheetScreen
     void RenderActions(CountrySnapshot country, EntourageSnapshot all, AssociateSnapshot a)
     {
         var id = a.Person.Id;
-        void Action(string title, string text, string button, string? why, Action pressed)
-        {
-            var push = Kit.Push(button, pressed, 130);
-            push.Disabled = why != null;
-            push.TooltipText = why ?? "";
-            _detail.AddChild(Kit.ActionRow(title, why ?? text, push));
-        }
         var b = _data.EntourageBalance;
         if (a.Former != null)
         {
@@ -272,6 +339,23 @@ public partial class EntourageScreen : SheetScreen
             Action("Помириться", $"Обида {Fmt.Signed(-b.PeaceGrudge, 0)}, ваша популярность {Fmt.Signed(-b.PeacePopularity, 0)}", "Встретиться", a.WhyNoPeace, () => PeaceChosen?.Invoke(id));
             Action("Вернуть в правительство", "Займёт прежний пост, нынешний министр уйдёт", "Вернуть", a.WhyNoRecall, () => RecallChosen?.Invoke(id));
             return;
+        }
+        if (a.Kind is "minister" or "governor")
+        {
+            _detail.AddChild(new HSeparator());
+            foreach (var x in all.Intrigues.Where(x => x.Known.Contains(id)))
+            {
+                var intrigue = x.Id;
+                Action(x.Kind == Intrigue.Plot ? "Участвует в заговоре против вас" : _data.Entourage.Intrigue(x.Kind).Name, EntourageText.Plotter(x, id), "Что делать", null, () => IntrigueRequested?.Invoke(intrigue));
+            }
+            if (all.Heir is { } heir && heir.Person == id)
+            {
+                _detail.AddChild(Kit.Heading("Ваш преемник"));
+                HeirDetails(heir);
+            }
+            else
+                Action("Сделать преемником", $"Лояльность {Fmt.Signed(_data.IntriguesBalance.HeirLoyalty, 0)}. Те, кто метит на ваше место, обидятся: {Fmt.Signed(_data.IntriguesBalance.HeirEnvy, 0)}",
+                    "Выбрать", a.WhyNoHeir, () => HeirChosen?.Invoke(id));
         }
         if (a.Kind == "governor")
         {
